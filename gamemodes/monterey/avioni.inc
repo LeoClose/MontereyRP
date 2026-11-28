@@ -45,6 +45,8 @@
 #define ATC_TD_Y            110.0
 #define ATC_TD_W            320.0
 #define ATC_TD_RED          14.0
+#define ATC_BRZINA          2.5
+#define ATC_STOLICA_DOMET   1.2
 
 enum { ATD_POZADINA, ATD_NASLOV, ATD_TRAKA, ATD_PODNASLOV, ATD_DNO, ATD_INFO, ATD_POMOC, ATD_ODOBRI, ATD_CEKAJ, ATD_RED }
 
@@ -287,7 +289,8 @@ static const gAtcStanja[][] = { "slobodno", "slijece", "ceka rulanje", "rula do 
 static gAvionNpc[AVION_SLOTOVA], gAvionVozilo[AVION_SLOTOVA], gAvionModel[AVION_SLOTOVA], gAvionFaza[AVION_SLOTOVA], gAvionStajaliste[AVION_SLOTOVA], gAvionRuta[AVION_SLOTOVA], gAvionToken[AVION_SLOTOVA];
 static bool:gAvionOdobreno[AVION_SLOTOVA], gAvionZahtjev[AVION_SLOTOVA], gAvionZahtjevOd[AVION_SLOTOVA];
 static gInstVlasnik[AVION_INSTANCI], gInstJuzna[AVION_INSTANCI], gInstSjeverna[AVION_INSTANCI], gInstZauzeto[AVION_INSTANCI][AVION_STAJALISTA], gInstOdobreno[AVION_INSTANCI];
-static gAtcInst[MAX_PLAYERS], PlayerText:gAtcTd[MAX_PLAYERS][ATD_RED + AVION_ATC_SLOTOVA * 3];
+static const Float:gAtcStolice[][4] = { { 2057.99, -2538.67, 48.90, 90.0 }, { 2057.99, -2541.63, 48.90, 90.0 } };
+static bool:gAtcSjedi[MAX_PLAYERS], gAtcInst[MAX_PLAYERS], PlayerText:gAtcTd[MAX_PLAYERS][ATD_RED + AVION_ATC_SLOTOVA * 3];
 static const gAvionPrilazOd[3][2] = { { 90000, 55000 }, { 124000, 80000 }, { 48000, 24000 } };
 static gAtcKaznaRacun[ATC_KAZNI], gAtcKaznaDo[ATC_KAZNI];
 static gAvionZnak[AVION_SLOTOVA], bool:gAvionHitno[AVION_SLOTOVA], bool:gAvionDrzi[AVION_SLOTOVA], bool:gAvionSam[AVION_SLOTOVA];
@@ -374,6 +377,7 @@ static AvionPauza(i)
 InitAvioni()
 {
     ZoneAerodromi();
+    for (new k = 1; k < AVION_INSTANCI; k++) for (new s = 0; s < sizeof gAtcStolice; s++) InterakcijaZona(gAtcStolice[s][0], gAtcStolice[s][1], gAtcStolice[s][2], ATC_STOLICA_DOMET, AVION_ATC_SVIJET + k, 0, SAVJET_ALT);
     for (new i = 0; i < AVION_SLOTOVA; i++) gAvionNpc[i] = INVALID_LIK;
     for (new i = 0; i < AVION_JAVNI; i++)
     {
@@ -531,7 +535,7 @@ static AvionSnimka(i, seg)
     new ime[16], od = 0;
     format(ime, sizeof ime, "av_%d_%d", seg, gAvionModel[i]);
     if (AvionInst(i) && gAvionFaza[i] == AF_DOLAZAK && seg >= 0 && seg < 3) od = gAvionPrilazOd[seg][AvionKlasa(gAvionModel[i]) == AK_VELIKI ? 1 : 0];
-    if (!Lik_Snimka(gAvionNpc[i], ime, od)) AvionKraj(i);
+    if (!Lik_Snimka(gAvionNpc[i], ime, od, AvionInst(i) ? ATC_BRZINA : 1.0)) AvionKraj(i);
 }
 
 AtcKazna(playerid)
@@ -669,7 +673,7 @@ static AtcRedTekst(playerid, i, lijevo[], desno[], &boja)
 static AtcTdOsvjezi(playerid)
 {
     new k = gAtcInst[playerid], lijevo[96], desno[32], boja, tekst[128];
-    if (!k) return;
+    if (!k || !gAtcSjedi[playerid]) return;
     format(tekst, sizeof tekst, T(playerid, "Pista: %s~w~   Rulna staza: %s"), gInstJuzna[k] ? T(playerid, "~r~zauzeta") : T(playerid, "~g~slobodna"), gInstSjeverna[k] ? T(playerid, "~r~zauzeta") : T(playerid, "~g~slobodna"));
     PlayerTextDrawSetString(playerid, gAtcTd[playerid][ATD_PODNASLOV], tekst);
     for (new r = 0; r < AVION_ATC_SLOTOVA; r++)
@@ -792,9 +796,41 @@ bool:AtcPocni(playerid)
         if (n < 2) SetTimerEx("AvionParkirani", 2000 + n * 2000, false, "ii", i, gAvionToken[i]);
         else AvionCekaj(i, 4000 + n * 7000);
     }
-    TogglePlayerControllable(playerid, false);
-    AtcTdPokazi(playerid);
+    IgraObavijest(playerid, T(playerid, "Kontrolni toranj"), 0x5B8DBFE6, T(playerid, "Sjednite za konzolu (~y~ALT~w~ kod stolice) da upravljate prometom."), 6000);
     return true;
+}
+
+bool:AtcKonzolaAlt(playerid)
+{
+    if (!gAtcInst[playerid]) return false;
+    if (gAtcSjedi[playerid])
+    {
+        AtcUstani(playerid);
+        return true;
+    }
+    if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return false;
+    for (new s = 0; s < sizeof gAtcStolice; s++)
+    {
+        if (!IsPlayerInRangeOfPoint(playerid, ATC_STOLICA_DOMET, gAtcStolice[s][0], gAtcStolice[s][1], gAtcStolice[s][2])) continue;
+        SetPlayerPos(playerid, gAtcStolice[s][0], gAtcStolice[s][1], gAtcStolice[s][2]);
+        SetPlayerFacingAngle(playerid, gAtcStolice[s][3]);
+        TogglePlayerControllable(playerid, false);
+        ApplyAnimation(playerid, "PED", "SEAT_idle", 4.1, true, false, false, true, 0, SYNC_ALL);
+        gAtcSjedi[playerid] = true;
+        AtcTdPokazi(playerid);
+        return true;
+    }
+    return false;
+}
+
+static AtcUstani(playerid)
+{
+    if (!gAtcSjedi[playerid]) return;
+    AtcTdSakrij(playerid);
+    gAtcSjedi[playerid] = false;
+    if (!IsPlayerConnected(playerid)) return;
+    ClearAnimations(playerid, SYNC_ALL);
+    TogglePlayerControllable(playerid, true);
 }
 
 AtcKraj(playerid)
@@ -804,10 +840,9 @@ AtcKraj(playerid)
     gAtcInst[playerid] = 0;
     gInstVlasnik[k] = 0;
     for (new i = AvionPrvi(k); i < AvionZadnji(k); i++) AvionUgasi(i);
+    AtcUstani(playerid);
     if (!IsPlayerConnected(playerid)) return;
     SetPlayerVirtualWorld(playerid, 0);
-    AtcTdSakrij(playerid);
-    TogglePlayerControllable(playerid, true);
     AtcVratiDolje(playerid);
 }
 
@@ -870,7 +905,7 @@ AtcEsc(playerid)
 
 AtcKey(playerid, KEY:newkeys, KEY:oldkeys)
 {
-    if (!gAtcInst[playerid]) return 0;
+    if (!gAtcInst[playerid] || !gAtcSjedi[playerid]) return 0;
     if ((newkeys & KEY_YES) && !(oldkeys & KEY_YES))
     {
         gAtcMis[playerid] = !gAtcMis[playerid];
@@ -883,7 +918,7 @@ AtcKey(playerid, KEY:newkeys, KEY:oldkeys)
 
 AtcUpdate(playerid)
 {
-    if (!gAtcInst[playerid]) return;
+    if (!gAtcInst[playerid] || !gAtcSjedi[playerid]) return;
     new KEY:tipke, gore, strana, smjer = 0, sad = GetTickCount();
     GetPlayerKeys(playerid, tipke, gore, strana);
     if (strana != gAtcStrana[playerid])
@@ -916,7 +951,7 @@ AtcUpdate(playerid)
 
 bool:AtcKlik(playerid, PlayerText:td)
 {
-    if (!gAtcInst[playerid]) return false;
+    if (!gAtcInst[playerid] || !gAtcSjedi[playerid]) return false;
     if (td == gAtcTd[playerid][ATD_POMOC])
     {
         gAtcMis[playerid] = false;
@@ -950,6 +985,7 @@ bool:AtcKlik(playerid, PlayerText:td)
 CMD:toranj(playerid, params[])
 {
     if (!AtcNaSmjeni(playerid)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste na smjeni u kontrolnom tornju."));
+    if (!gAtcSjedi[playerid]) return ObavijestGreska(playerid, T(playerid, "Sjednite za konzolu (ALT kod stolice).")), 1;
     gAtcMis[playerid] = true;
     SelectTextDraw(playerid, 0x5B8DBFFF);
     return 1;
@@ -1010,7 +1046,7 @@ public AvionKorak(i, token)
                 gInstZauzeto[k][gAvionStajaliste[i]] = 0;
                 gAvionFaza[i] = AF_ODLAZAK;
                 AvionPoleti(i, SEG_ODLAZAK_HANGAR + (gAvionStajaliste[i] - 6) * 3 + random(3));
-                SetTimerEx("AvionPistaSlobodna", AVION_PISTA_MS, false, "ii", i, gAvionToken[i]);
+                SetTimerEx("AvionPistaSlobodna", AvionInst(i) ? floatround(AVION_PISTA_MS / ATC_BRZINA) : AVION_PISTA_MS, false, "ii", i, gAvionToken[i]);
                 return;
             }
             gInstSjeverna[k] = id;
@@ -1027,7 +1063,7 @@ public AvionKorak(i, token)
             gInstJuzna[k] = id;
             gAvionFaza[i] = AF_ODLAZAK;
             AvionSnimka(i, SEG_ODLAZAK + random(3));
-            SetTimerEx("AvionPistaSlobodna", AVION_PISTA_MS, false, "ii", i, gAvionToken[i]);
+            SetTimerEx("AvionPistaSlobodna", AvionInst(i) ? floatround(AVION_PISTA_MS / ATC_BRZINA) : AVION_PISTA_MS, false, "ii", i, gAvionToken[i]);
         }
     }
 }

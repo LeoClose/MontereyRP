@@ -127,7 +127,9 @@ static AtcSmjenaPocni(playerid)
 
 AtcAlt(playerid)
 {
-    if (!gUlogiran[playerid] || IsRanjen(playerid) || !AtcUTornju(playerid)) return 0;
+    if (!gUlogiran[playerid] || IsRanjen(playerid)) return 0;
+    if (AtcKonzolaAlt(playerid)) return 1;
+    if (!AtcUTornju(playerid)) return 0;
     return AtcIzbornik(playerid), 1;
 }
 

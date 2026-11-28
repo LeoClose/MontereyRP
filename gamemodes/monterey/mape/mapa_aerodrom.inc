@@ -1,3 +1,28 @@
+#define RADAR_POLA_KRUGA_S  4.0
+
+static STREAMER_TAG_OBJECT:gRadar, Float:gRadarKut, bool:gRadarGore;
+
+static RadarPomakni()
+{
+    new Float:x, Float:y, Float:z;
+    GetDynamicObjectPos(gRadar, x, y, z);
+    gRadarGore = !gRadarGore;
+    gRadarKut += 180.0;
+    if (gRadarKut >= 3600.0)
+    {
+        gRadarKut -= 3600.0;
+        SetDynamicObjectRot(gRadar, 0.0, 0.0, gRadarKut - 180.0);
+    }
+    MoveDynamicObject(gRadar, x, y, z + (gRadarGore ? 0.001 : -0.001), 0.001 / RADAR_POLA_KRUGA_S, 0.0, 0.0, gRadarKut);
+}
+
+bool:RadarOkreni(STREAMER_TAG_OBJECT:objectid)
+{
+    if (!gRadar || objectid != gRadar) return false;
+    RadarPomakni();
+    return true;
+}
+
 MapaAerodromUkloni(playerid)
 {
     RemoveBuildingForPlayer(playerid, 5003, 2018.439, -2585.500, 18.781, 0.250);
@@ -164,7 +189,7 @@ MapaAerodrom()
     SetDynamicObjectMaterial(tmpobjid, 0, 1736, "cj_ammo", "CJ_Black_metal", 0x00000000);
     tmpobjid = CreateDynamicObjectEx(18762, 2055.844238, -2536.305175, 50.257110, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 1736, "cj_ammo", "CJ_Black_metal", 0x00000000);
-    tmpobjid = CreateDynamicObjectEx(1682, 2058.782470, -2538.159179, 57.807395, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
+    tmpobjid = gRadar = CreateDynamicObjectEx(1682, 2058.782470, -2538.159179, 57.807395, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFF000000);
     tmpobjid = CreateDynamicObjectEx(2607, 2057.411865, -2536.740478, 48.287086, 0.000007, -0.000007, 179.999908, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 18081, "cj_barb", "barberschr7b", 0x00000000);
@@ -256,4 +281,5 @@ MapaAerodrom()
     CreateDynamicObjectEx(2853, 2058.189941, -2536.543701, 48.667057, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     CreateDynamicObjectEx(1714, 2057.992431, -2538.672363, 47.867122, 0.000000, 0.000000, 270.000000, 300.00, 300.00);
     CreateDynamicObjectEx(1714, 2057.992431, -2541.632568, 47.867122, 0.000000, 0.000000, 270.000000, 300.00, 300.00);
+    RadarPomakni();
 }
