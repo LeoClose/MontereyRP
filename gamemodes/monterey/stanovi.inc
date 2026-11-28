@@ -9,9 +9,23 @@
 
 enum { ZGV_STAN = 1, ZGV_MOTEL = 2 }
 
-static const Float:gHodnik[4] = { 2216.34, -1150.51, 1025.80, 270.0 };
+static const Float:gHodnik[][4] = {
+    { 2216.34, -1150.51, 1025.80, 270.0 },
+    { 2216.34, -1150.51, 1025.80, 270.0 },
+    { 2422.77, -1076.34, 1039.31, 270.0 },
+    { 2286.83, -1121.48, 1028.01, 270.0 }
+};
 
-enum E_ZGRADA { bool:zgIma, zgDb, zgVrsta, Float:zgX, Float:zgY, Float:zgZ, Float:zgA }
+static const Float:gHodnikBaza[][4] = {
+    { 14506.0, 2216.850, -1167.560, 1030.550 },
+    { 14500.0, 2216.850, -1167.560, 1030.550 },
+    { 14512.0, 2216.850, -1167.560, 1030.550 },
+    { 14525.0, 2216.850, -1167.560, 1030.550 },
+    { 14497.0, 2244.820, -1189.550, 1029.300 },
+    { 14519.0, 2240.790, -1194.680, 1030.150 }
+};
+
+enum E_ZGRADA { bool:zgIma, zgDb, zgVrsta, zgHodnik, Float:zgX, Float:zgY, Float:zgZ, Float:zgA }
 enum E_JED { bool:jeIma, jeDb, jeZgrada, jeBroj, Float:jeX, Float:jeY, Float:jeZ, Float:jeA, bool:jeUnutra, jeInt, jeCijena, jeVlasnik, jeVlasnikIme[MAX_PLAYER_NAME + 1], jeDo, bool:jeZakljucano, STREAMER_TAG_3D_TEXT_LABEL:jeTekst }
 
 static gZgrada[ZGRADA_MAX][E_ZGRADA], gJed[JEDINICA_MAX][E_JED];
@@ -20,6 +34,42 @@ StanoviTablice()
 {
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS apartment_buildings (id INTEGER PRIMARY KEY, kind INTEGER NOT NULL, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS apartment_units (id INTEGER PRIMARY KEY AUTOINCREMENT, building INTEGER NOT NULL, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, inside INTEGER NOT NULL, interior INTEGER NOT NULL, price INTEGER NOT NULL, owner INTEGER NOT NULL DEFAULT 0, paid INTEGER NOT NULL DEFAULT 0, locked INTEGER NOT NULL DEFAULT 1)"));
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM pragma_table_info('apartment_buildings') WHERE name = 'hall'");
+    new bool:ima = DB_GetRowCount(res) > 0;
+    DB_FreeResultSet(res);
+    if (!ima) DB_FreeResultSet(DB_ExecuteQuery(gDB, "ALTER TABLE apartment_buildings ADD COLUMN hall INTEGER NOT NULL DEFAULT 1"));
+}
+
+static StanoviUveziZgradu(DB:izvor, DBResult:res)
+{
+    new id = DB_GetFieldInt(res, 0);
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO apartment_buildings (id, kind, x, y, z, a, hall) VALUES (%d, %d, %f, %f, %f, %f, %d)", id, DB_GetFieldInt(res, 1), DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), DB_GetFieldFloat(res, 5), DB_GetFieldInt(res, 6)));
+    new DBResult:u = DB_ExecuteQuery(izvor, "SELECT x, y, z, a, inside, interior, price FROM units WHERE building = %d ORDER BY id", id);
+    for (new i = 0, m = u ? DB_GetRowCount(u) : 0; i < m; i++, DB_SelectNextRow(u))
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO apartment_units (building, x, y, z, a, inside, interior, price) VALUES (%d, %f, %f, %f, %f, %d, %d, %d)", id, DB_GetFieldFloat(u, 0), DB_GetFieldFloat(u, 1), DB_GetFieldFloat(u, 2), DB_GetFieldFloat(u, 3), DB_GetFieldInt(u, 4), DB_GetFieldInt(u, 5), DB_GetFieldInt(u, 6)));
+    if (u) DB_FreeResultSet(u);
+}
+
+static StanoviFlatsUvezi()
+{
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS server_flags (name TEXT PRIMARY KEY)"));
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM server_flags WHERE name = 'stanovi_flats1'");
+    new bool:gotovo = DB_GetRowCount(res) > 0;
+    DB_FreeResultSet(res);
+    if (gotovo) return;
+    new DB:izvor = DB_Open("kuce.db");
+    if (!izvor) return;
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO server_flags (name) VALUES ('stanovi_flats1')"));
+    res = DB_ExecuteQuery(izvor, "SELECT id, kind, x, y, z, a, hall FROM buildings WHERE hall > 1 ORDER BY id");
+    for (new i = 0, m = res ? DB_GetRowCount(res) : 0; i < m; i++, DB_SelectNextRow(res))
+    {
+        new DBResult:p = DB_ExecuteQuery(gDB, "SELECT 1 FROM apartment_buildings WHERE id = %d", DB_GetFieldInt(res, 0));
+        new bool:postoji = DB_GetRowCount(p) > 0;
+        DB_FreeResultSet(p);
+        if (!postoji) StanoviUveziZgradu(izvor, res);
+    }
+    if (res) DB_FreeResultSet(res);
+    DB_Close(izvor);
 }
 
 StanoviUvezi(DB:izvor)
@@ -28,20 +78,17 @@ StanoviUvezi(DB:izvor)
     new n = DB_GetFieldInt(res, 0);
     DB_FreeResultSet(res);
     if (n) return;
-    res = DB_ExecuteQuery(izvor, "SELECT id, kind, x, y, z, a FROM buildings ORDER BY id");
-    for (new i = 0, m = res ? DB_GetRowCount(res) : 0; i < m; i++, DB_SelectNextRow(res))
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO apartment_buildings (id, kind, x, y, z, a) VALUES (%d, %d, %f, %f, %f, %f)", DB_GetFieldInt(res, 0), DB_GetFieldInt(res, 1), DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), DB_GetFieldFloat(res, 5)));
-    if (res) DB_FreeResultSet(res);
-    res = DB_ExecuteQuery(izvor, "SELECT building, x, y, z, a, inside, interior, price FROM units ORDER BY id");
-    for (new i = 0, m = res ? DB_GetRowCount(res) : 0; i < m; i++, DB_SelectNextRow(res))
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO apartment_units (building, x, y, z, a, inside, interior, price) VALUES (%d, %f, %f, %f, %f, %d, %d, %d)", DB_GetFieldInt(res, 0), DB_GetFieldFloat(res, 1), DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), DB_GetFieldInt(res, 5), DB_GetFieldInt(res, 6), DB_GetFieldInt(res, 7)));
+    res = DB_ExecuteQuery(izvor, "SELECT id, kind, x, y, z, a, hall FROM buildings ORDER BY id");
+    for (new i = 0, m = res ? DB_GetRowCount(res) : 0; i < m; i++, DB_SelectNextRow(res)) StanoviUveziZgradu(izvor, res);
     if (res) DB_FreeResultSet(res);
 }
 
 InitStanovi()
 {
     StanoviTablice();
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, kind, x, y, z, a FROM apartment_buildings ORDER BY id LIMIT %d", ZGRADA_MAX);
+    StanoviFlatsUvezi();
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, kind, x, y, z, a, hall FROM apartment_buildings ORDER BY id LIMIT %d", ZGRADA_MAX);
+    new svjetovi[ZGRADA_MAX], br = 0, bool:idlewood = false;
     for (new z = 0, n = DB_GetRowCount(res); z < n; z++, DB_SelectNextRow(res))
     {
         gZgrada[z][zgIma] = true;
@@ -51,15 +98,29 @@ InitStanovi()
         gZgrada[z][zgY] = DB_GetFieldFloat(res, 3);
         gZgrada[z][zgZ] = DB_GetFieldFloat(res, 4);
         gZgrada[z][zgA] = DB_GetFieldFloat(res, 5);
+        new h = DB_GetFieldInt(res, 6) - 1;
+        gZgrada[z][zgHodnik] = h >= 0 && h < sizeof gHodnik ? h : 0;
+        h = gZgrada[z][zgHodnik];
         new svijet = HODNIK_SVIJET + gZgrada[z][zgDb];
+        if (h == 0) svjetovi[br++] = svijet;
+        else if (h == 1 && !idlewood)
+        {
+            idlewood = true;
+            MapaIdlewoodFlatsInt(svijet);
+        }
         CreateDynamicPickup(HQ_PICKUP, 1, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ], 0, 0);
         CreateDynamic3DTextLabel(gZgrada[z][zgVrsta] == ZGV_MOTEL ? ("Motel") : ("Stambena zgrada"), COLOR_ORG, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
         InterakcijaZona(gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ], STAN_DOMET, 0, 0, SAVJET_ULAZ);
-        CreateDynamicPickup(HQ_PICKUP, 1, gHodnik[0], gHodnik[1], gHodnik[2], svijet, HODNIK_INT);
-        CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gHodnik[0], gHodnik[1], gHodnik[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, HODNIK_INT);
-        InterakcijaZona(gHodnik[0], gHodnik[1], gHodnik[2], STAN_DOMET, svijet, HODNIK_INT, SAVJET_IZLAZ);
+        CreateDynamicPickup(HQ_PICKUP, 1, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2], svijet, HODNIK_INT);
+        CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, HODNIK_INT);
+        InterakcijaZona(gHodnik[h][0], gHodnik[h][1], gHodnik[h][2], STAN_DOMET, svijet, HODNIK_INT, SAVJET_IZLAZ);
     }
     DB_FreeResultSet(res);
+    for (new b = 0; b < sizeof gHodnikBaza && br; b++)
+    {
+        new STREAMER_TAG_OBJECT:o = CreateDynamicObject(floatround(gHodnikBaza[b][0]), gHodnikBaza[b][1], gHodnikBaza[b][2], gHodnikBaza[b][3], 0.0, 0.0, 0.0, svjetovi[0], HODNIK_INT);
+        Streamer_SetArrayData(STREAMER_TYPE_OBJECT, o, E_STREAMER_WORLD_ID, svjetovi, br);
+    }
     res = DB_ExecuteQuery(gDB, "SELECT u.id, u.building, u.x, u.y, u.z, u.a, u.inside, u.interior, u.price, u.owner, IFNULL(a.name, ''), u.paid, u.locked FROM apartment_units u LEFT JOIN accounts a ON a.id = u.owner ORDER BY u.id LIMIT %d", JEDINICA_MAX);
     for (new j = 0, n = DB_GetRowCount(res); j < n; j++, DB_SelectNextRow(res))
     {
@@ -241,7 +302,8 @@ StanF(playerid)
     new svijet = GetPlayerVirtualWorld(playerid), interijer = GetPlayerInterior(playerid), zg = ZgradaIgraca(playerid);
     if (zg != -1)
     {
-        if (IsPlayerInRangeOfPoint(playerid, STAN_DOMET, gHodnik[0], gHodnik[1], gHodnik[2]))
+        new h = gZgrada[zg][zgHodnik];
+        if (IsPlayerInRangeOfPoint(playerid, STAN_DOMET, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2]))
         {
             PrebaciIgraca(playerid, 0, 0, gZgrada[zg][zgX], gZgrada[zg][zgY], gZgrada[zg][zgZ], gZgrada[zg][zgA]);
             return 1;
@@ -253,7 +315,8 @@ StanF(playerid)
         for (new z = 0; z < ZGRADA_MAX; z++)
         {
             if (!gZgrada[z][zgIma] || !IsPlayerInRangeOfPoint(playerid, STAN_DOMET, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ])) continue;
-            PrebaciIgraca(playerid, HODNIK_INT, HODNIK_SVIJET + gZgrada[z][zgDb], gHodnik[0], gHodnik[1], gHodnik[2], gHodnik[3]);
+            new h = gZgrada[z][zgHodnik];
+            PrebaciIgraca(playerid, HODNIK_INT, HODNIK_SVIJET + gZgrada[z][zgDb], gHodnik[h][0], gHodnik[h][1], gHodnik[h][2], gHodnik[h][3]);
             return 1;
         }
     }

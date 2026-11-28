@@ -314,6 +314,10 @@ public OnGameModeInit()
     MapaGettelSalon();
     MapaKamionDepoUkloni(INVALID_PLAYER_ID);
     MapaKamionDepo();
+    MapaAerodromUkloni(INVALID_PLAYER_ID);
+    MapaAerodrom();
+    MapaGlenParkFlatsInt();
+    MapaDowntownFlatsInt();
     Lik_OsvjeziMapu();
     InitNpcGustoca();
     InitKapije();
@@ -575,6 +579,8 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_ruska_mafija.inc"
 #include "monterey/mape/mapa_gettel_salon.inc"
 #include "monterey/mape/mapa_kamion_depo.inc"
+#include "monterey/mape/mapa_aerodrom.inc"
+#include "monterey/mape/mapa_flats_int.inc"
 #include "monterey/brod.inc"
 #include "monterey/lab.inc"
 #include "monterey/teritorij.inc"

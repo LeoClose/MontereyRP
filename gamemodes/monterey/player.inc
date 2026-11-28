@@ -29,6 +29,8 @@ public OnPlayerConnect(playerid)
     MapaSpawnUkloni(playerid);
     MapaMontereyPeakUkloni(playerid);
     MapaGlenParkUkloni(playerid);
+    MapaAerodromUkloni(playerid);
+    MapaFlatsIntUkloni(playerid);
     BrodUkloni(playerid);
     PlakatiUkloni(playerid);
     if (IsPlayerNPC(playerid)) return 1;
@@ -262,6 +264,7 @@ static InterakcijaF(playerid)
     if (ProvalaF(playerid)) return;
     if (HqUlazIzlaz(playerid)) return;
     if (StanF(playerid)) return;
+    if (ToranjF(playerid)) return;
     KucaKey(playerid);
 }
 

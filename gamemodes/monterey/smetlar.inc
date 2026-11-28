@@ -365,13 +365,25 @@ SmetlarAlt(playerid)
         }
     }
     if (!SmecNaMjestu(playerid)) return 0;
-    if (!gSmecSmjena[playerid]) return UpitDaNe(playerid, UPIT_SMETLAR, 0, 1, T(playerid, "Smetlar"), T(playerid, "Zelite li zapoceti smjenu?")), 1;
-    return UpitDaNe(playerid, UPIT_SMETLAR, 0, 2, T(playerid, "Smetlar"), T(playerid, "Zelite li zavrsiti smjenu?")), 1;
+    return SmecIzbornik(playerid), 1;
+}
+
+static SmecIzbornik(playerid)
+{
+    if (PosaoIgraca(playerid) != POSAO_SMETLAR) return UpitDaNe(playerid, UPIT_SMETLAR, 0, 0, T(playerid, "Smetlar"), T(playerid, "Zelite li se zaposliti kao smetlar?"));
+    if (!gSmecSmjena[playerid]) return UpitDaNe(playerid, UPIT_SMETLAR, 0, 1, T(playerid, "Smetlar"), T(playerid, "Zelite li zapoceti smjenu?"));
+    return UpitDaNe(playerid, UPIT_SMETLAR, 0, 2, T(playerid, "Smetlar"), T(playerid, "Zelite li zavrsiti smjenu?"));
 }
 
 SmetlarUpit(playerid, opcija, bool:da)
 {
     if (!da || !SmecNaMjestu(playerid, SMEC_DOMET + 2.0)) return 1;
+    if (opcija == 0 && PosaoIgraca(playerid) != POSAO_SMETLAR)
+    {
+        PosaoPostavi(playerid, POSAO_SMETLAR);
+        return ObavijestInfo(playerid, T(playerid, "Smetlar"), T(playerid, "Zaposleni ste kao smetlar. Pritisnite ALT ovdje (ili /posao) da zapocnete smjenu."));
+    }
+    if (PosaoIgraca(playerid) != POSAO_SMETLAR) return 1;
     if (opcija == 1 && !gSmecSmjena[playerid]) return SmecPocni(playerid);
     if (opcija == 2 && gSmecSmjena[playerid])
     {
@@ -389,7 +401,7 @@ SmetlarPosao(playerid)
         return ObavijestInfo(playerid, T(playerid, "Smetlar"), T(playerid, "Smjena je zavrsena. Zaradu dobivate na placi.")), 1;
     }
     if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !SmecNaMjestu(playerid)) return 0;
-    return UpitDaNe(playerid, UPIT_SMETLAR, 0, 1, T(playerid, "Smetlar"), T(playerid, "Zelite li zapoceti smjenu?")), 1;
+    return SmecIzbornik(playerid), 1;
 }
 
 SmetlarStateChange(playerid, PLAYER_STATE:newstate)
@@ -485,7 +497,3 @@ SmetlarLokacija(&Float:x, &Float:y, &Float:z)
     return 1;
 }
 
-SmetlarNaSmjeni(playerid)
-{
-    return gSmecSmjena[playerid] ? 1 : 0;
-}

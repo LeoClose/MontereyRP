@@ -1135,7 +1135,6 @@ RestoranUpit(playerid, s, opcija, bool:da)
     if (!(opcija == 2 && gRsSmjena[playerid] == s + 1) && !RestoranKodPosla(playerid, s, REST_DOMET + 2.0)) return 1;
     if (opcija == 0 && PosaoIgraca(playerid) != POSAO_RESTORAN)
     {
-        RibarKraj(playerid);
         PosaoPostavi(playerid, POSAO_RESTORAN);
         return ObavijestInfo(playerid, RestoranNaziv(playerid, s), T(playerid, "Zaposleni ste u restoranu. Pritisnite ALT ovdje (ili /posao) za pocetak smjene."));
     }

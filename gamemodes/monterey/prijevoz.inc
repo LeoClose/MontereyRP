@@ -1552,7 +1552,7 @@ PrijevozPosao(playerid)
         return ObavijestInfo(playerid, T(playerid, "Konvoj"), T(playerid, "Napustili ste konvoj.")), 1;
     }
     if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !PrijevozNaDepou(playerid)) return 0;
-    return PrijevozPonude(playerid), 1;
+    return PrijevozIzbornik(playerid), 1;
 }
 
 forward PrijevozPosaoKraj(playerid, racun);
@@ -1572,7 +1572,13 @@ PrijevozAlt(playerid)
     if (!PrijevozNaDepou(playerid)) return 0;
     if (PrijevozKonvojCeka(playerid)) return 1;
     if (gPrijevozFaza[playerid]) return UpitDaNe(playerid, UPIT_PRIJEVOZ, 0, 1, T(playerid, "Prijevoz tereta"), T(playerid, "Zelite li prekinuti turu?")), 1;
-    return PrijevozPonude(playerid), 1;
+    return PrijevozIzbornik(playerid), 1;
+}
+
+static PrijevozIzbornik(playerid)
+{
+    if (PosaoIgraca(playerid) != POSAO_PRIJEVOZ) return UpitDaNe(playerid, UPIT_PRIJEVOZ, 0, 3, T(playerid, "Prijevoz tereta"), T(playerid, "Zelite li se zaposliti kao vozac kamiona?"));
+    return PrijevozPonude(playerid);
 }
 
 PrijevozUpit(playerid, meta, opcija, bool:da)
@@ -1581,6 +1587,12 @@ PrijevozUpit(playerid, meta, opcija, bool:da)
     {
         PrijevozKonvojOdgovor(playerid, meta, da);
         return 1;
+    }
+    if (opcija == 3)
+    {
+        if (!da || PosaoIgraca(playerid) == POSAO_PRIJEVOZ || !PrijevozNaDepou(playerid, PZ_DOMET + 2.0)) return 1;
+        PosaoPostavi(playerid, POSAO_PRIJEVOZ);
+        return ObavijestInfo(playerid, T(playerid, "Prijevoz tereta"), T(playerid, "Zaposleni ste kao vozac kamiona. Pritisnite ALT ovdje (ili /posao) da odaberete turu."));
     }
     if (!da || !gPrijevozFaza[playerid]) return 1;
     PrijevozKraj(playerid);

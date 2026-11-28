@@ -433,6 +433,7 @@ bool:RepoKey(playerid, KEY:newkeys, KEY:oldkeys)
 
 static RepoIzbornik(playerid)
 {
+    if (PosaoIgraca(playerid) != POSAO_REPO) return UpitDaNe(playerid, UPIT_REPO, 0, 0, T(playerid, "Repo"), T(playerid, "Zelite li se zaposliti u repo sluzbi?"));
     if (!gRepoFaza[playerid]) return UpitDaNe(playerid, UPIT_REPO, 0, 1, T(playerid, "Repo"), T(playerid, "Zelite li zapoceti smjenu?"));
     return UpitDaNe(playerid, UPIT_REPO, 0, 2, T(playerid, "Repo"), T(playerid, "Zelite li zavrsiti smjenu?"));
 }
@@ -440,6 +441,12 @@ static RepoIzbornik(playerid)
 RepoUpit(playerid, opcija, bool:da)
 {
     if (!da || !RepoNaMjestu(playerid, RP_DOMET + 2.0)) return 1;
+    if (opcija == 0 && PosaoIgraca(playerid) != POSAO_REPO)
+    {
+        PosaoPostavi(playerid, POSAO_REPO);
+        return ObavijestInfo(playerid, T(playerid, "Repo"), T(playerid, "Zaposleni ste u repo sluzbi. Pritisnite ALT ovdje (ili /posao) da zapocnete smjenu."));
+    }
+    if (PosaoIgraca(playerid) != POSAO_REPO) return 1;
     if (opcija == 1 && !gRepoFaza[playerid]) return RepoPocni(playerid);
     if (opcija == 2 && gRepoFaza[playerid])
     {
@@ -568,9 +575,4 @@ DLG:apanel_repo(playerid, response, listitem)
         SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Mjesto za dovoz repo auta postavljeno."));
     }
     return ShowRepoAdmin(playerid);
-}
-
-RepoNaSmjeni(playerid)
-{
-    return gRepoTrazi[playerid] ? 1 : 0;
 }

@@ -784,7 +784,6 @@ SkladisteUpit(playerid, opcija, bool:da)
     if (!da || !SkladisteKodPosla(playerid, opcija == 2 ? SK_POVRAT_DOMET : SK_DOMET + 2.0)) return 1;
     if (opcija == 0 && PosaoIgraca(playerid) != POSAO_SKLADISTAR)
     {
-        RibarKraj(playerid);
         PosaoPostavi(playerid, POSAO_SKLADISTAR);
         return ObavijestInfo(playerid, T(playerid, "Skladistar"), T(playerid, "Zaposleni ste kao skladistar. Pritisnite ALT ovdje (ili /posao) da dobijete viljuskar."));
     }

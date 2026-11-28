@@ -10,8 +10,12 @@
 #define POSAO_RIBAR         3
 #define POSAO_RESTORAN         4
 #define POSAO_SKLADISTAR    5
+#define POSAO_REPO          6
+#define POSAO_PRIJEVOZ      7
+#define POSAO_VRTLAR        8
+#define POSAO_SMETLAR       9
 #define POSAO_IKONA         98
-#define POSAO_IKONA_TIP     41
+#define POSAO_IKONA_TIP     56
 
 static Float:gPosaoIkona[MAX_PLAYERS][2], bool:gPosaoIkonaIma[MAX_PLAYERS];
 #define ATC_DOMET           4.0
@@ -26,7 +30,8 @@ static Float:gPosaoIkona[MAX_PLAYERS][2], bool:gPosaoIkonaIma[MAX_PLAYERS];
 #define HRANA_DOMET         4.0
 #define HRANA_CIJENA        15
 
-static const Float:gToranj[3] = { 1627.5042, -2286.1748, 94.1328 };
+static const Float:gToranj[3] = { 2059.40, -2539.80, 48.90 };
+static const Float:gToranjUlaz[4] = { 2071.00, -2539.80, 13.55, 270.0 };
 static gPosao[MAX_PLAYERS], gPlacaDuty[MAX_PLAYERS], gDostavaVozilo[MAX_PLAYERS], bool:gDostavaCilj[MAX_PLAYERS], Float:gDostavaOd[MAX_PLAYERS][2];
 static const Float:gRestoran[][3] = {
     { 811.98, -1616.02, 13.62 },
@@ -65,6 +70,19 @@ InitPlaca()
     DB_FreeResultSet(res);
     gToranjTekst = CreateDynamic3DTextLabel("Kontrolni toranj\nALT", 0x5B8DBFFF, gToranj[0], gToranj[1], gToranj[2] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gToranjTekst, ATC_DOMET);
+    CreateDynamicPickup(HQ_PICKUP, 1, gToranjUlaz[0], gToranjUlaz[1], gToranjUlaz[2], 0, 0);
+    CreateDynamic3DTextLabel("Kontrolni toranj", 0x5B8DBFFF, gToranjUlaz[0], gToranjUlaz[1], gToranjUlaz[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
+    InterakcijaZona(gToranjUlaz[0], gToranjUlaz[1], gToranjUlaz[2], 1.5, 0, 0, SAVJET_ULAZ);
+    CreateDynamicPickup(HQ_PICKUP, 1, gToranj[0] + 2.0, gToranj[1], gToranj[2], 0, 0);
+    InterakcijaZona(gToranj[0] + 2.0, gToranj[1], gToranj[2], 1.5, 0, 0, SAVJET_IZLAZ);
+}
+
+ToranjF(playerid)
+{
+    if (GetPlayerInterior(playerid) || GetPlayerVirtualWorld(playerid)) return 0;
+    if (IsPlayerInRangeOfPoint(playerid, 1.5, gToranjUlaz[0], gToranjUlaz[1], gToranjUlaz[2])) return PrebaciIgraca(playerid, 0, 0, gToranj[0] + 2.0, gToranj[1], gToranj[2], 90.0), 1;
+    if (IsPlayerInRangeOfPoint(playerid, 1.5, gToranj[0] + 2.0, gToranj[1], gToranj[2])) return PrebaciIgraca(playerid, 0, 0, gToranjUlaz[0], gToranjUlaz[1], gToranjUlaz[2], gToranjUlaz[3]), 1;
+    return 0;
 }
 
 static bool:AtcUTornju(playerid, Float:r = ATC_DOMET)
@@ -108,7 +126,6 @@ AtcUpit(playerid, opcija, bool:da)
     if (!AtcUTornju(playerid, ATC_DOMET + 2.0)) return 1;
     if (opcija == 0 && gPosao[playerid] != POSAO_KONTROLOR)
     {
-        RibarKraj(playerid);
         PosaoPostavi(playerid, POSAO_KONTROLOR);
         return ObavijestInfo(playerid, T(playerid, "Kontrolni toranj"), T(playerid, "Zaposleni ste kao kontrolor leta. Pritisnite ALT ovdje (ili /posao) da zapocnete smjenu."));
     }
@@ -168,10 +185,6 @@ PlacaLokacija(i, &Float:x, &Float:y, &Float:z, &Float:a)
 static PosaoMjesto(playerid, &Float:x, &Float:y, &Float:z)
 {
     new Float:a;
-    if (VrtlarNaSmjeni(playerid)) return VrtlarLokacija(x, y, z);
-    if (SmetlarNaSmjeni(playerid)) return SmetlarLokacija(x, y, z);
-    if (PrijevozNaSmjeni(playerid)) return PrijevozLokacija(x, y, z);
-    if (RepoNaSmjeni(playerid)) return RepoLokacija(x, y, z);
     switch (gPosao[playerid])
     {
         case POSAO_DOSTAVLJAC: return PlacaLokacija(0, x, y, z, a);
@@ -179,6 +192,10 @@ static PosaoMjesto(playerid, &Float:x, &Float:y, &Float:z)
         case POSAO_RIBAR: return RibarLokacija(x, y, z);
         case POSAO_SKLADISTAR: return SkladisteLokacija(x, y, z);
         case POSAO_RESTORAN: return RestoranPosaoLokacija(playerid, x, y, z);
+        case POSAO_REPO: return RepoLokacija(x, y, z);
+        case POSAO_PRIJEVOZ: return PrijevozLokacija(x, y, z);
+        case POSAO_VRTLAR: return VrtlarLokacija(x, y, z);
+        case POSAO_SMETLAR: return SmetlarLokacija(x, y, z);
     }
     return 0;
 }
@@ -209,6 +226,13 @@ PosaoPostavi(playerid, posao)
     gPosao[playerid] = posao;
     DostavaKraj(playerid);
     AtcKraj(playerid);
+    RibarKraj(playerid);
+    SkladisteKraj(playerid);
+    RestoranSmjenaKraj(playerid);
+    RepoKraj(playerid);
+    VrtlarKraj(playerid);
+    SmetlarKraj(playerid);
+    if (PrijevozNaSmjeni(playerid)) PrijevozKraj(playerid);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET job = %d WHERE id = %d", posao, gAccountId[playerid]));
 }
 
@@ -426,6 +450,7 @@ CMD:posao(playerid, params[])
 {
     if (!gUlogiran[playerid] || AtcPosao(playerid) || PrijevozPosao(playerid) || RestoranPosao(playerid) || RibarPosao(playerid) || SkladistePosao(playerid) || RepoPosao(playerid) || VrtlarPosao(playerid) || SmetlarPosao(playerid)) return 1;
     if (gPosao[playerid] == POSAO_KONTROLOR) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Smjenu zapocinjete u kontrolnom tornju aerodroma."));
+    if (gPosao[playerid] >= POSAO_REPO) return ObavijestGreska(playerid, T(playerid, "Smjenu zapocinjete na mjestu posla (oznaceno na karti)."));
     if (gPosao[playerid] != POSAO_DOSTAVLJAC) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate posao. Zaposlite se u opstini."));
     if (gDostavaVozilo[playerid])
     {
@@ -465,7 +490,6 @@ PlacaPoslovi(playerid)
 DLG:opstina_posao(playerid, response, listitem)
 {
     if (!response) return ShowUprava(playerid);
-    RibarKraj(playerid);
     PosaoPostavi(playerid, listitem == 0 ? POSAO_DOSTAVLJAC : listitem == 1 ? POSAO_KONTROLOR : POSAO_NEMA);
     if (gPosao[playerid] == POSAO_DOSTAVLJAC) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Zaposleni ste kao dostavljac. Smjenu zapocnite s /posao u depou."));
     if (gPosao[playerid] == POSAO_KONTROLOR) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Zaposleni ste kao kontrolor leta. Smjenu zapocnite s /posao u tornju aerodroma."));
