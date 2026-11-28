@@ -1522,3 +1522,25 @@ DLG:apanel_restoran(playerid, response, listitem)
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Restoran je obrisan."));
     return ShowRestoranVrsta(playerid);
 }
+
+RestoranPosaoLokacija(playerid, &Float:x, &Float:y, &Float:z)
+{
+    new s = gRsSmjena[playerid] - 1;
+    if (s < 0 || !gRs[s][rsIma])
+    {
+        new Float:px, Float:py, Float:pz, Float:naj = 0.0;
+        GetPlayerPos(playerid, px, py, pz);
+        s = -1;
+        for (new i = 0; i < REST_MAX; i++)
+        {
+            if (!gRs[i][rsIma]) continue;
+            new Float:d = VectorSize(gRs[i][rsX] - px, gRs[i][rsY] - py, 0.0);
+            if (s == -1 || d < naj) s = i, naj = d;
+        }
+        if (s == -1) return 0;
+    }
+    x = gRs[s][rsX];
+    y = gRs[s][rsY];
+    z = gRs[s][rsZ];
+    return 1;
+}

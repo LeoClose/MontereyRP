@@ -1087,3 +1087,8 @@ VrtlarLokacija(&Float:x, &Float:y, &Float:z)
     z = gVrtMjesto[2];
     return 1;
 }
+
+VrtlarNaSmjeni(playerid)
+{
+    return gVrtSmjena[playerid] ? 1 : 0;
+}

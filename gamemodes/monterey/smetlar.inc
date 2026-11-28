@@ -484,3 +484,8 @@ SmetlarLokacija(&Float:x, &Float:y, &Float:z)
     z = gSmecMjesto[2];
     return 1;
 }
+
+SmetlarNaSmjeni(playerid)
+{
+    return gSmecSmjena[playerid] ? 1 : 0;
+}

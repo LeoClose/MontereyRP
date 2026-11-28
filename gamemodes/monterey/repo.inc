@@ -569,3 +569,8 @@ DLG:apanel_repo(playerid, response, listitem)
     }
     return ShowRepoAdmin(playerid);
 }
+
+RepoNaSmjeni(playerid)
+{
+    return gRepoTrazi[playerid] ? 1 : 0;
+}

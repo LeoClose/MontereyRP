@@ -1732,3 +1732,8 @@ DLG:apanel_prijevoz(playerid, response, listitem)
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Pozicija za prijevoz tereta postavljena."));
     return ShowPrijevozAdmin(playerid);
 }
+
+PrijevozNaSmjeni(playerid)
+{
+    return gPrijevozFaza[playerid] != PZF_NEMA ? 1 : 0;
+}

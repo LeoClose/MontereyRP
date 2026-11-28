@@ -10,6 +10,10 @@
 #define POSAO_RIBAR         3
 #define POSAO_RESTORAN         4
 #define POSAO_SKLADISTAR    5
+#define POSAO_IKONA         98
+#define POSAO_IKONA_TIP     41
+
+static Float:gPosaoIkona[MAX_PLAYERS][2], bool:gPosaoIkonaIma[MAX_PLAYERS];
 #define ATC_DOMET           4.0
 #define DOSTAVA_VOZILO      499
 #define DOSTAVA_BAZA        30
@@ -140,6 +144,7 @@ PlacaUcitaj(playerid)
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT job FROM accounts WHERE id = %d", gAccountId[playerid]);
     gPosao[playerid] = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : POSAO_NEMA;
     DB_FreeResultSet(res);
+    gPosaoIkonaIma[playerid] = false;
     gPlacaDuty[playerid] = 0;
 }
 
@@ -160,6 +165,40 @@ PlacaLokacija(i, &Float:x, &Float:y, &Float:z, &Float:a)
     return 1;
 }
 
+static PosaoMjesto(playerid, &Float:x, &Float:y, &Float:z)
+{
+    new Float:a;
+    if (VrtlarNaSmjeni(playerid)) return VrtlarLokacija(x, y, z);
+    if (SmetlarNaSmjeni(playerid)) return SmetlarLokacija(x, y, z);
+    if (PrijevozNaSmjeni(playerid)) return PrijevozLokacija(x, y, z);
+    if (RepoNaSmjeni(playerid)) return RepoLokacija(x, y, z);
+    switch (gPosao[playerid])
+    {
+        case POSAO_DOSTAVLJAC: return PlacaLokacija(0, x, y, z, a);
+        case POSAO_KONTROLOR: return PlacaLokacija(1, x, y, z, a);
+        case POSAO_RIBAR: return RibarLokacija(x, y, z);
+        case POSAO_SKLADISTAR: return SkladisteLokacija(x, y, z);
+        case POSAO_RESTORAN: return RestoranPosaoLokacija(playerid, x, y, z);
+    }
+    return 0;
+}
+
+static PosaoIkona(playerid)
+{
+    new Float:x, Float:y, Float:z;
+    if (!PosaoMjesto(playerid, x, y, z))
+    {
+        if (gPosaoIkonaIma[playerid]) RemovePlayerMapIcon(playerid, POSAO_IKONA);
+        gPosaoIkonaIma[playerid] = false;
+        return;
+    }
+    if (gPosaoIkonaIma[playerid] && gPosaoIkona[playerid][0] == x && gPosaoIkona[playerid][1] == y) return;
+    gPosaoIkonaIma[playerid] = true;
+    gPosaoIkona[playerid][0] = x;
+    gPosaoIkona[playerid][1] = y;
+    SetPlayerMapIcon(playerid, POSAO_IKONA, x, y, z, POSAO_IKONA_TIP, 0, MAPICON_GLOBAL);
+}
+
 PosaoIgraca(playerid)
 {
     return gPosao[playerid];
@@ -175,7 +214,12 @@ PosaoPostavi(playerid, posao)
 
 PlacaTick()
 {
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && NaDuznosti(i) && gPlacaDuty[i] < 3600) gPlacaDuty[i]++;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+    {
+        if (!gUlogiran[i] || IsPlayerNPC(i)) continue;
+        if (NaDuznosti(i) && gPlacaDuty[i] < 3600) gPlacaDuty[i]++;
+        PosaoIkona(i);
+    }
 }
 
 static PlacaImovina(racun)
