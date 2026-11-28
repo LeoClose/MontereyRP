@@ -30,8 +30,8 @@ static Float:gPosaoIkona[MAX_PLAYERS][2], bool:gPosaoIkonaIma[MAX_PLAYERS];
 #define HRANA_DOMET         4.0
 #define HRANA_CIJENA        15
 
-static const Float:gToranj[3] = { 2059.40, -2539.80, 48.90 };
-static const Float:gToranjUlaz[4] = { 2071.00, -2539.80, 13.55, 270.0 };
+static const Float:gToranj[4] = { 1964.2981, -2205.8914, 13.5469, 178.5408 };
+static const Float:gToranjKabina[4] = { 2059.40, -2539.80, 48.90, 90.0 };
 static gPosao[MAX_PLAYERS], gPlacaDuty[MAX_PLAYERS], gDostavaVozilo[MAX_PLAYERS], bool:gDostavaCilj[MAX_PLAYERS], Float:gDostavaOd[MAX_PLAYERS][2];
 static const Float:gRestoran[][3] = {
     { 811.98, -1616.02, 13.62 },
@@ -70,19 +70,33 @@ InitPlaca()
     DB_FreeResultSet(res);
     gToranjTekst = CreateDynamic3DTextLabel("Kontrolni toranj\nALT", 0x5B8DBFFF, gToranj[0], gToranj[1], gToranj[2] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gToranjTekst, ATC_DOMET);
-    CreateDynamicPickup(HQ_PICKUP, 1, gToranjUlaz[0], gToranjUlaz[1], gToranjUlaz[2], 0, 0);
-    CreateDynamic3DTextLabel("Kontrolni toranj", 0x5B8DBFFF, gToranjUlaz[0], gToranjUlaz[1], gToranjUlaz[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
-    InterakcijaZona(gToranjUlaz[0], gToranjUlaz[1], gToranjUlaz[2], 1.5, 0, 0, SAVJET_ULAZ);
-    CreateDynamicPickup(HQ_PICKUP, 1, gToranj[0] + 2.0, gToranj[1], gToranj[2], 0, 0);
-    InterakcijaZona(gToranj[0] + 2.0, gToranj[1], gToranj[2], 1.5, 0, 0, SAVJET_IZLAZ);
+    CreateDynamicPickup(HQ_PICKUP, 1, gToranjKabina[0] + 2.0, gToranjKabina[1], gToranjKabina[2], 0, 0);
+    InterakcijaZona(gToranjKabina[0] + 2.0, gToranjKabina[1], gToranjKabina[2], 1.5, 0, 0, SAVJET_IZLAZ);
 }
 
 ToranjF(playerid)
 {
-    if (GetPlayerInterior(playerid) || GetPlayerVirtualWorld(playerid)) return 0;
-    if (IsPlayerInRangeOfPoint(playerid, 1.5, gToranjUlaz[0], gToranjUlaz[1], gToranjUlaz[2])) return PrebaciIgraca(playerid, 0, 0, gToranj[0] + 2.0, gToranj[1], gToranj[2], 90.0), 1;
-    if (IsPlayerInRangeOfPoint(playerid, 1.5, gToranj[0] + 2.0, gToranj[1], gToranj[2])) return PrebaciIgraca(playerid, 0, 0, gToranjUlaz[0], gToranjUlaz[1], gToranjUlaz[2], gToranjUlaz[3]), 1;
-    return 0;
+    if (GetPlayerInterior(playerid) || GetPlayerVirtualWorld(playerid) || !IsPlayerInRangeOfPoint(playerid, 1.5, gToranjKabina[0] + 2.0, gToranjKabina[1], gToranjKabina[2])) return 0;
+    AtcVratiDolje(playerid);
+    return 1;
+}
+
+AtcVratiDolje(playerid)
+{
+    PrebaciIgraca(playerid, 0, 0, gToranj[0], gToranj[1], gToranj[2], gToranj[3]);
+}
+
+forward AtcUKabinu(playerid, racun);
+public AtcUKabinu(playerid, racun)
+{
+    if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun) return;
+    if (AtcNaSmjeni(playerid))
+    {
+        SetPlayerPos(playerid, gToranjKabina[0], gToranjKabina[1], gToranjKabina[2]);
+        SetPlayerFacingAngle(playerid, gToranjKabina[3]);
+        SetCameraBehindPlayer(playerid);
+    }
+    Fade(playerid, FADE_SLOJEVA + 1);
 }
 
 static bool:AtcUTornju(playerid, Float:r = ATC_DOMET)
@@ -106,6 +120,8 @@ static AtcSmjenaPocni(playerid)
         return ObavijestGreska(playerid, tekst);
     }
     if (!AtcPocni(playerid)) return ObavijestGreska(playerid, T(playerid, "Svi kontrolni tornjevi su trenutno zauzeti."));
+    Fade(playerid, 0);
+    SetTimerEx("AtcUKabinu", FADE_SLOJEVA * FADE_KORAK_MS + 150, false, "ii", playerid, gAccountId[playerid]);
     return ObavijestInfo(playerid, T(playerid, "Kontrolni toranj"), T(playerid, "Smjena u tornju je pocela. Pazite na pistu i rulnu stazu prije svakog odobrenja. Kraj smjene s /posao."));
 }
 

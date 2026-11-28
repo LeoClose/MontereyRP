@@ -808,6 +808,7 @@ AtcKraj(playerid)
     SetPlayerVirtualWorld(playerid, 0);
     AtcTdSakrij(playerid);
     TogglePlayerControllable(playerid, true);
+    AtcVratiDolje(playerid);
 }
 
 static AtcOdobri(playerid)
