@@ -203,7 +203,7 @@ ZoneAerodromi()
     for (new i = 0; i < sizeof gZona; i++)
     {
         Lik_UkloniZonu(ZONA_AERODROM + i);
-        if ((!strcmp(gZona[i][zIme], "Los Santos International") && gZona[i][zMaxY] <= -2394.0) || !strcmp(gZona[i][zIme], "Easter Bay Airport"))
+        if (!strcmp(gZona[i][zIme], "Los Santos International") || !strcmp(gZona[i][zIme], "Easter Bay Airport"))
             Lik_Zona(ZONA_AERODROM + i, gZona[i][zMinX], gZona[i][zMinY], gZona[i][zMaxX], gZona[i][zMaxY], 0.0);
     }
 }

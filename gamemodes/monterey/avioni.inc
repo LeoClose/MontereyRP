@@ -24,6 +24,10 @@
 #define SEG_ODLAZAK         40
 #define SEG_ODLAZAK_HANGAR  50
 #define SEG_PRELET          70
+#define SEG_IZLAZ_PISTA     90
+#define SEG_POLIJETANJE     80
+#define AVION_ODLAZAK_MS    25000
+#define AVION_SJEVERNA_MS   9000
 
 #define AK_VELIKI           0
 #define AK_SREDNJI          1
@@ -291,7 +295,7 @@ static bool:gAvionOdobreno[AVION_SLOTOVA], gAvionZahtjev[AVION_SLOTOVA], gAvionZ
 static gInstVlasnik[AVION_INSTANCI], gInstJuzna[AVION_INSTANCI], gInstSjeverna[AVION_INSTANCI], gInstZauzeto[AVION_INSTANCI][AVION_STAJALISTA], gInstOdobreno[AVION_INSTANCI];
 static const Float:gAtcStolice[][4] = { { 2057.99, -2538.67, 48.90, 90.0 }, { 2057.99, -2541.63, 48.90, 90.0 } };
 static bool:gAtcSjedi[MAX_PLAYERS], gAtcInst[MAX_PLAYERS], PlayerText:gAtcTd[MAX_PLAYERS][ATD_RED + AVION_ATC_SLOTOVA * 3];
-static const gAvionPrilazOd[3][2] = { { 90000, 55000 }, { 124000, 80000 }, { 48000, 24000 } };
+static const gAvionPrilazOd[3][2] = { { 91900, 56100 }, { 126000, 81500 }, { 49700, 25600 } };
 static gAtcKaznaRacun[ATC_KAZNI], gAtcKaznaDo[ATC_KAZNI];
 static gAvionZnak[AVION_SLOTOVA], bool:gAvionHitno[AVION_SLOTOVA], bool:gAvionDrzi[AVION_SLOTOVA], bool:gAvionSam[AVION_SLOTOVA];
 static gAtcIdx[MAX_PLAYERS], bool:gAtcMis[MAX_PLAYERS], gAtcStrana[MAX_PLAYERS], gAtcSmjer[MAX_PLAYERS], gAtcPonovi[MAX_PLAYERS], gAtcIncidenti[MAX_PLAYERS], gAtcKasni[MAX_PLAYERS], gAtcZaradaSmjena[MAX_PLAYERS];
@@ -535,7 +539,7 @@ static AvionSnimka(i, seg)
     new ime[16], od = 0;
     format(ime, sizeof ime, "av_%d_%d", seg, gAvionModel[i]);
     if (AvionInst(i) && gAvionFaza[i] == AF_DOLAZAK && seg >= 0 && seg < 3) od = gAvionPrilazOd[seg][AvionKlasa(gAvionModel[i]) == AK_VELIKI ? 1 : 0];
-    if (!Lik_Snimka(gAvionNpc[i], ime, od, AvionInst(i) ? ATC_BRZINA : 1.0)) AvionKraj(i);
+    if (!Lik_Snimka(gAvionNpc[i], ime, od, !AvionInst(i) || (seg >= SEG_POLIJETANJE && seg < SEG_POLIJETANJE + 6) ? 1.0 : ATC_BRZINA)) AvionKraj(i);
 }
 
 AtcKazna(playerid)
@@ -592,8 +596,8 @@ static bool:AvionSlobodno(i, zahtjev)
     {
         case ATC_SLIJETANJE: return !gInstJuzna[k];
         case ATC_RULANJE: return mali || !gInstSjeverna[k];
-        case ATC_GURANJE: return !gInstJuzna[k] && (mali || !gInstSjeverna[k]);
-        case ATC_POLIJETANJE: return !gInstJuzna[k] || gInstJuzna[k] == id;
+        case ATC_GURANJE: return mali ? !gInstJuzna[k] : !gInstSjeverna[k];
+        case ATC_POLIJETANJE: return mali ? (!gInstJuzna[k] || gInstJuzna[k] == id) : (!gInstSjeverna[k] || gInstSjeverna[k] == id);
     }
     return true;
 }
@@ -674,7 +678,7 @@ static AtcTdOsvjezi(playerid)
 {
     new k = gAtcInst[playerid], lijevo[96], desno[32], boja, tekst[128];
     if (!k || !gAtcSjedi[playerid]) return;
-    format(tekst, sizeof tekst, T(playerid, "Pista: %s~w~   Rulna staza: %s"), gInstJuzna[k] ? T(playerid, "~r~zauzeta") : T(playerid, "~g~slobodna"), gInstSjeverna[k] ? T(playerid, "~r~zauzeta") : T(playerid, "~g~slobodna"));
+    format(tekst, sizeof tekst, T(playerid, "Juzna pista: %s~w~   Sjeverna pista: %s"), gInstJuzna[k] ? T(playerid, "~r~zauzeta") : T(playerid, "~g~slobodna"), gInstSjeverna[k] ? T(playerid, "~r~zauzeta") : T(playerid, "~g~slobodna"));
     PlayerTextDrawSetString(playerid, gAtcTd[playerid][ATD_PODNASLOV], tekst);
     for (new r = 0; r < AVION_ATC_SLOTOVA; r++)
     {
@@ -1040,18 +1044,19 @@ public AvionKorak(i, token)
                 AvionCekaj(i, AVION_POKUSAJ_MS);
                 return;
             }
-            gInstJuzna[k] = id;
             if (mali)
             {
+                gInstJuzna[k] = id;
                 gInstZauzeto[k][gAvionStajaliste[i]] = 0;
                 gAvionFaza[i] = AF_ODLAZAK;
                 AvionPoleti(i, SEG_ODLAZAK_HANGAR + (gAvionStajaliste[i] - 6) * 3 + random(3));
                 SetTimerEx("AvionPistaSlobodna", AvionInst(i) ? floatround(AVION_PISTA_MS / ATC_BRZINA) : AVION_PISTA_MS, false, "ii", i, gAvionToken[i]);
+                if (AvionInst(i)) SetTimerEx("AvionOdletio", AVION_ODLAZAK_MS, false, "ii", i, gAvionToken[i]);
                 return;
             }
             gInstSjeverna[k] = id;
             gAvionFaza[i] = AF_IZLAZ;
-            AvionPoleti(i, SEG_IZLAZ + gAvionStajaliste[i]);
+            AvionPoleti(i, (AvionInst(i) ? SEG_IZLAZ_PISTA : SEG_IZLAZ) + gAvionStajaliste[i]);
         }
         case AF_CEKA_POLIJETANJE:
         {
@@ -1060,12 +1065,32 @@ public AvionKorak(i, token)
                 AvionCekaj(i, AVION_POKUSAJ_MS);
                 return;
             }
-            gInstJuzna[k] = id;
             gAvionFaza[i] = AF_ODLAZAK;
+            if (AvionInst(i))
+            {
+                gInstSjeverna[k] = id;
+                AvionSnimka(i, SEG_POLIJETANJE + gAvionStajaliste[i]);
+                SetTimerEx("AvionSjevernaSlobodna", AVION_SJEVERNA_MS, false, "ii", i, gAvionToken[i]);
+                return;
+            }
+            gInstJuzna[k] = id;
             AvionSnimka(i, SEG_ODLAZAK + random(3));
-            SetTimerEx("AvionPistaSlobodna", AvionInst(i) ? floatround(AVION_PISTA_MS / ATC_BRZINA) : AVION_PISTA_MS, false, "ii", i, gAvionToken[i]);
+            SetTimerEx("AvionPistaSlobodna", AVION_PISTA_MS, false, "ii", i, gAvionToken[i]);
         }
     }
+}
+
+forward AvionSjevernaSlobodna(i, token);
+public AvionSjevernaSlobodna(i, token)
+{
+    new k = AvionInst(i);
+    if (token == gAvionToken[i] && gInstSjeverna[k] == i + 1) gInstSjeverna[k] = 0;
+}
+
+forward AvionOdletio(i, token);
+public AvionOdletio(i, token)
+{
+    if (token == gAvionToken[i] && gAvionFaza[i] == AF_ODLAZAK) AvionKraj(i);
 }
 
 forward AvionPistaSlobodna(i, token);
@@ -1105,7 +1130,7 @@ AvionPlaybackEnd(lik)
         }
         case AF_IZLAZ:
         {
-            gInstSjeverna[k] = 0;
+            if (!k) gInstSjeverna[k] = 0;
             gInstZauzeto[k][gAvionStajaliste[i]] = 0;
             gAvionFaza[i] = AF_CEKA_POLIJETANJE;
             AvionKorak(i, gAvionToken[i]);

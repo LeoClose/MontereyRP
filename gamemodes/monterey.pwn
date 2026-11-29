@@ -316,6 +316,9 @@ public OnGameModeInit()
     MapaKamionDepo();
     MapaAerodromUkloni(INVALID_PLAYER_ID);
     MapaAerodrom();
+    MapaWilshirePdInt();
+    MapaCrenshawBolnicaUkloni(INVALID_PLAYER_ID);
+    MapaCrenshawBolnica();
     MapaGlenParkFlatsInt();
     MapaDowntownFlatsInt();
     Lik_OsvjeziMapu();
@@ -581,6 +584,8 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_kamion_depo.inc"
 #include "monterey/mape/mapa_aerodrom.inc"
 #include "monterey/mape/mapa_flats_int.inc"
+#include "monterey/mape/mapa_wilshire_pd_int.inc"
+#include "monterey/mape/mapa_crenshaw_bolnica.inc"
 #include "monterey/brod.inc"
 #include "monterey/lab.inc"
 #include "monterey/teritorij.inc"

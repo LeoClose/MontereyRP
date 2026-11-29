@@ -594,7 +594,8 @@ static const gHqInt[][E_HQI] = {
     { "LSPD",         2, 6,  246.783,  63.900,    1003.640 },
     { "LVPD",         2, 3,  288.745,  169.350,   1007.171 },
     { "SFPD",         2, 10, 246.375,  109.245,   1003.218 },
-    { "City Planning", 2, 3, 384.808,  173.804,   1008.382 }
+    { "City Planning", 2, 3, 384.808,  173.804,   1008.382 },
+    { "Wilshire PD",  2, 6, 1413.800, -43.300, 1001.000 }
 };
 
 static KreirajHq(i)
@@ -626,7 +627,17 @@ static UkloniHq(i)
 InitHq()
 {
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS org_hq (org INTEGER PRIMARY KEY, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, interior INTEGER NOT NULL, ix REAL NOT NULL, iy REAL NOT NULL, iz REAL NOT NULL)"));
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT org, x, y, z, a, interior, ix, iy, iz FROM org_hq LIMIT %d", MAX_HQ), i = 0;
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS server_flags (name TEXT PRIMARY KEY)"));
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM server_flags WHERE name = 'wilshire_pd_int'");
+    new bool:gotovo = DB_GetRowCount(res) > 0;
+    DB_FreeResultSet(res);
+    if (!gotovo)
+    {
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_hq SET ix = 1413.8, iy = -43.3, iz = 1001.0 WHERE interior = 6 AND ABS(ix - 246.783) < 0.5 AND ABS(iy - 63.9) < 0.5"));
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO server_flags (name) VALUES ('wilshire_pd_int')"));
+    }
+    res = DB_ExecuteQuery(gDB, "SELECT org, x, y, z, a, interior, ix, iy, iz FROM org_hq LIMIT %d", MAX_HQ);
+    new i = 0;
     for (new n = DB_GetRowCount(res); n > 0; n--)
     {
         gHq[i][hOrg] = DB_GetFieldInt(res, 0);

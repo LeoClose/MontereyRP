@@ -49,6 +49,8 @@ MapaAerodromUkloni(playerid)
     RemoveBuildingForPlayer(playerid, 1412, 1954.619, -2227.479, 13.687, 0.250);
     RemoveBuildingForPlayer(playerid, 1412, 1965.170, -2227.409, 13.757, 0.250);
     RemoveBuildingForPlayer(playerid, 1412, 1970.449, -2227.409, 13.757, 0.250);
+    RemoveBuildingForPlayer(playerid, 4832, 1610.800, -2285.840, 52.750, 0.250);
+    RemoveBuildingForPlayer(playerid, 4948, 1610.800, -2285.840, 52.750, 0.250);
 }
 
 MapaAerodrom()
@@ -261,15 +263,12 @@ MapaAerodrom()
     SetDynamicObjectMaterial(tmpobjid, 0, 2772, "airp_prop", "CJ_AIRP_S_2", 0x00000000);
     tmpstatic = CreateObject(8038, 2028.132934, -2541.028320, 35.506679, 0.000000, 0.000000, 90.000000, 3000.0);
     Kolizija_Dodaj(8038, 2028.132934, -2541.028320, 35.506679, 0.000000, 0.000000, 90.000000);
-    SetObjectMaterial(tmpstatic, 1, 19480, "signsurf", "sign", 0x00000000);
-    SetObjectMaterial(tmpstatic, 2, 19480, "signsurf", "sign", 0x00000000);
-    SetObjectMaterial(tmpstatic, 4, 19480, "signsurf", "sign", 0x00000000);
-    SetObjectMaterial(tmpstatic, 5, 19480, "signsurf", "sign", 0x00000000);
-    SetObjectMaterial(tmpstatic, 6, 19480, "signsurf", "sign", 0x00000000);
-    SetObjectMaterial(tmpstatic, 7, 19480, "signsurf", "sign", 0x00000000);
-    SetObjectMaterial(tmpstatic, 8, 19480, "signsurf", "sign", 0x00000000);
-    SetObjectMaterial(tmpstatic, 9, 19480, "signsurf", "sign", 0x00000000);
-    SetObjectMaterial(tmpstatic, 10, 19480, "signsurf", "sign", 0x00000000);
+    SetObjectMaterial(tmpstatic, 2, 1736, "cj_ammo", "CJ_Black_metal", 0x00000000);
+    SetObjectMaterial(tmpstatic, 4, 10765, "airportgnd_sfse", "black64", 0x00000000);
+    SetObjectMaterial(tmpstatic, 6, 10763, "airport1_sfse", "ws_airportdoors1", 0x00000000);
+    SetObjectMaterial(tmpstatic, 7, 17533, "eastbeach7_lae2", "shopwindowlow2_256", 0x00000000);
+    SetObjectMaterial(tmpstatic, 8, 10101, "2notherbuildsfe", "Bow_Abpave_Gen", 0x00000000);
+    SetObjectMaterial(tmpstatic, 9, 10755, "airportrminl_sfse", "ws_airportconc1", 0x00000000);
     CreateDynamicObjectEx(8674, 1966.936279, -2195.013671, 13.936895, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
     CreateDynamicObjectEx(8674, 1956.154296, -2195.013671, 13.936895, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
     CreateDynamicObjectEx(8674, 1956.154296, -2205.311523, 13.936895, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
