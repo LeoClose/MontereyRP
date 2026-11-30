@@ -46,6 +46,8 @@
 enum { TK_POPRAVAK, TK_BOJA1, TK_BOJA2, TK_PAINTJOB, TK_MOTOR, TK_NEON, TK_OKLOP, TK_REZERVOAR, TK_TRUBA, TK_ISKRE, TK_ZATAMNJENJE, TK_NATPIS, TK_DIO }
 #define TK_MEHANICAR        (TK_DIO + 20)
 #define TUNING_MEH          -2
+#define TK_JAMCEVINA        (TK_DIO + 21)
+#define TUNING_JAM          -3
 enum { TTD_PODNASLOV, TTD_BROJAC, TTD_KUPI, TTD_NATRAG, TTD_NOVAC, TTD_POMOC, TTD_RED }
 enum E_TUNING { bool:tgIma, tgDb, Float:tgX, Float:tgY, Float:tgZ, Float:tgA, STREAMER_TAG_3D_TEXT_LABEL:tgTekst, tgIkona }
 
@@ -965,6 +967,7 @@ static TuningKatIme(playerid, kat, ime[], size = sizeof (ime))
         case TK_ZATAMNJENJE: format(ime, size, T(playerid, "Zatamnjeni prozori"));
         case TK_NATPIS: format(ime, size, T(playerid, "Natpis na krovu"));
         case TK_MEHANICAR: format(ime, size, T(playerid, "Usluge"));
+        case TK_JAMCEVINA: format(ime, size, T(playerid, "Jamcevina"));
         default: format(ime, size, T(playerid, gTuningDio[kat - TK_DIO]));
     }
 }
@@ -985,6 +988,11 @@ static TuningStavka(playerid, i, &vrijednost, &cijena, ime[], size = sizeof (ime
         {
             vrijednost = i;
             MehanicarStavka(playerid, i, cijena, ime, size);
+        }
+        case TK_JAMCEVINA:
+        {
+            vrijednost = i;
+            JamcevinaStavka(playerid, i, cijena, ime, size);
         }
         case TK_POPRAVAK:
         {
@@ -1079,7 +1087,7 @@ static bool:TuningUgradeno(playerid, vrijednost)
     new kat = gTunKat[playerid], v = gTunV[playerid];
     switch (kat)
     {
-        case -1, TK_POPRAVAK, TK_NATPIS, TK_MEHANICAR: return false;
+        case -1, TK_POPRAVAK, TK_NATPIS, TK_MEHANICAR, TK_JAMCEVINA: return false;
         case TK_BOJA1, TK_BOJA2: return gTunBoja[v][kat - TK_BOJA1] == vrijednost;
         case TK_PAINTJOB: return gTunPaint[v] == vrijednost;
         case TK_MOTOR: return gTunMotor[v] == vrijednost;
@@ -1135,7 +1143,7 @@ static TuningPrikazi(playerid)
 static TuningPregled(playerid)
 {
     new v = gTunV[playerid], kat = gTunKat[playerid], vrijednost, cijena, ime[48];
-    if (kat == TK_MEHANICAR) return;
+    if (kat == TK_MEHANICAR || kat == TK_JAMCEVINA) return;
     TuningVrati(v);
     if (kat == -1) return;
     TuningStavka(playerid, gTunIdx[playerid], vrijednost, cijena, ime);
@@ -1169,6 +1177,7 @@ static TuningOtvoriKat(playerid, kat)
         case -1: gTunBroj[playerid] = gTunKatBroj[playerid];
         case TK_POPRAVAK: gTunBroj[playerid] = 3;
         case TK_MEHANICAR: gTunBroj[playerid] = MehanicarBroj(playerid);
+        case TK_JAMCEVINA: gTunBroj[playerid] = JamcevinaBroj(playerid);
         case TK_BOJA1, TK_BOJA2: gTunBroj[playerid] = 256;
         case TK_PAINTJOB: gTunBroj[playerid] = TuningPaintjoba(model) + 1;
         case TK_MOTOR: gTunBroj[playerid] = sizeof gTuningMotorCijena;
@@ -1204,7 +1213,7 @@ static TuningOtvoriKat(playerid, kat)
             break;
         }
     }
-    if (kat != TK_MEHANICAR) TuningKamera(playerid, kat == -1 || kat < TK_DIO ? (kat == TK_NEON ? 2 : kat == TK_MOTOR ? 4 : kat == TK_ISKRE ? 1 : kat == TK_NATPIS ? 5 : 0) : gTuningDioPogled[kat - TK_DIO]);
+    if (kat != TK_MEHANICAR && kat != TK_JAMCEVINA) TuningKamera(playerid, kat == -1 || kat < TK_DIO ? (kat == TK_NEON ? 2 : kat == TK_MOTOR ? 4 : kat == TK_ISKRE ? 1 : kat == TK_NATPIS ? 5 : 0) : gTuningDioPogled[kat - TK_DIO]);
     TuningPregled(playerid);
     TuningPrikazi(playerid);
 }
@@ -1270,6 +1279,22 @@ static TuningOtvori(playerid, g, Float:px, Float:py, Float:pz, Float:pa)
     TuningIzbornik(playerid);
     gTunMis[playerid] = false;
     TuningOtvoriKat(playerid, -1);
+}
+
+TuningJamcevina(playerid)
+{
+    if (gTunU[playerid] != -1) return;
+    MobitelZatvori(playerid);
+    gTunSmjer[playerid] = 0;
+    gTunStrana[playerid] = 0;
+    gTunU[playerid] = TUNING_JAM;
+    gTunV[playerid] = 0;
+    gTunTdBroj[playerid] = 0;
+    gTunOd[playerid] = GetTickCount();
+    TogglePlayerControllable(playerid, false);
+    TuningTd(playerid, T(playerid, "JAMCEVINA"));
+    gTunMis[playerid] = false;
+    TuningOtvoriKat(playerid, TK_JAMCEVINA);
 }
 
 TuningMehanicarZatvori(playerid)
@@ -1344,6 +1369,11 @@ TuningZatvori(playerid, bool:uVozilo = true)
     gTunTdBroj[playerid] = 0;
     if (gTunMis[playerid]) CancelSelectTextDraw(playerid);
     gTunMis[playerid] = false;
+    if (g == TUNING_JAM)
+    {
+        TogglePlayerControllable(playerid, true);
+        return;
+    }
     if (g == TUNING_MEH)
     {
         if (!GetVehicleModel(v)) return;
@@ -1407,6 +1437,13 @@ TuningDisconnect(playerid)
 
 static TuningKupi(playerid)
 {
+    if (gTunKat[playerid] == TK_JAMCEVINA)
+    {
+        new i = gTunIdx[playerid];
+        TuningZatvori(playerid);
+        JamcevinaOdaberi(playerid, i);
+        return 1;
+    }
     if (gTunKat[playerid] == TK_MEHANICAR)
     {
         new i = gTunIdx[playerid];
@@ -1549,6 +1586,11 @@ DLG:tuning_natpis(playerid, response, const inputtext[])
 
 static TuningNatrag(playerid)
 {
+    if (gTunKat[playerid] == TK_JAMCEVINA)
+    {
+        TuningZatvori(playerid);
+        return;
+    }
     if (gTunKat[playerid] == TK_MEHANICAR)
     {
         TuningZatvori(playerid);
@@ -1569,6 +1611,7 @@ static TuningNatrag(playerid)
 
 static bool:TuningProvjera(playerid)
 {
+    if (gTunU[playerid] == TUNING_JAM) return true;
     if (GetVehicleModel(gTunV[playerid]) && (GetPlayerVehicleID(playerid) == gTunV[playerid] || GetTickCount() - gTunOd[playerid] < TUNING_ULAZ_MS)) return true;
     TuningZatvori(playerid);
     return false;

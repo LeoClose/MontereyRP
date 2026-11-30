@@ -43,6 +43,7 @@ InitOrg()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS org_log (id INTEGER PRIMARY KEY AUTOINCREMENT, org INTEGER NOT NULL, vrijeme INTEGER NOT NULL, ime TEXT NOT NULL, tip INTEGER NOT NULL, iznos INTEGER NOT NULL, item INTEGER NOT NULL, tekst TEXT NOT NULL)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE INDEX IF NOT EXISTS org_log_org ON org_log (org, id)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM org_log WHERE vrijeme < %d", gettime() - DNEVNIK_DANA * 86400));
+    OrgSkinoviBandi();
 
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, org, model, x, y, z, a, c1, c2 FROM org_vehicles");
     if (DB_GetRowCount(res)) do
@@ -52,6 +53,22 @@ InitOrg()
             DB_GetFieldInt(res, 7), DB_GetFieldInt(res, 8));
     } while (DB_SelectNextRow(res));
     DB_FreeResultSet(res);
+}
+
+static const gOrgSkinoviBandi[][] = { "Ballas", "Grove Street Family", "Talijanski", "Ruska" };
+static const gOrgSkinoviBandiId[sizeof gOrgSkinoviBandi][] = { { 102, 103, 104, -1, -1, -1 }, { 105, 106, 107, 269, 270, 271 }, { 113, 124, 125, 126, 127, -1 }, { 111, 112, -1, -1, -1, -1 } };
+
+static OrgSkinoviBandi()
+{
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS server_flags (name TEXT PRIMARY KEY)"));
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM server_flags WHERE name = 'org_skinovi_bandi'");
+    new bool:gotovo = DB_GetRowCount(res) > 0;
+    DB_FreeResultSet(res);
+    if (gotovo) return;
+    for (new b = 0; b < sizeof gOrgSkinoviBandi; b++)
+        for (new s = 0; s < sizeof gOrgSkinoviBandiId[] && gOrgSkinoviBandiId[b][s] != -1; s++)
+            DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO org_skins (org, skin) SELECT id, %d FROM orgs WHERE name = '%q'", gOrgSkinoviBandiId[b][s], gOrgSkinoviBandi[b]));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO server_flags (name) VALUES ('org_skinovi_bandi')"));
 }
 
 KreirajOrgVozilo(dbid, org, model, Float:x, Float:y, Float:z, Float:a, c1, c2)

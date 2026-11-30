@@ -33,8 +33,13 @@
 #define LOCATE_IKONA        99
 #define TRAG_MOBITEL_S      900
 #define TRAG_POLICIJA_DOMET 60.0
+#define JAMCEVINA_MAX       8
+#define JAMCEVINA_DOMET     2.0
+#define JAMCEVINA_POPIS     50
+#define JAMCEVINA_PO_ZVJEZDICI 2000
+#define JAMCEVINA_PO_MINUTI 100
 
-static bool:gOnDuty[MAX_PLAYERS], gWanted[MAX_PLAYERS], gJailTime[MAX_PLAYERS];
+static bool:gOnDuty[MAX_PLAYERS], gWanted[MAX_PLAYERS], gJailTime[MAX_PLAYERS], gJailZvjezdice[MAX_PLAYERS];
 static bool:gCuffed[MAX_PLAYERS], bool:gTased[MAX_PLAYERS], bool:gTaser[MAX_PLAYERS];
 static gDragBy[MAX_PLAYERS], gDragging[MAX_PLAYERS], gDragCount, gDragHoda[MAX_PLAYERS], gDragNakon[MAX_PLAYERS], bool:gPritvoren[MAX_PLAYERS];
 static gLockerUzeo[MAX_PLAYERS];
@@ -45,6 +50,8 @@ enum { ORMAR_PREDMET, ORMAR_METCI, ORMAR_LIMIT }
 enum { ZAPIS_POTJERNICA, ZAPIS_UHICENJE }
 static const gLocker[][3] = { { ITEM_PENDREK, 0, 12 }, { ITEM_DEAGLE, 35, 10 }, { ITEM_SACMARICA, 30, 6 }, { ITEM_MP5, 120, 4 }, { ITEM_M4, 150, 3 } };
 static gLockerVani[sizeof gLocker];
+enum E_JAMCEVINA { jmDb, Float:jmX, Float:jmY, Float:jmZ, jmInt, jmSvijet, jmPickup, STREAMER_TAG_3D_TEXT_LABEL:jmTekst, STREAMER_TAG_AREA:jmZona }
+static gJam[JAMCEVINA_MAX][E_JAMCEVINA], gJamPopis[MAX_PLAYERS][JAMCEVINA_POPIS], gJamRacun[MAX_PLAYERS][JAMCEVINA_POPIS], gJamCijena[MAX_PLAYERS][JAMCEVINA_POPIS], gJamBroj[MAX_PLAYERS];
 
 InitPolicija()
 {
@@ -54,6 +61,126 @@ InitPolicija()
     AddPdIcon("Locker\n/locker", LOCKER_POS, LSPD_INT);
     AddPdIcon("Jail", ZATVOR_POS, ZATVOR_INT);
     SetTimer("DragTick", VUCA_MS, true);
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM pragma_table_info('accounts') WHERE name = 'zatvor_zvjezdice'");
+    new bool:ima = DB_GetRowCount(res) > 0;
+    DB_FreeResultSet(res);
+    if (!ima) DB_FreeResultSet(DB_ExecuteQuery(gDB, "ALTER TABLE accounts ADD COLUMN zatvor_zvjezdice INTEGER NOT NULL DEFAULT 1"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS bail_points (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, interior INTEGER NOT NULL, world INTEGER NOT NULL)"));
+    res = DB_ExecuteQuery(gDB, "SELECT id, x, y, z, interior, world FROM bail_points ORDER BY id LIMIT %d", JAMCEVINA_MAX);
+    for (new i = 0, n = DB_GetRowCount(res); i < n; i++, DB_SelectNextRow(res))
+        JamcevinaStvori(i, DB_GetFieldInt(res, 0), DB_GetFieldFloat(res, 1), DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3), DB_GetFieldInt(res, 4), DB_GetFieldInt(res, 5));
+    DB_FreeResultSet(res);
+}
+
+static JamcevinaStvori(j, db, Float:x, Float:y, Float:z, unutra, svijet)
+{
+    gJam[j][jmDb] = db;
+    gJam[j][jmX] = x;
+    gJam[j][jmY] = y;
+    gJam[j][jmZ] = z;
+    gJam[j][jmInt] = unutra;
+    gJam[j][jmSvijet] = svijet;
+    gJam[j][jmPickup] = CreateDynamicPickup(1239, 1, x, y, z, svijet, unutra);
+    gJam[j][jmTekst] = CreateDynamic3DTextLabel("Jamcevina", COLOR_ORG, x, y, z + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, unutra);
+    gJam[j][jmZona] = InterakcijaZona(x, y, z, JAMCEVINA_DOMET, svijet, unutra);
+}
+
+static JamcevinaBlizu(playerid)
+{
+    for (new j = 0; j < JAMCEVINA_MAX; j++)
+        if (gJam[j][jmDb] && GetPlayerInterior(playerid) == gJam[j][jmInt] && GetPlayerVirtualWorld(playerid) == gJam[j][jmSvijet] && IsPlayerInRangeOfPoint(playerid, JAMCEVINA_DOMET, gJam[j][jmX], gJam[j][jmY], gJam[j][jmZ])) return j;
+    return -1;
+}
+
+static JamcevinaCijena(i)
+{
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT IFNULL(SUM(CAST(reason AS INTEGER)), 0) FROM police_records WHERE account = %d AND type = %d AND id < (SELECT IFNULL(MAX(id), 0) FROM police_records WHERE account = %d AND type = %d)", gAccountId[i], ZAPIS_UHICENJE, gAccountId[i], ZAPIS_UHICENJE);
+    new prije = DB_GetFieldInt(res, 0);
+    DB_FreeResultSet(res);
+    return gJailZvjezdice[i] * JAMCEVINA_PO_ZVJEZDICI + prije * JAMCEVINA_PO_MINUTI;
+}
+
+bool:JamcevinaAlt(playerid)
+{
+    if (!gUlogiran[playerid] || gJailTime[playerid] || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || JamcevinaBlizu(playerid) == -1) return false;
+    gJamBroj[playerid] = 0;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji && gJamBroj[playerid] < JAMCEVINA_POPIS; i++)
+    {
+        if (i == playerid || !IsPlayerConnected(i) || !gUlogiran[i] || !gJailTime[i]) continue;
+        new k = gJamBroj[playerid]++;
+        gJamPopis[playerid][k] = i;
+        gJamRacun[playerid][k] = gAccountId[i];
+        gJamCijena[playerid][k] = JamcevinaCijena(i);
+    }
+    if (!gJamBroj[playerid]) ObavijestGreska(playerid, T(playerid, "Nitko trenutno nije u zatvoru."));
+    else TuningJamcevina(playerid);
+    return true;
+}
+
+JamcevinaBroj(playerid)
+{
+    return gJamBroj[playerid];
+}
+
+JamcevinaStavka(playerid, k, &cijena, ime[], size)
+{
+    new i = gJamPopis[playerid][k];
+    cijena = gJamCijena[playerid][k];
+    if (IsPlayerConnected(i) && gAccountId[i] == gJamRacun[playerid][k]) format(ime, size, T(playerid, "%s, jos %d min"), GetRPIme(i), (gJailTime[i] + 59) / 60);
+    else format(ime, size, "-");
+}
+
+JamcevinaOdaberi(playerid, k)
+{
+    if (k < 0 || k >= gJamBroj[playerid] || JamcevinaBlizu(playerid) == -1) return 1;
+    new i = gJamPopis[playerid][k], cijena = gJamCijena[playerid][k], poruka[144];
+    if (!IsPlayerConnected(i) || gAccountId[i] != gJamRacun[playerid][k] || !gJailTime[i]) return ObavijestGreska(playerid, T(playerid, "Igrac vise nije u zatvoru."));
+    if (gNovac[playerid] < cijena) return format(poruka, sizeof poruka, T(playerid, "Nemate dovoljno novca ($%d)."), cijena), ObavijestGreska(playerid, poruka);
+    DajNovac(playerid, -cijena);
+    OslobodiIzZatvora(i);
+    format(poruka, sizeof poruka, T(playerid, "Platili ste jamcevinu za %s ($%d)."), GetRPIme(i), cijena);
+    ObavijestInfo(playerid, T(playerid, "Jamcevina"), poruka);
+    SendClientMessage(i, COLOR_INFO, T(i, "%s je platio vasu jamcevinu. Slobodni ste."), GetRPIme(playerid));
+    return 1;
+}
+
+ShowJamcevinaAdmin(playerid)
+{
+    new list[128], len = 0;
+    DodajStupac(list, len, T(playerid, "{8AB4F8}+ Jamcevina na mojoj poziciji"));
+    DodajStupac(list, len, T(playerid, "Ukloni najblizu jamcevinu"));
+    return PrikaziDialog(playerid, DLG_APANEL_JAMCEVINA, DIALOG_STYLE_LIST, T(playerid, "Jamcevina"), list, T(playerid, "Odaberi"), T(playerid, "Natrag"));
+}
+
+DLG:apanel_jamcevina(playerid, response, listitem)
+{
+    if (!response) return ShowKategoriju(playerid);
+    if (!ProvjeriOvlasti(playerid, ALVL_ORG)) return 1;
+    if (listitem == 1)
+    {
+        new j = JamcevinaBlizu(playerid);
+        if (j == -1) ObavijestGreska(playerid, T(playerid, "Nema jamcevine u blizini."));
+        else
+        {
+            DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM bail_points WHERE id = %d", gJam[j][jmDb]));
+            DestroyDynamicPickup(gJam[j][jmPickup]);
+            DestroyDynamic3DTextLabel(gJam[j][jmTekst]);
+            DestroyDynamicArea(gJam[j][jmZona]);
+            gJam[j][jmDb] = 0;
+            SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Jamcevina uklonjena."));
+        }
+        return ShowJamcevinaAdmin(playerid);
+    }
+    if (listitem != 0) return 1;
+    new j = 0;
+    while (j < JAMCEVINA_MAX && gJam[j][jmDb]) j++;
+    if (j == JAMCEVINA_MAX) return ObavijestGreska(playerid, T(playerid, "Dosegnut je maksimalan broj jamcevina.")), ShowJamcevinaAdmin(playerid);
+    new Float:x, Float:y, Float:z;
+    GetPlayerPos(playerid, x, y, z);
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO bail_points (x, y, z, interior, world) VALUES (%f, %f, %f, %d, %d)", x, y, z, GetPlayerInterior(playerid), GetPlayerVirtualWorld(playerid)));
+    JamcevinaStvori(j, ZadnjiId(), x, y, z, GetPlayerInterior(playerid), GetPlayerVirtualWorld(playerid));
+    SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Jamcevina postavljena."));
+    return ShowJamcevinaAdmin(playerid);
 }
 
 static AddPdIcon(const natpis[], Float:x, Float:y, Float:z, unutra)
@@ -64,9 +191,10 @@ static AddPdIcon(const natpis[], Float:x, Float:y, Float:z, unutra)
 
 PolicijaPrijava(playerid)
 {
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT wanted, zatvor FROM accounts WHERE id = %d", gAccountId[playerid]);
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT wanted, zatvor, zatvor_zvjezdice FROM accounts WHERE id = %d", gAccountId[playerid]);
     gWanted[playerid] = DB_GetFieldInt(res, 0);
     gJailTime[playerid] = DB_GetFieldInt(res, 1);
+    gJailZvjezdice[playerid] = DB_GetFieldInt(res, 2);
     DB_FreeResultSet(res);
     gWantedSat[playerid] = 0;
     gTragOd[playerid] = gWanted[playerid] ? gettime() : 0;
@@ -148,7 +276,7 @@ DodajWanted(playerid)
 
 static SaveJail(playerid)
 {
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET zatvor = %d WHERE id = %d", gJailTime[playerid], gAccountId[playerid]));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET zatvor = %d, zatvor_zvjezdice = %d WHERE id = %d", gJailTime[playerid], gJailZvjezdice[playerid], gAccountId[playerid]));
 }
 
 static IgracUCeliju(playerid)
@@ -314,6 +442,7 @@ PolicijaDisconnect(playerid, bool:izlaz)
     {
         new zvjezdice = gWanted[playerid] > 0 ? gWanted[playerid] : 1, globa = zvjezdice * ZATVOR_GLOBA_PO_ZVJEZDICI;
         gJailTime[playerid] = (zvjezdice * ZATVOR_MIN_PO_ZVJEZDICI + BIJEG_DODATNO_MIN) * 60;
+        gJailZvjezdice[playerid] = zvjezdice;
         SaveJail(playerid);
         SetWanted(playerid, 0);
         if (globa > gNovac[playerid]) globa = gNovac[playerid];
@@ -821,6 +950,7 @@ CMD:arrest(playerid, params[])
     if (globa > 0) DajNovac(target, -globa);
     SetWanted(target, 0);
     gJailTime[target] = minuta * 60;
+    gJailZvjezdice[target] = zvjezdice;
     SaveJail(target);
     new zapis[16];
     format(zapis, sizeof zapis, "%d min", minuta);

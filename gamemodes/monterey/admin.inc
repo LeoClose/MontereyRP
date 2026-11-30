@@ -935,15 +935,15 @@ public OnRconCommand(cmd[])
 enum
 {
     AP_KICK, AP_BAN, AP_UNBAN, AP_VEH, AP_SETADMIN, AP_RANKNAME, AP_MONEY, AP_ITEM, AP_PREMIUM, AP_BROJ,
-    AP_TER_KREIRAJ, AP_TER_VLASNIK, AP_TER_NPC,
+    AP_TER_KREIRAJ, AP_TER_VLASNIK,
     AP_ORG_CREATE, AP_ORG_LEADER, AP_ORG_REMOVE, AP_ORG_SKIN_ADD, AP_ORG_SKIN_DEL, AP_ORG_VEH, AP_ORG_BOJA
 }
 
 static const gApItem[][] = {
     "Izbaci igraca", "Banaj igraca", "Odbanaj igraca", "Stvori vozilo", "Obrisi stvoreno vozilo",
-    "Admini online", "Organizacije", "Daj novac", "Daj predmet", "Postavi admina", "Nazivi admin rankova", "Teritoriji", "Premium status", "Taksi stanice", "Kurve", "Vatrogasni kamioni", "Ambulante", "Pumpe goriva", "Trgovine", "Saloni automobila", "Opstina", "Auto pijaca", "Broj mobitela", "Mehanicarska vozila", "Oruzarnice", "Odjeca i frizeri", "Kuce", "Tuning garaze", "Garaze", "Trgovine namjestaja", "Kazino", "Banke", "Zlatare", "Internet kafici", "Bilijarski stolovi", "Kosarkaski kosevi", "Arkade", "Pikado", "Kuglane", "Anticheat", "Droga", "Kamp prikolice", "Standovi s hranom", "NPC gustoca", "Ribari", "Restorani", "Skladistari", "Repo posao", "Provale", "Prijevoz tereta", "Vrtlar", "Smetlar"
+    "Admini online", "Organizacije", "Daj novac", "Daj predmet", "Postavi admina", "Nazivi admin rankova", "Teritoriji", "Premium status", "Taksi stanice", "Kurve", "Vatrogasni kamioni", "Ambulante", "Pumpe goriva", "Trgovine", "Saloni automobila", "Opstina", "Auto pijaca", "Broj mobitela", "Mehanicarska vozila", "Oruzarnice", "Odjeca i frizeri", "Kuce", "Tuning garaze", "Garaze", "Trgovine namjestaja", "Kazino", "Banke", "Zlatare", "Internet kafici", "Bilijarski stolovi", "Kosarkaski kosevi", "Arkade", "Pikado", "Kuglane", "Anticheat", "Droga", "Kamp prikolice", "Standovi s hranom", "NPC gustoca", "Ribari", "Restorani", "Skladistari", "Repo posao", "Provale", "Prijevoz tereta", "Vrtlar", "Smetlar", "Jamcevina"
 };
-static const gApLevel[sizeof gApItem] = { ALVL_KICK, ALVL_BAN, ALVL_BAN, ALVL_VEH, ALVL_VEH, 1, ALVL_ORG, ALVL_MONEY, ALVL_MONEY, ALVL_MANAGE, ALVL_MANAGE, ALVL_ORG, ALVL_MONEY, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_MONEY, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_MANAGE, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_MANAGE, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG };
+static const gApLevel[sizeof gApItem] = { ALVL_KICK, ALVL_BAN, ALVL_BAN, ALVL_VEH, ALVL_VEH, 1, ALVL_ORG, ALVL_MONEY, ALVL_MONEY, ALVL_MANAGE, ALVL_MANAGE, ALVL_ORG, ALVL_MONEY, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_MONEY, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_MANAGE, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_MANAGE, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG };
 
 static gApAction[MAX_PLAYERS];
 static gApOrg[MAX_PLAYERS];
@@ -1005,7 +1005,7 @@ CMD:apanel(playerid, params[])
 
 static const gApKat[][] = { "Igraci", "Administracija", "Vozila", "Auto i garaze", "Organizacije", "Nekretnine", "Trgovine i usluge", "Igre i zabava" };
 static const gApKatStavke[sizeof gApKat][20] = {
-    { 0, 1, 2, 7, 8, 12, 22, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 5, 9, 10, 39, 43, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 3, 4, 13, 15, 16, 23, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 17, 19, 21, 27, 28, 41, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 6, 11, 14, 40, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 26, 20, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 18, 24, 25, 29, 31, 32, 33, 42, 44, 45, 46, 47, 48, 49, 50, 51, -1, -1, -1, -1 }, { 30, 34, 35, 36, 37, 38, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }
+    { 0, 1, 2, 7, 8, 12, 22, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 5, 9, 10, 39, 43, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 3, 4, 13, 15, 16, 23, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 17, 19, 21, 27, 28, 41, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 6, 11, 14, 40, 52, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 26, 20, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 18, 24, 25, 29, 31, 32, 33, 42, 44, 45, 46, 47, 48, 49, 50, 51, -1, -1, -1, -1 }, { 30, 34, 35, 36, 37, 38, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }
 };
 static gApKatOdabrana[MAX_PLAYERS];
 
@@ -1095,7 +1095,6 @@ static Akcija(playerid, action, const input[])
         case AP_BROJ:         { format(p, sizeof p, "%s", input); MobitelPostaviBroj(playerid, p); }
         case AP_TER_KREIRAJ:  { format(p, sizeof p, "%s", input); CreateTer(playerid, p); }
         case AP_TER_VLASNIK:  { format(p, sizeof p, "%d %s", TerOdabraniDb(playerid), input); TerVlasnik(playerid, p); }
-        case AP_TER_NPC:      { format(p, sizeof p, "%d %s", TerOdabraniDb(playerid), input); TerDodajDilera(playerid, p); }
         case AP_ORG_CREATE:   { format(p, sizeof p, "%d %s", gApOrg[playerid], input); KreirajOrg(playerid, p); }
         case AP_ORG_LEADER:   { format(p, sizeof p, "%d %s", gApOrg[playerid], input); OrgPostaviLidera(playerid, p); }
         case AP_ORG_REMOVE:   { format(p, sizeof p, "%s", input); OrgMakni(playerid, p); }
@@ -1165,6 +1164,7 @@ static OtvoriStavku(playerid, stavka)
         case 49: return ShowPrijevozAdmin(playerid);
         case 50: return ShowVrtlarAdmin(playerid);
         case 51: return ShowSmetlarAdmin(playerid);
+        case 52: return ShowJamcevinaAdmin(playerid);
         case 22: return ShowUnos(playerid, AP_BROJ, T(playerid, "Unesite: [id/ime] [novi broj, 7 znamenki]"));
         case 12: return ShowUnos(playerid, AP_PREMIUM, T(playerid, "Unesite: [id/ime] [1 = daj, 0 = makni]"));
         case 7: return ShowUnos(playerid, AP_MONEY, T(playerid, "Unesite: [id/ime] [iznos, negativan oduzima]"));
@@ -1264,7 +1264,7 @@ DLG:apanel_unos(playerid, response, const inputtext[])
     gOrgNova = 0;
     if (response && inputtext[0]) Akcija(playerid, action, inputtext);
     if (action == AP_TER_KREIRAJ) return ShowPopisTer(playerid);
-    if (action == AP_TER_VLASNIK || action == AP_TER_NPC) return ShowTerMeni(playerid);
+    if (action == AP_TER_VLASNIK) return ShowTerMeni(playerid);
     if (action == AP_ORG_CREATE)
     {
         if (!gOrgNova) return ShowPopisOrg(playerid);

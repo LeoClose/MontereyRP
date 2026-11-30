@@ -1,5 +1,7 @@
 #define MAX_TER             16
-#define MAX_TER_NPC         4
+#define MAX_TER_NPC         6
+#define TER_GRUPA           3
+#define TER_OKUPI_MS        3000
 #define TER_NPC_RANGE       3.0
 #define TER_LIK_ZONA        1000
 #define TER_SKIN_UDIO       0.4
@@ -18,6 +20,8 @@
 
 enum { TER_CRACKHOUSE, TER_PLANTAZA, TER_LABORATORIJ }
 static const gTerTip[3][] = { "Crackhouse", "Plantaza", "Laboratorij" };
+static const gTerUlicni[] = { 28, 29, 30, 47 };
+static const gTerDruzenje[][2][] = { { "GANGS", "prtial_gngtlkA" }, { "GANGS", "prtial_gngtlkB" }, { "GANGS", "prtial_gngtlkC" }, { "GANGS", "prtial_gngtlkD" }, { "GANGS", "prtial_gngtlkE" }, { "GANGS", "prtial_gngtlkF" }, { "GANGS", "prtial_gngtlkG" }, { "GANGS", "prtial_gngtlkH" }, { "GANGS", "smkcig_prtl" }, { "GANGS", "drnkbr_prtl" } };
 
 enum E_TER
 {
@@ -27,7 +31,6 @@ enum E_TER
 }
 static gTer[MAX_TER][E_TER];
 static gTerNpc[MAX_TER][MAX_TER_NPC];
-static gTerNpcDb[MAX_TER][MAX_TER_NPC];
 static STREAMER_TAG_AREA:gTerNpcZona[MAX_TER][MAX_TER_NPC];
 static Float:gTerNpcPos[MAX_TER][MAX_TER_NPC][4];
 static gTerNpcSkin[MAX_TER][MAX_TER_NPC];
@@ -45,15 +48,12 @@ static gTerNpcMunicija[MAX_TER][MAX_TER_NPC];
 InitTeritorij()
 {
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS org_colors (org INTEGER PRIMARY KEY, color INTEGER NOT NULL)"));
-    for (new t = 0; t < MAX_TER; t++) for (new n = 0; n < MAX_TER_NPC; n++) gTerNpc[t][n] = INVALID_LIK;
+    for (new t = 0; t < MAX_TER; t++) for (new n = 0; n < MAX_TER_NPC; n++) { gTerNpc[t][n] = INVALID_LIK; gTerNpcSkin[t][n] = -1; }
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS territories (\
         id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, type INTEGER NOT NULL,\
         minx REAL NOT NULL, miny REAL NOT NULL, maxx REAL NOT NULL, maxy REAL NOT NULL,\
         org INTEGER NOT NULL DEFAULT 0, stock INTEGER NOT NULL DEFAULT 0, price INTEGER NOT NULL DEFAULT 50,\
         profit INTEGER NOT NULL DEFAULT 0, seeds INTEGER NOT NULL DEFAULT 0, weapon INTEGER NOT NULL DEFAULT -1, ammo INTEGER NOT NULL DEFAULT 0)"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS territory_npcs (\
-        id INTEGER PRIMARY KEY AUTOINCREMENT, territory INTEGER NOT NULL,\
-        x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, skin INTEGER NOT NULL)"));
 
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, name, type, minx, miny, maxx, maxy, org, stock, price, profit, seeds, weapon, ammo FROM territories ORDER BY id LIMIT %d", MAX_TER);
     new t = 0;
@@ -77,22 +77,49 @@ InitTeritorij()
         t++;
     } while (DB_SelectNextRow(res));
     DB_FreeResultSet(res);
-
-    for (t = 0; t < MAX_TER; t++)
-    {
-        if (!gTer[t][terDb]) continue;
-        res = DB_ExecuteQuery(gDB, "SELECT id, x, y, z, a, skin FROM territory_npcs WHERE territory = %d ORDER BY id LIMIT %d", gTer[t][terDb], MAX_TER_NPC);
-        new n = 0;
-        if (DB_GetRowCount(res)) do
-        {
-            gTerNpcDb[t][n] = DB_GetFieldInt(res, 0);
-            for (new i = 0; i < 4; i++) gTerNpcPos[t][n][i] = DB_GetFieldFloat(res, 1 + i);
-            gTerNpcSkin[t][n] = DB_GetFieldInt(res, 5);
-            KreirajNPCa(t, n++);
-        } while (DB_SelectNextRow(res));
-        DB_FreeResultSet(res);
-    }
     SetTimer("TeritorijRast", TER_RAST_MS, true);
+    SetTimer("TeritorijOkupi", TER_OKUPI_MS, false);
+}
+
+forward TeritorijOkupi();
+public TeritorijOkupi()
+{
+    for (new t = 0; t < MAX_TER; t++) if (gTer[t][terDb]) TerOkupi(t);
+}
+
+static TerOkupi(t)
+{
+    new Float:cx = (gTer[t][terMinX] + gTer[t][terMaxX]) / 2.0, Float:cy = (gTer[t][terMinY] + gTer[t][terMaxY]) / 2.0;
+    new Float:sx = gTer[t][terMaxX] - gTer[t][terMinX], Float:sy = gTer[t][terMaxY] - gTer[t][terMinY], Float:domet = (sx < sy ? sx : sy) * 0.4;
+    for (new g = 0; g < MAX_TER_NPC / TER_GRUPA; g++)
+    {
+        new Float:x, Float:y, Float:z, bool:nadjeno = false;
+        for (new k = 0; k < 10 && !nadjeno; k++)
+            nadjeno = Lik_TockaStaze(cx, cy, 0.0, domet, x, y, z) && x > gTer[t][terMinX] + 3.0 && x < gTer[t][terMaxX] - 3.0 && y > gTer[t][terMinY] + 3.0 && y < gTer[t][terMaxY] - 3.0;
+        if (!nadjeno) continue;
+        new Float:pocetak = float(random(360));
+        for (new c = 0; c < TER_GRUPA; c++)
+        {
+            new n = g * TER_GRUPA + c, Float:kut = pocetak + 360.0 / TER_GRUPA * c;
+            gTerNpcPos[t][n][0] = x + 1.1 * floatcos(kut, degrees);
+            gTerNpcPos[t][n][1] = y + 1.1 * floatsin(kut, degrees);
+            gTerNpcPos[t][n][2] = z;
+            gTerNpcPos[t][n][3] = kut + 90.0;
+        }
+    }
+    TerSkinovi(t);
+    for (new n = 0; n < MAX_TER_NPC; n++) if (gTerNpcPos[t][n][0] != 0.0) KreirajNPCa(t, n);
+}
+
+static DilerOdmor(lik, t, n)
+{
+    Lik_Kut(lik, gTerNpcPos[t][n][3]);
+    if (n % TER_GRUPA == 0) Lik_Animacija(lik, "DEALER", "DEALER_IDLE", 4.1, 1, 0, 0, 0, 0);
+    else
+    {
+        new a = random(sizeof gTerDruzenje);
+        Lik_Animacija(lik, gTerDruzenje[a][0], gTerDruzenje[a][1], 4.1, 1, 0, 0, 0, 0);
+    }
 }
 
 GetOrgBoja(org)
@@ -156,6 +183,16 @@ static TerSkinovi(t)
         DB_FreeResultSet(res);
     }
     Lik_ZonaSkinovi(t, gTer[t][terMinX], gTer[t][terMinY], gTer[t][terMaxX], gTer[t][terMaxY], skinovi, n, TER_SKIN_UDIO);
+    if (!n) for (; n < sizeof gTerUlicni; n++) skinovi[n] = gTerUlicni[n];
+    for (new d = 0; d < MAX_TER_NPC; d++)
+    {
+        if (gTerNpcPos[t][d][0] == 0.0) continue;
+        new bool:ima = false;
+        for (new i = 0; i < n && !ima; i++) ima = skinovi[i] == gTerNpcSkin[t][d];
+        if (ima) continue;
+        gTerNpcSkin[t][d] = skinovi[random(n)];
+        if (gTerNpc[t][d] != INVALID_LIK) Lik_Skin(gTerNpc[t][d], gTerNpcSkin[t][d]);
+    }
 }
 
 static TerPoDb(dbid)
@@ -181,6 +218,7 @@ static DilerPostavi(lik, t, n)
     Lik_Zdravlje(lik, 100.0);
     Lik_Neranjiv(lik, true);
     Lik_Oruzje(lik, 0, 0);
+    DilerOdmor(lik, t, n);
 }
 
 static DilerNaoruzaj(lik, t, n)
@@ -222,13 +260,14 @@ static MakniDilera(t, n)
     ObrisiNPCa(t, n);
     if (gTerNpcZona[t][n]) DestroyDynamicArea(gTerNpcZona[t][n]);
     gTerNpcZona[t][n] = STREAMER_TAG_AREA:0;
-    gTerNpcDb[t][n] = 0;
+    gTerNpcPos[t][n][0] = 0.0;
+    gTerNpcSkin[t][n] = -1;
 }
 
 static ZiviDileri(t)
 {
     new count = 0;
-    for (new n = 0; n < MAX_TER_NPC; n++) if (gTerNpcDb[t][n] && !gTerMrtav[t][n]) count++;
+    for (new n = 0; n < MAX_TER_NPC; n++) if (gTerNpc[t][n] != INVALID_LIK && !gTerMrtav[t][n]) count++;
     return count;
 }
 
@@ -328,7 +367,7 @@ static StartNapad(t, org, const ids[], count)
     for (new n = 0; n < MAX_TER_NPC; n++)
     {
         gTerNpcMunicija[t][n] = 0;
-        if (!gTerNpcDb[t][n] || gTerMrtav[t][n] || gTerNpc[t][n] == INVALID_LIK) continue;
+        if (gTerMrtav[t][n] || gTerNpc[t][n] == INVALID_LIK) continue;
         gTerNpcMunicija[t][n] = po;
         gTer[t][terMunicija] -= po;
         DilerNaoruzaj(gTerNpc[t][n], t, n);
@@ -528,7 +567,7 @@ static NpcBlizu(playerid)
     {
         if (!gTer[t][terDb] || gTer[t][terNapadac]) continue;
         for (new n = 0; n < MAX_TER_NPC; n++)
-            if (gTerNpcDb[t][n] && !gTerMrtav[t][n] && gTerNpc[t][n] != INVALID_LIK
+            if (!gTerMrtav[t][n] && gTerNpc[t][n] != INVALID_LIK
                 && IsPlayerInRangeOfPoint(playerid, TER_NPC_RANGE, gTerNpcPos[t][n][0], gTerNpcPos[t][n][1], gTerNpcPos[t][n][2])) return t * MAX_TER_NPC + n;
     }
     return -1;
@@ -586,9 +625,8 @@ forward DilerDone(k);
 public DilerDone(k)
 {
     new t = k / MAX_TER_NPC, n = k % MAX_TER_NPC;
-    if (gTerNpc[t][n] == INVALID_LIK) return;
-    Lik_OcistiAnimaciju(gTerNpc[t][n]);
-    Lik_Kut(gTerNpc[t][n], gTerNpcPos[t][n][3]);
+    if (gTerNpc[t][n] == INVALID_LIK || gTer[t][terNapadac]) return;
+    DilerOdmor(gTerNpc[t][n], t, n);
 }
 
 static ShowTeritorij(playerid)
@@ -796,49 +834,11 @@ CreateTer(playerid, const params[])
     gTer[t][terMinX] = x - h; gTer[t][terMinY] = y - h; gTer[t][terMaxX] = x + h; gTer[t][terMaxY] = y + h;
     gTer[t][terOrg] = 0; gTer[t][terZaliha] = 0; gTer[t][terCijena] = 50; gTer[t][terProfit] = 0;
     gTer[t][terSjemenke] = 0; gTer[t][terOruzje] = -1; gTer[t][terMunicija] = 0; gTer[t][terNapadac] = 0;
-    for (new n = 0; n < MAX_TER_NPC; n++) { gTerNpcDb[t][n] = 0; gTerNpc[t][n] = INVALID_LIK; }
+    for (new n = 0; n < MAX_TER_NPC; n++) MakniDilera(t, n);
     gTer[t][terZona] = GangZoneCreate(x - h, y - h, x + h, y + h);
     ShowZonu(t);
-    return SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Teritorij '%s' stvoren. Dilere dodajte u izborniku teritorija."), name);
-}
-
-TerDodajDilera(playerid, const params[])
-{
-    new idx = 0, p1[8], p2[8];
-    if (!ProvjeriOvlasti(playerid, ALVL_ORG)) return 1;
-    if (!SljedeciParam(params, idx, p1) || !ProvjeriBroj(p1) || !SljedeciParam(params, idx, p2) || !ProvjeriBroj(p2) || strval(p2) > 311)
-        return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Skin mora biti 0-311."));
-    new t = TerPoDb(strval(p1)), n;
-    if (t == -1) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Teritorij ne postoji."));
-    for (n = 0; n < MAX_TER_NPC && gTerNpcDb[t][n]; n++) {}
-    if (n == MAX_TER_NPC) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Teritorij vec ima %d dilera."), MAX_TER_NPC);
-    new Float:x, Float:y, Float:z, Float:a;
-    GetPlayerPos(playerid, x, y, z);
-    GetPlayerFacingAngle(playerid, a);
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO territory_npcs (territory, x, y, z, a, skin) VALUES (%d, %f, %f, %f, %f, %d)", gTer[t][terDb], x, y, z, a, strval(p2)));
-    gTerNpcDb[t][n] = ZadnjiId();
-    gTerNpcPos[t][n][0] = x; gTerNpcPos[t][n][1] = y; gTerNpcPos[t][n][2] = z; gTerNpcPos[t][n][3] = a;
-    gTerNpcSkin[t][n] = strval(p2);
-    KreirajNPCa(t, n);
-    SetPlayerPos(playerid, x + 1.5, y, z);
-    return SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Diler dodan teritoriju %s."), gTer[t][terIme]);
-}
-
-TerUkloniDilera(playerid)
-{
-    if (!ProvjeriOvlasti(playerid, ALVL_ORG)) return 1;
-    for (new t = 0; t < MAX_TER; t++)
-    {
-        if (!gTer[t][terDb]) continue;
-        for (new n = 0; n < MAX_TER_NPC; n++)
-        {
-            if (!gTerNpcDb[t][n] || !IsPlayerInRangeOfPoint(playerid, TER_NPC_RANGE, gTerNpcPos[t][n][0], gTerNpcPos[t][n][1], gTerNpcPos[t][n][2])) continue;
-            DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM territory_npcs WHERE id = %d", gTerNpcDb[t][n]));
-            MakniDilera(t, n);
-            return SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Diler uklonjen."));
-        }
-    }
-    return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste kod dilera."));
+    TerOkupi(t);
+    return SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Teritorij '%s' stvoren. Dileri ce se sami okupiti."), name);
 }
 
 TerVlasnik(playerid, const params[])
@@ -865,9 +865,8 @@ DeleteTer(playerid, const params[])
     if (!SljedeciParam(params, idx, p1) || !ProvjeriBroj(p1)) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Teritorij ne postoji."));
     new t = TerPoDb(strval(p1));
     if (t == -1) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Teritorij ne postoji."));
-    for (new n = 0; n < MAX_TER_NPC; n++) if (gTerNpcDb[t][n]) MakniDilera(t, n);
+    for (new n = 0; n < MAX_TER_NPC; n++) MakniDilera(t, n);
     GangZoneDestroy(gTer[t][terZona]);
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM territory_npcs WHERE territory = %d", gTer[t][terDb]));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM territories WHERE id = %d", gTer[t][terDb]));
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Teritorij %s obrisan."), gTer[t][terIme]);
     gTer[t][terDb] = 0;
@@ -883,7 +882,7 @@ TerOdabraniDb(playerid)
 ShowPopisTer(playerid)
 {
     new list[2048], row[96], name[MAX_ORG_NAME], count = 0;
-    strcat(list, T(playerid, "{8AB4F8}+ Novi teritorij ovdje\n{8AB4F8}Ukloni dilera kod mene\n"));
+    strcat(list, T(playerid, "{8AB4F8}+ Novi teritorij ovdje\n"));
     new len = strlen(list);
     for (new t = 0; t < MAX_TER; t++)
     {
@@ -899,19 +898,14 @@ ShowTerMeni(playerid)
 {
     new t = gTerOdabran[playerid];
     if (!gTer[t][terDb]) return ShowPopisTer(playerid);
-    return PrikaziDialog(playerid, DLG_APANEL_TER_MENI, DIALOG_STYLE_LIST, gTer[t][terIme], T(playerid, "Postavi vlasnika\nDodaj dilera ovdje\nObrisi teritorij"), T(playerid, "Odaberi"), T(playerid, "Natrag"));
+    return PrikaziDialog(playerid, DLG_APANEL_TER_MENI, DIALOG_STYLE_LIST, gTer[t][terIme], T(playerid, "Postavi vlasnika\nObrisi teritorij"), T(playerid, "Odaberi"), T(playerid, "Natrag"));
 }
 
 DLG:apanel_ter(playerid, response, listitem)
 {
     if (!response) return ShowAdminPanel(playerid);
     if (listitem == 0) return ShowUnos(playerid, AP_TER_KREIRAJ, T(playerid, "Centar teritorija je vasa pozicija.\nUnesite: [tip: 0 crackhouse, 1 plantaza, 2 laboratorij] [velicina 20-300 m] [ime]"));
-    if (listitem == 1)
-    {
-        TerUkloniDilera(playerid);
-        return ShowPopisTer(playerid);
-    }
-    new i = listitem - 2;
+    new i = listitem - 1;
     if (i < 0 || i >= MAX_TER) return 1;
     gTerOdabran[playerid] = gTerAdminPopis[playerid][i];
     return ShowTerMeni(playerid);
@@ -923,8 +917,7 @@ DLG:apanel_ter_meni(playerid, response, listitem)
     switch (listitem)
     {
         case 0: return ShowUnos(playerid, AP_TER_VLASNIK, T(playerid, "Unesite ID organizacije (0 = nitko):"));
-        case 1: return ShowUnos(playerid, AP_TER_NPC, T(playerid, "Diler se stvara na vasem mjestu.\nUnesite skin dilera (0-311):"));
-        case 2:
+        case 1:
         {
             new body[128];
             format(body, sizeof body, T(playerid, "Obrisati teritorij '%s' i sve njegove dilere?"), gTer[gTerOdabran[playerid]][terIme]);
