@@ -1314,6 +1314,7 @@ VoziloKmSpremiSve()
 public OnVehicleSpawn(vehicleid)
 {
     VoziloReset(vehicleid);
+    RadioVoziloNovo(vehicleid);
     VlasnickoSpawn(vehicleid);
     StandKombiSpawn(vehicleid);
     MapaKamionDepoSpawn(vehicleid);

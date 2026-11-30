@@ -316,6 +316,10 @@ public OnGameModeInit()
     MapaKamionDepo();
     MapaAerodromUkloni(INVALID_PLAYER_ID);
     MapaAerodrom();
+    MapaGantonUkloni(INVALID_PLAYER_ID);
+    MapaGanton();
+    MapaJeffersonStanicaUkloni(INVALID_PLAYER_ID);
+    MapaJeffersonStanica();
     MapaWilshirePdInt();
     MapaCrenshawBolnicaUkloni(INVALID_PLAYER_ID);
     MapaCrenshawBolnica();
@@ -376,6 +380,7 @@ public OnGameModeInit()
     InitRepo();
     InitVrtlar();
     InitSmetlar();
+    InitRadio();
     InitPrijevoz();
     InitProvala();
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE INDEX IF NOT EXISTS social_messages_rcv ON social_messages (receiver, seen)"));
@@ -584,6 +589,8 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_kamion_depo.inc"
 #include "monterey/mape/mapa_aerodrom.inc"
 #include "monterey/mape/mapa_flats_int.inc"
+#include "monterey/mape/mapa_ganton.inc"
+#include "monterey/mape/mapa_jefferson_stanica.inc"
 #include "monterey/mape/mapa_wilshire_pd_int.inc"
 #include "monterey/mape/mapa_crenshaw_bolnica.inc"
 #include "monterey/brod.inc"
@@ -607,6 +614,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/repo.inc"
 #include "monterey/vrtlar.inc"
 #include "monterey/smetlar.inc"
+#include "monterey/radio.inc"
 #include "monterey/provala.inc"
 #include "monterey/prijevoz.inc"
 #include "monterey/login.inc"

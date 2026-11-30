@@ -2090,6 +2090,7 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Spremi", "Save", "Сохранить", "Guardar", "Kaydet" },
     { "Y - da, N - ne", "Y - yes, N - no", "Y - да, N - нет", "Y - si, N - no", "Y - evet, N - hayir" },
     { "Greska", "Error", "Ошибка", "Error", "Hata" },
+    { "Radio iskljucen", "Radio Off", "Radio vyklyucheno", "Radio apagada", "Radyo kapali" },
     { "Juzna pista: %s~w~   Sjeverna pista: %s", "South runway: %s~w~   North runway: %s", "Yuzhnaya VPP: %s~w~   Severnaya VPP: %s", "Pista sur: %s~w~   Pista norte: %s", "Guney pisti: %s~w~   Kuzey pisti: %s" },
     { "Sjednite za konzolu (ALT kod stolice).", "Sit at the console (ALT at the chair).", "Сядьте за консоль (ALT у стула).", "Sientate en la consola (ALT junto a la silla).", "Konsola oturun (sandalyede ALT)." },
     { "Sjednite za konzolu (~y~ALT~w~ kod stolice) da upravljate prometom.", "Sit at the console (~y~ALT~w~ at the chair) to control traffic.", "Syadte za konsol (~y~ALT~w~ u stula), chtoby upravlyat dvizheniem.", "Sientate en la consola (~y~ALT~w~ junto a la silla) para controlar el trafico.", "Trafigi yonetmek icin konsola oturun (sandalyede ~y~ALT~w~)." },

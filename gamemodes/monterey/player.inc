@@ -31,6 +31,8 @@ public OnPlayerConnect(playerid)
     MapaGlenParkUkloni(playerid);
     MapaAerodromUkloni(playerid);
     MapaFlatsIntUkloni(playerid);
+    MapaGantonUkloni(playerid);
+    MapaJeffersonStanicaUkloni(playerid);
     MapaCrenshawBolnicaUkloni(playerid);
     BrodUkloni(playerid);
     PlakatiUkloni(playerid);
@@ -84,6 +86,7 @@ public OnPlayerDisconnect(playerid, reason)
     PovratakSpremi(playerid);
     if (playerid == gIgracZadnji) do gIgracZadnji--; while (gIgracZadnji >= 0 && !IsPlayerConnected(gIgracZadnji));
     SpecDisconnect(playerid);
+    RadioDisconnect(playerid);
     SlucajDisconnect(playerid);
     gPrenosZamrz[playerid] = 0;
     if (IsPlayerNPC(playerid)) return 1;
@@ -238,6 +241,7 @@ public OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys)
     if (ArkadaTipke(playerid, newkeys, oldkeys) || DrogaTipke(playerid, newkeys, oldkeys) || TuningKey(playerid, newkeys, oldkeys) || PrijevozMeniKey(playerid, newkeys, oldkeys) || AtcKey(playerid, newkeys, oldkeys) || MobitelKey(playerid, newkeys, oldkeys) || MdtKey(playerid, newkeys, oldkeys)) return 1;
     if (RestoranKey(playerid, newkeys, oldkeys) || RibarKey(playerid, newkeys, oldkeys) || RepoKey(playerid, newkeys, oldkeys) || VrtlarKey(playerid, newkeys, oldkeys) || PrijevozKey(playerid, newkeys, oldkeys) || PosaoIgraKey(playerid, newkeys, oldkeys)) return 1;
     if (KradjaKey(playerid, newkeys, oldkeys)) return 1;
+    if (RadioKey(playerid, newkeys, oldkeys)) return 1;
     if (KapijaKey(playerid, newkeys, oldkeys)) return 1;
     if (UtrkaKey(playerid, newkeys, oldkeys)) return 1;
     TaksiKey(playerid, newkeys, oldkeys);
