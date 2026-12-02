@@ -185,6 +185,11 @@ public AcKlijentOcjena(playerid, token)
         if (gAcMemOdgovor[playerid][i] == gAcMem[i][amOcekivano]) dobro++;
         else kodovi[gAcMem[i][amKod]] = 1;
     }
+    if (odgovoreno == 0)
+    {
+        if (admin != INVALID_PLAYER_ID) SpecModoviRezultat(admin, playerid, T(admin, "~y~klijent bez provjere memorije"));
+        return;
+    }
     if (odgovoreno * 2 < sizeof gAcMem || dobro * 2 < odgovoreno)
     {
         if (admin != INVALID_PLAYER_ID)
