@@ -67,7 +67,8 @@ public OnPlayerConnect(playerid)
     InventarConnect(playerid);
     OruzjeConnect(playerid);
     TeritorijConnect(playerid);
-    if (ProvjeriBan(playerid) || LoginBlokiran(playerid)) return 1;
+    gLoginGreske[playerid] = 0;
+    if (ProvjeriBan(playerid)) return 1;
 
     new name[MAX_PLAYER_NAME + 1];
     GetPlayerName(playerid, name, sizeof name);

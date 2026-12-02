@@ -200,11 +200,7 @@ bool:DestroyVozilo(v)
 new DB:gDB;
 new gAccountId[MAX_PLAYERS];
 new bool:gUlogiran[MAX_PLAYERS];
-#define LOGIN_IP_MAX        64
-#define LOGIN_BLOK_S        600
-enum E_LOGIN_IP { liIp[16], liGreske, liVrijeme }
-new gLoginIp[LOGIN_IP_MAX][E_LOGIN_IP];
-forward bool:LoginBlokiran(playerid);
+new gLoginGreske[MAX_PLAYERS];
 
 main() {}
 
@@ -342,7 +338,6 @@ public OnGameModeInit()
     InitBanka();
     InitRacunalo();
     InitVijesti();
-    LoginIpCheck();
     InitKafic();
     InitUtrke();
     InitBilijar();
@@ -716,9 +711,6 @@ public LozinkaPretvori(playerid, hashid, id)
 
 PrijavaUspjela(playerid, id)
 {
-    new s = LoginIpIgraca(playerid, false);
-    if (s != -1) gLoginIp[s][liGreske] = 0;
-
     gAccountId[playerid] = id;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET last_login = %d WHERE id = %d", gettime(), id));
     SendClientMessage(playerid, 0x33CC33FF, T(playerid, "Uspjesno ste se prijavili. Dobrodosli natrag!"));
@@ -741,59 +733,15 @@ PrikaziLogin(playerid, const error[])
     return PrikaziDialog(playerid, DLG_PRIJAVA, DIALOG_STYLE_PASSWORD, T(playerid, "Prijava"), body, T(playerid, "Prijava"), T(playerid, "Izlaz"));
 }
 
-static LoginIpSlot(const ip[], bool:stvori)
-{
-    new slot = 0, sad = gettime();
-    for (new i = 0; i < LOGIN_IP_MAX; i++)
-    {
-        if (gLoginIp[i][liGreske] && sad - gLoginIp[i][liVrijeme] >= LOGIN_BLOK_S) gLoginIp[i][liGreske] = 0;
-        if (gLoginIp[i][liGreske] && !strcmp(gLoginIp[i][liIp], ip)) return i;
-        if (gLoginIp[slot][liGreske] && (!gLoginIp[i][liGreske] || gLoginIp[i][liVrijeme] < gLoginIp[slot][liVrijeme])) slot = i;
-    }
-    if (!stvori) return -1;
-    strcopy(gLoginIp[slot][liIp], ip, 16);
-    gLoginIp[slot][liGreske] = 0;
-    return slot;
-}
-
-static LoginIpIgraca(playerid, bool:stvori)
-{
-    new ip[16];
-    GetPlayerIp(playerid, ip, sizeof ip);
-    return LoginIpSlot(ip, stvori);
-}
-
-LoginIpCheck()
-{
-    new s = LoginIpSlot("10.0.0.1", true);
-    gLoginIp[s][liGreske] = MAX_LOGIN_ATTEMPTS;
-    gLoginIp[s][liVrijeme] = gettime();
-    assert(LoginIpSlot("10.0.0.1", false) == s && LoginIpSlot("10.0.0.2", false) == -1 && LoginIpSlot("10.0.0.2", true) != s);
-    gLoginIp[s][liVrijeme] -= LOGIN_BLOK_S;
-    assert(LoginIpSlot("10.0.0.1", false) == -1);
-    for (new i = 0; i < LOGIN_IP_MAX; i++) gLoginIp[i][liGreske] = 0;
-}
-
-bool:LoginBlokiran(playerid)
-{
-    new s = LoginIpIgraca(playerid, false);
-    if (s == -1 || gLoginIp[s][liGreske] < MAX_LOGIN_ATTEMPTS) return false;
-    SendClientMessage(playerid, 0xFF6347FF, T(playerid, "Previse neuspjelih pokusaja prijave."));
-    KickTimer(playerid);
-    return true;
-}
-
 NevazecaLozinka(playerid)
 {
-    new s = LoginIpIgraca(playerid, true);
-    gLoginIp[s][liVrijeme] = gettime();
-    if (++gLoginIp[s][liGreske] >= MAX_LOGIN_ATTEMPTS)
+    if (++gLoginGreske[playerid] >= MAX_LOGIN_ATTEMPTS)
     {
         SendClientMessage(playerid, 0xFF6347FF, T(playerid, "Previse neuspjelih pokusaja prijave."));
         return KickTimer(playerid);
     }
     new error[64];
-    format(error, sizeof error, T(playerid, "{FF6347}Pogresna lozinka (%d/%d).\n\n"), gLoginIp[s][liGreske], MAX_LOGIN_ATTEMPTS);
+    format(error, sizeof error, T(playerid, "{FF6347}Pogresna lozinka (%d/%d).\n\n"), gLoginGreske[playerid], MAX_LOGIN_ATTEMPTS);
     return PrikaziLogin(playerid, error);
 }
 
