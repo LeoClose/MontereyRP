@@ -637,24 +637,16 @@ DLG:registracija(playerid, response, const inputtext[])
     if (len < MIN_PASSWORD_LEN || len > MAX_PASSWORD_LEN)
         return PrikaziRegistraciju(playerid, "{FF6347}Lozinka mora imati 6-64 znakova.\n\n");
 
-    if (gLozinkaCeka[playerid] == gConnSerial[playerid]) return 1;
-    gLozinkaCeka[playerid] = gConnSerial[playerid];
-    bcrypt_hash(playerid, "RegistracijaHash", inputtext, BCRYPT_COST, "d", gConnSerial[playerid]);
-    return 1;
-}
-
-forward RegistracijaHash(playerid, hashid, serijal);
-public RegistracijaHash(playerid, hashid, serijal)
-{
-    new hash[BCRYPT_HASH_LENGTH], name[MAX_PLAYER_NAME + 1];
-    bcrypt_get_hash(hash);
-    if (!IsPlayerConnected(playerid) || gConnSerial[playerid] != serijal) return 1;
-    gLozinkaCeka[playerid] = 0;
+    new name[MAX_PLAYER_NAME + 1], salt[SALT_LEN + 1], hash[65];
+    static const znakovi[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    for (new i = 0; i < SALT_LEN; i++) salt[i] = znakovi[random(sizeof znakovi - 1)];
+    salt[SALT_LEN] = EOS;
+    HashPassword(inputtext, salt, hash);
     GetPlayerName(playerid, name, sizeof name);
 
     DB_FreeResultSet(DB_ExecuteQuery(gDB,
-        "INSERT INTO accounts (name, hash, salt, registered, last_login, jezik) VALUES ('%q', '%q', '', %d, %d, -1)",
-        name, hash, gettime(), gettime()));
+        "INSERT INTO accounts (name, hash, salt, registered, last_login, jezik) VALUES ('%q', '%q', '%q', %d, %d, -1)",
+        name, hash, salt, gettime(), gettime()));
 
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id FROM accounts WHERE name = '%q' LIMIT 1", name);
     if (!DB_GetRowCount(res))
