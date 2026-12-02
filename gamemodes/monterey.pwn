@@ -323,6 +323,8 @@ public OnGameModeInit()
     MapaWilshirePdInt();
     MapaCrenshawBolnicaUkloni(INVALID_PLAYER_ID);
     MapaCrenshawBolnica();
+    MapaNovinarUkloni(INVALID_PLAYER_ID);
+    MapaNovinar();
     MapaGlenParkFlatsInt();
     MapaDowntownFlatsInt();
     Lik_OsvjeziMapu();
@@ -591,6 +593,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_flats_int.inc"
 #include "monterey/mape/mapa_ganton.inc"
 #include "monterey/mape/mapa_jefferson_stanica.inc"
+#include "monterey/mape/mapa_novinar.inc"
 #include "monterey/mape/mapa_wilshire_pd_int.inc"
 #include "monterey/mape/mapa_crenshaw_bolnica.inc"
 #include "monterey/brod.inc"

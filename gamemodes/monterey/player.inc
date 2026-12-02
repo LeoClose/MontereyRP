@@ -34,6 +34,7 @@ public OnPlayerConnect(playerid)
     MapaGantonUkloni(playerid);
     MapaJeffersonStanicaUkloni(playerid);
     MapaCrenshawBolnicaUkloni(playerid);
+    MapaNovinarUkloni(playerid);
     BrodUkloni(playerid);
     PlakatiUkloni(playerid);
     if (IsPlayerNPC(playerid)) return 1;
