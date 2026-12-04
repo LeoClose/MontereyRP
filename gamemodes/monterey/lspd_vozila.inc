@@ -11,7 +11,6 @@ static const gLspdVozila[][E_LSPD_VOZILO] = {
 };
 
 static bool:gLspdVozilo[MAX_VEHICLES];
-static STREAMER_TAG_3D_TEXT_LABEL:gLspdVoziloOznaka[MAX_VEHICLES];
 
 LspdVozilo(v)
 {
@@ -25,8 +24,6 @@ InitLspdVozila()
         new v = CreateVehicle(gLspdVozila[i][lvModel], gLspdVozila[i][lvX], gLspdVozila[i][lvY], gLspdVozila[i][lvZ], gLspdVozila[i][lvA], gLspdVozila[i][lvBoja1], gLspdVozila[i][lvBoja2], ORG_VEH_RESPAWN);
         if (v == INVALID_VEHICLE_ID) return printf("[LSPD] Stvaranje vozila %d nije uspjelo.", i + 1), 0;
         gLspdVozilo[v] = true;
-        gLspdVoziloOznaka[v] = CreateDynamic3DTextLabel("[ LSPD ]", COLOR_ORG, 0.0, 0.0, 1.5, 20.0, INVALID_PLAYER_ID, v);
-        if (!_:gLspdVoziloOznaka[v]) return printf("[LSPD] Stvaranje oznake vozila %d nije uspjelo.", i + 1), 0;
     }
     return 1;
 }
@@ -34,8 +31,6 @@ InitLspdVozila()
 LspdVoziloUkloni(v)
 {
     if (!LspdVozilo(v)) return;
-    if (_:gLspdVoziloOznaka[v]) DestroyDynamic3DTextLabel(gLspdVoziloOznaka[v]);
-    gLspdVoziloOznaka[v] = STREAMER_TAG_3D_TEXT_LABEL:0;
     gLspdVozilo[v] = false;
 }
 
