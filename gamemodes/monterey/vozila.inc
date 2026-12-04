@@ -1646,7 +1646,7 @@ static KradjaKorak(playerid)
 
 #define DASH_TX             272.0
 #define DASH_SX             368.0
-#define DASH_GY             419.0
+#define DASH_GY             389.0
 #define DASH_EKRAN          0x16202BFF
 #define DASH_R              31.0
 #define DASH_ASP            1.07
@@ -1746,7 +1746,7 @@ static DashPokazi(playerid, v)
     for (new k = 0; k < DS_BROJ; k++) gDashStanje[playerid][k] = -1;
     new skala = DashSkala(v);
     gDashStanje[playerid][DS_SKALA] = skala;
-    gDash[playerid][DT_POZADINA] = TdSlika(playerid, DASH_TX, DASH_GY - 20.0, DASH_SX - DASH_TX, 448.0 - DASH_GY + 20.0, DASH_BOJA_POZADINA);
+    gDash[playerid][DT_POZADINA] = TdSlika(playerid, DASH_TX, DASH_GY - 20.0, DASH_SX - DASH_TX, 49.0, DASH_BOJA_POZADINA);
     gDash[playerid][DT_RUB] = TdSlika(playerid, DASH_TX, DASH_GY - 20.0, DASH_SX - DASH_TX, 1.0, DASH_BOJA_PRSTEN);
     DashBrojcanik(playerid, DASH_TX, DT_T_PRSTEN, DT_T_LICE, DT_T_CRTICA, DT_T_BROJ, 1, 7);
     DashBrojcanik(playerid, DASH_SX, DT_S_PRSTEN, DT_S_LICE, DT_S_CRTICA, DT_S_BROJ, skala / 8, DASH_CRTICA);
