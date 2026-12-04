@@ -222,7 +222,7 @@ public OnPlayerDeath(playerid, killerid, WEAPON:reason)
 
 public OnPlayerStateChange(playerid, PLAYER_STATE:newstate, PLAYER_STATE:oldstate)
 {
-    if (newstate == PLAYER_STATE_DRIVER && !TalijaniVoziloProvjera(playerid, GetPlayerVehicleID(playerid))) return 1;
+    if (newstate == PLAYER_STATE_DRIVER && !FiksnoOrgVoziloProvjera(playerid, GetPlayerVehicleID(playerid))) return 1;
     if (newstate == PLAYER_STATE_DRIVER && !LspdVoziloPristup(playerid, GetPlayerVehicleID(playerid)))
     {
         RemovePlayerFromVehicle(playerid);
