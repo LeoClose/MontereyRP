@@ -191,11 +191,11 @@ bool:DestroyVozilo(v)
 #define BCRYPT_NITI         4
 #define MAX_LOGIN_ATTEMPTS  3
 
-#define SPAWN_X     484.0
-#define SPAWN_Y     -1499.5
-#define SPAWN_Z     20.6
-#define SPAWN_A     270.0
-#define DEFAULT_SKIN  271
+#define SPAWN_X     484.5732
+#define SPAWN_Y     -1505.7611
+#define SPAWN_Z     20.4466
+#define SPAWN_A     356.1030
+#define DEFAULT_SKIN  20
 
 new DB:gDB;
 new gAccountId[MAX_PLAYERS];
