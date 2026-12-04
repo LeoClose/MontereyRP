@@ -145,6 +145,17 @@ stock PrebaciIgraca(playerid, interijer, svijet, Float:x, Float:y, Float:z, Floa
 
 new Text:Ime;
 new Text:ImeRp;
+new Text:HudWeb, Text:HudVrijeme;
+new PlayerText:gHudSavjet[MAX_PLAYERS];
+new bool:gHudSavjetIma[MAX_PLAYERS], gHudSavjetRed[MAX_PLAYERS], gHudSavjetJezik[MAX_PLAYERS];
+static const gHudSavjeti[][] = {
+    "/pitaj - ako vam je potrebna pomoc",
+    "/help - spisak komandi",
+    "/report - prijavite krsenje pravila",
+    "/stats - pogledajte svoju licnu kartu",
+    "/inventory - pogledajte sta imate kod sebe",
+    "Y u vozilu - vise opcija"
+};
 
 new gVozila[MAX_VEHICLES], gVoziloMjesto[MAX_VEHICLES], gVozilaCount;
 
@@ -427,12 +438,36 @@ public OnGameModeInit()
     TextDrawSetOutline(ImeRp, 1);
     TextDrawBackgroundColour(ImeRp, 0x000000FF);
     TextDrawSetProportional(ImeRp, true);
+
+    HudWeb = TextDrawCreate(320.0, 429.0, "www.monterey-rp.com");
+    HudVrijeme = TextDrawCreate(625.0, 429.0, "00.00.0000 00:00:00");
+    if (HudWeb == INVALID_TEXT_DRAW || HudVrijeme == INVALID_TEXT_DRAW)
+    {
+        print("[HUD] Stvaranje textdrawa nije uspjelo.");
+        return 0;
+    }
+    TextDrawFont(HudWeb, TEXT_DRAW_FONT_2);
+    TextDrawLetterSize(HudWeb, 0.22, 1.0);
+    TextDrawAlignment(HudWeb, TEXT_DRAW_ALIGN_CENTRE);
+    TextDrawColour(HudWeb, 0x1E5AA8FF);
+    TextDrawSetOutline(HudWeb, 1);
+    TextDrawBackgroundColour(HudWeb, 0x000000FF);
+    TextDrawSetProportional(HudWeb, true);
+    TextDrawFont(HudVrijeme, TEXT_DRAW_FONT_1);
+    TextDrawLetterSize(HudVrijeme, 0.20, 1.0);
+    TextDrawAlignment(HudVrijeme, TEXT_DRAW_ALIGN_RIGHT);
+    TextDrawColour(HudVrijeme, 0xFFFFFFFF);
+    TextDrawSetOutline(HudVrijeme, 1);
+    TextDrawBackgroundColour(HudVrijeme, 0x000000FF);
+    TextDrawSetProportional(HudVrijeme, true);
+    HudTick();
     return 1;
 }
 
 forward Sekunda();
 public Sekunda()
 {
+    HudTick();
     StatsTick();
     KurvaTick();
     PolicijaTick();
@@ -816,7 +851,63 @@ stock ShowHud(playerid)
     if (!SettingsLogo(playerid)) return 1;
     TextDrawShowForPlayer(playerid, Ime);
     TextDrawShowForPlayer(playerid, ImeRp);
+    TextDrawShowForPlayer(playerid, HudWeb);
+    TextDrawShowForPlayer(playerid, HudVrijeme);
+    if (!gHudSavjetIma[playerid])
+    {
+        gHudSavjet[playerid] = CreatePlayerTextDraw(playerid, 15.0, 429.0, "_");
+        if (gHudSavjet[playerid] == INVALID_PLAYER_TEXT_DRAW)
+        {
+            printf("[HUD] Stvaranje savjeta za igraca %d nije uspjelo.", playerid);
+            return 0;
+        }
+        PlayerTextDrawFont(playerid, gHudSavjet[playerid], TEXT_DRAW_FONT_1);
+        PlayerTextDrawLetterSize(playerid, gHudSavjet[playerid], 0.19, 1.0);
+        PlayerTextDrawAlignment(playerid, gHudSavjet[playerid], TEXT_DRAW_ALIGN_LEFT);
+        PlayerTextDrawColour(playerid, gHudSavjet[playerid], 0xFFFFFFFF);
+        PlayerTextDrawSetOutline(playerid, gHudSavjet[playerid], 1);
+        PlayerTextDrawBackgroundColour(playerid, gHudSavjet[playerid], 0x000000FF);
+        PlayerTextDrawSetProportional(playerid, gHudSavjet[playerid], true);
+        gHudSavjetIma[playerid] = true;
+    }
+    HudSavjetOsvjezi(playerid, gettime() / 10 % sizeof gHudSavjeti);
+    PlayerTextDrawShow(playerid, gHudSavjet[playerid]);
     return 1;
+}
+
+HideHud(playerid)
+{
+    TextDrawHideForPlayer(playerid, Ime);
+    TextDrawHideForPlayer(playerid, ImeRp);
+    TextDrawHideForPlayer(playerid, HudWeb);
+    TextDrawHideForPlayer(playerid, HudVrijeme);
+    if (gHudSavjetIma[playerid]) PlayerTextDrawHide(playerid, gHudSavjet[playerid]);
+}
+
+HudDisconnect(playerid)
+{
+    if (gHudSavjetIma[playerid]) PlayerTextDrawDestroy(playerid, gHudSavjet[playerid]);
+    gHudSavjetIma[playerid] = false;
+}
+
+HudSavjetOsvjezi(playerid, red)
+{
+    gHudSavjetRed[playerid] = red;
+    gHudSavjetJezik[playerid] = gJezik[playerid];
+    PlayerTextDrawSetString(playerid, gHudSavjet[playerid], "%s", T(playerid, gHudSavjeti[red]));
+}
+
+HudTick()
+{
+    new godina, mjesec, dan, sat, minuta, sekunda, vrijeme[32];
+    getdate(godina, mjesec, dan);
+    gettime(sat, minuta, sekunda);
+    format(vrijeme, sizeof vrijeme, "%02d.%02d.%04d %02d:%02d:%02d", dan, mjesec, godina, sat, minuta, sekunda);
+    TextDrawSetString(HudVrijeme, "%s", vrijeme);
+    new red = gettime() / 10 % sizeof gHudSavjeti;
+    for (new p = 0, zadnji = gIgracZadnji; p <= zadnji; p++)
+        if (IsPlayerConnected(p) && gHudSavjetIma[p] && SettingsLogo(p) && (gHudSavjetRed[p] != red || gHudSavjetJezik[p] != gJezik[p]))
+            HudSavjetOsvjezi(p, red);
 }
 
 forward KickajIgraca(playerid);
