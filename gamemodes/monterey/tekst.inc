@@ -4,6 +4,13 @@ native Tekst_Prevedi(jezik, const hr[], out[], len = sizeof out);
 native Tekst_Broj(jezik);
 
 static const gTekst[][BROJ_JEZIKA][] = {
+    { "Prikaz servera (HUD)", "Server HUD", "HUD servera", "HUD del servidor", "Sunucu HUD" },
+    { "/pitaj - ako vam je potrebna pomoc", "/pitaj - ask for help", "/pitaj - esli nuzhna pomoshch", "/pitaj - pide ayuda", "/pitaj - yardim isteyin" },
+    { "/help - spisak komandi", "/help - command list", "/help - spisok komand", "/help - lista de comandos", "/help - komut listesi" },
+    { "/report - prijavite krsenje pravila", "/report - report rule breaking", "/report - zhaloba na narushenie pravil", "/report - denuncia infracciones", "/report - kural ihlalini bildir" },
+    { "/stats - pogledajte svoju licnu kartu", "/stats - view your character stats", "/stats - statistika personazha", "/stats - datos de tu personaje", "/stats - karakter bilgilerin" },
+    { "/inventory - pogledajte sta imate kod sebe", "/inventory - view your items", "/inventory - vashi predmety", "/inventory - ver tus objetos", "/inventory - esyalarini gor" },
+    { "Y u vozilu - vise opcija", "Y in a vehicle - more options", "Y v transporte - bolshe opciy", "Y en vehiculo - mas opciones", "Aracta Y - diger secenekler" },
     { "Respawn svih vozila", "Respawn all vehicles", "Возродить все машины", "Reiniciar todos los vehiculos", "Tum araclari yeniden olustur" },
     { "Respawn vozila je vec pokrenut.", "A vehicle respawn is already in progress.", "Возрождение транспорта уже запущено.", "El reinicio de vehiculos ya esta en marcha.", "Araclar zaten yeniden olusturuluyor." },
     { "Respawn vozila nije uspio.", "Vehicle respawn could not be started.", "Не удалось запустить возрождение транспорта.", "No se pudo iniciar el reinicio de vehiculos.", "Araclarin yeniden olusturulmasi baslatilamadi." },

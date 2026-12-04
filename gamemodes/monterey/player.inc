@@ -38,6 +38,7 @@ public OnPlayerConnect(playerid)
     BrodUkloni(playerid);
     PlakatiUkloni(playerid);
     if (IsPlayerNPC(playerid)) return 1;
+    gHudSavjetIma[playerid] = false;
     SetPlayerColor(playerid, 0xFFFFFFFF);
     new ljudi = 0;
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (IsPlayerConnected(i) && !IsPlayerNPC(i)) ljudi++;
@@ -99,6 +100,7 @@ public OnPlayerDisconnect(playerid, reason)
     SlucajDisconnect(playerid);
     gPrenosZamrz[playerid] = 0;
     if (IsPlayerNPC(playerid)) return 1;
+    HudDisconnect(playerid);
     AdminOznakaUkloni(playerid);
     BankaOnline(playerid, false);
     TaksiPlayerLeft(playerid);

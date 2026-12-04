@@ -83,7 +83,7 @@ SettingsMeni(playerid)
     format(list, sizeof list, "%s: %s\n%s\n%s: %s\n%s: %s",
         T(playerid, "Mjesto spawna"), mjesto, T(playerid, "Promjena lozinke"),
         T(playerid, "Stara pozicija pri prijavi (privatni svjetovi: 10 min)"), T(playerid, gSettingsPovratak[playerid] ? ("Ukljuceno") : ("Iskljuceno")),
-        T(playerid, "Logo servera"), T(playerid, gSettingsLogo[playerid] ? ("Ukljuceno") : ("Iskljuceno")));
+        T(playerid, "Prikaz servera (HUD)"), T(playerid, gSettingsLogo[playerid] ? ("Ukljuceno") : ("Iskljuceno")));
     return PrikaziDialog(playerid, DLG_SETTINGS, DIALOG_STYLE_LIST, T(playerid, "Postavke"), list, T(playerid, "Odaberi"), T(playerid, "Zatvori"));
 }
 
@@ -112,7 +112,7 @@ DLG:settings(playerid, response, listitem)
             if (SettingsSpremi(playerid, gSettingsSpawn[playerid], gSettingsPovratak[playerid], !gSettingsLogo[playerid]))
             {
                 if (gSettingsLogo[playerid]) ShowHud(playerid);
-                else { TextDrawHideForPlayer(playerid, Ime); TextDrawHideForPlayer(playerid, ImeRp); }
+                else HideHud(playerid);
             }
         }
     }
