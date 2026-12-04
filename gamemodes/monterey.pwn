@@ -248,6 +248,7 @@ public OnGameModeInit()
             payday_earn INTEGER NOT NULL DEFAULT 0\
         )"));
     TekstPokreni();
+    if (!InitSettings()) return 0;
     InitSteta();
     InitDialog();
     InitAdmin();
@@ -256,6 +257,7 @@ public OnGameModeInit()
     InitInventar();
     InitMobitel();
     InitTeritorij();
+    CreateDynamic3DTextLabel("Naziv moda: Monterey RolePlay\nScript by: Leo & Krti\nMaps by: Benedetto & Roman & Randy\nMode Version: v1.0\n{8AB4F8}www.monterey-rp.com", 0xFFFFFFFF, SPAWN_X, SPAWN_Y, SPAWN_Z + 2.0, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
     InitTaksi();
     InitKurve();
     InitHq();
@@ -618,6 +620,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/login.inc"
 #include "monterey/registracija.inc"
 #include "monterey/stats.inc"
+#include "monterey/settings.inc"
 #include "monterey/player.inc"
 #include "monterey/civili.inc"
 #include "monterey/likovi.inc"
@@ -687,7 +690,7 @@ DLG:prijava(playerid, response, const inputtext[])
     }
     HashPassword(inputtext, salt, hash);
     if (strcmp(hash, stored) != 0) return NevazecaLozinka(playerid);
-    bcrypt_hash(playerid, "LozinkaPretvori", inputtext, BCRYPT_COST, "d", id);
+    bcrypt_hash(playerid, "LozinkaPretvori", inputtext, BCRYPT_COST, "ds", id, stored);
     return PrijavaUspjela(playerid, id);
 }
 
@@ -700,12 +703,12 @@ public PrijavaProvjera(playerid, bool:uspjeh, serijal, id)
     return PrijavaUspjela(playerid, id);
 }
 
-forward LozinkaPretvori(playerid, hashid, id);
-public LozinkaPretvori(playerid, hashid, id)
+forward LozinkaPretvori(playerid, hashid, id, const stariHash[]);
+public LozinkaPretvori(playerid, hashid, id, const stariHash[])
 {
     new hash[BCRYPT_HASH_LENGTH];
     bcrypt_get_hash(hash);
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET hash = '%q', salt = '' WHERE id = %d", hash, id));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET hash = '%q', salt = '' WHERE id = %d AND hash = '%q'", hash, id, stariHash));
     return 1;
 }
 
@@ -755,6 +758,12 @@ ZavrsiLogin(playerid)
 ZavrsiUlaz(playerid)
 {
     gUlogiran[playerid] = true;
+    if (!SettingsUcitaj(playerid))
+    {
+        gUlogiran[playerid] = false;
+        SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
+        return KickTimer(playerid);
+    }
     if (!StatsLoad(playerid)) return 0;
     LoadAdmina(playerid);
     UcitajClana(playerid);
@@ -790,8 +799,10 @@ KickTimer(playerid)
 
 stock ShowHud(playerid)
 {
+    if (!SettingsLogo(playerid)) return 1;
     TextDrawShowForPlayer(playerid, Ime);
     TextDrawShowForPlayer(playerid, ImeRp);
+    return 1;
 }
 
 forward KickajIgraca(playerid);
