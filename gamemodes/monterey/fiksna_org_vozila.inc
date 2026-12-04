@@ -1,6 +1,6 @@
-enum { FIKSNO_ORG_NONE, FIKSNO_ORG_TALIJANI, FIKSNO_ORG_GSF, FIKSNO_ORG_BALLAS }
+enum { FIKSNO_ORG_NONE, FIKSNO_ORG_TALIJANI, FIKSNO_ORG_GSF, FIKSNO_ORG_BALLAS, FIKSNO_ORG_TRIAD }
 enum E_FIKSNO_ORG_VOZILO { fvModel, Float:fvX, Float:fvY, Float:fvZ, Float:fvA, fvBoja, fvOrg }
-static const gFiksnaOrgImena[][] = { "", "Talijanski", "Grove Street Family", "Ballas" };
+static const gFiksnaOrgImena[][] = { "", "Talijanski", "Grove Street Family", "Ballas", "Wu Tong Triad" };
 static const gFiksnaOrgVozila[][E_FIKSNO_ORG_VOZILO] = {
     { 579, 686.5267, -1448.0984, 14.7818, 89.9015, 0, FIKSNO_ORG_TALIJANI },
     { 579, 671.6577, -1448.0770, 14.7803, 89.9127, 0, FIKSNO_ORG_TALIJANI },
@@ -22,7 +22,14 @@ static const gFiksnaOrgVozila[][E_FIKSNO_ORG_VOZILO] = {
     { 471, 2001.6329, -1585.8762, 13.2195, 179.8565, 136, FIKSNO_ORG_BALLAS },
     { 468, 1984.9767, -1574.0125, 13.3129, 178.8918, 136, FIKSNO_ORG_BALLAS },
     { 585, 2016.0957, -1597.7992, 13.2283, 141.3132, 136, FIKSNO_ORG_BALLAS },
-    { 585, 2009.4554, -1597.8141, 13.2258, 133.7663, 136, FIKSNO_ORG_BALLAS }
+    { 585, 2009.4554, -1597.8141, 13.2258, 133.7663, 136, FIKSNO_ORG_BALLAS },
+    { 560, 975.0445, -930.5729, 42.2256, 91.6107, 25, FIKSNO_ORG_TRIAD },
+    { 560, 974.7151, -936.4947, 41.5515, 88.7208, 25, FIKSNO_ORG_TRIAD },
+    { 579, 950.2913, -922.4433, 44.1051, 185.8122, 25, FIKSNO_ORG_TRIAD },
+    { 579, 974.1387, -915.5505, 45.6988, 94.9916, 25, FIKSNO_ORG_TRIAD },
+    { 461, 975.9518, -923.0134, 45.3500, 63.3957, 25, FIKSNO_ORG_TRIAD },
+    { 461, 976.8530, -925.6539, 45.3558, 60.7183, 25, FIKSNO_ORG_TRIAD },
+    { 561, 965.7253, -925.5142, 45.5795, 29.5897, 25, FIKSNO_ORG_TRIAD }
 };
 
 static gFiksnoOrgVozilo[MAX_VEHICLES];
@@ -65,8 +72,10 @@ bool:FiksnoOrgVoziloProvjera(playerid, v)
         SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Samo clanovi Talijana mogu voziti ovo vozilo."));
     else if (gFiksnoOrgVozilo[v] == FIKSNO_ORG_GSF)
         SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Samo clanovi Grove Street Family mogu voziti ovo vozilo."));
-    else
+    else if (gFiksnoOrgVozilo[v] == FIKSNO_ORG_BALLAS)
         SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Samo clanovi Ballasa mogu voziti ovo vozilo."));
+    else
+        SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Samo clanovi Wu Tong Triad mogu voziti ovo vozilo."));
     return false;
 }
 
