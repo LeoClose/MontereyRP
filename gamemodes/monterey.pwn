@@ -163,6 +163,7 @@ CreateVozilo(model, Float:x, Float:y, Float:z, Float:a, c1, c2, respawn, bool:si
 
 bool:DestroyVozilo(v)
 {
+    RentVoziloUnisteno(v);
     if (v > 0 && v < MAX_VEHICLES && gVoziloMjesto[v])
     {
         new m = gVoziloMjesto[v] - 1, zadnji = gVozila[--gVozilaCount];
@@ -294,6 +295,7 @@ public OnGameModeInit()
     MapaJeffersonFlats();
     MapaSpawnUkloni(INVALID_PLAYER_ID);
     MapaSpawn();
+    if (!MapaRent()) return 0;
     MapaMontereyPeakUkloni(INVALID_PLAYER_ID);
     BrodUkloni(INVALID_PLAYER_ID);
     MapaMontereyPeak();
@@ -333,6 +335,7 @@ public OnGameModeInit()
     InitSluzbe();
     InitGepek();
     InitVozilo();
+    if (!InitRent()) return 0;
     InitFirme();
     InitTrgovina();
     InitKazino();
@@ -433,6 +436,7 @@ public Sekunda()
     TaksiTick();
     TeritorijTick();
     VoziloTick();
+    RentTick();
     KapijeTick();
     BrodTick();
     LabTick();
@@ -579,6 +583,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_market_st.inc"
 #include "monterey/mape/mapa_jefferson_flats.inc"
 #include "monterey/mape/mapa_spawn.inc"
+#include "monterey/mape/mapa_rent.inc"
 #include "monterey/mape/mapa_monterey_peak.inc"
 #include "monterey/mape/mapa_glen_park.inc"
 #include "monterey/mape/mapa_surenosi.inc"
@@ -620,6 +625,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/registracija.inc"
 #include "monterey/stats.inc"
 #include "monterey/settings.inc"
+#include "monterey/rent.inc"
 #include "monterey/player.inc"
 #include "monterey/civili.inc"
 #include "monterey/likovi.inc"
