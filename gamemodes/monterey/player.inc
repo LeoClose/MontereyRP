@@ -101,6 +101,7 @@ public OnPlayerDisconnect(playerid, reason)
     gPrenosZamrz[playerid] = 0;
     if (IsPlayerNPC(playerid)) return 1;
     HudDisconnect(playerid);
+    if (gUlogiran[playerid]) StetaDisconnect(playerid);
     AdminOznakaUkloni(playerid);
     BankaOnline(playerid, false);
     TaksiPlayerLeft(playerid);

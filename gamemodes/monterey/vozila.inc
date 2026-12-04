@@ -1418,9 +1418,18 @@ VoziloUpdate(playerid)
         if (!gUlogiran[i] || !IsPlayerInVehicle(i, v) || IsRanjen(i)) continue;
         new Float:zivot;
         GetPlayerHealth(i, zivot);
+        new Float:stariZivot = zivot;
         zivot -= VoziloSteta(pad, gPojas[i]);
-        if (zivot <= RANJEN_PRAG) RanjenOdmah(i);
-        else SetPlayerHealth(i, zivot);
+        if (zivot <= RANJEN_PRAG)
+        {
+            RanjenOdmah(i);
+            if (IsRanjen(i)) StetaInfo(i, INVALID_PLAYER_ID, StetaIzgubljeno(stariZivot, zivot), 0.0, "Sudar vozila");
+        }
+        else
+        {
+            SetPlayerHealth(i, zivot);
+            StetaInfo(i, INVALID_PLAYER_ID, StetaIzgubljeno(stariZivot, zivot), 0.0, "Sudar vozila");
+        }
     }
 }
 

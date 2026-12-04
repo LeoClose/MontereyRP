@@ -16,6 +16,9 @@ forward Float:DrogaStetaFaktor(playerid);
 #define STETA_TD_W          61.7
 #define STETA_TD_H          8.4
 #define STETA_TD_RAZMAK     9.6
+#define STETA_INFO_MS       3000
+
+enum { STETA_INFO_PRIMLJENA, STETA_INFO_NANESENA, STETA_INFO_BROJ }
 
 enum E_STETA { Float:stDmg, Float:stDomet, stRazmak, bool:stKlijent }
 static const gSteta[STETA_ORUZJA][E_STETA] = {
@@ -52,6 +55,17 @@ static Float:gZivot[MAX_PLAYERS], Float:gOklop[MAX_PLAYERS], gStetaPrikaz[MAX_PL
 static gStetaZadnjaZrtva[MAX_PLAYERS] = { INVALID_PLAYER_ID, ... }, gStetaZadnjiMs[MAX_PLAYERS];
 static PlayerText:gStetaTd[MAX_PLAYERS][7], bool:gStetaTdVidljiv[MAX_PLAYERS], bool:gStetaOklopVidljiv[MAX_PLAYERS], bool:gStetaDrogaVidljiva[MAX_PLAYERS];
 static gStetaNoz[MAX_PLAYERS], gStetaVozilo[MAX_PLAYERS];
+static gStetaNozNapadac[MAX_PLAYERS], gStetaNozSerijal[MAX_PLAYERS], gStetaNozRacun[MAX_PLAYERS];
+static PlayerText:gStetaInfoTd[MAX_PLAYERS][STETA_INFO_BROJ];
+static bool:gStetaInfoVidljiva[MAX_PLAYERS][STETA_INFO_BROJ];
+static gStetaInfoOd[MAX_PLAYERS][STETA_INFO_BROJ];
+
+Float:StetaIzgubljeno(Float:prije, Float:poslije)
+{
+    if (prije <= 0.0) return 0.0;
+    if (poslije < 0.0) poslije = 0.0;
+    return poslije < prije ? prije - poslije : 0.0;
+}
 
 InitSteta()
 {
@@ -61,6 +75,10 @@ InitSteta()
     z = 100.0, o = 50.0;
     StetaRacun(z, o, 25.0, false);
     assert(z == 75.0 && o == 50.0);
+    z = 12.0, o = 10.0;
+    StetaRacun(z, o, 30.0, true);
+    assert(StetaIzgubljeno(12.0, z) == 12.0 && StetaIzgubljeno(10.0, o) == 10.0);
+    assert(StetaIzgubljeno(5.0, 5.0) == 0.0 && StetaIzgubljeno(4.0, 5.0) == 0.0);
     assert(StetaPrikazZa(150.0) == 100 && StetaPrikazZa(42.3) == 43 && StetaPrikazZa(-5.0) == 0 && StetaPrikazZa(FLOAT_INFINITY) == 100);
     assert(gSteta[_:WEAPON_DEAGLE][stDmg] == 46.2 && gSteta[_:WEAPON_MINIGUN][stDomet] == 75.0 && gSteta[_:WEAPON_GRENADE][stDmg] == 0.0);
     assert(STETA_BAZA + 100.0 - STETA_BAZA == 100.0);
@@ -187,6 +205,22 @@ StetaConnect(playerid)
     gStetaTdVidljiv[playerid] = false;
     gStetaPrikaz[playerid] = 0;
     gStetaNoz[playerid] = 0;
+    gStetaNozNapadac[playerid] = INVALID_PLAYER_ID;
+    for (new i = 0; i < STETA_INFO_BROJ; i++)
+    {
+        gStetaInfoTd[playerid][i] = INVALID_PLAYER_TEXT_DRAW;
+        gStetaInfoVidljiva[playerid][i] = false;
+    }
+}
+
+StetaDisconnect(playerid)
+{
+    for (new i = 0; i < STETA_INFO_BROJ; i++)
+    {
+        if (gStetaInfoTd[playerid][i] != INVALID_PLAYER_TEXT_DRAW) PlayerTextDrawDestroy(playerid, gStetaInfoTd[playerid][i]);
+        gStetaInfoTd[playerid][i] = INVALID_PLAYER_TEXT_DRAW;
+        gStetaInfoVidljiva[playerid][i] = false;
+    }
 }
 
 StetaSpawn(playerid)
@@ -215,16 +249,80 @@ static StetaRacun(&Float:zivot, &Float:oklop, Float:dmg, bool:krozOklop)
     zivot -= dmg;
 }
 
+static StetaUzrok(WEAPON:w, uzrok[], size = sizeof uzrok)
+{
+    switch (w)
+    {
+        case WEAPON_FIST: strcopy(uzrok, "Saka", size);
+        case REASON_VEHICLE: strcopy(uzrok, "Udar vozila", size);
+        case REASON_HELICOPTER_BLADES: strcopy(uzrok, "Propeler helikoptera", size);
+        case REASON_EXPLOSION: strcopy(uzrok, "Eksplozija", size);
+        case WEAPON_DROWN: strcopy(uzrok, "Utapanje", size);
+        case WEAPON_COLLISION: strcopy(uzrok, "Pad ili sudar", size);
+        default:
+        {
+            if (_:w < 0 || _:w > 46 || !GetWeaponName(w, uzrok, size) || !uzrok[0])
+                strcopy(uzrok, "Nepoznat uzrok", size);
+        }
+    }
+}
+
+static StetaInfoPrikazi(playerid, smjer, Float:hp, Float:oklop, const izvor[], const uzrok[])
+{
+    if (gStetaInfoTd[playerid][smjer] == INVALID_PLAYER_TEXT_DRAW)
+    {
+        new Float:x = smjer == STETA_INFO_PRIMLJENA ? 275.0 : 365.0;
+        new PlayerText:td = CreatePlayerTextDraw(playerid, x, 205.0, "_");
+        if (td == INVALID_PLAYER_TEXT_DRAW)
+        {
+            printf("[Steta] Stvaranje damage info za igraca %d nije uspjelo.", playerid);
+            return;
+        }
+        gStetaInfoTd[playerid][smjer] = td;
+        PlayerTextDrawFont(playerid, td, TEXT_DRAW_FONT_1);
+        PlayerTextDrawLetterSize(playerid, td, 0.19, 0.85);
+        PlayerTextDrawAlignment(playerid, td, smjer == STETA_INFO_PRIMLJENA ? TEXT_DRAW_ALIGN_RIGHT : TEXT_DRAW_ALIGN_LEFT);
+        PlayerTextDrawColour(playerid, td, smjer == STETA_INFO_PRIMLJENA ? 0xFF7070FF : 0x70E090FF);
+        PlayerTextDrawSetOutline(playerid, td, 1);
+        PlayerTextDrawBackgroundColour(playerid, td, 0x000000FF);
+        PlayerTextDrawSetProportional(playerid, td, true);
+    }
+    new poruka[160];
+    format(poruka, sizeof poruka, T(playerid, smjer == STETA_INFO_PRIMLJENA ? ("%s~n~-%.1f HP / -%.1f pancir~n~%s") : ("%s~n~%.1f HP / %.1f pancir~n~%s")), izvor, hp, oklop, T(playerid, uzrok));
+    PlayerTextDrawSetString(playerid, gStetaInfoTd[playerid][smjer], "%s", poruka);
+    PlayerTextDrawShow(playerid, gStetaInfoTd[playerid][smjer]);
+    gStetaInfoVidljiva[playerid][smjer] = true;
+    gStetaInfoOd[playerid][smjer] = GetTickCount();
+}
+
+StetaInfo(zrtva, napadac, Float:hp, Float:oklop, const uzrok[], bool:npc = false, bool:nepoznatNapadac = false)
+{
+    if (hp <= 0.0 && oklop <= 0.0) return;
+    new izvor[MAX_PLAYER_NAME + 16];
+    if (napadac != INVALID_PLAYER_ID && IsPlayerConnected(napadac))
+        format(izvor, sizeof izvor, "%s", GetRPIme(napadac));
+    else if (npc) strcopy(izvor, "NPC", sizeof izvor);
+    else if (nepoznatNapadac) strcopy(izvor, T(zrtva, "Nepoznat napadac"), sizeof izvor);
+    else strcopy(izvor, T(zrtva, "Okolina"), sizeof izvor);
+    StetaInfoPrikazi(zrtva, STETA_INFO_PRIMLJENA, hp, oklop, izvor, uzrok);
+    if (napadac != INVALID_PLAYER_ID && napadac != zrtva && IsPlayerConnected(napadac) && !IsPlayerNPC(napadac) && gUlogiran[napadac])
+        StetaInfoPrikazi(napadac, STETA_INFO_NANESENA, hp, oklop, GetRPIme(zrtva), uzrok);
+}
+
 static bool:StetaUNozu(playerid)
 {
     return gStetaNoz[playerid] && GetTickCount() - gStetaNoz[playerid] < STETA_NOZ_MS + 500;
 }
 
-static StetaPrimijeni(playerid, Float:dmg, WEAPON:w)
+static StetaPrimijeni(playerid, Float:dmg, WEAPON:w, napadac = INVALID_PLAYER_ID, bool:npc = false)
 {
     if (!gUlogiran[playerid] || IsRanjen(playerid) || ZatvorProvjera(playerid) || StetaUNozu(playerid) || Zasticen(playerid) || dmg <= 0.0) return;
     dmg *= DrogaStetaFaktor(playerid);
+    new Float:stariHp = gZivot[playerid], Float:stariOklop = gOklop[playerid];
     StetaRacun(gZivot[playerid], gOklop[playerid], dmg, w != WEAPON_COLLISION && w != WEAPON_DROWN);
+    new uzrok[48];
+    StetaUzrok(w, uzrok);
+    StetaInfo(playerid, napadac, StetaIzgubljeno(stariHp, gZivot[playerid]), StetaIzgubljeno(stariOklop, gOklop[playerid]), uzrok, npc);
     SetArmor(playerid, gOklop[playerid]);
     if (RanjenProvjeri(playerid, gZivot[playerid])) return;
     SetHP(playerid, gZivot[playerid]);
@@ -235,6 +333,9 @@ static StetaNoz(zrtva, napadac)
 {
     if (!gUlogiran[zrtva] || IsRanjen(zrtva) || ZatvorProvjera(zrtva) || StetaUNozu(zrtva) || Zasticen(zrtva)) return;
     gStetaNoz[zrtva] = GetTickCount();
+    gStetaNozNapadac[zrtva] = napadac;
+    gStetaNozSerijal[zrtva] = gConnSerial[napadac];
+    gStetaNozRacun[zrtva] = gAccountId[napadac];
     SetPlayerHealth(zrtva, Float:0x7F7FFFFF);
     new Float:a;
     GetPlayerFacingAngle(zrtva, a);
@@ -243,14 +344,19 @@ static StetaNoz(zrtva, napadac)
     SetPlayerVelocity(napadac, 0.0, 0.0, 0.0);
     ApplyAnimation(zrtva, "KNIFE", "KILL_Knife_Ped_Die", 4.1, false, true, true, true, 0, SYNC_ALL);
     ApplyAnimation(napadac, "KNIFE", "KILL_Knife_Player", 4.1, false, true, true, false, 1800, SYNC_ALL);
-    SetTimerEx("StetaNozKraj", STETA_NOZ_MS, false, "ii", zrtva, gAccountId[zrtva]);
+    SetTimerEx("StetaNozKraj", STETA_NOZ_MS, false, "iii", zrtva, gAccountId[zrtva], gConnSerial[zrtva]);
 }
 
-forward StetaNozKraj(playerid, racun);
-public StetaNozKraj(playerid, racun)
+forward StetaNozKraj(playerid, racun, serijal);
+public StetaNozKraj(playerid, racun, serijal)
 {
-    if (gAccountId[playerid] != racun || !gUlogiran[playerid]) return;
+    if (gAccountId[playerid] != racun || gConnSerial[playerid] != serijal || !gUlogiran[playerid]) return;
     gStetaNoz[playerid] = 0;
+    new napadac = gStetaNozNapadac[playerid], uzrok[48];
+    if (napadac == INVALID_PLAYER_ID || !IsPlayerConnected(napadac) || gConnSerial[napadac] != gStetaNozSerijal[playerid] || gAccountId[napadac] != gStetaNozRacun[playerid]) napadac = INVALID_PLAYER_ID;
+    StetaUzrok(WEAPON_KNIFE, uzrok);
+    StetaInfo(playerid, napadac, StetaIzgubljeno(gZivot[playerid], 0.0), 0.0, uzrok, false, true);
+    gStetaNozNapadac[playerid] = INVALID_PLAYER_ID;
     gZivot[playerid] = 0.0;
     RanjenProvjeri(playerid, 0.0);
 }
@@ -288,7 +394,7 @@ StetaOdLika(playerid, WEAPON:oruzje, dio)
     if (i >= 0 && i < STETA_ORUZJA && gSteta[i][stDmg] > 0.0 && gSteta[i][stDomet] > 3.0) dmg = gSteta[i][stDmg];
     else if (i > 0) dmg = STETA_NPC_HLADNO;
     RanjenRana(playerid, dio, dmg);
-    StetaPrimijeni(playerid, dmg, oruzje);
+    StetaPrimijeni(playerid, dmg, oruzje, INVALID_PLAYER_ID, true);
 }
 #define STETA_NPC_RAZMAK    500
 static gStetaNpc[MAX_PLAYERS];
@@ -308,7 +414,7 @@ public OnPlayerGiveDamage(playerid, damagedid, Float:amount, WEAPON:weaponid, bo
     new Float:dmg = gSteta[i][stDmg];
     if (gSteta[i][stKlijent] && amount < dmg) dmg = amount;
     RanjenRana(damagedid, bodypart, dmg);
-    StetaPrimijeni(damagedid, dmg, weaponid);
+    StetaPrimijeni(damagedid, dmg, weaponid, playerid);
     return 1;
 }
 
@@ -322,7 +428,7 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, WEAPON:weaponid, bod
         if (sad - gStetaNpc[issuerid] < STETA_NPC_RAZMAK) return 1;
         gStetaNpc[issuerid] = sad;
         RanjenRana(playerid, bodypart, STETA_NPC_UDARAC);
-        StetaPrimijeni(playerid, STETA_NPC_UDARAC, weaponid);
+        StetaPrimijeni(playerid, STETA_NPC_UDARAC, weaponid, issuerid);
         return 1;
     }
     if (weaponid == WEAPON_KNIFE && amount == 0.0 && issuerid != INVALID_PLAYER_ID)
@@ -333,7 +439,7 @@ public OnPlayerTakeDamage(playerid, issuerid, Float:amount, WEAPON:weaponid, bod
     if (issuerid != INVALID_PLAYER_ID && i >= 0 && i < STETA_ORUZJA && gSteta[i][stDmg] > 0.0) return 1;
     if (weaponid == WEAPON_COLLISION && 1061 <= GetPlayerAnimationIndex(playerid) <= 1067) return 1;
     RanjenRana(playerid, bodypart, amount);
-    StetaPrimijeni(playerid, amount, weaponid);
+    StetaPrimijeni(playerid, amount, weaponid, issuerid);
     return 1;
 }
 
@@ -427,6 +533,12 @@ StetaTick()
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
         if (!gUlogiran[i]) continue;
+        for (new s = 0; s < STETA_INFO_BROJ; s++)
+            if (gStetaInfoVidljiva[i][s] && sad - gStetaInfoOd[i][s] >= STETA_INFO_MS)
+            {
+                PlayerTextDrawHide(i, gStetaInfoTd[i][s]);
+                gStetaInfoVidljiva[i][s] = false;
+            }
         DrogaUcinakTick(i);
         new PLAYER_STATE:st = GetPlayerState(i);
         new bool:ziv = st == PLAYER_STATE_ONFOOT || st == PLAYER_STATE_DRIVER || st == PLAYER_STATE_PASSENGER;

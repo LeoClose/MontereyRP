@@ -4,6 +4,19 @@ native Tekst_Prevedi(jezik, const hr[], out[], len = sizeof out);
 native Tekst_Broj(jezik);
 
 static const gTekst[][BROJ_JEZIKA][] = {
+    { "%s~n~-%.1f HP / -%.1f pancir~n~%s", "%s~n~-%.1f HP / -%.1f armour~n~%s", "%s~n~-%.1f HP / -%.1f bronya~n~%s", "%s~n~-%.1f HP / -%.1f chaleco~n~%s", "%s~n~-%.1f HP / -%.1f zirh~n~%s" },
+    { "%s~n~%.1f HP / %.1f pancir~n~%s", "%s~n~%.1f HP / %.1f armour~n~%s", "%s~n~%.1f HP / %.1f bronya~n~%s", "%s~n~%.1f HP / %.1f chaleco~n~%s", "%s~n~%.1f HP / %.1f zirh~n~%s" },
+    { "Okolina", "Environment", "Okruzhenie", "Entorno", "Cevre" },
+    { "Saka", "Fist", "Kulak", "Puno", "Yumruk" },
+    { "Udar vozila", "Vehicle impact", "Udar mashiny", "Atropello", "Arac carpmasi" },
+    { "Propeler helikoptera", "Helicopter blades", "Vint vertoleta", "Helice de helicoptero", "Helikopter pervanesi" },
+    { "Eksplozija", "Explosion", "Vzryv", "Explosion", "Patlama" },
+    { "Utapanje", "Drowning", "Utoplenie", "Ahogamiento", "Bogulma" },
+    { "Pad ili sudar", "Fall or collision", "Padenie ili stolknovenie", "Caida o choque", "Dusme veya carpisma" },
+    { "Sudar vozila", "Vehicle crash", "Avariya", "Choque de vehiculo", "Arac kazasi" },
+    { "Ovisnost", "Withdrawal", "Abstinenciya", "Abstinencia", "Yoksunluk" },
+    { "Nepoznat uzrok", "Unknown cause", "Neizvestnaya prichina", "Causa desconocida", "Bilinmeyen neden" },
+    { "Nepoznat napadac", "Unknown attacker", "Neizvestnyy napadayushchiy", "Atacante desconocido", "Bilinmeyen saldirgan" },
     { "Prikaz servera (HUD)", "Server HUD", "HUD servera", "HUD del servidor", "Sunucu HUD" },
     { "/pitaj - ako vam je potrebna pomoc", "/pitaj - ask for help", "/pitaj - esli nuzhna pomoshch", "/pitaj - pide ayuda", "/pitaj - yardim isteyin" },
     { "/help - spisak komandi", "/help - command list", "/help - spisok komand", "/help - lista de comandos", "/help - komut listesi" },
