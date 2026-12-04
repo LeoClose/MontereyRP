@@ -429,6 +429,7 @@ CMD:help(playerid, params[])
     PomocRed(tekst, len, T(playerid, "  Firme: /firma (unutar trgovine 24/7 ili frizera: kupnja, zarada, rad)"));
     PomocRed(tekst, len, T(playerid, "  Statistika: /stats"));
     PomocRed(tekst, len, T(playerid, "  Postavke: /settings"));
+    PomocRed(tekst, len, T(playerid, "  Rent vozila: /rent kod rent kucice, /unrent za prekid"));
     PomocRed(tekst, len, T(playerid, "  Posao: /posao (smjena), /otkaz (napusti posao)"));
     PomocRed(tekst, len, T(playerid, "  Kamera: /fps (prvo lice)"));
     if (gAdmin[playerid]) PomocRed(tekst, len, T(playerid, "  Admin: /ahelp"));

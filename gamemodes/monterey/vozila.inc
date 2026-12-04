@@ -1330,6 +1330,7 @@ public OnVehicleDeath(vehicleid, killerid)
     PrikolicaOtkaci(vehicleid);
     SlucajEksplozija(vehicleid);
     VlasnikUnisten(vehicleid);
+    if (RentVoziloUnisteno(vehicleid)) DestroyVehicle(vehicleid);
     return 1;
 }
 
