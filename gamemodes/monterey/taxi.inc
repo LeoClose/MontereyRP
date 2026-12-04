@@ -425,7 +425,9 @@ BlackScreen(playerid, bool:crn)
 }
 
 forward Fade(playerid, korak);
+forward FadeKorak(playerid, korak, token);
 static bool:gFadeCrno[MAX_PLAYERS];
+static gFadeToken[MAX_PLAYERS];
 
 bool:FadeCrno(playerid)
 {
@@ -435,17 +437,24 @@ bool:FadeCrno(playerid)
 FadeReset(playerid)
 {
     gFadeCrno[playerid] = false;
+    gFadeToken[playerid]++;
 }
 
 public Fade(playerid, korak)
 {
     if (!IsPlayerConnected(playerid)) return;
+    FadeKorak(playerid, korak, ++gFadeToken[playerid]);
+}
+
+public FadeKorak(playerid, korak, token)
+{
+    if (!IsPlayerConnected(playerid) || token != gFadeToken[playerid]) return;
     if (korak == FADE_SLOJEVA - 1) gFadeCrno[playerid] = true;
     else if (korak == FADE_SLOJEVA + 1) gFadeCrno[playerid] = false;
     if (korak == FADE_SLOJEVA) return;
     if (korak < FADE_SLOJEVA) TextDrawShowForPlayer(playerid, gFade[korak]);
     else TextDrawHideForPlayer(playerid, gFade[2 * FADE_SLOJEVA - korak]);
-    if (korak < 2 * FADE_SLOJEVA) SetTimerEx("Fade", FADE_KORAK_MS, false, "ii", playerid, korak + 1);
+    if (korak < 2 * FADE_SLOJEVA) SetTimerEx("FadeKorak", FADE_KORAK_MS, false, "iii", playerid, korak + 1, token);
 }
 
 PrenosFade(playerid, bool:tamno)
