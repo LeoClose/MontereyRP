@@ -46,6 +46,7 @@ forward bool:LabMjestoIma(k);
 forward bool:ImaIzvadenoOruzje(playerid);
 forward bool:PredmetZaAdmina(item);
 forward bool:TerCrackhouseBonus(playerid);
+forward bool:LspdVoziloPristup(playerid, v);
 
 new gPrenosZamrz[MAX_PLAYERS], bool:gPrenosCekaj[MAX_PLAYERS], bool:gAdminZamrznut[MAX_PLAYERS], gZastitaDo[MAX_PLAYERS];
 static gPrenosToken;
@@ -164,6 +165,7 @@ CreateVozilo(model, Float:x, Float:y, Float:z, Float:a, c1, c2, respawn, bool:si
 bool:DestroyVozilo(v)
 {
     RentVoziloUnisteno(v);
+    LspdVoziloUkloni(v);
     if (v > 0 && v < MAX_VEHICLES && gVoziloMjesto[v])
     {
         new m = gVoziloMjesto[v] - 1, zadnji = gVozila[--gVozilaCount];
@@ -335,6 +337,7 @@ public OnGameModeInit()
     InitSluzbe();
     InitGepek();
     InitVozilo();
+    if (!InitLspdVozila()) return 0;
     if (!InitRent()) return 0;
     InitFirme();
     InitTrgovina();
@@ -437,6 +440,7 @@ public Sekunda()
     TeritorijTick();
     VoziloTick();
     RentTick();
+    LspdVozilaTick();
     KapijeTick();
     BrodTick();
     LabTick();
@@ -626,6 +630,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/stats.inc"
 #include "monterey/settings.inc"
 #include "monterey/rent.inc"
+#include "monterey/lspd_vozila.inc"
 #include "monterey/player.inc"
 #include "monterey/civili.inc"
 #include "monterey/likovi.inc"
