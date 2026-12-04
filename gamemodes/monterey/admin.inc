@@ -396,17 +396,21 @@ CMD:afix(playerid, params[])
 
 CMD:admini(playerid, params[])
 {
-    new name[MAX_PLAYER_NAME + 1], count = 0;
-    SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Admini online:"));
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT name, admin FROM accounts WHERE admin > 0 ORDER BY admin ASC, name ASC LIMIT 50");
+    if (res == DBResult:0) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
+    new list[4096], red[128], name[MAX_PLAYER_NAME + 1];
+    for (new i = DB_GetRowCount(res); i > 0; i--)
     {
-        if (!IsPlayerConnected(i) || gAdmin[i] < 1) continue;
-        GetPlayerName(i, name, sizeof name);
-        SendClientMessage(playerid, COLOR_INFO, T(playerid, "  %s - %s (%d)"), name, gRankName[gAdmin[i]], gAdmin[i]);
-        count++;
+        DB_GetFieldString(res, 0, name, sizeof name);
+        new razina = DB_GetFieldInt(res, 1), igrac = FindPlayerByName(name), bool:online = igrac != INVALID_PLAYER_ID && gUlogiran[igrac];
+        for (new k = 0; name[k]; k++) if (name[k] == '_') name[k] = ' ';
+        format(red, sizeof red, "{8AB4F8}%s | %s | %s\n", name, gRankName[razina < MAX_ADMIN_LEVEL ? razina : MAX_ADMIN_LEVEL], T(playerid, online ? ("Online") : ("Offline")));
+        strcat(list, red, sizeof list);
+        DB_SelectNextRow(res);
     }
-    if (!count) SendClientMessage(playerid, COLOR_INFO, T(playerid, "  Trenutno nema admina online."));
-    return 1;
+    DB_FreeResultSet(res);
+    if (!list[0]) strcopy(list, T(playerid, "Nema admina."), sizeof list);
+    return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Spisak admina"), list, T(playerid, "Zatvori"));
 }
 
 AdminKick(playerid, const params[])

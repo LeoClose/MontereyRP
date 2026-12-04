@@ -38,6 +38,7 @@ public OnPlayerConnect(playerid)
     BrodUkloni(playerid);
     PlakatiUkloni(playerid);
     if (IsPlayerNPC(playerid)) return 1;
+    SetPlayerColor(playerid, 0xFFFFFFFF);
     new ljudi = 0;
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (IsPlayerConnected(i) && !IsPlayerNPC(i)) ljudi++;
     if (ljudi > MAX_LJUDI)
