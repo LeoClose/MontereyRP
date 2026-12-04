@@ -1321,6 +1321,28 @@ public OnVehicleSpawn(vehicleid)
     return 1;
 }
 
+RespawnPraznihVozila()
+{
+    new bool:zauzeto[MAX_VEHICLES], broj = 0, greske = 0;
+    for (new p = 0, zadnji = gIgracZadnji; p <= zadnji; p++)
+    {
+        if (!IsPlayerConnected(p)) continue;
+        new v = GetPlayerVehicleID(p);
+        if (v > 0 && v < MAX_VEHICLES) zauzeto[v] = true;
+        v = gInGepek[p];
+        if (v > 0 && v < MAX_VEHICLES) zauzeto[v] = true;
+    }
+    for (new v = 1; v < MAX_VEHICLES; v++)
+    {
+        if (zauzeto[v] || !IsValidVehicle(v)) continue;
+        VlasnikStetaSpremi(v);
+        if (SetVehicleToRespawn(v)) broj++;
+        else { printf("[Admin] Respawn vozila %d nije uspio.", v); greske++; }
+    }
+    printf("[Admin] Respawn vozila: %d vraceno, %d gresaka.", broj, greske);
+    return greske;
+}
+
 public OnVehicleDeath(vehicleid, killerid)
 {
     if (HeliMrtav(vehicleid) || AvionMrtav(vehicleid)) return 1;

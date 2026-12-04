@@ -29,6 +29,47 @@ new gOrgVehDb[MAX_VEHICLES];
 
 enum { DNEVNIK_NOVAC_STAVI, DNEVNIK_NOVAC_UZMI, DNEVNIK_STAVI, DNEVNIK_UZMI, DNEVNIK_SANDUK, DNEVNIK_TER_ZAUZET, DNEVNIK_TER_IZGUBLJEN, DNEVNIK_TRGOVINA, DNEVNIK_BANKA, DNEVNIK_ZLATARA, DNEVNIK_ULAZ, DNEVNIK_IZLAZ, DNEVNIK_IZBACEN }
 
+static bool:BallasMigracijaSQL(const upit[])
+{
+    new DBResult:res = DB_ExecuteQuery(gDB, upit);
+    if (res == DBResult:0)
+    {
+        printf("[Organizacije] Ballas migracija nije uspjela: %s", upit);
+        return false;
+    }
+    DB_FreeResultSet(res);
+    return true;
+}
+
+static bool:BallasUkloniStaraVozila()
+{
+    if (!BallasMigracijaSQL("BEGIN IMMEDIATE")) return false;
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM server_flags WHERE name = 'ballas_stara_vozila_obrisana'");
+    if (res == DBResult:0)
+    {
+        print("[Organizacije] Provjera Ballas migracije nije uspjela.");
+        BallasMigracijaSQL("ROLLBACK");
+        return false;
+    }
+    new bool:gotovo = DB_GetRowCount(res) > 0;
+    DB_FreeResultSet(res);
+    if (!gotovo &&
+        (!BallasMigracijaSQL("CREATE TABLE IF NOT EXISTS vehicle_trunks (veh INTEGER NOT NULL, item INTEGER NOT NULL, amount INTEGER NOT NULL, PRIMARY KEY (veh, item))") ||
+         !BallasMigracijaSQL("DELETE FROM vehicle_trunks WHERE veh IN (SELECT id FROM org_vehicles WHERE org IN (SELECT id FROM orgs WHERE name = 'Ballas' COLLATE NOCASE))") ||
+         !BallasMigracijaSQL("DELETE FROM org_vehicles WHERE org IN (SELECT id FROM orgs WHERE name = 'Ballas' COLLATE NOCASE)") ||
+         !BallasMigracijaSQL("INSERT INTO server_flags (name) VALUES ('ballas_stara_vozila_obrisana')")))
+    {
+        BallasMigracijaSQL("ROLLBACK");
+        return false;
+    }
+    if (!BallasMigracijaSQL("COMMIT"))
+    {
+        BallasMigracijaSQL("ROLLBACK");
+        return false;
+    }
+    return true;
+}
+
 InitOrg()
 {
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS orgs (\
@@ -44,6 +85,7 @@ InitOrg()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE INDEX IF NOT EXISTS org_log_org ON org_log (org, id)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM org_log WHERE vrijeme < %d", gettime() - DNEVNIK_DANA * 86400));
     OrgSkinoviBandi();
+    if (!BallasUkloniStaraVozila()) return 0;
 
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, org, model, x, y, z, a, c1, c2 FROM org_vehicles");
     if (DB_GetRowCount(res)) do
@@ -53,6 +95,7 @@ InitOrg()
             DB_GetFieldInt(res, 7), DB_GetFieldInt(res, 8));
     } while (DB_SelectNextRow(res));
     DB_FreeResultSet(res);
+    return 1;
 }
 
 static const gOrgSkinoviBandi[][] = { "Ballas", "Grove Street Family", "Talijanski", "Ruska" };

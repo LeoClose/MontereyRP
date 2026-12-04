@@ -1012,12 +1012,41 @@ enum
 
 static const gApItem[][] = {
     "Izbaci igraca", "Banaj igraca", "Odbanaj igraca", "Stvori vozilo", "Obrisi stvoreno vozilo",
-    "Admini online", "Organizacije", "Daj novac", "Daj predmet", "Postavi admina", "Nazivi admin rankova", "Teritoriji", "Premium status", "Taksi stanice", "Kurve", "Vatrogasni kamioni", "Ambulante", "Pumpe goriva", "Trgovine", "Saloni automobila", "Opstina", "Auto pijaca", "Broj mobitela", "Mehanicarska vozila", "Oruzarnice", "Odjeca i frizeri", "Kuce", "Tuning garaze", "Garaze", "Trgovine namjestaja", "Kazino", "Banke", "Zlatare", "Internet kafici", "Bilijarski stolovi", "Kosarkaski kosevi", "Arkade", "Pikado", "Kuglane", "Anticheat", "Droga", "Kamp prikolice", "Standovi s hranom", "NPC gustoca", "Ribari", "Restorani", "Skladistari", "Repo posao", "Provale", "Prijevoz tereta", "Vrtlar", "Smetlar", "Jamcevina"
+    "Admini online", "Organizacije", "Daj novac", "Daj predmet", "Postavi admina", "Nazivi admin rankova", "Teritoriji", "Premium status", "Taksi stanice", "Kurve", "Vatrogasni kamioni", "Ambulante", "Pumpe goriva", "Trgovine", "Saloni automobila", "Opstina", "Auto pijaca", "Broj mobitela", "Mehanicarska vozila", "Oruzarnice", "Odjeca i frizeri", "Kuce", "Tuning garaze", "Garaze", "Trgovine namjestaja", "Kazino", "Banke", "Zlatare", "Internet kafici", "Bilijarski stolovi", "Kosarkaski kosevi", "Arkade", "Pikado", "Kuglane", "Anticheat", "Droga", "Kamp prikolice", "Standovi s hranom", "NPC gustoca", "Ribari", "Restorani", "Skladistari", "Repo posao", "Provale", "Prijevoz tereta", "Vrtlar", "Smetlar", "Jamcevina", "Respawn svih vozila"
 };
-static const gApLevel[sizeof gApItem] = { ALVL_KICK, ALVL_BAN, ALVL_BAN, ALVL_VEH, ALVL_VEH, 1, ALVL_ORG, ALVL_MONEY, ALVL_MONEY, ALVL_MANAGE, ALVL_MANAGE, ALVL_ORG, ALVL_MONEY, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_MONEY, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_MANAGE, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_MANAGE, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG };
+static const gApLevel[sizeof gApItem] = { ALVL_KICK, ALVL_BAN, ALVL_BAN, ALVL_VEH, ALVL_VEH, 1, ALVL_ORG, ALVL_MONEY, ALVL_MONEY, ALVL_MANAGE, ALVL_MANAGE, ALVL_ORG, ALVL_MONEY, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_MONEY, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_MANAGE, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_MANAGE, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, ALVL_ORG, 0, ALVL_VEH };
 
 static gApAction[MAX_PLAYERS];
 static gApOrg[MAX_PLAYERS];
+static gAdminRespawnTimer;
+
+static AdminRespawnPoruka(const poruka[])
+{
+    for (new p = 0, zadnji = gIgracZadnji; p <= zadnji; p++)
+        if (IsPlayerConnected(p) && !IsPlayerNPC(p)) SendClientMessage(p, COLOR_ADMIN, T(p, poruka));
+}
+
+static AdminRespawnPokreni(playerid)
+{
+    if (gAdminRespawnTimer) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Respawn vozila je vec pokrenut."));
+    gAdminRespawnTimer = SetTimer("AdminRespawnVozila", 20000, false);
+    if (!gAdminRespawnTimer)
+    {
+        print("[Admin] Pokretanje timera za respawn vozila nije uspjelo.");
+        return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Respawn vozila nije uspio."));
+    }
+    AdminRespawnPoruka("Respawn vozila je pokrenut! Imate 20 sekundi da udete u vozilo i zadrzite ga.");
+    return 1;
+}
+
+forward AdminRespawnVozila();
+public AdminRespawnVozila()
+{
+    gAdminRespawnTimer = 0;
+    if (RespawnPraznihVozila()) AdminRespawnPoruka("Respawn vozila je zavrsen, ali neka vozila nisu vracena.");
+    else AdminRespawnPoruka("Respawn vozila je zavrsen.");
+    return 1;
+}
 
 CMD:kick(playerid, params[])
 {
@@ -1076,7 +1105,7 @@ CMD:apanel(playerid, params[])
 
 static const gApKat[][] = { "Igraci", "Administracija", "Vozila", "Auto i garaze", "Organizacije", "Nekretnine", "Trgovine i usluge", "Igre i zabava" };
 static const gApKatStavke[sizeof gApKat][20] = {
-    { 0, 1, 2, 7, 8, 12, 22, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 5, 9, 10, 39, 43, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 3, 4, 13, 15, 16, 23, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 17, 19, 21, 27, 28, 41, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 6, 11, 14, 40, 52, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 26, 20, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 18, 24, 25, 29, 31, 32, 33, 42, 44, 45, 46, 47, 48, 49, 50, 51, -1, -1, -1, -1 }, { 30, 34, 35, 36, 37, 38, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }
+    { 0, 1, 2, 7, 8, 12, 22, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 5, 9, 10, 39, 43, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 3, 4, 53, 13, 15, 16, 23, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 17, 19, 21, 27, 28, 41, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 6, 11, 14, 40, 52, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 26, 20, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }, { 18, 24, 25, 29, 31, 32, 33, 42, 44, 45, 46, 47, 48, 49, 50, 51, -1, -1, -1, -1 }, { 30, 34, 35, 36, 37, 38, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 }
 };
 static gApKatOdabrana[MAX_PLAYERS];
 
@@ -1236,6 +1265,7 @@ static OtvoriStavku(playerid, stavka)
         case 50: return ShowVrtlarAdmin(playerid);
         case 51: return ShowSmetlarAdmin(playerid);
         case 52: return ShowJamcevinaAdmin(playerid);
+        case 53: return AdminRespawnPokreni(playerid);
         case 22: return ShowUnos(playerid, AP_BROJ, T(playerid, "Unesite: [id/ime] [novi broj, 7 znamenki]"));
         case 12: return ShowUnos(playerid, AP_PREMIUM, T(playerid, "Unesite: [id/ime] [1 = daj, 0 = makni]"));
         case 7: return ShowUnos(playerid, AP_MONEY, T(playerid, "Unesite: [id/ime] [iznos, negativan oduzima]"));

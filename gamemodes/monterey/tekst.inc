@@ -4,6 +4,12 @@ native Tekst_Prevedi(jezik, const hr[], out[], len = sizeof out);
 native Tekst_Broj(jezik);
 
 static const gTekst[][BROJ_JEZIKA][] = {
+    { "Respawn svih vozila", "Respawn all vehicles", "Возродить все машины", "Reiniciar todos los vehiculos", "Tum araclari yeniden olustur" },
+    { "Respawn vozila je vec pokrenut.", "A vehicle respawn is already in progress.", "Возрождение транспорта уже запущено.", "El reinicio de vehiculos ya esta en marcha.", "Araclar zaten yeniden olusturuluyor." },
+    { "Respawn vozila nije uspio.", "Vehicle respawn could not be started.", "Не удалось запустить возрождение транспорта.", "No se pudo iniciar el reinicio de vehiculos.", "Araclarin yeniden olusturulmasi baslatilamadi." },
+    { "Respawn vozila je pokrenut! Imate 20 sekundi da udete u vozilo i zadrzite ga.", "Vehicle respawn started! You have 20 seconds to enter a vehicle and keep it.", "Возрождение транспорта запущено! У вас есть 20 секунд, чтобы сесть в машину и сохранить её.", "Reinicio de vehiculos iniciado! Tienes 20 segundos para entrar en un vehiculo y conservarlo.", "Araclar yeniden olusturulacak! Bir araca binip korumak icin 20 saniyeniz var." },
+    { "Respawn vozila je zavrsen, ali neka vozila nisu vracena.", "Vehicle respawn finished, but some vehicles could not be returned.", "Возрождение транспорта завершено, но некоторые машины не удалось вернуть.", "Reinicio completado, pero algunos vehiculos no se pudieron devolver.", "Araclar yeniden olusturuldu, ancak bazi araclar dondurulemedi." },
+    { "Respawn vozila je zavrsen.", "Vehicle respawn finished.", "Возрождение транспорта завершено.", "Reinicio de vehiculos completado.", "Araclar yeniden olusturuldu." },
     { "  %d - %s (najvise %d %s)", "  %d - %s (max %d %s)", "  %d - %s (макс. %d %s)", "  %d - %s (max %d %s)", "  %d - %s (en fazla %d %s)" },
     { "  /apanel - igraci, vozila, organizacije, teritoriji, administracija", "  /apanel - players, vehicles, organisations, territories, administration", "  /apanel - игроки, транспорт, организации, территории, администрация", "  /apanel - jugadores, vehiculos, organizaciones, territorios, administracion", "  /apanel - oyuncular, araclar, organizasyonlar, bolgeler, yonetim" },
     { "  Admin: /ahelp", "  Admin: /ahelp", "  Админ: /ahelp", "  Admin: /ahelp", "  Admin: /ahelp" },
