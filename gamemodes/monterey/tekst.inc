@@ -414,6 +414,7 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "%s kaze: Evo napojnica, pozurite malo.", "%s says: Here's a tip, hurry up a bit.", "%s говорит: Вот чаевые, поторопитесь немного.", "%s dice: Aqui tiene una propina, dese prisa.", "%s diyor: Al sana bahsis, biraz acele et." },
     { "Vozac kaze: Hvala! Drzite se.", "Driver says: Thanks! Hold on tight.", "Водитель говорит: Спасибо! Держитесь.", "El conductor dice: Gracias! Agarrese.", "Sofor diyor: Tesekkurler! Siki tutunun." },
     { "LSPD", "LSPD", "LSPD", "LSPD", "LSPD" },
+    { "Samo clanovi LSPD-a mogu voziti ovo vozilo.", "Only LSPD members may drive this vehicle.", "Только сотрудники LSPD могут управлять этим транспортом.", "Solo los miembros del LSPD pueden conducir este vehiculo.", "Bu araci yalnizca LSPD uyeleri kullanabilir." },
     { "Medicinska sluzba", "Medical service", "Медслужба", "Servicio medico", "Saglik hizmeti" },
     { "Vatrogasci", "Fire department", "Пожарные", "Bomberos", "Itfaiye" },
     { "Pretres", "Frisk", "Обыск", "Cacheo", "Ust arama" },

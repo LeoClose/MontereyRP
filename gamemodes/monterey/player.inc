@@ -222,6 +222,12 @@ public OnPlayerDeath(playerid, killerid, WEAPON:reason)
 
 public OnPlayerStateChange(playerid, PLAYER_STATE:newstate, PLAYER_STATE:oldstate)
 {
+    if (newstate == PLAYER_STATE_DRIVER && !LspdVoziloPristup(playerid, GetPlayerVehicleID(playerid)))
+    {
+        RemovePlayerFromVehicle(playerid);
+        LspdVoziloOdbij(playerid);
+        return 1;
+    }
     KaznaStanje(playerid, newstate);
     TaksiStateChange(playerid, newstate, oldstate);
     PolicijaStateChange(playerid, newstate);

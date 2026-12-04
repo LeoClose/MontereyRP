@@ -530,7 +530,7 @@ CMD:mdt(playerid, params[])
         return 1;
     }
     new v = GetPlayerVehicleID(playerid);
-    if (!(v && GetOrgTip(gOrgVehOrg[v]) == ORG_LSPD) && GetPlayerVirtualWorld(playerid) != HQ_SVIJET + gOrg[playerid])
+    if (!(v && (LspdVozilo(v) || GetOrgTip(gOrgVehOrg[v]) == ORG_LSPD)) && GetPlayerVirtualWorld(playerid) != HQ_SVIJET + gOrg[playerid])
         return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "MDT je dostupan samo u policijskom vozilu ili HQ-u."));
     MdtOtvori(playerid);
     return 1;
