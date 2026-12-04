@@ -2,7 +2,6 @@
 
 enum { SETTINGS_STARI, SETTINGS_POCETNI, SETTINGS_KUCA, SETTINGS_HQ }
 static gSettingsSpawn[MAX_PLAYERS], bool:gSettingsPovratak[MAX_PLAYERS], bool:gSettingsLogo[MAX_PLAYERS];
-static bool:gSettingsPocetniJednom[MAX_PLAYERS];
 static gSettingsKuce[MAX_PLAYERS][SETTINGS_KUCE_PO_STRANICI], gSettingsBroj[MAX_PLAYERS], gSettingsStranica[MAX_PLAYERS], bool:gSettingsDalje[MAX_PLAYERS];
 static gSettingsLozinka[MAX_PLAYERS], gSettingsGreske[MAX_PLAYERS], gSettingsStariHash[MAX_PLAYERS][65];
 
@@ -21,7 +20,6 @@ SettingsConnect(playerid)
     gSettingsLogo[playerid] = true;
     gSettingsLozinka[playerid] = 0;
     gSettingsGreske[playerid] = 0;
-    gSettingsPocetniJednom[playerid] = false;
     gSettingsStariHash[playerid][0] = EOS;
 }
 
@@ -57,7 +55,6 @@ SettingsSpremi(playerid, spawn, povratak, logo)
 
 SettingsPovratak(playerid) return gSettingsPovratak[playerid];
 SettingsLogo(playerid) return gSettingsLogo[playerid];
-SettingsPocetniJednom(playerid) { gSettingsPocetniJednom[playerid] = true; }
 
 SettingsKucaIzMeni(playerid)
 {
@@ -66,11 +63,6 @@ SettingsKucaIzMeni(playerid)
 
 SettingsSpawn(playerid)
 {
-    if (gSettingsPocetniJednom[playerid])
-    {
-        gSettingsPocetniJednom[playerid] = false;
-        return;
-    }
     if (ZatvorProvjera(playerid)) return;
     switch (gSettingsSpawn[playerid])
     {

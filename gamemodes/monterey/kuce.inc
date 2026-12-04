@@ -755,11 +755,6 @@ KucaSpawn(playerid)
     }
 }
 
-KucaSpawnPocetak(playerid)
-{
-    gKucaSpawn[playerid] = 0;
-}
-
 KucaImaSpawn(playerid) return gKucaSpawn[playerid] != 0;
 
 KucaOdaberiSpawn(playerid, db)

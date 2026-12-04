@@ -862,16 +862,14 @@ CMD:kill(playerid, params[])
     new target = params[0] ? FindPlayer(params) : playerid;
     if (target == INVALID_PLAYER_ID || !gUlogiran[target]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac nije pronaden ili nije prijavljen."));
     RanjenAdmin(target);
-    KucaSpawnPocetak(target);
-    SettingsPocetniJednom(target);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM player_lastpos WHERE account = %d", gAccountId[target]));
     SetSpawnInfo(target, NO_TEAM, DEFAULT_SKIN, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A);
     SpawnPlayer(target);
     SetTimerEx("AdminKillGotov", 100, false, "i", target);
     if (target == playerid)
-        SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Ubili ste sebe i vratili se na pocetni spawn."));
+        SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Ubili ste sebe."));
     else
-        SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Ubili ste igraca %s i vratili ga na pocetni spawn."), GetRPIme(target));
+        SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Ubili ste igraca %s."), GetRPIme(target));
     return 1;
 }
 
@@ -879,9 +877,6 @@ forward AdminKillGotov(playerid);
 public AdminKillGotov(playerid)
 {
     if (!IsPlayerConnected(playerid) || !gUlogiran[playerid]) return 1;
-    SetPlayerInterior(playerid, 0);
-    SetPlayerVirtualWorld(playerid, 0);
-    PrebaciIgraca(playerid, 0, 0, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A);
     SetHP(playerid, 100.0);
     SetArmor(playerid, 0.0);
     return 1;
