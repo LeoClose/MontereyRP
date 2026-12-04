@@ -239,6 +239,23 @@ PosaoIgraca(playerid)
     return gPosao[playerid];
 }
 
+PosaoNaziv(playerid, naziv[], len)
+{
+    switch (gPosao[playerid])
+    {
+        case POSAO_DOSTAVLJAC: strcopy(naziv, T(playerid, "Dostavljac"), len);
+        case POSAO_KONTROLOR: strcopy(naziv, T(playerid, "Kontrolor leta"), len);
+        case POSAO_RIBAR: strcopy(naziv, T(playerid, "Ribar"), len);
+        case POSAO_RESTORAN: strcopy(naziv, T(playerid, "Restoran"), len);
+        case POSAO_SKLADISTAR: strcopy(naziv, T(playerid, "Skladistar"), len);
+        case POSAO_REPO: strcopy(naziv, T(playerid, "Repo"), len);
+        case POSAO_PRIJEVOZ: strcopy(naziv, T(playerid, "Prijevoz tereta"), len);
+        case POSAO_VRTLAR: strcopy(naziv, T(playerid, "Vrtlar"), len);
+        case POSAO_SMETLAR: strcopy(naziv, T(playerid, "Smetlar"), len);
+        default: strcopy(naziv, T(playerid, "Nema"), len);
+    }
+}
+
 PosaoPostavi(playerid, posao)
 {
     gPosao[playerid] = posao;
@@ -488,6 +505,16 @@ CMD:posao(playerid, params[])
 }
 
 CMD:job(playerid, params[]) return cmd_posao(playerid, params);
+
+CMD:otkaz(playerid, params[])
+{
+    if (!gUlogiran[playerid]) return 1;
+    if (gPosao[playerid] == POSAO_NEMA) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate posao."));
+    PosaoPostavi(playerid, POSAO_NEMA);
+    return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Dali ste otkaz."));
+}
+
+CMD:quitjob(playerid, params[]) return cmd_otkaz(playerid, params);
 
 CMD:depo(playerid, params[])
 {

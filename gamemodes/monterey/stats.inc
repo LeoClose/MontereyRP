@@ -217,18 +217,19 @@ static StatsPrikazi(playerid, stranica)
     }
     if (!brojVozila) strcopy(vozila, T(playerid, "Nema"), sizeof vozila);
 
-    new org[MAX_ORG_NAME], body[2048];
-    if (!GetOrgIme(gOrg[playerid], org)) strcopy(org, T(playerid, "Civil"), sizeof org);
+    new org[MAX_ORG_NAME], posao[32], body[2048];
+    if (!GetOrgIme(gOrg[playerid], org)) strcopy(org, T(playerid, "Nema"), sizeof org);
+    PosaoNaziv(playerid, posao, sizeof posao);
     format(body, sizeof body,
         "{FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%d\n\
         {8AB4F8}%s: {FFFFFF}[%d/%d]\n{8AB4F8}%s: {FFFFFF}%d h %d min\n\
-        {8AB4F8}%s: {FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%d\n\n\
+        {8AB4F8}%s: {FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%d\n\n\
         {FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}$%d\n{8AB4F8}%s: {FFFFFF}%s\n\
         {8AB4F8}%s: {FFFFFF}%d\n\n{FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%s",
         T(playerid, "Podaci sa servera"), T(playerid, "Level"), gStatsLevel[playerid], T(playerid, "Respekti"), gStatsRespekti[playerid],
         StatsPotrebno(gStatsLevel[playerid]), T(playerid, "Sati igre"),
         gStatsPlaytime[playerid] / 3600, (gStatsPlaytime[playerid] % 3600) / 60,
-        T(playerid, "Organizacija"), org, T(playerid, "Wanted level"), GetWanted(playerid),
+        T(playerid, "Organizacija"), org, T(playerid, "Posao"), posao, T(playerid, "Wanted level"), GetWanted(playerid),
         T(playerid, "Sredstva"), T(playerid, "Novac u dzepu"), gNovac[playerid],
         T(playerid, "Novac u banci"), banka, T(playerid, "Casino Tokeni"), gInv[playerid][ITEM_ZETONI],
         T(playerid, "Imovina"), T(playerid, "Vozila (ID)"), vozila, T(playerid, "Kuce (ID)"), kuce);

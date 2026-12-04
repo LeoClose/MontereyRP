@@ -425,6 +425,7 @@ CMD:help(playerid, params[])
     PomocRed(tekst, len, T(playerid, "  Kuce: /kuca (vlasnik, adresa, cijena i najam najblize kuce)"));
     PomocRed(tekst, len, T(playerid, "  Firme: /firma (unutar trgovine 24/7 ili frizera: kupnja, zarada, rad)"));
     PomocRed(tekst, len, T(playerid, "  Statistika: /stats"));
+    PomocRed(tekst, len, T(playerid, "  Posao: /posao (smjena), /otkaz (napusti posao)"));
     PomocRed(tekst, len, T(playerid, "  Kamera: /fps (prvo lice)"));
     if (gAdmin[playerid]) PomocRed(tekst, len, T(playerid, "  Admin: /ahelp"));
     return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Komande:"), tekst, T(playerid, "Zatvori"));
