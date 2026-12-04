@@ -166,6 +166,7 @@ bool:DestroyVozilo(v)
 {
     RentVoziloUnisteno(v);
     LspdVoziloUkloni(v);
+    TalijaniVoziloUkloni(v);
     if (v > 0 && v < MAX_VEHICLES && gVoziloMjesto[v])
     {
         new m = gVoziloMjesto[v] - 1, zadnji = gVozila[--gVozilaCount];
@@ -338,6 +339,7 @@ public OnGameModeInit()
     InitGepek();
     InitVozilo();
     if (!InitLspdVozila()) return 0;
+    if (!InitTalijaniVozila()) return 0;
     if (!InitRent()) return 0;
     InitFirme();
     InitTrgovina();
@@ -441,6 +443,7 @@ public Sekunda()
     VoziloTick();
     RentTick();
     LspdVozilaTick();
+    TalijaniVozilaTick();
     KapijeTick();
     BrodTick();
     LabTick();
@@ -631,6 +634,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/settings.inc"
 #include "monterey/rent.inc"
 #include "monterey/lspd_vozila.inc"
+#include "monterey/talijani_vozila.inc"
 #include "monterey/player.inc"
 #include "monterey/civili.inc"
 #include "monterey/likovi.inc"
