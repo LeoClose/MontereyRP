@@ -59,13 +59,24 @@ AdminPrijava(playerid)
     }
 }
 
-bool:PostaviAdmina(const name[], level)
+PostaviAdmina(const name[], level)
 {
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id FROM accounts WHERE name = '%q'", name);
+    if (res == DBResult:0)
+    {
+        printf("[Admin] Provjera admin racuna nije uspjela.");
+        return -1;
+    }
     new found = DB_GetRowCount(res);
     DB_FreeResultSet(res);
-    if (!found) return false;
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET admin = %d WHERE name = '%q'", level, name));
+    if (!found) return 0;
+    res = DB_ExecuteQuery(gDB, "UPDATE accounts SET admin = %d WHERE name = '%q'", level, name);
+    if (res == DBResult:0)
+    {
+        printf("[Admin] Spremanje admin razine nije uspjelo.");
+        return -1;
+    }
+    DB_FreeResultSet(res);
 
     new pid = FindPlayerByName(name);
     if (pid != INVALID_PLAYER_ID && gUlogiran[pid])
@@ -75,7 +86,7 @@ bool:PostaviAdmina(const name[], level)
         if (level > 0) SendClientMessage(pid, COLOR_ADMIN, T(pid, "Vasa admin razina je sada %d (%s)."), level, gRankName[level]);
         else SendClientMessage(pid, COLOR_ADMIN, T(pid, "Vise niste admin."));
     }
-    return true;
+    return 1;
 }
 
 bool:PostaviPremium(const name[], bool:ima)
@@ -856,13 +867,24 @@ AdminPostaviRazinu(playerid, const params[])
     new idx = 0, p1[32], p2[32];
     if (!ProvjeriOvlasti(playerid, ALVL_MANAGE)) return 1;
     if (!SljedeciParam(params, idx, p1) || !SljedeciParam(params, idx, p2) || !ProvjeriBroj(p2))
-        return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Unesite: [id/ime] [razina 0-%d]"), MAX_ADMIN_LEVEL);
-    new level = strval(p2), target = FindPlayer(p1);
+        return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Unesite: [id/ime] [razina 0-%d]\nZa offline igraca unesite puno ime."), MAX_ADMIN_LEVEL);
+    new level = strval(p2), target = INVALID_PLAYER_ID, rezultat, tn[MAX_PLAYER_NAME + 1];
     if (level > MAX_ADMIN_LEVEL) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Razina mora biti 0-%d."), MAX_ADMIN_LEVEL);
-    if (target == INVALID_PLAYER_ID || !gUlogiran[target]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac nije pronaden ili nije prijavljen."));
-    new tn[MAX_PLAYER_NAME + 1];
-    GetPlayerName(target, tn, sizeof tn);
-    PostaviAdmina(tn, level);
+    if (!ProvjeriBroj(p1))
+    {
+        if (strlen(p1) > MAX_PLAYER_NAME) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac nije pronaden."));
+        strcopy(tn, p1, sizeof tn);
+        rezultat = PostaviAdmina(tn, level);
+    }
+    if (!rezultat)
+    {
+        target = FindPlayer(p1);
+        if (target == INVALID_PLAYER_ID || !gUlogiran[target]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac nije pronaden ili nije prijavljen."));
+        GetPlayerName(target, tn, sizeof tn);
+        rezultat = PostaviAdmina(tn, level);
+    }
+    if (rezultat < 0) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
+    if (!rezultat) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac nije pronaden."));
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "%s sada ima razinu %d (%s)."), tn, level, gRankName[level]);
     return 1;
 }
@@ -907,7 +929,9 @@ public OnRconCommand(cmd[])
             return 1;
         }
         new level = strval(p2);
-        if (PostaviAdmina(p1, level)) printf("%s sada ima admin razinu %d (%s).", p1, level, gRankName[level]);
+        new rezultat = PostaviAdmina(p1, level);
+        if (rezultat < 0) printf("Promjena admin razine nije uspjela.");
+        else if (rezultat) printf("%s sada ima admin razinu %d (%s).", p1, level, gRankName[level]);
         else printf("Racun %s ne postoji.", p1);
         return 1;
     }
@@ -1189,8 +1213,8 @@ static OtvoriStavku(playerid, stavka)
         }
         case 9:
         {
-            new body[96];
-            format(body, sizeof body, T(playerid, "Unesite: [id/ime] [razina 0-%d]"), MAX_ADMIN_LEVEL);
+            new body[TEKST_LEN];
+            format(body, sizeof body, T(playerid, "Unesite: [id/ime] [razina 0-%d]\nZa offline igraca unesite puno ime."), MAX_ADMIN_LEVEL);
             return ShowUnos(playerid, AP_SETADMIN, body);
         }
         case 10:
