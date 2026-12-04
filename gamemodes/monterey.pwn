@@ -48,6 +48,7 @@ forward bool:PredmetZaAdmina(item);
 forward bool:TerCrackhouseBonus(playerid);
 
 new gPrenosZamrz[MAX_PLAYERS], bool:gPrenosCekaj[MAX_PLAYERS], bool:gAdminZamrznut[MAX_PLAYERS], gZastitaDo[MAX_PLAYERS];
+static gPrenosToken;
 stock PrenosConnect(playerid)
 {
     FadeReset(playerid);
@@ -83,12 +84,11 @@ stock PrenesiIgraca(playerid, Float:x, Float:y, Float:z)
     new Float:px, Float:py, Float:pz, bool:cekaj = gPrenosCekaj[playerid];
     gPrenosCekaj[playerid] = false;
     GetPlayerPos(playerid, px, py, pz);
-    if (!cekaj && VectorSize(x - px, y - py, z - pz) <= 50.0) return SetPlayerPos(playerid, x, y, z);
+    if (!cekaj && !gPrenosZamrz[playerid] && VectorSize(x - px, y - py, z - pz) <= 50.0) return SetPlayerPos(playerid, x, y, z);
     Streamer_UpdateEx(playerid, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid), STREAMER_TYPE_OBJECT);
     if (gPrenosZamrz[playerid] || IsPlayerControllable(playerid))
     {
-        static token;
-        gPrenosZamrz[playerid] = ++token ? token : ++token;
+        gPrenosZamrz[playerid] = ++gPrenosToken ? gPrenosToken : ++gPrenosToken;
         TogglePlayerControllable(playerid, false);
         PrenosFade(playerid, true);
         SetTimerEx("PrenosOdmrzni", PRENOS_MS, false, "ddfffdd", playerid, gPrenosZamrz[playerid], x, y, z, -1, 0);
@@ -131,8 +131,7 @@ stock PrebaciIgraca(playerid, interijer, svijet, Float:x, Float:y, Float:z, Floa
 {
     if (IsPlayerNPC(playerid) || FadeCrno(playerid) || (interijer == GetPlayerInterior(playerid) && svijet == GetPlayerVirtualWorld(playerid)) || GetPlayerState(playerid) == PLAYER_STATE_WASTED)
         return PrebaciOdmah(playerid, interijer, svijet, x, y, z, kut, false);
-    static token;
-    gPrenosZamrz[playerid] = ++token ? token : ++token;
+    gPrenosZamrz[playerid] = ++gPrenosToken ? gPrenosToken : ++gPrenosToken;
     TogglePlayerControllable(playerid, false);
     PrenosFade(playerid, true);
     SetTimerEx("PrebaciKraj", PRENOS_FADE_MS, false, "ddddffff", playerid, gPrenosZamrz[playerid], interijer, svijet, x, y, z, kut);
@@ -257,7 +256,7 @@ public OnGameModeInit()
     InitInventar();
     InitMobitel();
     InitTeritorij();
-    CreateDynamic3DTextLabel("Naziv moda: Monterey RolePlay\nScript by: Leo & Krti\nMaps by: Benedetto & Roman & Randy\nMode Version: v1.0\n{8AB4F8}www.monterey-rp.com", 0xFFFFFFFF, SPAWN_X, SPAWN_Y, SPAWN_Z + 2.0, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
+    CreateDynamic3DTextLabel("Mode name: Monterey RolePlay\nScript by: Leo & Krti\nMaps by: Benedetto & Roman & Randy\nMode Version: v1.0\n{8AB4F8}www.monterey-rp.com", 0xFFFFFFFF, SPAWN_X, SPAWN_Y, SPAWN_Z + 2.0, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
     InitTaksi();
     InitKurve();
     InitHq();
