@@ -226,6 +226,7 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
         case DLG_APANEL_GARAZA_CIJENA: return Dlg_apanel_garaza_cijena(playerid, response, inputtext);
         case DLG_APANEL_GARAZA_BRISI: return Dlg_apanel_garaza_brisi(playerid, response);
         case DLG_VOZILO_MENI:       return Dlg_vozilo_meni(playerid, response, listitem);
+        case DLG_BOLNICA:           return Dlg_bolnica(playerid, response, listitem);
         case DLG_TUNING_NATPIS:     return Dlg_tuning_natpis(playerid, response, inputtext);
         case DLG_FIRMA:             return Dlg_firma(playerid, response, listitem);
         case DLG_FIRMA_KUPI:        return Dlg_firma_kupi(playerid, response);

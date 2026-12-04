@@ -186,7 +186,7 @@ public OnPlayerSpawn(playerid)
     AnimPreload(playerid);
     PolicijaSpawn(playerid);
     GepekSpawn(playerid);
-    SettingsSpawn(playerid);
+    if (!RanjenBolnicaCeka(playerid)) SettingsSpawn(playerid);
     PovratakSpawn(playerid);
     KaznaSpawn(playerid);
     RanjenSpawn(playerid);

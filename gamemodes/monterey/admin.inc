@@ -353,7 +353,7 @@ CMD:spawn(playerid, params[])
     if (target == INVALID_PLAYER_ID || !gUlogiran[target]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac nije pronaden."));
     if (IsPlayerInAnyVehicle(target)) RemovePlayerFromVehicle(target);
     PrebaciIgraca(target, 0, 0, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A);
-    KucaSpawn(target);
+    SettingsSpawn(target);
     SendClientMessage(target, COLOR_ADMIN, T(target, "Admin vas je vratio na spawn."));
     return SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Igrac %s je vracen na spawn."), GetRPIme(target));
 }

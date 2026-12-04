@@ -25,6 +25,7 @@
 #define MEHANICAR_GORIVO    60
 #define MEHANICAR_POPRAVAK  300
 #define MEHANICAR_GUME      200
+#define BOLNICA_SPAWN_CIJENA 1500
 #define BOLNICA_CRNO_MS     1000
 #define MEHANICAR_ODVOZ     2500
 #define MEHANICAR_ODVOZ_MS  20000
@@ -84,6 +85,9 @@ enum { RN_NE, RN_CEKA, RN_DOLJE }
 
 static const Float:gBolnice[][4] = { { 1172.08, -1323.35, 15.40, 270.0 }, { 2034.20, -1401.67, 17.30, 180.0 } };
 static bool:gRanjenBolnica[MAX_PLAYERS];
+static gRanjenBolnicaToken[MAX_PLAYERS];
+
+RanjenBolnicaCeka(playerid) return gRanjenBolnica[playerid];
 static gRanjenPonuda[MAX_PLAYERS], gRanjen[MAX_PLAYERS], gRanjenOd[MAX_PLAYERS], gRanjenPogoci[MAX_PLAYERS], gRanjenInt[MAX_PLAYERS], gRanjenSvijet[MAX_PLAYERS], gRanjenAnimId[MAX_PLAYERS], gRanjenPopravak[MAX_PLAYERS], Float:gRanjenPos[MAX_PLAYERS][4];
 
 static PromijeniScore(org, delta)
@@ -809,6 +813,8 @@ SlucajStateChange(playerid, PLAYER_STATE:newstate)
 SlucajDisconnect(playerid)
 {
     RanjenOcistiRane(playerid);
+    gRanjenBolnica[playerid] = false;
+    gRanjenBolnicaToken[playerid]++;
     gSlucajPoziv[playerid] = 0;
     gMehanicar[playerid] = 0;
     gRanjen[playerid] = RN_NE;
@@ -1368,6 +1374,13 @@ RanjenUpit(playerid, bool:response)
 
 RanjenAdmin(playerid)
 {
+    if (gRanjenBolnica[playerid])
+    {
+        gRanjenBolnica[playerid] = false;
+        gRanjenBolnicaToken[playerid]++;
+        TogglePlayerControllable(playerid, true);
+        Fade(playerid, FADE_SLOJEVA + 1);
+    }
     if (gRanjen[playerid] == RN_NE) return;
     new s = SlucajPacijenta(playerid);
     if (s != -1) SlucajKraj(s, true);
@@ -1410,13 +1423,18 @@ RanjenPrimijeni(playerid, bool:spasen)
     SetPlayerHealth(playerid, FLOAT_INFINITY);
     TogglePlayerControllable(playerid, false);
     Fade(playerid, 0);
-    SetTimerEx("RanjenUmri", FADE_SLOJEVA * FADE_KORAK_MS + BOLNICA_CRNO_MS, false, "ii", playerid, gAccountId[playerid]);
+    SetTimerEx("RanjenUmri", FADE_SLOJEVA * FADE_KORAK_MS + BOLNICA_CRNO_MS, false, "iiii", playerid, gAccountId[playerid], ++gRanjenBolnicaToken[playerid], gConnSerial[playerid]);
 }
 
-forward RanjenUmri(playerid, racun);
-public RanjenUmri(playerid, racun)
+forward RanjenUmri(playerid, racun, token, konekcija);
+public RanjenUmri(playerid, racun, token, konekcija)
 {
-    if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun) return;
+    if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun || gConnSerial[playerid] != konekcija) return;
+    if (gRanjenBolnicaToken[playerid] != token || !gRanjenBolnica[playerid])
+    {
+        if (!gRanjenBolnica[playerid]) Fade(playerid, FADE_SLOJEVA + 1);
+        return;
+    }
     SpawnPlayer(playerid);
 }
 
@@ -1425,9 +1443,35 @@ RanjenBolnica(playerid)
     if (!gRanjenBolnica[playerid]) return;
     gRanjenBolnica[playerid] = false;
     SetPlayerHealth(playerid, 100.0);
+    new b = VectorSize(gRanjenPos[playerid][0] - gBolnice[0][0], gRanjenPos[playerid][1] - gBolnice[0][1], 0.0) <= VectorSize(gRanjenPos[playerid][0] - gBolnice[1][0], gRanjenPos[playerid][1] - gBolnice[1][1], 0.0) ? 0 : 1;
+    PrebaciIgraca(playerid, 0, 0, gBolnice[b][0], gBolnice[b][1], gBolnice[b][2], gBolnice[b][3]);
     TogglePlayerControllable(playerid, true);
     Fade(playerid, FADE_SLOJEVA + 1);
-    SendClientMessage(playerid, COLOR_INFO, T(playerid, "Ponovno ste se pojavili."));
+    SendClientMessage(playerid, COLOR_INFO, T(playerid, "Probudili ste se u bolnici."));
+    if (!gPremium[playerid]) return;
+    new body[128];
+    format(body, sizeof body, T(playerid, "Ostani u bolnici\nVrati me na moj spawn ($%d)"), BOLNICA_SPAWN_CIJENA);
+    PrikaziDialog(playerid, DLG_BOLNICA, DIALOG_STYLE_LIST, T(playerid, "Bolnica"), body, T(playerid, "Odaberi"), T(playerid, "Zatvori"));
+}
+
+DLG:bolnica(playerid, response, listitem)
+{
+    if (!response || listitem != 1 || !gPremium[playerid] || IsRanjen(playerid)) return 1;
+    if (!DajNovac(playerid, -BOLNICA_SPAWN_CIJENA)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate dovoljno novca."));
+    TogglePlayerControllable(playerid, false);
+    Fade(playerid, 0);
+    SetTimerEx("BolnicaPrebaci", FADE_SLOJEVA * FADE_KORAK_MS + BOLNICA_CRNO_MS, false, "ii", playerid, gAccountId[playerid]);
+    return 1;
+}
+
+forward BolnicaPrebaci(playerid, racun);
+public BolnicaPrebaci(playerid, racun)
+{
+    if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun) return;
+    PrebaciIgraca(playerid, 0, 0, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A);
+    SettingsSpawn(playerid);
+    TogglePlayerControllable(playerid, true);
+    Fade(playerid, FADE_SLOJEVA + 1);
 }
 
 RanjenZavrsi(playerid, bool:spasen, ko = INVALID_PLAYER_ID)
