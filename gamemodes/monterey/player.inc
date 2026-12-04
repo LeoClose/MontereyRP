@@ -47,6 +47,7 @@ public OnPlayerConnect(playerid)
         return KickTimer(playerid);
     }
     StetaConnect(playerid);
+    SettingsConnect(playerid);
     PijacaConnect(playerid);
     gAccountId[playerid] = 0;
     gUlogiran[playerid] = false;
@@ -98,6 +99,7 @@ public OnPlayerDisconnect(playerid, reason)
     SlucajDisconnect(playerid);
     gPrenosZamrz[playerid] = 0;
     if (IsPlayerNPC(playerid)) return 1;
+    AdminOznakaUkloni(playerid);
     BankaOnline(playerid, false);
     TaksiPlayerLeft(playerid);
     KurvaDisconnect(playerid);
@@ -184,7 +186,7 @@ public OnPlayerSpawn(playerid)
     AnimPreload(playerid);
     PolicijaSpawn(playerid);
     GepekSpawn(playerid);
-    KucaSpawn(playerid);
+    SettingsSpawn(playerid);
     PovratakSpawn(playerid);
     KaznaSpawn(playerid);
     RanjenSpawn(playerid);
@@ -426,6 +428,7 @@ CMD:help(playerid, params[])
     PomocRed(tekst, len, T(playerid, "  Kuce: /kuca (vlasnik, adresa, cijena i najam najblize kuce)"));
     PomocRed(tekst, len, T(playerid, "  Firme: /firma (unutar trgovine 24/7 ili frizera: kupnja, zarada, rad)"));
     PomocRed(tekst, len, T(playerid, "  Statistika: /stats"));
+    PomocRed(tekst, len, T(playerid, "  Postavke: /settings"));
     PomocRed(tekst, len, T(playerid, "  Posao: /posao (smjena), /otkaz (napusti posao)"));
     PomocRed(tekst, len, T(playerid, "  Kamera: /fps (prvo lice)"));
     if (gAdmin[playerid]) PomocRed(tekst, len, T(playerid, "  Admin: /ahelp"));

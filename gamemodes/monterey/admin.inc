@@ -1,3 +1,7 @@
+static const gAdminBoje[MAX_ADMIN_LEVEL + 1][] = { "FFFFFF", "41D89C", "C084FC", "FFA34F", "C04468", "FF314D" };
+static STREAMER_TAG_3D_TEXT_LABEL:gAdminBadge[MAX_PLAYERS];
+static gAdminOznakaSvijet[MAX_PLAYERS], gAdminOznakaInt[MAX_PLAYERS], gAdminOznakaRank[MAX_PLAYERS], bool:gAdminOznakaPremium[MAX_PLAYERS];
+
 InitAdmin()
 {
 
@@ -20,6 +24,47 @@ InitAdmin()
             expires INTEGER NOT NULL\
         )"));
     LoadRankove();
+    SetTimer("AdminOznakeTick", 1000, true);
+}
+
+AdminOznakaUkloni(playerid)
+{
+    if (_:gAdminBadge[playerid])
+    {
+        DestroyDynamic3DTextLabel(gAdminBadge[playerid]);
+        gAdminBadge[playerid] = STREAMER_TAG_3D_TEXT_LABEL:0;
+    }
+}
+
+forward AdminOznakeTick();
+public AdminOznakeTick()
+{
+    for (new i = 0, zadnji = gIgracZadnji; i <= zadnji; i++)
+    {
+        if (!IsPlayerConnected(i) || !gUlogiran[i] || (!gAdmin[i] && !gPremium[i]) || TuningOznakaSkrivena(i))
+        {
+            AdminOznakaUkloni(i);
+            continue;
+        }
+        new svijet = GetPlayerVirtualWorld(i), unutra = GetPlayerInterior(i), razina = gAdmin[i];
+        if (razina < 0 || razina > MAX_ADMIN_LEVEL)
+        {
+            AdminOznakaUkloni(i);
+            continue;
+        }
+        if (_:gAdminBadge[i] && gAdminOznakaSvijet[i] == svijet && gAdminOznakaInt[i] == unutra && gAdminOznakaRank[i] == razina && gAdminOznakaPremium[i] == gPremium[i]) continue;
+        AdminOznakaUkloni(i);
+        new tekst[128];
+        if (razina) format(tekst, sizeof tekst, "{%s}(( %s ))", gAdminBoje[razina], gRankName[razina]);
+        if (gPremium[i]) strcat(tekst, razina ? ("\n{FFFFFF}(( PREMIUM ))") : ("{FFFFFF}(( PREMIUM ))"));
+        gAdminBadge[i] = CreateDynamic3DTextLabel(tekst, 0xFFFFFFFF, 0.0, 0.0, 1.35, 40.0, i, INVALID_VEHICLE_ID, 1, svijet, unutra);
+        if (!_:gAdminBadge[i]) printf("[Admin] Nije moguce stvoriti oznaku igraca %d.", i);
+        gAdminOznakaSvijet[i] = svijet;
+        gAdminOznakaInt[i] = unutra;
+        gAdminOznakaRank[i] = razina;
+        gAdminOznakaPremium[i] = gPremium[i];
+    }
+    return 1;
 }
 
 LoadRankove()
@@ -111,6 +156,7 @@ bool:PostaviNazivRanka(level, const name[])
     if (level < 1 || level > MAX_ADMIN_LEVEL || !name[0] || strlen(name) >= MAX_RANK_NAME) return false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO admin_ranks (level, name) VALUES (%d, '%q')", level, name));
     LoadRankove();
+    for (new i = 0, zadnji = gIgracZadnji; i <= zadnji; i++) if (gAdmin[i] == level) AdminOznakaUkloni(i);
     return true;
 }
 
@@ -410,14 +456,13 @@ CMD:admini(playerid, params[])
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT name, admin FROM accounts WHERE admin > 0 ORDER BY admin ASC, name ASC LIMIT 50");
     if (res == DBResult:0) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
     new list[4096], red[160], name[MAX_PLAYER_NAME + 1];
-    static const boje[MAX_ADMIN_LEVEL + 1][] = { "FFFFFF", "41D89C", "C084FC", "FFA34F", "C04468", "FF314D" };
     for (new i = DB_GetRowCount(res); i > 0; i--)
     {
         DB_GetFieldString(res, 0, name, sizeof name);
         new razina = DB_GetFieldInt(res, 1), igrac = FindPlayerByName(name), bool:online = igrac != INVALID_PLAYER_ID && gUlogiran[igrac];
         if (razina > MAX_ADMIN_LEVEL) razina = MAX_ADMIN_LEVEL;
         for (new k = 0; name[k]; k++) if (name[k] == '_') name[k] = ' ';
-        format(red, sizeof red, "{FFFFFF}%s | {%s}%s {FFFFFF}| {%s}%s\n", name, boje[razina], gRankName[razina], online ? "33CC33" : "FF3B3B", T(playerid, online ? ("Online") : ("Offline")));
+        format(red, sizeof red, "{FFFFFF}%s | {%s}%s {FFFFFF}| {%s}%s\n", name, gAdminBoje[razina], gRankName[razina], online ? "33CC33" : "FF3B3B", T(playerid, online ? ("Online") : ("Offline")));
         strcat(list, red, sizeof list);
         DB_SelectNextRow(res);
     }
@@ -818,6 +863,7 @@ CMD:kill(playerid, params[])
     if (target == INVALID_PLAYER_ID || !gUlogiran[target]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac nije pronaden ili nije prijavljen."));
     RanjenAdmin(target);
     KucaSpawnPocetak(target);
+    SettingsPocetniJednom(target);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM player_lastpos WHERE account = %d", gAccountId[target]));
     SetSpawnInfo(target, NO_TEAM, DEFAULT_SKIN, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A);
     SpawnPlayer(target);

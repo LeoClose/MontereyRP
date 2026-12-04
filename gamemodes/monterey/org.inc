@@ -592,6 +592,25 @@ enum E_HQ { hOrg, hPickup, hPickupU, Text3D:hLabel, Text3D:hLabelU, STREAMER_TAG
 static gHq[MAX_HQ][E_HQ];
 static gHqOrg[MAX_PLAYERS];
 
+HqSpawnDostupan(playerid)
+{
+    if (!gOrg[playerid] || GetWanted(playerid)) return 0;
+    for (new i = 0; i < MAX_HQ; i++) if (gHq[i][hOrg] == gOrg[playerid]) return 1;
+    return 0;
+}
+
+HqSpawnIgraca(playerid)
+{
+    if (!HqSpawnDostupan(playerid)) return 0;
+    for (new i = 0; i < MAX_HQ; i++)
+    {
+        if (gHq[i][hOrg] != gOrg[playerid]) continue;
+        PrebaciIgraca(playerid, gHq[i][hInt], HQ_SVIJET + gOrg[playerid], gHq[i][hIx], gHq[i][hIy], gHq[i][hIz]);
+        return 1;
+    }
+    return 0;
+}
+
 enum E_HQI { hiIme[24], hiTip, hiInt, Float:hiX, Float:hiY, Float:hiZ }
 static const gHqInt[][E_HQI] = {
     { "Ryder",        0, 2,  2454.717, -1700.871, 1013.515 },

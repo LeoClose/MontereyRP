@@ -224,7 +224,7 @@ KaznaDisconnect(playerid)
 
 PovratakSpremi(playerid)
 {
-    if (!gUlogiran[playerid] || gKazna[playerid] || GetPlayerState(playerid) == PLAYER_STATE_SPECTATING || GetPlayerState(playerid) == PLAYER_STATE_NONE) return;
+    if (!gUlogiran[playerid] || !SettingsPovratak(playerid) || gKazna[playerid] || GetPlayerState(playerid) == PLAYER_STATE_SPECTATING || GetPlayerState(playerid) == PLAYER_STATE_NONE) return;
     new svijet = GetPlayerVirtualWorld(playerid), interijer = GetPlayerInterior(playerid);
     new Float:x, Float:y, Float:z, Float:a, v = GetPlayerVehicleID(playerid);
     if (v)
@@ -238,7 +238,13 @@ PovratakSpremi(playerid)
         GetPlayerPos(playerid, x, y, z);
         GetPlayerFacingAngle(playerid, a);
     }
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO player_lastpos (account, x, y, z, a, interior, world, time) VALUES (%d, %f, %f, %f, %f, %d, %d, %d)", gAccountId[playerid], x, y, z, a, interijer, svijet, gettime()));
+    new DBResult:res = DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO player_lastpos (account, x, y, z, a, interior, world, time) VALUES (%d, %f, %f, %f, %f, %d, %d, %d)", gAccountId[playerid], x, y, z, a, interijer, svijet, gettime());
+    if (res == DBResult:0)
+    {
+        print("[Settings] Spremanje zadnje pozicije nije uspjelo.");
+        return;
+    }
+    DB_FreeResultSet(res);
 }
 
 PovratakSpawn(playerid)
@@ -251,7 +257,13 @@ PovratakSpawn(playerid)
         return;
     }
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT x, y, z, a, interior, world, time FROM player_lastpos WHERE account = %d", gAccountId[playerid]);
-    if (DB_GetRowCount(res) && gettime() - DB_GetFieldInt(res, 6) <= POVRATAK_S)
+    if (res == DBResult:0)
+    {
+        print("[Settings] Ucitavanje zadnje pozicije nije uspjelo.");
+        SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
+        return;
+    }
+    if (SettingsPovratak(playerid) && DB_GetRowCount(res) && (!DB_GetFieldInt(res, 5) || gettime() - DB_GetFieldInt(res, 6) <= POVRATAK_S))
     {
         PrebaciIgraca(playerid, DB_GetFieldInt(res, 4), DB_GetFieldInt(res, 5), DB_GetFieldFloat(res, 0), DB_GetFieldFloat(res, 1), DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3));
         SendClientMessage(playerid, COLOR_INFO, T(playerid, "Vraceni ste na mjesto gdje ste izasli iz igre."));

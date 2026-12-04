@@ -2,7 +2,7 @@
 
 enum
 {
-    DLG_NONE,
+    DLG_NONE, DLG_SETTINGS, DLG_SETTINGS_SPAWN, DLG_SETTINGS_KUCE, DLG_SETTINGS_STARA, DLG_SETTINGS_NOVA,
     DLG_REGISTRACIJA, DLG_PRIJAVA,
     DLG_JEZIK, DLG_SKOLA, DLG_PRIJEVOD,
     DLG_ORG_POZIV, DLG_ORG_ZADUZENJA, DLG_ORG_PANEL, DLG_ORG_CLAN, DLG_ORG_POZIV_UNOS,
@@ -58,6 +58,11 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
     gDlg[playerid] = DLG_NONE;
     switch (dialogid)
     {
+        case DLG_SETTINGS:              return Dlg_settings(playerid, response, listitem);
+        case DLG_SETTINGS_SPAWN:        return Dlg_settings_spawn(playerid, response, listitem);
+        case DLG_SETTINGS_KUCE:         return Dlg_settings_kuce(playerid, response, listitem);
+        case DLG_SETTINGS_STARA:        return Dlg_settings_stara(playerid, response, inputtext);
+        case DLG_SETTINGS_NOVA:         return Dlg_settings_nova(playerid, response, inputtext);
         case DLG_STATS:                 return Dlg_stats(playerid, response);
         case DLG_OPSTINA_POSAO:         return Dlg_opstina_posao(playerid, response, listitem);
         case DLG_KAFIC:                 return Dlg_kafic(playerid, response, listitem);

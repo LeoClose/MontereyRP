@@ -623,8 +623,8 @@ DLG:kuca_izlaz(playerid, response, listitem)
     }
     if ((vlasnik && listitem == 2) || (!vlasnik && listitem == 1))
     {
-        gKucaSpawn[playerid] = gKuca[k][kuDb];
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO player_spawn (account, house) VALUES (%d, %d)", gAccountId[playerid], gKuca[k][kuDb]));
+        if (KucaOdaberiSpawn(playerid, gKuca[k][kuDb]) <= 0) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
+        if (!SettingsKucaIzMeni(playerid)) return 1;
         return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Kuca je vase mjesto spawna."));
     }
     if (!vlasnik)
@@ -758,6 +758,23 @@ KucaSpawn(playerid)
 KucaSpawnPocetak(playerid)
 {
     gKucaSpawn[playerid] = 0;
+}
+
+KucaImaSpawn(playerid) return gKucaSpawn[playerid] != 0;
+
+KucaOdaberiSpawn(playerid, db)
+{
+    new k = KucaPoDb(db);
+    if (k == -1 || !gKuca[k][kuIma] || !gKuca[k][kuVlasnik] || (gKuca[k][kuVlasnik] != gAccountId[playerid] && !KucaStanar(playerid, k))) return 0;
+    new DBResult:res = DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO player_spawn (account, house) VALUES (%d, %d)", gAccountId[playerid], db);
+    if (res == DBResult:0)
+    {
+        printf("[Settings] Spremanje kuce za spawn nije uspjelo.");
+        return -1;
+    }
+    DB_FreeResultSet(res);
+    gKucaSpawn[playerid] = db;
+    return 1;
 }
 
 KucaProdajaPopis(playerid)

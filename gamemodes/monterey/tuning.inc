@@ -666,6 +666,12 @@ static bool:TuningProzoriZatvoreni(v)
     return fl != 0 && fr != 0 && rl != 0 && rr != 0;
 }
 
+TuningOznakaSkrivena(playerid)
+{
+    new v = GetPlayerVehicleID(playerid);
+    return v && gTunZatamnjeno[v] && TuningProzoriZatvoreni(v);
+}
+
 forward TuningImena();
 public TuningImena()
 {
