@@ -423,6 +423,7 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Samo clanovi LSPD-a mogu voziti ovo vozilo.", "Only LSPD members may drive this vehicle.", "Только сотрудники LSPD могут управлять этим транспортом.", "Solo los miembros del LSPD pueden conducir este vehiculo.", "Bu araci yalnizca LSPD uyeleri kullanabilir." },
     { "Samo clanovi Talijana mogu voziti ovo vozilo.", "Only members of Talijanski may drive this vehicle.", "Только члены Talijanski могут управлять этим транспортом.", "Solo los miembros de Talijanski pueden conducir este vehiculo.", "Bu araci yalnizca Talijanski uyeleri kullanabilir." },
     { "Samo clanovi Grove Street Family mogu voziti ovo vozilo.", "Only Grove Street Family members may drive this vehicle.", "Только члены Grove Street Family могут управлять этим транспортом.", "Solo los miembros de Grove Street Family pueden conducir este vehiculo.", "Bu araci yalnizca Grove Street Family uyeleri kullanabilir." },
+    { "Samo clanovi Ballasa mogu voziti ovo vozilo.", "Only Ballas members may drive this vehicle.", "Только члены Ballas могут управлять этим транспортом.", "Solo los miembros de Ballas pueden conducir este vehiculo.", "Bu araci yalnizca Ballas uyeleri kullanabilir." },
     { "Medicinska sluzba", "Medical service", "Медслужба", "Servicio medico", "Saglik hizmeti" },
     { "Vatrogasci", "Fire department", "Пожарные", "Bomberos", "Itfaiye" },
     { "Pretres", "Frisk", "Обыск", "Cacheo", "Ust arama" },

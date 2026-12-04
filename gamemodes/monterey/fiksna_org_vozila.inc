@@ -1,6 +1,6 @@
-enum { FIKSNO_ORG_NONE, FIKSNO_ORG_TALIJANI, FIKSNO_ORG_GSF }
+enum { FIKSNO_ORG_NONE, FIKSNO_ORG_TALIJANI, FIKSNO_ORG_GSF, FIKSNO_ORG_BALLAS }
 enum E_FIKSNO_ORG_VOZILO { fvModel, Float:fvX, Float:fvY, Float:fvZ, Float:fvA, fvBoja, fvOrg }
-static const gFiksnaOrgImena[][] = { "", "Talijanski", "Grove Street Family" };
+static const gFiksnaOrgImena[][] = { "", "Talijanski", "Grove Street Family", "Ballas" };
 static const gFiksnaOrgVozila[][E_FIKSNO_ORG_VOZILO] = {
     { 579, 686.5267, -1448.0984, 14.7818, 89.9015, 0, FIKSNO_ORG_TALIJANI },
     { 579, 671.6577, -1448.0770, 14.7803, 89.9127, 0, FIKSNO_ORG_TALIJANI },
@@ -15,7 +15,14 @@ static const gFiksnaOrgVozila[][E_FIKSNO_ORG_VOZILO] = {
     { 405, 2471.3330, -1676.3726, 13.2891, 26.0306, 86, FIKSNO_ORG_GSF },
     { 468, 2504.2905, -1686.4357, 13.2174, 23.9149, 86, FIKSNO_ORG_GSF },
     { 468, 2493.7275, -1686.8026, 13.1931, 320.1115, 86, FIKSNO_ORG_GSF },
-    { 475, 2482.7397, -1688.0161, 13.3137, 357.8604, 86, FIKSNO_ORG_GSF }
+    { 475, 2482.7397, -1688.0161, 13.3137, 357.8604, 86, FIKSNO_ORG_GSF },
+    { 579, 1989.0912, -1570.6581, 13.6943, 178.9728, 136, FIKSNO_ORG_BALLAS },
+    { 550, 1988.0216, -1603.3625, 13.3526, 302.5706, 136, FIKSNO_ORG_BALLAS },
+    { 550, 1987.9965, -1595.0677, 13.4495, 308.6338, 136, FIKSNO_ORG_BALLAS },
+    { 471, 2001.6329, -1585.8762, 13.2195, 179.8565, 136, FIKSNO_ORG_BALLAS },
+    { 468, 1984.9767, -1574.0125, 13.3129, 178.8918, 136, FIKSNO_ORG_BALLAS },
+    { 585, 2016.0957, -1597.7992, 13.2283, 141.3132, 136, FIKSNO_ORG_BALLAS },
+    { 585, 2009.4554, -1597.8141, 13.2258, 133.7663, 136, FIKSNO_ORG_BALLAS }
 };
 
 static gFiksnoOrgVozilo[MAX_VEHICLES];
@@ -56,8 +63,10 @@ bool:FiksnoOrgVoziloProvjera(playerid, v)
     RemovePlayerFromVehicle(playerid);
     if (gFiksnoOrgVozilo[v] == FIKSNO_ORG_TALIJANI)
         SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Samo clanovi Talijana mogu voziti ovo vozilo."));
-    else
+    else if (gFiksnoOrgVozilo[v] == FIKSNO_ORG_GSF)
         SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Samo clanovi Grove Street Family mogu voziti ovo vozilo."));
+    else
+        SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Samo clanovi Ballasa mogu voziti ovo vozilo."));
     return false;
 }
 
