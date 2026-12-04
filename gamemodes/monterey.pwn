@@ -256,7 +256,7 @@ public OnGameModeInit()
     InitDialog();
     InitAdmin();
     InitJezik();
-    InitOrg();
+    if (!InitOrg()) return 0;
     InitInventar();
     InitMobitel();
     InitTeritorij();
