@@ -46,6 +46,11 @@ static bool:ImeIspravno(const ime[])
     return crta >= 2 && len - crta - 1 >= 2;
 }
 
+bool:ImeUFormatu(const ime[])
+{
+    return ImeIspravno(ime);
+}
+
 InitOpstina()
 {
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS city_hall (slot INTEGER PRIMARY KEY, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, interior INTEGER NOT NULL, world INTEGER NOT NULL)"));

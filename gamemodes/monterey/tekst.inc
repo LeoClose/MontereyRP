@@ -658,6 +658,7 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "* %s pokazuje prometnu dozvolu %s.", "* %s shows the vehicle registration to %s.", "* %s показывает техпаспорт %s.", "* %s le muestra el permiso de circulacion a %s.", "* %s, %s oyuncusuna arac ruhsatini gosteriyor." },
     { "Ugasite motor prije tankanja.", "Turn off the engine before refuelling.", "Заглушите двигатель перед заправкой.", "Apaga el motor antes de repostar.", "Yakit almadan once motoru kapatin." },
     { "Server je pun.", "The server is full.", "Сервер заполнен.", "El servidor esta lleno.", "Sunucu dolu." },
+    { "Ime mora da bude u formatu Ime_Prezime!", "Your name must be in the Firstname_Lastname format!", "Имя должно быть в формате Имя_Фамилия!", "El nombre debe tener el formato Nombre_Apellido!", "Isim Ad_Soyad formatinda olmalidir!" },
     { "Spremnik je pun.", "The tank is full.", "Бак полон.", "El deposito esta lleno.", "Depo dolu." },
     { "* %s toci gorivo.", "* %s refuels the vehicle.", "* %s заправляет машину.", "* %s reposta el vehiculo.", "* %s araca yakit aliyor." },
     { "Natocili ste %d L za $%d.", "You refuelled %d L for $%d.", "Вы заправили %d л за $%d.", "Has repostado %d L por $%d.", "%d L yakit aldiniz, tutar $%d." },

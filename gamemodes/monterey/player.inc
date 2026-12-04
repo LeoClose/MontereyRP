@@ -79,6 +79,11 @@ public OnPlayerConnect(playerid)
     DB_FreeResultSet(res);
 
     if (exists) PrikaziLogin(playerid, "");
+    else if (!ImeUFormatu(name))
+    {
+        SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ime mora da bude u formatu Ime_Prezime!"));
+        return KickTimer(playerid);
+    }
     else PrikaziRegistraciju(playerid, "");
     return 1;
 }
