@@ -65,7 +65,7 @@ public AdminOznakeTick()
         new tekst[128];
         if (razina) format(tekst, sizeof tekst, "{%s}(( %s ))", gAdminBoje[razina], gRankName[razina]);
         if (gPremium[i] && !razina) strcat(tekst, "{FFFFFF}(( PREMIUM ))");
-        gAdminBadge[i] = CreateDynamic3DTextLabel(tekst, 0xFFFFFFFF, 0.0, 0.0, 1.0, 40.0, i, INVALID_VEHICLE_ID, 1, svijet, unutra);
+        gAdminBadge[i] = CreateDynamic3DTextLabel(tekst, 0xFFFFFFFF, 0.0, 0.0, 0.5, 40.0, i, INVALID_VEHICLE_ID, 1, svijet, unutra);
         if (!_:gAdminBadge[i]) printf("[Admin] Nije moguce stvoriti oznaku igraca %d.", i);
         gAdminOznakaSvijet[i] = svijet;
         gAdminOznakaInt[i] = unutra;
