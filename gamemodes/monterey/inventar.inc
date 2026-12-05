@@ -900,8 +900,9 @@ CMD:spremi(playerid, params[])
     return 1;
 }
 
-#define DROGA_TRAJE_MS      300000
-#define DROGA_MARIHUANA     20.0
+#define DROGA_MARIHUANA_TRAJE_MS 60000
+#define DROGA_KOKAIN_TRAJE_MS    45000
+#define DROGA_METH_TRAJE_MS      300000
 #define DROGA_KOKAIN_STETA  0.7
 #define DROGA_METH_VJESTINA 200
 
@@ -912,7 +913,7 @@ CMD:spremi(playerid, params[])
 #define HALUC_MAX           2
 #define HALUC_TRAJE_MS      8000
 
-static gDrogaTip[MAX_PLAYERS] = { -1, ... }, gDrogaDo[MAX_PLAYERS], gDrogaTrajanje[MAX_PLAYERS] = { DROGA_TRAJE_MS, ... }, gVizualDo[MAX_PLAYERS], bool:gMethSkill[MAX_PLAYERS], gMethVjestina[MAX_PLAYERS][11];
+static gDrogaTip[MAX_PLAYERS] = { -1, ... }, gDrogaDo[MAX_PLAYERS], gDrogaTrajanje[MAX_PLAYERS] = { DROGA_METH_TRAJE_MS, ... }, gVizualDo[MAX_PLAYERS], bool:gMethSkill[MAX_PLAYERS], gMethVjestina[MAX_PLAYERS][11];
 static gOvisnostSljedeci[MAX_PLAYERS], gOvisnostEpizoda[MAX_PLAYERS], bool:gOvisnostUcitana[MAX_PLAYERS];
 static PlayerText:gVizualTd[MAX_PLAYERS] = { PlayerText:INVALID_TEXT_DRAW, ... }, gVizualKorak[MAX_PLAYERS];
 static gHaluc[MAX_PLAYERS][HALUC_MAX], gHalucOd[MAX_PLAYERS][HALUC_MAX], gHalucSljedeca[MAX_PLAYERS];
@@ -1092,23 +1093,18 @@ DrogaUcinak(playerid, item)
     if (gDrogaTip[playerid] != item) DrogaKraj(playerid);
     new bool:bonus = TerCrackhouseBonus(playerid);
     gDrogaTip[playerid] = item;
-    gDrogaTrajanje[playerid] = bonus ? DROGA_TRAJE_MS * 3 / 2 : DROGA_TRAJE_MS;
+    new trajanje = item == ITEM_KOKAIN ? DROGA_KOKAIN_TRAJE_MS : item == ITEM_MARIHUANA ? DROGA_MARIHUANA_TRAJE_MS : DROGA_METH_TRAJE_MS;
+    gDrogaTrajanje[playerid] = bonus ? trajanje * 3 / 2 : trajanje;
     gDrogaDo[playerid] = GetTickCount() + gDrogaTrajanje[playerid];
-    gVizualDo[playerid] = GetTickCount() + DROGA_TRAJE_MS;
+    gVizualDo[playerid] = GetTickCount() + gDrogaTrajanje[playerid];
     if (bonus) ObavijestInfo(playerid, T(playerid, "Droga"), T(playerid, "Crackhouse vase organizacije: ucinak traje 50% duze."));
     VizualPocni(playerid, item);
     SetPlayerDrunkLevel(playerid, item == ITEM_METH ? 4500 : item == ITEM_KOKAIN ? 2300 : 2600);
+    if (item == ITEM_MARIHUANA || item == ITEM_KOKAIN) SetArmor(playerid, 100.0);
     switch (item)
     {
-        case ITEM_MARIHUANA:
-        {
-            new Float:o;
-            GetArmor(playerid, o);
-            new Float:dodatak = bonus ? DROGA_MARIHUANA * 1.5 : DROGA_MARIHUANA;
-            SetArmor(playerid, o + dodatak > 100.0 ? 100.0 : o + dodatak);
-            ObavijestInfo(playerid, T(playerid, "Droga"), T(playerid, "Marihuana vas je opustila: +20 oklopa."));
-        }
-        case ITEM_KOKAIN: ObavijestInfo(playerid, T(playerid, "Droga"), T(playerid, "Kokain: 5 minuta primate 30% manje stete."));
+        case ITEM_MARIHUANA: ObavijestInfo(playerid, T(playerid, "Droga"), T(playerid, "Marihuana: 1 minut efekta i puni pancir."));
+        case ITEM_KOKAIN: ObavijestInfo(playerid, T(playerid, "Droga"), T(playerid, "Kokain: 45 sekundi primate 30% manje stete i puni pancir."));
         case ITEM_METH:
         {
             if (!gMethSkill[playerid]) for (new s = 0; s < 11; s++)
