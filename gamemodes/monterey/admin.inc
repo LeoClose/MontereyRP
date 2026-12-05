@@ -1,6 +1,21 @@
+#define ADMIN_OZNAKA_SLOTOVA  12
+#define ADMIN_OZNAKA_DOMET    40.0
+#define ADMIN_OZNAKA_ZARISTE  320.0
+#define ADMIN_EKRAN_SIRINA    640.0
+#define ADMIN_EKRAN_VISINA    480.0
+
+enum { ADMIN_TD_RANK, ADMIN_TD_PREMIUM, ADMIN_TD_BROJ }
+
+static const gAdminBojaRGBA[MAX_ADMIN_LEVEL + 1] = { 0xFFFFFFFF, 0x41D89CFF, 0xC084FCFF, 0xFFA34FFF, 0xC04468FF, 0xFF314DFF };
 static const gAdminBoje[MAX_ADMIN_LEVEL + 1][] = { "FFFFFF", "41D89C", "C084FC", "FFA34F", "C04468", "FF314D" };
-static STREAMER_TAG_3D_TEXT_LABEL:gAdminBadge[MAX_PLAYERS];
+static PlayerText:gAdminOznakaTd[MAX_PLAYERS][ADMIN_OZNAKA_SLOTOVA][ADMIN_TD_BROJ];
+static gAdminOznakaTarget[MAX_PLAYERS][ADMIN_OZNAKA_SLOTOVA];
+static bool:gAdminOznakaPrikazana[MAX_PLAYERS][ADMIN_OZNAKA_SLOTOVA][ADMIN_TD_BROJ];
+static bool:gAdminOznakaKoristena[MAX_PLAYERS][ADMIN_OZNAKA_SLOTOVA];
+static Float:gAdminOznakaX[MAX_PLAYERS][ADMIN_OZNAKA_SLOTOVA][ADMIN_TD_BROJ], Float:gAdminOznakaY[MAX_PLAYERS][ADMIN_OZNAKA_SLOTOVA][ADMIN_TD_BROJ];
+static bool:gAdminOznakaAktivna[MAX_PLAYERS];
 static gAdminOznakaSvijet[MAX_PLAYERS], gAdminOznakaInt[MAX_PLAYERS], gAdminOznakaRank[MAX_PLAYERS], bool:gAdminOznakaPremium[MAX_PLAYERS];
+static gAdminOznakaLista[MAX_PLAYERS];
 
 InitAdmin()
 {
@@ -24,45 +39,223 @@ InitAdmin()
             expires INTEGER NOT NULL\
         )"));
     LoadRankove();
-    SetTimer("AdminOznakeTick", 1000, true);
+    SetTimer("AdminOznakeTick", 100, true);
+}
+
+static AdminOznakaSakrij(viewer, slot, bool:oslobodi)
+{
+    for (new linija = 0; linija < ADMIN_TD_BROJ; linija++)
+    {
+        if (gAdminOznakaPrikazana[viewer][slot][linija] && IsPlayerConnected(viewer))
+            PlayerTextDrawHide(viewer, gAdminOznakaTd[viewer][slot][linija]);
+        gAdminOznakaPrikazana[viewer][slot][linija] = false;
+        if (oslobodi) gAdminOznakaX[viewer][slot][linija] = -10000.0;
+    }
+    if (oslobodi) gAdminOznakaTarget[viewer][slot] = INVALID_PLAYER_ID;
 }
 
 AdminOznakaUkloni(playerid)
 {
-    if (_:gAdminBadge[playerid])
+    for (new viewer = 0; viewer < MAX_PLAYERS; viewer++)
+        for (new slot = 0; slot < ADMIN_OZNAKA_SLOTOVA; slot++)
+            if (gAdminOznakaTarget[viewer][slot] == playerid)
+                AdminOznakaSakrij(viewer, slot, true);
+}
+
+AdminOznakaDisconnect(playerid)
+{
+    AdminOznakaUkloni(playerid);
+    gAdminOznakaAktivna[playerid] = false;
+    for (new slot = 0; slot < ADMIN_OZNAKA_SLOTOVA; slot++)
     {
-        DestroyDynamic3DTextLabel(gAdminBadge[playerid]);
-        gAdminBadge[playerid] = STREAMER_TAG_3D_TEXT_LABEL:0;
+        for (new linija = 0; linija < ADMIN_TD_BROJ; linija++)
+        {
+            if (gAdminOznakaTd[playerid][slot][linija] != PlayerText:INVALID_TEXT_DRAW)
+                PlayerTextDrawDestroy(playerid, gAdminOznakaTd[playerid][slot][linija]);
+            gAdminOznakaTd[playerid][slot][linija] = PlayerText:INVALID_TEXT_DRAW;
+            gAdminOznakaPrikazana[playerid][slot][linija] = false;
+            gAdminOznakaX[playerid][slot][linija] = -10000.0;
+        }
+        gAdminOznakaTarget[playerid][slot] = INVALID_PLAYER_ID;
     }
+}
+
+static PlayerText:AdminOznakaTekst(viewer, slot, linija)
+{
+    if (gAdminOznakaTd[viewer][slot][linija] != PlayerText:INVALID_TEXT_DRAW)
+        return gAdminOznakaTd[viewer][slot][linija];
+    new PlayerText:td = CreatePlayerTextDraw(viewer, 320.0, 224.0, "_");
+    if (td == PlayerText:INVALID_TEXT_DRAW)
+    {
+        printf("[Admin] Nije moguce stvoriti oznaku za prikaz igraca %d.", viewer);
+        return td;
+    }
+    gAdminOznakaTd[viewer][slot][linija] = td;
+    PlayerTextDrawFont(viewer, td, TEXT_DRAW_FONT_1);
+    PlayerTextDrawLetterSize(viewer, td, 0.18, 0.8);
+    PlayerTextDrawAlignment(viewer, td, TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawSetOutline(viewer, td, 1);
+    PlayerTextDrawSetShadow(viewer, td, 0);
+    PlayerTextDrawBackgroundColour(viewer, td, 0x00000000);
+    PlayerTextDrawSetProportional(viewer, td, true);
+    return td;
+}
+
+static AdminOznakaLinija(viewer, slot, linija, bool:vidljiva, Float:x, Float:y)
+{
+    new PlayerText:td = gAdminOznakaTd[viewer][slot][linija];
+    if (!vidljiva)
+    {
+        if (gAdminOznakaPrikazana[viewer][slot][linija])
+        {
+            PlayerTextDrawHide(viewer, td);
+            gAdminOznakaPrikazana[viewer][slot][linija] = false;
+        }
+        return;
+    }
+    if (td == PlayerText:INVALID_TEXT_DRAW) return;
+    if (floatabs(gAdminOznakaX[viewer][slot][linija] - x) > 0.4 || floatabs(gAdminOznakaY[viewer][slot][linija] - y) > 0.4)
+    {
+        PlayerTextDrawSetPos(viewer, td, x, y);
+        gAdminOznakaX[viewer][slot][linija] = x;
+        gAdminOznakaY[viewer][slot][linija] = y;
+    }
+    if (!gAdminOznakaPrikazana[viewer][slot][linija])
+    {
+        PlayerTextDrawShow(viewer, td);
+        gAdminOznakaPrikazana[viewer][slot][linija] = true;
+    }
+}
+
+static AdminOznakaSlot(viewer, target)
+{
+    for (new slot = 0; slot < ADMIN_OZNAKA_SLOTOVA; slot++)
+        if (gAdminOznakaTarget[viewer][slot] == target) return slot;
+    for (new slot = 0; slot < ADMIN_OZNAKA_SLOTOVA; slot++)
+        if (!gAdminOznakaKoristena[viewer][slot]) return slot;
+    return -1;
+}
+
+static AdminOznakaPostavi(viewer, slot, target)
+{
+    AdminOznakaSakrij(viewer, slot, false);
+    gAdminOznakaTarget[viewer][slot] = target;
+    for (new linija = 0; linija < ADMIN_TD_BROJ; linija++) gAdminOznakaX[viewer][slot][linija] = -10000.0;
+    if (gAdmin[target])
+    {
+        new PlayerText:td = AdminOznakaTekst(viewer, slot, ADMIN_TD_RANK), tekst[64];
+        if (td != PlayerText:INVALID_TEXT_DRAW)
+        {
+            format(tekst, sizeof tekst, "(( %s ))", gRankName[gAdmin[target]]);
+            PlayerTextDrawSetString(viewer, td, "%s", tekst);
+            PlayerTextDrawColour(viewer, td, gAdminBojaRGBA[gAdmin[target]]);
+        }
+    }
+    if (gPremium[target])
+    {
+        new PlayerText:td = AdminOznakaTekst(viewer, slot, ADMIN_TD_PREMIUM);
+        if (td != PlayerText:INVALID_TEXT_DRAW)
+        {
+            PlayerTextDrawSetString(viewer, td, "(( PREMIUM ))");
+            PlayerTextDrawColour(viewer, td, 0xFFFFFFFF);
+        }
+    }
+}
+
+static bool:AdminOznakaProjekcija(target, Float:cx, Float:cy, Float:cz, Float:fx, Float:fy, Float:fz, &Float:screenX, &Float:screenY)
+{
+    new Float:tx, Float:ty, Float:tz, Float:dx, Float:dy, Float:dz;
+    GetPlayerPos(target, tx, ty, tz);
+    tz += 1.05;
+    dx = tx - cx, dy = ty - cy, dz = tz - cz;
+    if (VectorSize(dx, dy, dz) > ADMIN_OZNAKA_DOMET) return false;
+    new Float:depth = dx * fx + dy * fy + dz * fz;
+    if (depth <= 0.5) return false;
+
+    new Float:rx = fy, Float:ry = -fx, Float:rz = 0.0;
+    new Float:rightLength = floatsqroot(rx * rx + ry * ry);
+    if (rightLength < 0.001) rx = 1.0, ry = 0.0;
+    else rx /= rightLength, ry /= rightLength;
+    new Float:ux = ry * fz, Float:uy = -rx * fz, Float:uz = rx * fy - ry * fx;
+    new Float:upLength = floatsqroot(ux * ux + uy * uy + uz * uz);
+    if (upLength < 0.001) return false;
+    ux /= upLength, uy /= upLength, uz /= upLength;
+
+    screenX = ADMIN_EKRAN_SIRINA / 2.0 + (dx * rx + dy * ry + dz * rz) / depth * ADMIN_OZNAKA_ZARISTE;
+    screenY = ADMIN_EKRAN_VISINA / 2.0 - (dx * ux + dy * uy + dz * uz) / depth * ADMIN_OZNAKA_ZARISTE;
+    if (screenX < 8.0 || screenX > ADMIN_EKRAN_SIRINA - 8.0 || screenY < 12.0 || screenY > ADMIN_EKRAN_VISINA - 12.0) return false;
+
+    new Float:hx, Float:hy, Float:hz;
+    if (Kolizija_Zraka(cx, cy, cz, tx, ty, tz, hx, hy, hz) && VectorSize(hx - tx, hy - ty, hz - tz) > 0.5) return false;
+    return true;
 }
 
 forward AdminOznakeTick();
 public AdminOznakeTick()
 {
-    for (new i = 0, zadnji = gIgracZadnji; i <= zadnji; i++)
+    new zadnji = gIgracZadnji, brojOznaka = 0;
+    for (new target = 0; target <= zadnji; target++)
     {
-        if (!IsPlayerConnected(i) || !gUlogiran[i] || (!gAdmin[i] && !gPremium[i]) || TuningOznakaSkrivena(i))
+        new razina = gAdmin[target];
+        if (!IsPlayerConnected(target) || !gUlogiran[target] || (!razina && !gPremium[target]) || TuningOznakaSkrivena(target) || razina < 0 || razina > MAX_ADMIN_LEVEL)
         {
-            AdminOznakaUkloni(i);
+            if (gAdminOznakaAktivna[target]) AdminOznakaUkloni(target);
+            gAdminOznakaAktivna[target] = false;
             continue;
         }
-        new svijet = GetPlayerVirtualWorld(i), unutra = GetPlayerInterior(i), razina = gAdmin[i];
-        if (razina < 0 || razina > MAX_ADMIN_LEVEL)
+        new svijet = GetPlayerVirtualWorld(target), unutra = GetPlayerInterior(target);
+        if (gAdminOznakaAktivna[target] &&
+            (gAdminOznakaSvijet[target] != svijet || gAdminOznakaInt[target] != unutra ||
+             gAdminOznakaRank[target] != razina || gAdminOznakaPremium[target] != gPremium[target]))
+            AdminOznakaUkloni(target);
+        gAdminOznakaAktivna[target] = true;
+        gAdminOznakaSvijet[target] = svijet;
+        gAdminOznakaInt[target] = unutra;
+        gAdminOznakaRank[target] = razina;
+        gAdminOznakaPremium[target] = gPremium[target];
+        gAdminOznakaLista[brojOznaka++] = target;
+    }
+
+    for (new viewer = 0; viewer <= zadnji; viewer++)
+    {
+        if (!IsPlayerConnected(viewer) || IsPlayerNPC(viewer) || !gUlogiran[viewer]) continue;
+        for (new slot = 0; slot < ADMIN_OZNAKA_SLOTOVA; slot++) gAdminOznakaKoristena[viewer][slot] = false;
+        new Float:cx, Float:cy, Float:cz, Float:fx, Float:fy, Float:fz;
+        if (!GetPlayerCameraPos(viewer, cx, cy, cz) || !GetPlayerCameraFrontVector(viewer, fx, fy, fz))
         {
-            AdminOznakaUkloni(i);
+            for (new slot = 0; slot < ADMIN_OZNAKA_SLOTOVA; slot++) AdminOznakaSakrij(viewer, slot, true);
             continue;
         }
-        if (_:gAdminBadge[i] && gAdminOznakaSvijet[i] == svijet && gAdminOznakaInt[i] == unutra && gAdminOznakaRank[i] == razina && gAdminOznakaPremium[i] == gPremium[i]) continue;
-        AdminOznakaUkloni(i);
-        new tekst[128];
-        if (razina) format(tekst, sizeof tekst, "{%s}(( %s ))", gAdminBoje[razina], gRankName[razina]);
-        if (gPremium[i]) strcat(tekst, razina ? ("\n{FFFFFF}(( PREMIUM ))") : ("{FFFFFF}(( PREMIUM ))"));
-        gAdminBadge[i] = CreateDynamic3DTextLabel(tekst, 0xFFFFFFFF, 0.0, 0.0, 1.05, 40.0, i, INVALID_VEHICLE_ID, 1, svijet, unutra);
-        if (!_:gAdminBadge[i]) printf("[Admin] Nije moguce stvoriti oznaku igraca %d.", i);
-        gAdminOznakaSvijet[i] = svijet;
-        gAdminOznakaInt[i] = unutra;
-        gAdminOznakaRank[i] = razina;
-        gAdminOznakaPremium[i] = gPremium[i];
+        new Float:forwardLength = VectorSize(fx, fy, fz);
+        if (forwardLength < 0.001)
+        {
+            for (new slot = 0; slot < ADMIN_OZNAKA_SLOTOVA; slot++) AdminOznakaSakrij(viewer, slot, true);
+            continue;
+        }
+        fx /= forwardLength, fy /= forwardLength, fz /= forwardLength;
+        for (new n = 0; n < brojOznaka; n++)
+        {
+            new target = gAdminOznakaLista[n];
+            if (target == viewer || !IsPlayerStreamedIn(target, viewer) ||
+                GetPlayerVirtualWorld(target) != GetPlayerVirtualWorld(viewer) ||
+                GetPlayerInterior(target) != GetPlayerInterior(viewer)) continue;
+            new Float:x, Float:y;
+            if (!AdminOznakaProjekcija(target, cx, cy, cz, fx, fy, fz, x, y)) continue;
+            new slot = AdminOznakaSlot(viewer, target);
+            if (slot == -1) continue;
+            if (gAdminOznakaTarget[viewer][slot] != target) AdminOznakaPostavi(viewer, slot, target);
+            gAdminOznakaKoristena[viewer][slot] = true;
+            if (gAdmin[target])
+                AdminOznakaLinija(viewer, slot, ADMIN_TD_RANK, true, x, y - (gPremium[target] ? 20.0 : 10.0));
+            else
+                AdminOznakaLinija(viewer, slot, ADMIN_TD_RANK, false, 0.0, 0.0);
+            if (gPremium[target])
+                AdminOznakaLinija(viewer, slot, ADMIN_TD_PREMIUM, true, x, y - 10.0);
+            else
+                AdminOznakaLinija(viewer, slot, ADMIN_TD_PREMIUM, false, 0.0, 0.0);
+        }
+        for (new slot = 0; slot < ADMIN_OZNAKA_SLOTOVA; slot++)
+            if (!gAdminOznakaKoristena[viewer][slot]) AdminOznakaSakrij(viewer, slot, true);
     }
     return 1;
 }
@@ -200,6 +393,18 @@ AdminConnect(playerid)
     gAdmin[playerid] = 0;
     gPremium[playerid] = false;
     gAdminVeh[playerid] = INVALID_VEHICLE_ID;
+    gAdminOznakaAktivna[playerid] = false;
+    for (new slot = 0; slot < ADMIN_OZNAKA_SLOTOVA; slot++)
+    {
+        gAdminOznakaTarget[playerid][slot] = INVALID_PLAYER_ID;
+        gAdminOznakaKoristena[playerid][slot] = false;
+        for (new linija = 0; linija < ADMIN_TD_BROJ; linija++)
+        {
+            gAdminOznakaTd[playerid][slot][linija] = PlayerText:INVALID_TEXT_DRAW;
+            gAdminOznakaPrikazana[playerid][slot][linija] = false;
+            gAdminOznakaX[playerid][slot][linija] = -10000.0;
+        }
+    }
 }
 
 AdminDisconnect(playerid)

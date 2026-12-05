@@ -102,7 +102,7 @@ public OnPlayerDisconnect(playerid, reason)
     if (IsPlayerNPC(playerid)) return 1;
     HudDisconnect(playerid);
     if (gUlogiran[playerid]) StetaDisconnect(playerid);
-    AdminOznakaUkloni(playerid);
+    AdminOznakaDisconnect(playerid);
     BankaOnline(playerid, false);
     TaksiPlayerLeft(playerid);
     KurvaDisconnect(playerid);
