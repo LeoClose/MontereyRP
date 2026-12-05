@@ -6,6 +6,7 @@
 #define STAN_SVIJET         70000
 #define MOTEL_DAN           86400
 #define MOTEL_PROVJERA_MS   60000
+#define STAN_ADMIN_MAX_CIJENA 100000000
 
 enum { ZGV_STAN = 1, ZGV_MOTEL = 2 }
 
@@ -29,6 +30,8 @@ enum E_ZGRADA { bool:zgIma, zgDb, zgVrsta, zgHodnik, Float:zgX, Float:zgY, Float
 enum E_JED { bool:jeIma, jeDb, jeZgrada, jeBroj, Float:jeX, Float:jeY, Float:jeZ, Float:jeA, bool:jeUnutra, jeInt, jeCijena, jeVlasnik, jeVlasnikIme[MAX_PLAYER_NAME + 1], jeDo, bool:jeZakljucano, STREAMER_TAG_3D_TEXT_LABEL:jeTekst }
 
 static gZgrada[ZGRADA_MAX][E_ZGRADA], gJed[JEDINICA_MAX][E_JED];
+static gStanAdminVrsta[MAX_PLAYERS], gStanAdminZgrada[MAX_PLAYERS], gStanAdminCijena[MAX_PLAYERS];
+static Float:gStanAdminX[MAX_PLAYERS], Float:gStanAdminY[MAX_PLAYERS], Float:gStanAdminZ[MAX_PLAYERS], Float:gStanAdminA[MAX_PLAYERS];
 
 StanoviTablice()
 {
@@ -88,7 +91,7 @@ InitStanovi()
     StanoviTablice();
     StanoviFlatsUvezi();
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, kind, x, y, z, a, hall FROM apartment_buildings ORDER BY id LIMIT %d", ZGRADA_MAX);
-    new svjetovi[ZGRADA_MAX], br = 0, bool:idlewood = false;
+    new svjetovi[ZGRADA_MAX], br = 0;
     for (new z = 0, n = DB_GetRowCount(res); z < n; z++, DB_SelectNextRow(res))
     {
         gZgrada[z][zgIma] = true;
@@ -103,11 +106,7 @@ InitStanovi()
         h = gZgrada[z][zgHodnik];
         new svijet = HODNIK_SVIJET + gZgrada[z][zgDb];
         if (h == 0) svjetovi[br++] = svijet;
-        else if (h == 1 && !idlewood)
-        {
-            idlewood = true;
-            MapaIdlewoodFlatsInt(svijet);
-        }
+        else if (h == 1) MapaIdlewoodFlatsInt(svijet);
         CreateDynamicPickup(HQ_PICKUP, 1, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ], 0, 0);
         CreateDynamic3DTextLabel(gZgrada[z][zgVrsta] == ZGV_MOTEL ? ("Motel") : ("Stambena zgrada"), COLOR_ORG, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
         InterakcijaZona(gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ], STAN_DOMET, 0, 0, SAVJET_ULAZ);
@@ -210,6 +209,166 @@ static ZgradaIgraca(playerid)
     new svijet = GetPlayerVirtualWorld(playerid);
     if (GetPlayerInterior(playerid) != HODNIK_INT || svijet <= HODNIK_SVIJET || svijet >= STAN_SVIJET) return -1;
     return ZgradaPoDb(svijet - HODNIK_SVIJET);
+}
+
+static StanoviSlobodnaZgrada()
+{
+    for (new z = 0; z < ZGRADA_MAX; z++) if (!gZgrada[z][zgIma]) return z;
+    return -1;
+}
+
+static StanoviSlobodnaJedinica()
+{
+    for (new j = 0; j < JEDINICA_MAX; j++) if (!gJed[j][jeIma]) return j;
+    return -1;
+}
+
+static StanoviZgradaObjekti(z)
+{
+    new svijet = HODNIK_SVIJET + gZgrada[z][zgDb], h = gZgrada[z][zgHodnik];
+    if (h == 0)
+    {
+        for (new b = 0; b < sizeof gHodnikBaza; b++)
+            CreateDynamicObject(floatround(gHodnikBaza[b][0]), gHodnikBaza[b][1], gHodnikBaza[b][2], gHodnikBaza[b][3], 0.0, 0.0, 0.0, svijet, HODNIK_INT);
+    }
+    else if (h == 1) MapaIdlewoodFlatsInt(svijet);
+
+    CreateDynamicPickup(HQ_PICKUP, 1, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ], 0, 0);
+    CreateDynamic3DTextLabel(gZgrada[z][zgVrsta] == ZGV_MOTEL ? ("Motel") : ("Stambena zgrada"), COLOR_ORG, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
+    InterakcijaZona(gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ], STAN_DOMET, 0, 0, SAVJET_ULAZ);
+    CreateDynamicPickup(HQ_PICKUP, 1, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2], svijet, HODNIK_INT);
+    CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, HODNIK_INT);
+    InterakcijaZona(gHodnik[h][0], gHodnik[h][1], gHodnik[h][2], STAN_DOMET, svijet, HODNIK_INT, SAVJET_IZLAZ);
+}
+
+StanoviAdminNovaZgrada(playerid)
+{
+    if (!ProvjeriOvlasti(playerid, ALVL_ORG)) return 1;
+    if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || GetPlayerInterior(playerid) != 0 || GetPlayerVirtualWorld(playerid) != 0)
+        return ObavijestGreska(playerid, T(playerid, "Morate biti pjeske, na otvorenom, da biste kreirali zgradu.")), 1;
+    if (StanoviSlobodnaZgrada() == -1) return ObavijestGreska(playerid, T(playerid, "Dostignut je maksimalan broj stambenih zgrada.")), 1;
+    GetPlayerPos(playerid, gStanAdminX[playerid], gStanAdminY[playerid], gStanAdminZ[playerid]);
+    GetPlayerFacingAngle(playerid, gStanAdminA[playerid]);
+    return PrikaziDialog(playerid, DLG_APANEL_ZGRADA_TIP, DIALOG_STYLE_LIST, T(playerid, "Tip zgrade"), T(playerid, "Stambena zgrada\nMotel"), T(playerid, "Dalje"), T(playerid, "Natrag"));
+}
+
+DLG:apanel_zgrada_tip(playerid, response, listitem)
+{
+    if (!response) return ShowKategoriju(playerid);
+    if (!ProvjeriOvlasti(playerid, ALVL_ORG) || listitem < 0 || listitem > 1) return ShowKategoriju(playerid);
+    gStanAdminVrsta[playerid] = listitem == 0 ? ZGV_STAN : ZGV_MOTEL;
+    return PrikaziDialog(playerid, DLG_APANEL_ZGRADA_HODNIK, DIALOG_STYLE_LIST, T(playerid, "Tip hodnika"), T(playerid, "Standardni\nIdlewood\nGlen Park\nDowntown"), T(playerid, "Kreiraj"), T(playerid, "Natrag"));
+}
+
+DLG:apanel_zgrada_hodnik(playerid, response, listitem)
+{
+    if (!response) return StanoviAdminNovaZgrada(playerid);
+    if (!ProvjeriOvlasti(playerid, ALVL_ORG) || listitem < 0 || listitem >= sizeof gHodnik) return ShowKategoriju(playerid);
+    new z = StanoviSlobodnaZgrada();
+    if (z == -1) return ObavijestGreska(playerid, T(playerid, "Dostignut je maksimalan broj stambenih zgrada.")), ShowKategoriju(playerid);
+
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT IFNULL(MAX(id), 0) + 1 FROM apartment_buildings");
+    if (!res) return ObavijestGreska(playerid, T(playerid, "Nije moguce procitati podatke zgrada iz baze.")), ShowKategoriju(playerid);
+    new db = DB_GetFieldInt(res, 0);
+    DB_FreeResultSet(res);
+    if (db < 1 || db >= STAN_SVIJET - HODNIK_SVIJET)
+        return ObavijestGreska(playerid, T(playerid, "Dostignut je maksimalan broj virtualnih svjetova zgrada.")), ShowKategoriju(playerid);
+
+    res = DB_ExecuteQuery(gDB, "INSERT INTO apartment_buildings (id, kind, x, y, z, a, hall) VALUES (%d, %d, %f, %f, %f, %f, %d)",
+        db, gStanAdminVrsta[playerid], gStanAdminX[playerid], gStanAdminY[playerid], gStanAdminZ[playerid], gStanAdminA[playerid], listitem + 1);
+    if (!res) return ObavijestGreska(playerid, T(playerid, "Spremanje zgrade u bazu nije uspjelo.")), ShowKategoriju(playerid);
+    DB_FreeResultSet(res);
+
+    gZgrada[z][zgIma] = true;
+    gZgrada[z][zgDb] = db;
+    gZgrada[z][zgVrsta] = gStanAdminVrsta[playerid];
+    gZgrada[z][zgHodnik] = listitem;
+    gZgrada[z][zgX] = gStanAdminX[playerid];
+    gZgrada[z][zgY] = gStanAdminY[playerid];
+    gZgrada[z][zgZ] = gStanAdminZ[playerid];
+    gZgrada[z][zgA] = gStanAdminA[playerid];
+    StanoviZgradaObjekti(z);
+    ObavijestInfo(playerid, T(playerid, "Nekretnine"), T(playerid, "Zgrada je kreirana. Stanove dodajte dok ste u njenom hodniku."));
+    return ShowKategoriju(playerid);
+}
+
+StanoviAdminDodajStan(playerid)
+{
+    if (!ProvjeriOvlasti(playerid, ALVL_ORG)) return 1;
+    if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return ObavijestGreska(playerid, T(playerid, "Morate biti pjeske u hodniku zgrade.")), 1;
+    new z = ZgradaIgraca(playerid);
+    if (z == -1) return ObavijestGreska(playerid, T(playerid, "Stanove mozete dodavati samo iz hodnika zgrade.")), 1;
+    if (StanoviSlobodnaJedinica() == -1) return ObavijestGreska(playerid, T(playerid, "Dostignut je maksimalan broj stanova.")), 1;
+    gStanAdminZgrada[playerid] = gZgrada[z][zgDb];
+    GetPlayerPos(playerid, gStanAdminX[playerid], gStanAdminY[playerid], gStanAdminZ[playerid]);
+    GetPlayerFacingAngle(playerid, gStanAdminA[playerid]);
+    return StanoviAdminPrikaziCijenu(playerid);
+}
+
+static StanoviAdminPrikaziCijenu(playerid)
+{
+    new prompt[96];
+    format(prompt, sizeof prompt, T(playerid, "Unesite cijenu stana (1-%d):"), STAN_ADMIN_MAX_CIJENA);
+    return PrikaziDialog(playerid, DLG_APANEL_STAN_CIJENA, DIALOG_STYLE_INPUT, T(playerid, "Cijena stana"), prompt, T(playerid, "Dalje"), T(playerid, "Odustani"));
+}
+
+DLG:apanel_stan_cijena(playerid, response, const inputtext[])
+{
+    if (!response) return ShowKategoriju(playerid);
+    if (!ProvjeriOvlasti(playerid, ALVL_ORG)) return ShowAdminPanel(playerid);
+    if (!ProvjeriBroj(inputtext) || strlen(inputtext) > 9 || strval(inputtext) < 1 || strval(inputtext) > STAN_ADMIN_MAX_CIJENA)
+    {
+        new tekst[96];
+        format(tekst, sizeof tekst, T(playerid, "Unesite cijenu stana izmedu 1 i %d."), STAN_ADMIN_MAX_CIJENA);
+        ObavijestGreska(playerid, tekst);
+        return StanoviAdminPrikaziCijenu(playerid);
+    }
+    gStanAdminCijena[playerid] = strval(inputtext);
+    new lista[3072] = "", red[80], naziv[48], duzina = 0;
+    for (new i = 0; i < KucaIntAdminBroj(); i++)
+    {
+        KucaIntAdminIme(i, naziv, sizeof naziv);
+        format(red, sizeof red, "%d. %s", i + 1, naziv);
+        DodajStupac(lista, duzina, red);
+    }
+    return PrikaziDialog(playerid, DLG_APANEL_STAN_INT, DIALOG_STYLE_LIST, T(playerid, "Odaberite enterijer stana"), lista, T(playerid, "Kreiraj"), T(playerid, "Odustani"));
+}
+
+DLG:apanel_stan_int(playerid, response, listitem)
+{
+    if (!response) return ShowKategoriju(playerid);
+    if (!ProvjeriOvlasti(playerid, ALVL_ORG) || listitem < 0 || listitem >= KucaIntAdminBroj()) return ShowKategoriju(playerid);
+    new z = ZgradaPoDb(gStanAdminZgrada[playerid]), j = StanoviSlobodnaJedinica();
+    if (z == -1 || j == -1) return ObavijestGreska(playerid, T(playerid, "Zgrada ili slobodno mjesto za stan vise nije dostupno.")), ShowKategoriju(playerid);
+
+    new DBResult:res = DB_ExecuteQuery(gDB, "INSERT INTO apartment_units (building, x, y, z, a, inside, interior, price) VALUES (%d, %f, %f, %f, %f, 1, %d, %d)",
+        gStanAdminZgrada[playerid], gStanAdminX[playerid], gStanAdminY[playerid], gStanAdminZ[playerid], gStanAdminA[playerid], listitem, gStanAdminCijena[playerid]);
+    if (!res) return ObavijestGreska(playerid, T(playerid, "Spremanje stana u bazu nije uspjelo.")), ShowKategoriju(playerid);
+    DB_FreeResultSet(res);
+
+    gJed[j][jeIma] = true;
+    gJed[j][jeDb] = ZadnjiId();
+    gJed[j][jeZgrada] = z;
+    gJed[j][jeBroj] = 1;
+    for (new i = 0; i < JEDINICA_MAX; i++)
+        if (i != j && gJed[i][jeIma] && gJed[i][jeZgrada] == z) gJed[j][jeBroj]++;
+    gJed[j][jeX] = gStanAdminX[playerid];
+    gJed[j][jeY] = gStanAdminY[playerid];
+    gJed[j][jeZ] = gStanAdminZ[playerid];
+    gJed[j][jeA] = gStanAdminA[playerid];
+    gJed[j][jeUnutra] = true;
+    gJed[j][jeInt] = listitem;
+    gJed[j][jeCijena] = gStanAdminCijena[playerid];
+    gJed[j][jeVlasnik] = 0;
+    gJed[j][jeVlasnikIme][0] = EOS;
+    gJed[j][jeDo] = 0;
+    gJed[j][jeZakljucano] = true;
+    new svijet = HODNIK_SVIJET + gZgrada[z][zgDb];
+    gJed[j][jeTekst] = CreateDynamic3DTextLabel("", COLOR_ORG, gJed[j][jeX], gJed[j][jeY], gJed[j][jeZ] + 0.5, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, svijet, HODNIK_INT);
+    InterakcijaZona(gJed[j][jeX], gJed[j][jeY], gJed[j][jeZ], STAN_DOMET, svijet, HODNIK_INT, SAVJET_ULAZ);
+    JedNatpis(j);
+    ObavijestInfo(playerid, T(playerid, "Nekretnine"), T(playerid, "Stan je dodat u bazu i odmah je dostupan."));
+    return ShowKategoriju(playerid);
 }
 
 static JedUdi(playerid, j)

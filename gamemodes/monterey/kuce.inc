@@ -295,6 +295,18 @@ KucaIntPoz(tpl, &interijer, &Float:x, &Float:y, &Float:z)
     z = gKucaInt[tpl][kiZ];
 }
 
+KucaIntAdminBroj()
+{
+    return sizeof gKucaInt;
+}
+
+KucaIntAdminIme(tpl, tekst[], size = sizeof tekst)
+{
+    if (tpl < 0 || tpl >= sizeof gKucaInt) return false;
+    format(tekst, size, "%s (interior %d)", gKucaInt[tpl][kiIme], gKucaInt[tpl][kiInt]);
+    return true;
+}
+
 static KucaUdi(playerid, k)
 {
     new i = gKuca[k][kuInt];
