@@ -1083,6 +1083,35 @@ CMD:dajpredmet(playerid, params[])
     return 1;
 }
 
+CMD:agun(playerid, params[])
+{
+    if (!ProvjeriOvlasti(playerid, 1)) return 1;
+    new idx = 0, p1[32], p2[8], p3[16];
+    if (!SljedeciParam(params, idx, p1) || !SljedeciParam(params, idx, p2) || strlen(p2) > 2 || !ProvjeriBroj(p2)
+        || !SljedeciParam(params, idx, p3) || !ProvjeriBroj(p3) || strlen(p3) > 9)
+    {
+        SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /agun [id/ime] [id oruzja] [municija]"));
+        SendClientMessage(playerid, COLOR_INFO, T(playerid, "Podrzana oruzja:"));
+        for (new i = 0; i < BROJ_ITEMA; i++)
+            if (gItems[i][ITEM_WEAPON]) SendClientMessage(playerid, COLOR_INFO, "%d - %s", gItems[i][ITEM_WEAPON], T(playerid, gItems[i][ITEM_NAME]));
+        return 1;
+    }
+    new target = FindPlayer(p1), weaponid = strval(p2), municija = strval(p3);
+    if (target == INVALID_PLAYER_ID || !gUlogiran[target]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac nije pronaden ili nije prijavljen."));
+    switch (AdminGunDaj(target, weaponid, municija))
+    {
+        case AGUN_NEPOZNATO_ORUZJE: return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "To oruzje nije podrzano ovom komandom."));
+        case AGUN_NEISPRAVNA_MUNICIJA: return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Neispravna kolicina municije za ovo oruzje."));
+        case AGUN_PUN_INVENTAR: return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac vec nosi najvise tog oruzja."));
+    }
+    new item = -1;
+    for (new i = 0; i < BROJ_ITEMA; i++) if (gItems[i][ITEM_WEAPON] == weaponid) { item = i; break; }
+    printf("[MRP] agun: %s -> %s weapon %d +%d municije", GetRPIme(playerid), GetRPIme(target), weaponid, municija);
+    SendClientMessage(target, COLOR_INFO, T(target, "Admin vam je dao %s (ID %d, municija %d)."), T(target, gItems[item][ITEM_NAME]), weaponid, municija);
+    SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Igrac %s je dobio %s (ID %d, municija %d)."), GetRPIme(target), T(playerid, gItems[item][ITEM_NAME]), weaponid, municija);
+    return 1;
+}
+
 CMD:premium(playerid, params[])
 {
     if (!gAdmin[playerid]) return 0;

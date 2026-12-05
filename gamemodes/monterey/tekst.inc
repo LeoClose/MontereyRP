@@ -4,6 +4,13 @@ native Tekst_Prevedi(jezik, const hr[], out[], len = sizeof out);
 native Tekst_Broj(jezik);
 
 static const gTekst[][BROJ_JEZIKA][] = {
+    { "Koristenje: /agun [id/ime] [id oruzja] [municija]", "Usage: /agun [id/name] [weapon id] [ammo]", "Использование: /agun [id/имя] [id оружия] [патроны]", "Uso: /agun [id/nombre] [id del arma] [municion]", "Kullanim: /agun [id/isim] [silah id] [mermi]" },
+    { "Podrzana oruzja:", "Supported weapons:", "Поддерживаемое оружие:", "Armas compatibles:", "Desteklenen silahlar:" },
+    { "To oruzje nije podrzano ovom komandom.", "That weapon is not supported by this command.", "Это оружие не поддерживается этой командой.", "Esta arma no es compatible con este comando.", "Bu silah bu komutla desteklenmiyor." },
+    { "Neispravna kolicina municije za ovo oruzje.", "Invalid ammo amount for this weapon.", "Недопустимое количество патронов для этого оружия.", "Cantidad de municion no valida para esta arma.", "Bu silah icin mermi miktari gecersiz." },
+    { "Igrac vec nosi najvise tog oruzja.", "The player is already carrying the maximum of that weapon.", "У игрока уже максимальное количество этого оружия.", "El jugador ya lleva el maximo de esa arma.", "Oyuncu bu silahtan zaten en fazla tasiyor." },
+    { "Admin vam je dao %s (ID %d, municija %d).", "An admin gave you %s (ID %d, ammo %d).", "Администратор выдал вам %s (ID %d, патроны %d).", "Un administrador te dio %s (ID %d, municion %d).", "Yonetici size %s verdi (ID %d, mermi %d)." },
+    { "Igrac %s je dobio %s (ID %d, municija %d).", "Player %s received %s (ID %d, ammo %d).", "Игрок %s получил %s (ID %d, патроны %d).", "El jugador %s recibio %s (ID %d, municion %d).", "%s oyuncusu %s aldi (ID %d, mermi %d)." },
     { "%s~n~-%.1f HP / -%.1f pancir~n~%s", "%s~n~-%.1f HP / -%.1f armour~n~%s", "%s~n~-%.1f HP / -%.1f bronya~n~%s", "%s~n~-%.1f HP / -%.1f chaleco~n~%s", "%s~n~-%.1f HP / -%.1f zirh~n~%s" },
     { "%s~n~%.1f HP / %.1f pancir~n~%s", "%s~n~%.1f HP / %.1f armour~n~%s", "%s~n~%.1f HP / %.1f bronya~n~%s", "%s~n~%.1f HP / %.1f chaleco~n~%s", "%s~n~%.1f HP / %.1f zirh~n~%s" },
     { "Okolina", "Environment", "Okruzhenie", "Entorno", "Cevre" },

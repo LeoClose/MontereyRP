@@ -813,6 +813,42 @@ IzvadiOruzje(playerid, item)
     return 1;
 }
 
+enum { AGUN_OK, AGUN_NEPOZNATO_ORUZJE, AGUN_NEISPRAVNA_MUNICIJA, AGUN_PUN_INVENTAR }
+
+AdminGunDaj(target, weaponid, &municija)
+{
+    new item = -1;
+    for (new i = 0; i < BROJ_ITEMA; i++)
+        if (gItems[i][ITEM_WEAPON] == weaponid)
+        {
+            item = i;
+            break;
+        }
+    if (item == -1) return AGUN_NEPOZNATO_ORUZJE;
+    new ammoItem = gItems[item][ITEM_AMMO];
+    if (ammoItem == -1) municija = 1;
+    else if (municija < 1 || municija > gItems[ammoItem][ITEM_MAX]) return AGUN_NEISPRAVNA_MUNICIJA;
+
+    new slot = _:GetWeaponSlot(WEAPON:weaponid);
+    if (slot < 0 || slot >= ORUZJE_SLOTOVI) return AGUN_NEPOZNATO_ORUZJE;
+    if (gEquipPredmet[target][slot] == item)
+    {
+        gEquipAmmo[target][slot] = municija;
+    }
+    else
+    {
+        if (gEquipPredmet[target][slot] != -1) StoreSlot(target, slot);
+        if (gInv[target][item]) GiveItem(target, item, -1);
+        else if (!GiveItem(target, item, 1)) return AGUN_PUN_INVENTAR;
+        gEquipPredmet[target][slot] = item;
+        gEquipAmmo[target][slot] = municija;
+    }
+    GivePlayerWeapon(target, WEAPON:weaponid, municija);
+    SetPlayerAmmo(target, WEAPON:weaponid, municija);
+    SetPlayerArmedWeapon(target, WEAPON:weaponid);
+    return AGUN_OK;
+}
+
 OruzjeLegit(playerid, WEAPON:w)
 {
     if (w == WEAPON_FIST || w == WEAPON_PARACHUTE || SluzbenoOruzje(playerid, w)) return true;
