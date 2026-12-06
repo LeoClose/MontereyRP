@@ -21,6 +21,7 @@
 #define TAKSI_KONTROLE_MS   6000
 #define TAKSI_NAPOJNICA_BRZE 1.3
 #define TAKSI_CEKA_MS       8000
+#define TAKSI_ZAGLAVIO_MS   30000
 #define TAKSI_PROGURAJ_MS   8000
 #define TAKSI_CEKANJE_MS    60000
 #define TAKSI_ODREDISTE_MS  120000
@@ -304,12 +305,6 @@ InitTaksi()
         TextDrawBoxColour(gFade[i], i == FADE_SLOJEVA - 1 ? 0x000000FF : 0x00000040);
     }
     SetTimer("TaksiPrepreke", 250, true);
-}
-
-static bool:TaksiVidljivo(Float:x, Float:y, Float:z, Float:radijus = TAKSI_SKRIVENO)
-{
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && IsPlayerInRangeOfPoint(i, radijus, x, y, z)) return true;
-    return false;
 }
 
 static bool:TaksiNaVidiku(Float:x, Float:y, Float:z, osimVozila = INVALID_VEHICLE_ID, Float:radijus = TAKSI_SKRIVENO)
@@ -1236,21 +1231,17 @@ TaksiTick()
             GetVehiclePos(gTaksi[s][tVozilo], x, y, z);
             if (gTaksi[s][tNpc] == INVALID_LIK)
             {
-                if (TaksiVidljivo(x, y, z) && !TaksiNaVidiku(x, y, z) && TaksiNoviVozac(s))
+                if (TaksiNoviVozac(s))
                 {
                     Lik_UVozilo(gTaksi[s][tNpc], gTaksi[s][tVozilo], 0);
                     TaksiKruzi(s);
                 }
             }
-            else if (!TaksiVidljivo(x, y, z, TAKSI_SKRIVENO + 50.0))
+            else if (Lik_Zaglavio(gTaksi[s][tNpc], TAKSI_ZAGLAVIO_MS) && !TaksiNaVidiku(x, y, z) && !TaksiNaVidiku(gTaksiPoza[s][0], gTaksiPoza[s][1], gTaksiPoza[s][2]))
             {
                 TaksiBezVozaca(s);
-                TaksiMotor(s, 0);
-                if (!TaksiNaVidiku(gTaksiPoza[s][0], gTaksiPoza[s][1], gTaksiPoza[s][2]))
-                {
-                    SetVehiclePos(gTaksi[s][tVozilo], gTaksiPoza[s][0], gTaksiPoza[s][1], gTaksiPoza[s][2]);
-                    SetVehicleZAngle(gTaksi[s][tVozilo], gTaksiPoza[s][3]);
-                }
+                SetVehiclePos(gTaksi[s][tVozilo], gTaksiPoza[s][0], gTaksiPoza[s][1], gTaksiPoza[s][2]);
+                SetVehicleZAngle(gTaksi[s][tVozilo], gTaksiPoza[s][3]);
             }
             else if (!Lik_Krece(gTaksi[s][tNpc]) || Lik_Zaglavio(gTaksi[s][tNpc], 8000)) TaksiKruzi(s);
         }
