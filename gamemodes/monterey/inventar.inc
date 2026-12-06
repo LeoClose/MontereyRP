@@ -1010,7 +1010,7 @@ static OvisnostTick(playerid)
     GetHP(playerid, h);
     new Float:novo = h - OVISNOST_STETA < 5.0 ? 5.0 : h - OVISNOST_STETA;
     SetHP(playerid, novo);
-    StetaInfo(playerid, INVALID_PLAYER_ID, StetaIzgubljeno(h, novo), 0.0, "Ovisnost");
+    StetaInfo(playerid, INVALID_PLAYER_ID, StetaIzgubljeno(h, novo), 0.0);
     ApplyAnimation(playerid, "FOOD", "EAT_Vomit_P", 4.1, false, false, false, false, 0);
     SetPlayerDrunkLevel(playerid, 3000);
     PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s povraca.", GetRPIme(playerid), "", 1);

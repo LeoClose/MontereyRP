@@ -1441,12 +1441,12 @@ VoziloUpdate(playerid)
         if (zivot <= RANJEN_PRAG)
         {
             RanjenOdmah(i);
-            if (IsRanjen(i)) StetaInfo(i, INVALID_PLAYER_ID, StetaIzgubljeno(stariZivot, zivot), 0.0, "Sudar vozila");
+            if (IsRanjen(i)) StetaInfo(i, INVALID_PLAYER_ID, StetaIzgubljeno(stariZivot, zivot), 0.0);
         }
         else
         {
             SetPlayerHealth(i, zivot);
-            StetaInfo(i, INVALID_PLAYER_ID, StetaIzgubljeno(stariZivot, zivot), 0.0, "Sudar vozila");
+            StetaInfo(i, INVALID_PLAYER_ID, StetaIzgubljeno(stariZivot, zivot), 0.0);
         }
     }
 }
