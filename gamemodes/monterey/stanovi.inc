@@ -43,53 +43,9 @@ StanoviTablice()
     if (!ima) DB_FreeResultSet(DB_ExecuteQuery(gDB, "ALTER TABLE apartment_buildings ADD COLUMN hall INTEGER NOT NULL DEFAULT 1"));
 }
 
-static StanoviUveziZgradu(DB:izvor, DBResult:res)
-{
-    new id = DB_GetFieldInt(res, 0);
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO apartment_buildings (id, kind, x, y, z, a, hall) VALUES (%d, %d, %f, %f, %f, %f, %d)", id, DB_GetFieldInt(res, 1), DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), DB_GetFieldFloat(res, 5), DB_GetFieldInt(res, 6)));
-    new DBResult:u = DB_ExecuteQuery(izvor, "SELECT x, y, z, a, inside, interior, price FROM units WHERE building = %d ORDER BY id", id);
-    for (new i = 0, m = u ? DB_GetRowCount(u) : 0; i < m; i++, DB_SelectNextRow(u))
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO apartment_units (building, x, y, z, a, inside, interior, price) VALUES (%d, %f, %f, %f, %f, %d, %d, %d)", id, DB_GetFieldFloat(u, 0), DB_GetFieldFloat(u, 1), DB_GetFieldFloat(u, 2), DB_GetFieldFloat(u, 3), DB_GetFieldInt(u, 4), DB_GetFieldInt(u, 5), DB_GetFieldInt(u, 6)));
-    if (u) DB_FreeResultSet(u);
-}
-
-static StanoviFlatsUvezi()
-{
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS server_flags (name TEXT PRIMARY KEY)"));
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM server_flags WHERE name = 'stanovi_flats1'");
-    new bool:gotovo = DB_GetRowCount(res) > 0;
-    DB_FreeResultSet(res);
-    if (gotovo) return;
-    new DB:izvor = DB_Open("kuce.db");
-    if (!izvor) return;
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO server_flags (name) VALUES ('stanovi_flats1')"));
-    res = DB_ExecuteQuery(izvor, "SELECT id, kind, x, y, z, a, hall FROM buildings WHERE hall > 1 ORDER BY id");
-    for (new i = 0, m = res ? DB_GetRowCount(res) : 0; i < m; i++, DB_SelectNextRow(res))
-    {
-        new DBResult:p = DB_ExecuteQuery(gDB, "SELECT 1 FROM apartment_buildings WHERE id = %d", DB_GetFieldInt(res, 0));
-        new bool:postoji = DB_GetRowCount(p) > 0;
-        DB_FreeResultSet(p);
-        if (!postoji) StanoviUveziZgradu(izvor, res);
-    }
-    if (res) DB_FreeResultSet(res);
-    DB_Close(izvor);
-}
-
-StanoviUvezi(DB:izvor)
-{
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT COUNT(*) FROM apartment_buildings");
-    new n = DB_GetFieldInt(res, 0);
-    DB_FreeResultSet(res);
-    if (n) return;
-    res = DB_ExecuteQuery(izvor, "SELECT id, kind, x, y, z, a, hall FROM buildings ORDER BY id");
-    for (new i = 0, m = res ? DB_GetRowCount(res) : 0; i < m; i++, DB_SelectNextRow(res)) StanoviUveziZgradu(izvor, res);
-    if (res) DB_FreeResultSet(res);
-}
-
 InitStanovi()
 {
     StanoviTablice();
-    StanoviFlatsUvezi();
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, kind, x, y, z, a, hall FROM apartment_buildings ORDER BY id LIMIT %d", ZGRADA_MAX);
     new svjetovi[ZGRADA_MAX], br = 0;
     for (new z = 0, n = DB_GetRowCount(res); z < n; z++, DB_SelectNextRow(res))

@@ -300,6 +300,12 @@ static gAtcKaznaRacun[ATC_KAZNI], gAtcKaznaDo[ATC_KAZNI];
 static gAvionZnak[AVION_SLOTOVA], bool:gAvionHitno[AVION_SLOTOVA], bool:gAvionDrzi[AVION_SLOTOVA], bool:gAvionSam[AVION_SLOTOVA];
 static gAtcIdx[MAX_PLAYERS], bool:gAtcMis[MAX_PLAYERS], gAtcStrana[MAX_PLAYERS], gAtcSmjer[MAX_PLAYERS], gAtcPonovi[MAX_PLAYERS], gAtcIncidenti[MAX_PLAYERS], gAtcKasni[MAX_PLAYERS], gAtcZaradaSmjena[MAX_PLAYERS];
 
+bool:AvionVozilo(v)
+{
+    for (new i = 0; i < AVION_SLOTOVA; i++) if (gAvionVozilo[i] == v) return true;
+    return false;
+}
+
 static AvionInst(i)
 {
     return i < AVION_JAVNI ? 0 : 1 + (i - AVION_JAVNI) / AVION_ATC_SLOTOVA;

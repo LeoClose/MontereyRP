@@ -82,7 +82,7 @@ SettingsMeni(playerid)
     else strcopy(mjesto, T(playerid, "Pocetni spawn"), sizeof mjesto);
     format(list, sizeof list, "%s: %s\n%s\n%s: %s\n%s: %s",
         T(playerid, "Mjesto spawna"), mjesto, T(playerid, "Promjena lozinke"),
-        T(playerid, "Stara pozicija pri prijavi (privatni svjetovi: 10 min)"), T(playerid, gSettingsPovratak[playerid] ? ("Ukljuceno") : ("Iskljuceno")),
+        T(playerid, "Stara pozicija pri prijavi (10 min)"), T(playerid, gSettingsPovratak[playerid] ? ("Ukljuceno") : ("Iskljuceno")),
         T(playerid, "Prikaz servera (HUD)"), T(playerid, gSettingsLogo[playerid] ? ("Ukljuceno") : ("Iskljuceno")));
     return PrikaziDialog(playerid, DLG_SETTINGS, DIALOG_STYLE_LIST, T(playerid, "Postavke"), list, T(playerid, "Odaberi"), T(playerid, "Zatvori"));
 }
@@ -228,20 +228,11 @@ DLG:settings_nova(playerid, response, const inputtext[])
     }
     if (strlen(inputtext) < MIN_PASSWORD_LEN || strlen(inputtext) > MAX_PASSWORD_LEN)
         return PrikaziDialog(playerid, DLG_SETTINGS_NOVA, DIALOG_STYLE_PASSWORD, T(playerid, "Promjena lozinke"), T(playerid, "Unesite novu lozinku (6-64 znakova):"), T(playerid, "Potvrdi"), T(playerid, "Natrag"));
-    gSettingsLozinka[playerid] = 3;
-    bcrypt_hash(playerid, "SettingsLozinkaHash", inputtext, BCRYPT_COST, "dd", gConnSerial[playerid], gAccountId[playerid]);
-    return 1;
-}
-
-forward SettingsLozinkaHash(playerid, hashid, serijal, racun);
-public SettingsLozinkaHash(playerid, hashid, serijal, racun)
-{
-    new hash[BCRYPT_HASH_LENGTH];
-    bcrypt_get_hash(hash);
-    if (!IsPlayerConnected(playerid) || !gUlogiran[playerid] || gConnSerial[playerid] != serijal || gAccountId[playerid] != racun || gSettingsLozinka[playerid] != 3) return 1;
     gSettingsLozinka[playerid] = 0;
-    if (!hash[0]) return print("[Settings] Hashiranje lozinke nije uspjelo."), SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
-    new DBResult:res = DB_ExecuteQuery(gDB, "UPDATE accounts SET hash = '%q', salt = '' WHERE id = %d AND hash = '%q'", hash, racun, gSettingsStariHash[playerid]);
+    new racun = gAccountId[playerid], salt[SALT_LEN + 1], hash[65];
+    GenerirajSol(salt);
+    HashPassword(inputtext, salt, hash);
+    new DBResult:res = DB_ExecuteQuery(gDB, "UPDATE accounts SET hash = '%q', salt = '%q' WHERE id = %d AND hash = '%q'", hash, salt, racun, gSettingsStariHash[playerid]);
     gSettingsStariHash[playerid][0] = EOS;
     if (res == DBResult:0) return print("[Settings] Spremanje lozinke nije uspjelo."), SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
     DB_FreeResultSet(res);

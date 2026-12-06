@@ -461,6 +461,7 @@ CMD:afix(playerid, params[])
 
 CMD:admini(playerid, params[])
 {
+    if (!gUlogiran[playerid]) return 1;
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT name, admin FROM accounts WHERE admin > 0 ORDER BY admin ASC, name ASC LIMIT 50");
     if (res == DBResult:0) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
     new list[4096], red[160], name[MAX_PLAYER_NAME + 1];
@@ -470,8 +471,11 @@ CMD:admini(playerid, params[])
         new razina = DB_GetFieldInt(res, 1), igrac = FindPlayerByName(name), bool:online = igrac != INVALID_PLAYER_ID && gUlogiran[igrac];
         if (razina > MAX_ADMIN_LEVEL) razina = MAX_ADMIN_LEVEL;
         for (new k = 0; name[k]; k++) if (name[k] == '_') name[k] = ' ';
-        format(red, sizeof red, "{FFFFFF}%s | {%s}%s {FFFFFF}| {%s}%s\n", name, gAdminBoje[razina], gRankName[razina], online ? "33CC33" : "FF3B3B", T(playerid, online ? ("Online") : ("Offline")));
-        strcat(list, red, sizeof list);
+        if (online || gAdmin[playerid])
+        {
+            format(red, sizeof red, "{FFFFFF}%s | {%s}%s {FFFFFF}| {%s}%s\n", name, gAdminBoje[razina], gRankName[razina], online ? "33CC33" : "FF3B3B", T(playerid, online ? ("Online") : ("Offline")));
+            strcat(list, red, sizeof list);
+        }
         DB_SelectNextRow(res);
     }
     DB_FreeResultSet(res);
@@ -1093,7 +1097,7 @@ CMD:dajpredmet(playerid, params[])
 
 CMD:agun(playerid, params[])
 {
-    if (!ProvjeriOvlasti(playerid, 1)) return 1;
+    if (!ProvjeriOvlasti(playerid, ALVL_MONEY)) return 1;
     new idx = 0, p1[32], p2[8], p3[16];
     if (!SljedeciParam(params, idx, p1) || !SljedeciParam(params, idx, p2) || strlen(p2) > 2 || !ProvjeriBroj(p2)
         || !SljedeciParam(params, idx, p3) || !ProvjeriBroj(p3) || strlen(p3) > 9)

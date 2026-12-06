@@ -154,6 +154,12 @@ public OnPrometVozilo(playerid, model, Float:x, Float:y, Float:z, Float:a, c1, c
     return v;
 }
 
+bool:CivilVozilo(v)
+{
+    for (new k = 0; k < CIVIL_VOZILA; k++) if (gCivilVozilo[k] == v) return true;
+    return false;
+}
+
 static bool:CivilVoziloZauzeto(v)
 {
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (IsPlayerInVehicle(i, v)) return true;

@@ -263,7 +263,7 @@ PovratakSpawn(playerid)
         SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
         return;
     }
-    if (SettingsPovratak(playerid) && DB_GetRowCount(res) && (!DB_GetFieldInt(res, 5) || gettime() - DB_GetFieldInt(res, 6) <= POVRATAK_S))
+    if (SettingsPovratak(playerid) && DB_GetRowCount(res) && gettime() - DB_GetFieldInt(res, 6) <= POVRATAK_S)
     {
         PrebaciIgraca(playerid, DB_GetFieldInt(res, 4), DB_GetFieldInt(res, 5), DB_GetFieldFloat(res, 0), DB_GetFieldFloat(res, 1), DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3));
         SendClientMessage(playerid, COLOR_INFO, T(playerid, "Vraceni ste na mjesto gdje ste izasli iz igre."));

@@ -60,7 +60,7 @@ InitKuce()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS houses (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, model INTEGER NOT NULL DEFAULT 0, price INTEGER NOT NULL, owner INTEGER NOT NULL DEFAULT 0, snap INTEGER NOT NULL DEFAULT 0, interior INTEGER NOT NULL DEFAULT -1, rent INTEGER NOT NULL DEFAULT 0, locked INTEGER NOT NULL DEFAULT 1, size INTEGER NOT NULL DEFAULT 1)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS house_renters (house INTEGER NOT NULL, account INTEGER NOT NULL, paid INTEGER NOT NULL, PRIMARY KEY (house, account))"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS player_spawn (account INTEGER PRIMARY KEY, house INTEGER NOT NULL)"));
-    KuceUvezi();
+    GarazeTablica();
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT h.id, h.x, h.y, h.z, h.price, h.owner, IFNULL(a.name, ''), h.snap, h.interior, h.rent, h.locked, h.size, (SELECT COUNT(*) FROM garages g WHERE g.house = h.id) FROM houses h LEFT JOIN accounts a ON a.id = h.owner ORDER BY h.id LIMIT %d", KUCA_MAX);
     for (new k = 0, n = DB_GetRowCount(res); k < n; k++)
     {
@@ -90,68 +90,6 @@ static KucaZadaniInt(vel, cijena)
     if (vel == 0) return 0;
     if (vel == 1) return 2;
     return cijena < 900000 ? 5 : 6;
-}
-
-static KuceUvezi()
-{
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS server_flags (name TEXT PRIMARY KEY)"));
-    GarazeTablica();
-    StanoviTablice();
-    new DBResult:zastava = DB_ExecuteQuery(gDB, "SELECT 1 FROM server_flags WHERE name = 'kuce_uvoz3'");
-    new bool:uvezeno = DB_GetRowCount(zastava) > 0;
-    DB_FreeResultSet(zastava);
-    if (uvezeno) return;
-    new DB:izvor = DB_Open("kuce.db");
-    if (!izvor) return;
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "BEGIN"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO server_flags (name) VALUES ('kuce_uvoz3')"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM house_renters WHERE house IN (SELECT id FROM houses WHERE owner = 0)"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM player_spawn WHERE house IN (SELECT id FROM houses WHERE owner = 0)"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM houses WHERE owner = 0"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM garages WHERE house > 0 AND (owner = 0 OR house NOT IN (SELECT id FROM houses))"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TEMP TABLE IF NOT EXISTS kuce_map (src INTEGER PRIMARY KEY, dst INTEGER NOT NULL)"));
-    new DBResult:res = DB_ExecuteQuery(izvor, "SELECT id, x, y, z, model, price, size, interior, x0, y0, x1, y1 FROM houses ORDER BY id");
-    for (new n = res ? DB_GetRowCount(res) : 0, r = 0; r < n; r++, DB_SelectNextRow(res))
-    {
-        new Float:x = DB_GetFieldFloat(res, 1), Float:y = DB_GetFieldFloat(res, 2), Float:z = DB_GetFieldFloat(res, 3);
-        new DBResult:ima = DB_ExecuteQuery(gDB, "SELECT id FROM houses WHERE owner > 0 AND id NOT IN (SELECT dst FROM kuce_map) AND ((x BETWEEN %f AND %f AND y BETWEEN %f AND %f) OR (x - %f) * (x - %f) + (y - %f) * (y - %f) < 16.0) ORDER BY (x - %f) * (x - %f) + (y - %f) * (y - %f) LIMIT 1", DB_GetFieldFloat(res, 8), DB_GetFieldFloat(res, 10), DB_GetFieldFloat(res, 9), DB_GetFieldFloat(res, 11), x, x, y, y, x, x, y, y);
-        new id = DB_GetRowCount(ima) ? DB_GetFieldInt(ima, 0) : 0;
-        DB_FreeResultSet(ima);
-        if (id) DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE houses SET x = %f, y = %f, z = %f, model = %d, snap = 0 WHERE id = %d", x, y, z, DB_GetFieldInt(res, 4), id));
-        else
-        {
-            DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO houses (x, y, z, model, price, size, interior, snap) VALUES (%f, %f, %f, %d, %d, %d, %d, 0)", x, y, z, DB_GetFieldInt(res, 4), DB_GetFieldInt(res, 5), DB_GetFieldInt(res, 6), DB_GetFieldInt(res, 7)));
-            id = ZadnjiId();
-        }
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO kuce_map (src, dst) VALUES (%d, %d)", DB_GetFieldInt(res, 0), id));
-    }
-    if (res) DB_FreeResultSet(res);
-    res = DB_ExecuteQuery(izvor, "SELECT x, y, z, a, price, house FROM garages ORDER BY id");
-    for (new n = res ? DB_GetRowCount(res) : 0, r = 0; r < n; r++, DB_SelectNextRow(res))
-    {
-        new Float:x = DB_GetFieldFloat(res, 0), Float:y = DB_GetFieldFloat(res, 1), kuca = 0, vlasnik = 0;
-        new DBResult:ima = DB_ExecuteQuery(gDB, "SELECT 1 FROM garages WHERE x BETWEEN %f AND %f AND y BETWEEN %f AND %f", x - 5.0, x + 5.0, y - 5.0, y + 5.0);
-        new bool:postoji = DB_GetRowCount(ima) > 0;
-        DB_FreeResultSet(ima);
-        if (postoji) continue;
-        if (DB_GetFieldInt(res, 5))
-        {
-            ima = DB_ExecuteQuery(gDB, "SELECT m.dst, h.owner FROM kuce_map m JOIN houses h ON h.id = m.dst WHERE m.src = %d", DB_GetFieldInt(res, 5));
-            if (DB_GetRowCount(ima))
-            {
-                kuca = DB_GetFieldInt(ima, 0);
-                vlasnik = DB_GetFieldInt(ima, 1);
-            }
-            DB_FreeResultSet(ima);
-            if (!kuca) continue;
-        }
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO garages (x, y, z, a, price, house, owner) VALUES (%f, %f, %f, %f, %d, %d, %d)", x, y, DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3), DB_GetFieldInt(res, 4), kuca, vlasnik));
-    }
-    if (res) DB_FreeResultSet(res);
-    StanoviUvezi(izvor);
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "DROP TABLE IF EXISTS kuce_map"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "COMMIT"));
-    DB_Close(izvor);
 }
 
 static KucaTlo(k)

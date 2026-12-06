@@ -47,6 +47,8 @@ RentVoziloUnisteno(v)
             if (gRent[k][i][rIstjece] && gRent[k][i][rVozilo] == v)
             {
                 gRent[k][i][rVozilo] = INVALID_VEHICLE_ID;
+                gRent[k][i][rIstjece] = 0;
+                gRent[k][i][rRacun] = 0;
                 return 1;
             }
     return 0;
@@ -96,7 +98,7 @@ static RentProvjeri()
     assert(RentSlobodan(0) == -1 && RentSlobodan(1) == 0);
     gRent[0][0][rVozilo] = 123;
     new unisteno = RentVoziloUnisteno(123);
-    assert(unisteno && RentSlobodan(0) == -1);
+    assert(unisteno && RentSlobodan(0) == 0);
     new zavrseno = RentZavrsi(0, 0);
     assert(zavrseno && !RentNadji(123, k, mjesto) && RentSlobodan(0) == 0);
     gRent[0][0][rIstjece] = gettime() - 1;

@@ -32,12 +32,21 @@ static const gFiksnaOrgVozila[][E_FIKSNO_ORG_VOZILO] = {
     { 561, 965.7253, -925.5142, 45.5795, 29.5897, 25, FIKSNO_ORG_TRIAD }
 };
 
-static gFiksnoOrgVozilo[MAX_VEHICLES];
+static gFiksnoOrgVozilo[MAX_VEHICLES], gFiksnaOrgId[sizeof gFiksnaOrgImena];
 
 InitFiksnaOrgVozila()
 {
+    for (new o = 1; o < sizeof gFiksnaOrgImena; o++)
+    {
+        new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id FROM orgs WHERE name = '%q' COLLATE NOCASE LIMIT 1", gFiksnaOrgImena[o]);
+        if (res == DBResult:0) return print("[Organizacije] Ucitavanje organizacija za vozila nije uspjelo."), 0;
+        gFiksnaOrgId[o] = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
+        DB_FreeResultSet(res);
+        if (!gFiksnaOrgId[o]) printf("[Organizacije] Organizacija '%s' ne postoji, njena vozila nisu stvorena.", gFiksnaOrgImena[o]);
+    }
     for (new i = 0; i < sizeof gFiksnaOrgVozila; i++)
     {
+        if (!gFiksnaOrgId[gFiksnaOrgVozila[i][fvOrg]]) continue;
         new v = CreateVehicle(gFiksnaOrgVozila[i][fvModel], gFiksnaOrgVozila[i][fvX], gFiksnaOrgVozila[i][fvY], gFiksnaOrgVozila[i][fvZ], gFiksnaOrgVozila[i][fvA], gFiksnaOrgVozila[i][fvBoja], gFiksnaOrgVozila[i][fvBoja], ORG_VEH_RESPAWN);
         if (v == INVALID_VEHICLE_ID) return printf("[Organizacije] Stvaranje vozila %d nije uspjelo.", i + 1), 0;
         gFiksnoOrgVozilo[v] = gFiksnaOrgVozila[i][fvOrg];
@@ -53,20 +62,7 @@ FiksnoOrgVoziloUkloni(v)
 bool:FiksnoOrgVoziloProvjera(playerid, v)
 {
     if (v <= 0 || v >= MAX_VEHICLES || gFiksnoOrgVozilo[v] == FIKSNO_ORG_NONE) return true;
-    if (gUlogiran[playerid] && gOrg[playerid])
-    {
-        new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM orgs WHERE id = %d AND name = '%q' COLLATE NOCASE", gOrg[playerid], gFiksnaOrgImena[gFiksnoOrgVozilo[v]]);
-        if (res == DBResult:0)
-        {
-            printf("[Organizacije] Provjera organizacije %d nije uspjela.", gOrg[playerid]);
-            RemovePlayerFromVehicle(playerid);
-            SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
-            return false;
-        }
-        new bool:clan = DB_GetRowCount(res) > 0;
-        DB_FreeResultSet(res);
-        if (clan) return true;
-    }
+    if (gUlogiran[playerid] && gOrg[playerid] && gOrg[playerid] == gFiksnaOrgId[gFiksnoOrgVozilo[v]]) return true;
     RemovePlayerFromVehicle(playerid);
     if (gFiksnoOrgVozilo[v] == FIKSNO_ORG_TALIJANI)
         SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Samo clanovi Talijana mogu voziti ovo vozilo."));

@@ -47,6 +47,8 @@ forward bool:ImaIzvadenoOruzje(playerid);
 forward bool:PredmetZaAdmina(item);
 forward bool:TerCrackhouseBonus(playerid);
 forward bool:LspdVoziloPristup(playerid, v);
+forward bool:CivilVozilo(v);
+forward bool:AvionVozilo(v);
 
 new gPrenosZamrz[MAX_PLAYERS], bool:gPrenosCekaj[MAX_PLAYERS], bool:gAdminZamrznut[MAX_PLAYERS], gZastitaDo[MAX_PLAYERS];
 static gPrenosToken;
@@ -145,7 +147,7 @@ stock PrebaciIgraca(playerid, interijer, svijet, Float:x, Float:y, Float:z, Floa
 
 new Text:Ime;
 new Text:ImeRp;
-new Text:HudWeb, Text:HudVrijeme;
+new Text:HudWeb;
 new PlayerText:gHudSavjet[MAX_PLAYERS];
 new bool:gHudSavjetIma[MAX_PLAYERS], gHudSavjetRed[MAX_PLAYERS], gHudSavjetJezik[MAX_PLAYERS];
 static const gHudSavjeti[][] = {
@@ -439,27 +441,19 @@ public OnGameModeInit()
     TextDrawBackgroundColour(ImeRp, 0x000000FF);
     TextDrawSetProportional(ImeRp, true);
 
-    HudWeb = TextDrawCreate(320.0, 429.0, "www.monterey-rp.com");
-    HudVrijeme = TextDrawCreate(625.0, 429.0, "00.00.0000 00:00:00");
-    if (HudWeb == INVALID_TEXT_DRAW || HudVrijeme == INVALID_TEXT_DRAW)
+    HudWeb = TextDrawCreate(625.0, 429.0, "www.monterey-rp.com");
+    if (HudWeb == INVALID_TEXT_DRAW)
     {
         print("[HUD] Stvaranje textdrawa nije uspjelo.");
         return 0;
     }
     TextDrawFont(HudWeb, TEXT_DRAW_FONT_2);
     TextDrawLetterSize(HudWeb, 0.22, 1.0);
-    TextDrawAlignment(HudWeb, TEXT_DRAW_ALIGN_CENTRE);
+    TextDrawAlignment(HudWeb, TEXT_DRAW_ALIGN_RIGHT);
     TextDrawColour(HudWeb, 0x1E5AA8FF);
     TextDrawSetOutline(HudWeb, 1);
     TextDrawBackgroundColour(HudWeb, 0x000000FF);
     TextDrawSetProportional(HudWeb, true);
-    TextDrawFont(HudVrijeme, TEXT_DRAW_FONT_1);
-    TextDrawLetterSize(HudVrijeme, 0.20, 1.0);
-    TextDrawAlignment(HudVrijeme, TEXT_DRAW_ALIGN_RIGHT);
-    TextDrawColour(HudVrijeme, 0xFFFFFFFF);
-    TextDrawSetOutline(HudVrijeme, 1);
-    TextDrawBackgroundColour(HudVrijeme, 0x000000FF);
-    TextDrawSetProportional(HudVrijeme, true);
     HudTick();
     return 1;
 }
@@ -685,9 +679,7 @@ DLG:registracija(playerid, response, const inputtext[])
         return PrikaziRegistraciju(playerid, "{FF6347}Lozinka mora imati 6-64 znakova.\n\n");
 
     new name[MAX_PLAYER_NAME + 1], salt[SALT_LEN + 1], hash[65];
-    static const znakovi[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    for (new i = 0; i < SALT_LEN; i++) salt[i] = znakovi[random(sizeof znakovi - 1)];
-    salt[SALT_LEN] = EOS;
+    GenerirajSol(salt);
     HashPassword(inputtext, salt, hash);
     GetPlayerName(playerid, name, sizeof name);
 
@@ -829,6 +821,13 @@ ZavrsiUlaz(playerid)
     return 1;
 }
 
+GenerirajSol(salt[SALT_LEN + 1])
+{
+    static const znakovi[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    for (new i = 0; i < SALT_LEN; i++) salt[i] = znakovi[random(sizeof znakovi - 1)];
+    salt[SALT_LEN] = EOS;
+}
+
 HashPassword(const password[], const salt[], hash[65])
 {
     new tmp[65];
@@ -852,7 +851,6 @@ stock ShowHud(playerid)
     TextDrawShowForPlayer(playerid, Ime);
     TextDrawShowForPlayer(playerid, ImeRp);
     TextDrawShowForPlayer(playerid, HudWeb);
-    TextDrawShowForPlayer(playerid, HudVrijeme);
     if (!gHudSavjetIma[playerid])
     {
         gHudSavjet[playerid] = CreatePlayerTextDraw(playerid, 15.0, 429.0, "_");
@@ -880,7 +878,6 @@ HideHud(playerid)
     TextDrawHideForPlayer(playerid, Ime);
     TextDrawHideForPlayer(playerid, ImeRp);
     TextDrawHideForPlayer(playerid, HudWeb);
-    TextDrawHideForPlayer(playerid, HudVrijeme);
     if (gHudSavjetIma[playerid]) PlayerTextDrawHide(playerid, gHudSavjet[playerid]);
 }
 
@@ -899,11 +896,6 @@ HudSavjetOsvjezi(playerid, red)
 
 HudTick()
 {
-    new godina, mjesec, dan, sat, minuta, sekunda, vrijeme[32];
-    getdate(godina, mjesec, dan);
-    gettime(sat, minuta, sekunda);
-    format(vrijeme, sizeof vrijeme, "%02d.%02d.%04d %02d:%02d:%02d", dan, mjesec, godina, sat, minuta, sekunda);
-    TextDrawSetString(HudVrijeme, "%s", vrijeme);
     new red = gettime() / 10 % sizeof gHudSavjeti;
     for (new p = 0, zadnji = gIgracZadnji; p <= zadnji; p++)
         if (IsPlayerConnected(p) && gHudSavjetIma[p] && SettingsLogo(p) && (gHudSavjetRed[p] != red || gHudSavjetJezik[p] != gJezik[p]))
