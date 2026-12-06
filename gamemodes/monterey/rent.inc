@@ -148,6 +148,14 @@ static bool:RentMjesto(playerid, &Float:x, &Float:y, &Float:z, &Float:a)
     return false;
 }
 
+bool:RentVoziloPristup(playerid, v)
+{
+    for (new k = 0; k < sizeof gRentPoz; k++)
+        for (new i = 0; i < RENT_MAX_VOZILA; i++)
+            if (gRent[k][i][rIstjece] && gRent[k][i][rVozilo] == v) return gUlogiran[playerid] && gRent[k][i][rRacun] == gAccountId[playerid];
+    return true;
+}
+
 CMD:rent(playerid, params[])
 {
     if (!gUlogiran[playerid]) return 1;

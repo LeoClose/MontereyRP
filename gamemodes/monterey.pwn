@@ -12,7 +12,6 @@
 #include <streamer>
 #include <kolizija>
 #include <lik>
-#include <samp_bcrypt>
 
 #include <Pawn.RakNet>
 forward OnCheatDetected(playerid, const ip_address[], type, code);
@@ -46,7 +45,6 @@ forward bool:LabMjestoIma(k);
 forward bool:ImaIzvadenoOruzje(playerid);
 forward bool:PredmetZaAdmina(item);
 forward bool:TerCrackhouseBonus(playerid);
-forward bool:LspdVoziloPristup(playerid, v);
 forward bool:CivilVozilo(v);
 forward bool:AvionVozilo(v);
 
@@ -178,8 +176,6 @@ CreateVozilo(model, Float:x, Float:y, Float:z, Float:a, c1, c2, respawn, bool:si
 bool:DestroyVozilo(v)
 {
     RentVoziloUnisteno(v);
-    LspdVoziloUkloni(v);
-    FiksnoOrgVoziloUkloni(v);
     if (v > 0 && v < MAX_VEHICLES && gVoziloMjesto[v])
     {
         new m = gVoziloMjesto[v] - 1, zadnji = gVozila[--gVozilaCount];
@@ -204,7 +200,6 @@ bool:DestroyVozilo(v)
 #define MAX_PASSWORD_LEN    64
 #define SALT_LEN            16
 #define HASH_ROUNDS         1000
-#define BCRYPT_NITI         4
 #define MAX_LOGIN_ATTEMPTS  3
 
 #define SPAWN_X     484.5732
@@ -224,7 +219,6 @@ public OnGameModeInit()
 {
     SetGameModeText("©M:RP by Leo and Krti");
     ShowPlayerMarkers(PLAYER_MARKERS_MODE_OFF);
-    bcrypt_set_thread_limit(BCRYPT_NITI);
     DisableInteriorEnterExits();
     Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, 960);
     Streamer_ToggleChunkStream(true);
@@ -340,6 +334,14 @@ public OnGameModeInit()
     MapaCrenshawBolnica();
     MapaNovinarUkloni(INVALID_PLAYER_ID);
     MapaNovinar();
+    MapaHarborDepotUkloni(INVALID_PLAYER_ID);
+    MapaHarborDepot();
+    MapaFlyToursUkloni(INVALID_PLAYER_ID);
+    MapaFlyTours();
+    MapaAlhambraUkloni(INVALID_PLAYER_ID);
+    MapaAlhambra();
+    MapaVagosUkloni(INVALID_PLAYER_ID);
+    MapaVagos();
     MapaGlenParkFlatsInt();
     MapaDowntownFlatsInt();
     Lik_OsvjeziMapu();
@@ -351,8 +353,6 @@ public OnGameModeInit()
     InitSluzbe();
     InitGepek();
     InitVozilo();
-    if (!InitLspdVozila()) return 0;
-    if (!InitFiksnaOrgVozila()) return 0;
     if (!InitRent()) return 0;
     InitFirme();
     InitTrgovina();
@@ -471,8 +471,6 @@ public Sekunda()
     TeritorijTick();
     VoziloTick();
     RentTick();
-    LspdVozilaTick();
-    FiksnaOrgVozilaTick();
     KapijeTick();
     BrodTick();
     LabTick();
@@ -631,6 +629,10 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_ganton.inc"
 #include "monterey/mape/mapa_jefferson_stanica.inc"
 #include "monterey/mape/mapa_novinar.inc"
+#include "monterey/mape/mapa_harbor_depot.inc"
+#include "monterey/mape/mapa_fly_tours.inc"
+#include "monterey/mape/mapa_alhambra.inc"
+#include "monterey/mape/mapa_vagos.inc"
 #include "monterey/mape/mapa_wilshire_pd_int.inc"
 #include "monterey/mape/mapa_crenshaw_bolnica.inc"
 #include "monterey/brod.inc"
@@ -662,13 +664,10 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/stats.inc"
 #include "monterey/settings.inc"
 #include "monterey/rent.inc"
-#include "monterey/lspd_vozila.inc"
-#include "monterey/fiksna_org_vozila.inc"
 #include "monterey/player.inc"
 #include "monterey/civili.inc"
 #include "monterey/likovi.inc"
 
-new gLozinkaCeka[MAX_PLAYERS];
 
 DLG:registracija(playerid, response, const inputtext[])
 {
@@ -705,7 +704,6 @@ DLG:prijava(playerid, response, const inputtext[])
 {
     if (!response) return KickTimer(playerid);
 
-    if (gLozinkaCeka[playerid] == gConnSerial[playerid]) return 1;
     new name[MAX_PLAYER_NAME + 1], salt[SALT_LEN + 1], stored[65], hash[65];
     GetPlayerName(playerid, name, sizeof name);
 
@@ -723,34 +721,9 @@ DLG:prijava(playerid, response, const inputtext[])
     if (!inputtext[0] || strlen(inputtext) > MAX_PASSWORD_LEN)
         return NevazecaLozinka(playerid);
 
-    if (stored[0] == '$')
-    {
-        gLozinkaCeka[playerid] = gConnSerial[playerid];
-        bcrypt_verify(playerid, "PrijavaProvjera", inputtext, stored, "dd", gConnSerial[playerid], id);
-        return 1;
-    }
     HashPassword(inputtext, salt, hash);
     if (strcmp(hash, stored) != 0) return NevazecaLozinka(playerid);
-    bcrypt_hash(playerid, "LozinkaPretvori", inputtext, BCRYPT_COST, "ds", id, stored);
     return PrijavaUspjela(playerid, id);
-}
-
-forward PrijavaProvjera(playerid, bool:uspjeh, serijal, id);
-public PrijavaProvjera(playerid, bool:uspjeh, serijal, id)
-{
-    if (!IsPlayerConnected(playerid) || gConnSerial[playerid] != serijal) return 1;
-    gLozinkaCeka[playerid] = 0;
-    if (!uspjeh) return NevazecaLozinka(playerid);
-    return PrijavaUspjela(playerid, id);
-}
-
-forward LozinkaPretvori(playerid, hashid, id, const stariHash[]);
-public LozinkaPretvori(playerid, hashid, id, const stariHash[])
-{
-    new hash[BCRYPT_HASH_LENGTH];
-    bcrypt_get_hash(hash);
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET hash = '%q', salt = '' WHERE id = %d AND hash = '%q'", hash, id, stariHash));
-    return 1;
 }
 
 PrijavaUspjela(playerid, id)
@@ -850,7 +823,7 @@ stock ShowHud(playerid)
     if (!SettingsLogo(playerid)) return 1;
     TextDrawShowForPlayer(playerid, Ime);
     TextDrawShowForPlayer(playerid, ImeRp);
-    TextDrawShowForPlayer(playerid, HudWeb);
+    if (!MobitelOtvoren(playerid)) TextDrawShowForPlayer(playerid, HudWeb);
     if (!gHudSavjetIma[playerid])
     {
         gHudSavjet[playerid] = CreatePlayerTextDraw(playerid, 15.0, 429.0, "_");

@@ -1321,6 +1321,23 @@ public OnVehicleSpawn(vehicleid)
     return 1;
 }
 
+static gZadnjiVozac[MAX_VEHICLES] = { INVALID_PLAYER_ID, ... }, gZadnjiVozacSerijal[MAX_VEHICLES];
+
+VoziloVozacZapamti(playerid, v)
+{
+    if (v <= 0 || v >= MAX_VEHICLES) return;
+    gZadnjiVozac[v] = playerid;
+    gZadnjiVozacSerijal[v] = gConnSerial[playerid];
+}
+
+static bool:VoziloVozacBlizu(v)
+{
+    new p = gZadnjiVozac[v], Float:x, Float:y, Float:z;
+    if (p == INVALID_PLAYER_ID || !IsPlayerConnected(p) || gConnSerial[p] != gZadnjiVozacSerijal[v]) return false;
+    GetVehiclePos(v, x, y, z);
+    return IsPlayerInRangeOfPoint(p, 100.0, x, y, z);
+}
+
 RespawnPraznihVozila()
 {
     new bool:zauzeto[MAX_VEHICLES], broj = 0, greske = 0;
@@ -1335,7 +1352,7 @@ RespawnPraznihVozila()
     for (new n = 0; n < gVozilaCount; n++)
     {
         new v = gVozila[n];
-        if (zauzeto[v] || CivilVozilo(v) || AvionVozilo(v)) continue;
+        if (zauzeto[v] || CivilVozilo(v) || AvionVozilo(v) || VoziloVozacBlizu(v)) continue;
         VlasnikStetaSpremi(v);
         if (SetVehicleToRespawn(v)) broj++;
         else { printf("[Admin] Respawn vozila %d nije uspio.", v); greske++; }

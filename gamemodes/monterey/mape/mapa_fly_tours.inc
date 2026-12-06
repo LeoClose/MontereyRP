@@ -1,0 +1,80 @@
+MapaFlyToursUkloni(playerid)
+{
+    RemoveBuildingForPlayer(playerid, 4101, 1224.699, -1782.199, 29.898, 0.250);
+    RemoveBuildingForPlayer(playerid, 4105, 1224.699, -1782.199, 29.898, 0.250);
+    RemoveBuildingForPlayer(playerid, 4103, 1104.089, -1780.910, 25.296, 0.250);
+    RemoveBuildingForPlayer(playerid, 4104, 1104.089, -1780.910, 25.296, 0.250);
+}
+
+MapaFlyTours()
+{
+    gMapaInt = 0;
+    new STREAMER_TAG_OBJECT:tmpobjid;
+    tmpobjid = CreateDynamicObjectEx(4101, 1224.699951, -1782.199951, 29.898399, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 9920, "anotherbuildsfe", "grassgrn256", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 1, 10101, "2notherbuildsfe", "Bow_Abpave_Gen", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 2, 9920, "anotherbuildsfe", "grassgrn256", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 7, 10101, "2notherbuildsfe", "Bow_Abpave_Gen", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 9, 1736, "cj_ammo", "CJ_Black_metal", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 10, 10101, "2notherbuildsfe", "Bow_Abpave_Gen", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 11, 10763, "airport1_sfse", "airportwind03", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 12, 1736, "cj_ammo", "CJ_Black_metal", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 13, 10755, "airportrminl_sfse", "ws_airportwin2", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 14, 10755, "airportrminl_sfse", "ws_airportwin2", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(4103, 1104.089965, -1780.910034, 25.296899, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 4570, "stolenbuild03", "sl_dtbuild2wall1", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 1, 10101, "2notherbuildsfe", "Bow_Abpave_Gen", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 2, 9920, "anotherbuildsfe", "grassgrn256", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 7, 9514, "711_sfw", "ws_carpark2", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 10, 10101, "2notherbuildsfe", "Bow_Abpave_Gen", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 11, 10763, "airport1_sfse", "airportwind03", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 12, 1736, "cj_ammo", "CJ_Black_metal", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 13, 10755, "airportrminl_sfse", "ws_airportwin2", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(19481, 1223.556518, -1809.897949, 30.703483, 0.000000, 0.000000, 270.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
+    SetDynamicObjectMaterialText(tmpobjid, 0, "FLY", 140, "Impact", 120, 0, 0xFF3A84BD, 0x00000000, 1);
+    tmpobjid = CreateDynamicObjectEx(19481, 1232.214599, -1808.758789, 30.703483, 0.000000, 0.000000, -77.199935, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
+    SetDynamicObjectMaterialText(tmpobjid, 0, "To", 140, "Impact", 120, 0, 0xFFFFFFFF, 0x00000000, 1);
+    tmpobjid = CreateDynamicObjectEx(19481, 1239.796508, -1806.318237, 30.703483, 0.000000, 0.000000, -67.700019, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
+    SetDynamicObjectMaterialText(tmpobjid, 0, "urs", 140, "Impact", 120, 0, 0xFFFFFFFF, 0x00000000, 1);
+    tmpobjid = CreateDynamicObjectEx(8673, 1189.962646, -1831.952392, 12.405310, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 10973, "mall_sfse", "ws_grilleshade", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(8673, 1233.633300, -1842.281860, 12.405310, 0.000000, 0.000000, 180.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 10973, "mall_sfse", "ws_grilleshade", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(8673, 1249.794799, -1842.281860, 12.405310, 0.000000, 0.000000, 180.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 10973, "mall_sfse", "ws_grilleshade", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(8673, 1287.465332, -1831.952392, 12.405310, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 10973, "mall_sfse", "ws_grilleshade", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(8673, 1287.465332, -1811.553222, 12.405310, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 10973, "mall_sfse", "ws_grilleshade", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(8673, 1287.465332, -1803.214599, 12.405310, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 10973, "mall_sfse", "ws_grilleshade", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(8674, 1195.153564, -1842.348876, 12.388928, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 10973, "mall_sfse", "ws_grilleshade", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(8674, 1198.662475, -1842.348876, 12.388928, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 10973, "mall_sfse", "ws_grilleshade", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(8674, 1282.345336, -1842.348876, 12.388928, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 10973, "mall_sfse", "ws_grilleshade", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(967, 1262.429687, -1841.546386, 12.536145, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 1736, "cj_ammo", "CJ_Black_metal", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 1, 5870, "sunst18_lawn", "greenwall3", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 3, 5870, "sunst18_lawn", "greenwall3", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(966, 1266.254272, -1842.069824, 12.391430, 0.000000, 0.000000, 180.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 16640, "a51", "ws_carparkwall2", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 1, 1736, "cj_ammo", "CJ_Black_metal", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(968, 1266.219848, -1842.068359, 13.227575, 360.000000, 90.000000, 360.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 16640, "a51", "ws_carparkwall2", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 1, 16640, "a51", "ws_carparkwall2", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(967, 1206.637329, -1841.546386, 12.536145, 0.000000, 0.000007, 0.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 1736, "cj_ammo", "CJ_Black_metal", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 1, 5870, "sunst18_lawn", "greenwall3", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 3, 5870, "sunst18_lawn", "greenwall3", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(966, 1210.461914, -1842.069824, 12.391430, 0.000000, -0.000007, 179.999954, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 16640, "a51", "ws_carparkwall2", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 1, 1736, "cj_ammo", "CJ_Black_metal", 0x00000000);
+    tmpobjid = CreateDynamicObjectEx(968, 1210.427490, -1842.068359, 13.227575, -0.000000, 90.000007, -0.000000, 300.00, 300.00);
+    SetDynamicObjectMaterial(tmpobjid, 0, 16640, "a51", "ws_carparkwall2", 0x00000000);
+    SetDynamicObjectMaterial(tmpobjid, 1, 16640, "a51", "ws_carparkwall2", 0x00000000);
+}

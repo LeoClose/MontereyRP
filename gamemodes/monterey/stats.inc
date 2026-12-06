@@ -179,18 +179,7 @@ static StatsPrikazi(playerid, stranica)
     if (!gUlogiran[playerid]) return 1;
     StatsUpdate(playerid);
 
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT balance FROM bank_accounts WHERE account = %d", gAccountId[playerid]);
-    if (res == DBResult:0)
-    {
-        printf("[Stats] Ucitavanje bankovnog racuna %d nije uspjelo.", gAccountId[playerid]);
-        return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci za statistiku nisu dostupni. Pokusajte ponovno."));
-    }
-    new banka[32];
-    if (DB_GetRowCount(res)) format(banka, sizeof banka, "$%d", DB_GetFieldInt(res, 0));
-    else strcopy(banka, T(playerid, "Nema"), sizeof banka);
-    DB_FreeResultSet(res);
-
-    res = DB_ExecuteQuery(gDB, "SELECT id FROM houses WHERE owner = %d ORDER BY id LIMIT %d OFFSET %d",
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id FROM houses WHERE owner = %d ORDER BY id LIMIT %d OFFSET %d",
         gAccountId[playerid], STATS_KUCA_PO_STRANICI + 1, stranica * STATS_KUCA_PO_STRANICI);
     if (res == DBResult:0)
     {
@@ -223,15 +212,11 @@ static StatsPrikazi(playerid, stranica)
     format(body, sizeof body,
         "{FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%d\n\
         {8AB4F8}%s: {FFFFFF}[%d/%d]\n{8AB4F8}%s: {FFFFFF}%d h %d min\n\
-        {8AB4F8}%s: {FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%d\n\n\
-        {FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}$%d\n{8AB4F8}%s: {FFFFFF}%s\n\
-        {8AB4F8}%s: {FFFFFF}%d\n\n{FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%s",
+        {8AB4F8}%s: {FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%s\n\n{FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%s\n{8AB4F8}%s: {FFFFFF}%s",
         T(playerid, "Podaci sa servera"), T(playerid, "Level"), gStatsLevel[playerid], T(playerid, "Respekti"), gStatsRespekti[playerid],
         StatsPotrebno(gStatsLevel[playerid]), T(playerid, "Sati igre"),
         gStatsPlaytime[playerid] / 3600, (gStatsPlaytime[playerid] % 3600) / 60,
-        T(playerid, "Organizacija"), org, T(playerid, "Posao"), posao, T(playerid, "Wanted level"), GetWanted(playerid),
-        T(playerid, "Sredstva"), T(playerid, "Novac u dzepu"), gNovac[playerid],
-        T(playerid, "Novac u banci"), banka, T(playerid, "Casino Tokeni"), gInv[playerid][ITEM_ZETONI],
+        T(playerid, "Organizacija"), org, T(playerid, "Posao"), posao,
         T(playerid, "Imovina"), T(playerid, "Vozila (ID)"), vozila, T(playerid, "Kuce (ID)"), kuce);
     gStatsStranica[playerid] = stranica;
     gStatsImaSljedecu[playerid] = brojKuca > STATS_KUCA_PO_STRANICI;

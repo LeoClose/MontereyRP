@@ -220,6 +220,7 @@ InitInventar()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS inventory (\
         account INTEGER NOT NULL, item INTEGER NOT NULL, amount INTEGER NOT NULL, PRIMARY KEY (account, item))"));
     InventarCheck();
+    AdminGunProvjera();
 }
 
 InventarConnect(playerid)
@@ -815,6 +816,19 @@ IzvadiOruzje(playerid, item)
 
 enum { AGUN_OK, AGUN_NEPOZNATO_ORUZJE, AGUN_NEISPRAVNA_MUNICIJA, AGUN_PUN_INVENTAR }
 
+static AdminGunProvjera()
+{
+    new p = MAX_PLAYERS - 1, item = -1;
+    for (new i = 0; i < BROJ_ITEMA && item == -1; i++) if (gItems[i][ITEM_WEAPON] && gItems[i][ITEM_AMMO] != -1) item = i;
+    new slot = _:GetWeaponSlot(WEAPON:gItems[item][ITEM_WEAPON]), stariInv = gInv[p][item], stariEquip = gEquipPredmet[p][slot], stariAmmo = gEquipAmmo[p][slot], municija = 1;
+    gInv[p][item] = 1;
+    gEquipPredmet[p][slot] = -1;
+    assert(AdminGunDaj(p, gItems[item][ITEM_WEAPON], municija) == AGUN_OK && gInv[p][item] == 1 && gEquipPredmet[p][slot] == item);
+    gInv[p][item] = stariInv;
+    gEquipPredmet[p][slot] = stariEquip;
+    gEquipAmmo[p][slot] = stariAmmo;
+}
+
 AdminGunDaj(target, weaponid, &municija)
 {
     new item = -1;
@@ -838,8 +852,7 @@ AdminGunDaj(target, weaponid, &municija)
     else
     {
         if (gEquipPredmet[target][slot] != -1) StoreSlot(target, slot);
-        if (gInv[target][item]) GiveItem(target, item, -1);
-        else if (!GiveItem(target, item, 1)) return AGUN_PUN_INVENTAR;
+        if (!gInv[target][item] && !GiveItem(target, item, 1)) return AGUN_PUN_INVENTAR;
         gEquipPredmet[target][slot] = item;
         gEquipAmmo[target][slot] = municija;
     }

@@ -494,6 +494,7 @@ static MobitelOtvori(playerid, bool:stav = true)
     VrijemeLokalno(g, m, d, sat, minuta);
     format(vrijeme, sizeof vrijeme, "%02d:%02d", sat, minuta);
     gMobitelOtvoren[playerid] = true;
+    TextDrawHideForPlayer(playerid, HudWeb);
     gMobitelURuci[playerid] = false;
     if (stav && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT) ApplyAnimation(playerid, "PED", "IDLE_stance", 4.1, true, false, false, false, 0, SYNC_ALL);
     gMobitelEkran[playerid] = MOBITEL_IZBORNIK;
@@ -561,6 +562,7 @@ MobitelZatvori(playerid)
     new drugi = gMobitelDrugi[playerid];
     if (MobitelZvoni(playerid)) PlayerPlaySound(playerid, 0, 0.0, 0.0, 0.0);
     gMobitelOtvoren[playerid] = false;
+    if (gUlogiran[playerid] && SettingsLogo(playerid)) TextDrawShowForPlayer(playerid, HudWeb);
     gMobitelDrugi[playerid] = INVALID_PLAYER_ID;
     gMobitelSpojen[playerid] = false;
     gMobitelZvucnik[playerid] = false;
@@ -684,6 +686,7 @@ static MobitelKamera(playerid, nacin)
     if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return;
     MobitelZatvori(playerid);
     gMobitelKamera[playerid] = nacin;
+    TextDrawHideForPlayer(playerid, HudWeb);
     new Float:x, Float:y, Float:z, Float:a;
     GetPlayerPos(playerid, x, y, z);
     GetPlayerFacingAngle(playerid, a);
@@ -718,6 +721,7 @@ MobitelKameraKraj(playerid)
     new nacin = gMobitelKamera[playerid];
     if (!nacin) return;
     gMobitelKamera[playerid] = 0;
+    if (gUlogiran[playerid] && SettingsLogo(playerid) && !gMobitelOtvoren[playerid]) TextDrawShowForPlayer(playerid, HudWeb);
     RemovePlayerAttachedObject(playerid, MOBITEL_SLOT);
     ClearAnimations(playerid);
     TogglePlayerControllable(playerid, true);

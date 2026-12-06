@@ -28,7 +28,7 @@ static const gOpstinaInt[][E_OPINT] = {
 };
 static const gSalterNatpis[SALTER_BROJ][] = { "Opstina\nKazne i promjena imena", "Opstina\nProdaja vozila" };
 
-static bool:ImeIspravno(const ime[])
+bool:ImeIspravno(const ime[])
 {
     new len = strlen(ime), crta = -1;
     if (len < IME_MIN || len > IME_MAX) return false;
@@ -44,11 +44,6 @@ static bool:ImeIspravno(const ime[])
         if (pocetak ? (ime[i] < 'A' || ime[i] > 'Z') : (ime[i] < 'a' || ime[i] > 'z')) return false;
     }
     return crta >= 2 && len - crta - 1 >= 2;
-}
-
-bool:ImeUFormatu(const ime[])
-{
-    return ImeIspravno(ime);
 }
 
 InitOpstina()

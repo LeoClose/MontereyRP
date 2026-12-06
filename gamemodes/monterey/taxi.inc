@@ -831,12 +831,6 @@ TaksiTeleportProvjera(s)
 
 public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 {
-    if (!ispassenger && !LspdVoziloPristup(playerid, vehicleid))
-    {
-        ClearAnimations(playerid);
-        LspdVoziloOdbij(playerid);
-        return 1;
-    }
     if (KaznaVozilo(playerid)) return 1;
     VoziloAlarmUlaz(vehicleid);
     MobitelEnterVehicle(playerid);

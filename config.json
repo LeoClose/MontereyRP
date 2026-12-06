@@ -103,7 +103,6 @@
     "password": "",
     "pawn": {
         "legacy_plugins": ["streamer",
-            "samp_bcrypt",
             "tekst"],
         "main_scripts": [
             "monterey"

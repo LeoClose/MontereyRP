@@ -1,6 +1,6 @@
 #define SETTINGS_KUCE_PO_STRANICI 30
 
-enum { SETTINGS_STARI, SETTINGS_POCETNI, SETTINGS_KUCA, SETTINGS_HQ }
+enum { SETTINGS_POCETNI = 1, SETTINGS_KUCA, SETTINGS_HQ }
 static gSettingsSpawn[MAX_PLAYERS], bool:gSettingsPovratak[MAX_PLAYERS], bool:gSettingsLogo[MAX_PLAYERS];
 static gSettingsKuce[MAX_PLAYERS][SETTINGS_KUCE_PO_STRANICI], gSettingsBroj[MAX_PLAYERS], gSettingsStranica[MAX_PLAYERS], bool:gSettingsDalje[MAX_PLAYERS];
 static gSettingsLozinka[MAX_PLAYERS], gSettingsGreske[MAX_PLAYERS], gSettingsStariHash[MAX_PLAYERS][65];
@@ -10,12 +10,19 @@ InitSettings()
     new DBResult:res = DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS player_settings (account INTEGER PRIMARY KEY, spawn INTEGER NOT NULL DEFAULT 0, lastpos INTEGER NOT NULL DEFAULT 1, logo INTEGER NOT NULL DEFAULT 1)");
     if (res == DBResult:0) return print("[Settings] Stvaranje tablice nije uspjelo."), 0;
     DB_FreeResultSet(res);
+    new sol[SALT_LEN + 1], a[65], b[65];
+    GenerirajSol(sol);
+    HashPassword("lozinka1", sol, a);
+    HashPassword("lozinka1", sol, b);
+    assert(strlen(sol) == SALT_LEN && !strcmp(a, b));
+    HashPassword("lozinka2", sol, b);
+    assert(strcmp(a, b) != 0);
     return 1;
 }
 
 SettingsConnect(playerid)
 {
-    gSettingsSpawn[playerid] = SETTINGS_STARI;
+    gSettingsSpawn[playerid] = SETTINGS_KUCA;
     gSettingsPovratak[playerid] = true;
     gSettingsLogo[playerid] = true;
     gSettingsLozinka[playerid] = 0;
@@ -66,11 +73,12 @@ SettingsSpawn(playerid)
     if (ZatvorProvjera(playerid)) return;
     switch (gSettingsSpawn[playerid])
     {
-        case SETTINGS_STARI, SETTINGS_KUCA: KucaSpawn(playerid);
+        case SETTINGS_POCETNI: {}
         case SETTINGS_HQ:
         {
             if (!HqSpawnIgraca(playerid)) SendClientMessage(playerid, COLOR_ERROR, T(playerid, "HQ spawn nije dostupan."));
         }
+        default: KucaSpawn(playerid);
     }
 }
 
@@ -78,7 +86,7 @@ SettingsMeni(playerid)
 {
     new list[768], mjesto[TEKST_LEN];
     if (gSettingsSpawn[playerid] == SETTINGS_HQ) strcopy(mjesto, T(playerid, "HQ organizacije"), sizeof mjesto);
-    else if (gSettingsSpawn[playerid] == SETTINGS_KUCA || (gSettingsSpawn[playerid] == SETTINGS_STARI && KucaImaSpawn(playerid))) strcopy(mjesto, T(playerid, "Kuca"), sizeof mjesto);
+    else if (gSettingsSpawn[playerid] != SETTINGS_POCETNI && KucaImaSpawn(playerid)) strcopy(mjesto, T(playerid, "Kuca"), sizeof mjesto);
     else strcopy(mjesto, T(playerid, "Pocetni spawn"), sizeof mjesto);
     format(list, sizeof list, "%s: %s\n%s\n%s: %s\n%s: %s",
         T(playerid, "Mjesto spawna"), mjesto, T(playerid, "Promjena lozinke"),
@@ -192,27 +200,8 @@ DLG:settings_stara(playerid, response, const inputtext[])
     DB_GetFieldString(res, 1, salt, sizeof salt);
     DB_FreeResultSet(res);
     if (!inputtext[0] || strlen(inputtext) > MAX_PASSWORD_LEN) return SettingsPogresnaLozinka(playerid);
-    if (gSettingsStariHash[playerid][0] == '$')
-    {
-        gSettingsLozinka[playerid] = 1;
-        bcrypt_verify(playerid, "SettingsProvjera", inputtext, gSettingsStariHash[playerid], "dd", gConnSerial[playerid], gAccountId[playerid]);
-        return 1;
-    }
     HashPassword(inputtext, salt, hash);
     if (strcmp(hash, gSettingsStariHash[playerid])) return SettingsPogresnaLozinka(playerid);
-    gSettingsGreske[playerid] = 0;
-    gSettingsLozinka[playerid] = 2;
-    return PrikaziDialog(playerid, DLG_SETTINGS_NOVA, DIALOG_STYLE_PASSWORD, T(playerid, "Promjena lozinke"), T(playerid, "Unesite novu lozinku (6-64 znakova):"), T(playerid, "Potvrdi"), T(playerid, "Natrag"));
-}
-
-forward SettingsProvjera(playerid, bool:uspjeh, serijal, racun);
-public SettingsProvjera(playerid, bool:uspjeh, serijal, racun)
-{
-    if (!IsPlayerConnected(playerid) || !gUlogiran[playerid] || gConnSerial[playerid] != serijal || gAccountId[playerid] != racun || gSettingsLozinka[playerid] != 1) return 1;
-    if (!uspjeh)
-    {
-        return SettingsPogresnaLozinka(playerid);
-    }
     gSettingsGreske[playerid] = 0;
     gSettingsLozinka[playerid] = 2;
     return PrikaziDialog(playerid, DLG_SETTINGS_NOVA, DIALOG_STYLE_PASSWORD, T(playerid, "Promjena lozinke"), T(playerid, "Unesite novu lozinku (6-64 znakova):"), T(playerid, "Potvrdi"), T(playerid, "Natrag"));
