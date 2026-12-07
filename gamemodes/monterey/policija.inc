@@ -15,8 +15,8 @@
 #define TASER_MS            7000
 #define TASER_METAK         100
 #define LSPD_INT            6
-#define DUTY_POS            240.2088, 78.1646, 1005.0391
-#define LOCKER_POS          255.0175, 77.3816, 1003.6406
+#define DUTY_POS            1393.2286, -42.4317, 1000.9260
+#define LOCKER_POS          1386.1423, -42.7723, 1000.9260
 #define ZATVOR_POS          1798.2422, -1578.3702, 14.0872
 #define ZATVOR_A            303.3253
 #define ZATVOR_INT          0

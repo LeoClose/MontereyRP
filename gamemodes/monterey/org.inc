@@ -578,7 +578,12 @@ static gHq[MAX_HQ][E_HQ];
 static gHqOrg[MAX_PLAYERS];
 
 #define MAX_HQ_ULAZA        32
-enum E_HQU { huOrg, huDb, huPickup, Text3D:huLabel, STREAMER_TAG_AREA:huZona, Float:huX, Float:huY, Float:huZ, Float:huA }
+#define PD_SPAWN_X          1392.5411
+#define PD_SPAWN_Y          -34.9887
+#define PD_SPAWN            PD_SPAWN_X, PD_SPAWN_Y, 1000.9260
+#define PD_SPAWN_INT        6
+#define PD_SPAWN_A          88.8722
+enum E_HQU { huOrg, huDb, huPickup, Text3D:huLabel, STREAMER_TAG_AREA:huZona, huIkona, Float:huX, Float:huY, Float:huZ, Float:huA }
 static gHqUlaz[MAX_HQ_ULAZA][E_HQU];
 static gHqDosao[MAX_PLAYERS], gHqDosaoDb[MAX_PLAYERS];
 
@@ -596,7 +601,8 @@ HqSpawnIgraca(playerid)
     {
         if (gHq[i][hOrg] != gOrg[playerid]) continue;
         gHqDosao[playerid] = 0;
-        PrebaciIgraca(playerid, gHq[i][hInt], HQ_SVIJET + gOrg[playerid], gHq[i][hIx], gHq[i][hIy], gHq[i][hIz]);
+        if (GetOrgTip(gOrg[playerid]) == ORG_LSPD && gHq[i][hInt] == PD_SPAWN_INT && VectorSize(gHq[i][hIx] - PD_SPAWN_X, gHq[i][hIy] - PD_SPAWN_Y, 0.0) < 100.0) PrebaciIgraca(playerid, gHq[i][hInt], HQ_SVIJET + gOrg[playerid], PD_SPAWN, PD_SPAWN_A);
+        else PrebaciIgraca(playerid, gHq[i][hInt], HQ_SVIJET + gOrg[playerid], gHq[i][hIx], gHq[i][hIy], gHq[i][hIz]);
         return 1;
     }
     return 0;
@@ -622,7 +628,7 @@ static const gHqInt[][E_HQI] = {
     { "LVPD",         2, 3,  288.745,  169.350,   1007.171 },
     { "SFPD",         2, 10, 246.375,  109.245,   1003.218 },
     { "City Planning", 2, 3, 384.808,  173.804,   1008.382 },
-    { "Wilshire PD",  2, 6, 1413.800, -43.300, 1001.000 }
+    { "Wilshire PD",  2, 6, 1418.4297, -36.4214, 1000.9272 }
 };
 
 static KreirajHq(i)
@@ -654,6 +660,7 @@ static UkloniHq(i)
 InitHq()
 {
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS org_hq (org INTEGER PRIMARY KEY, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, interior INTEGER NOT NULL, ix REAL NOT NULL, iy REAL NOT NULL, iz REAL NOT NULL)"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_hq SET ix = 1418.4297, iy = -36.4214, iz = 1000.9272 WHERE interior = 6 AND abs(ix - 1413.8) < 1.0 AND abs(iy + 43.3) < 1.0"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT org, x, y, z, a, interior, ix, iy, iz FROM org_hq LIMIT %d", MAX_HQ);
     new i = 0;
     for (new n = DB_GetRowCount(res); n > 0; n--)
@@ -696,6 +703,7 @@ static KreirajHqUlaz(u)
     gHqUlaz[u][huPickup] = CreatePickup(HQ_PICKUP, 1, gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], 0);
     gHqUlaz[u][huLabel] = Create3DTextLabel(natpis, COLOR_ORG, gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ] + 0.5, 15.0, 0);
     gHqUlaz[u][huZona] = InterakcijaZona(gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], HQ_DOMET, 0, -1, SAVJET_ULAZ);
+    gHqUlaz[u][huIkona] = GetOrgTip(gHqUlaz[u][huOrg]) == ORG_LSPD ? MapaIkona(gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], 30) : 0;
 }
 
 static ObrisiHqUlaze(org)
@@ -707,6 +715,7 @@ static ObrisiHqUlaze(org)
         DestroyPickup(gHqUlaz[u][huPickup]);
         Delete3DTextLabel(gHqUlaz[u][huLabel]);
         DestroyDynamicArea(gHqUlaz[u][huZona]);
+        if (gHqUlaz[u][huIkona]) MapaIkonaMakni(gHqUlaz[u][huIkona]);
         gHqUlaz[u][huOrg] = 0;
         n++;
     }

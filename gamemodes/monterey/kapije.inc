@@ -2,8 +2,10 @@
 #define KAPIJA_DOMET        8.0
 #define KAPIJA_OTVORENA_MS  8000
 #define KAPIJA_SEKUNDI      2.5
+#define VRATA_SEKUNDI       0.8
+#define VRATA_DOMET         2.0
 
-enum { KT_KLIZI = 1, KT_RAMPA, KT_RAMPA_X, KT_OKRET, KT_DIZI, KT_KLIZI_Y }
+enum { KT_KLIZI = 1, KT_RAMPA, KT_RAMPA_X, KT_OKRET, KT_DIZI, KT_KLIZI_Y, KT_VRATA, KT_VRATA_KLIZI }
 static const Float:gKapijaZadano[][7] = {
     { 19870.0, 651.850463, -1435.208618, 14.981561, 4.0, 90.0, 383.0 },
     { 19870.0, 690.340209, -1424.059326, 15.601571, 4.0, 90.0, 383.0 },
@@ -22,7 +24,15 @@ static const Float:gKapijaZadano[][7] = {
     { 968.0, 1836.565673, -1393.025390, 13.312517, 2.0, 80.0, 0.0 },
     { 968.0, 2052.606689, -1329.985595, 23.844387, 2.0, -85.0, 7.0 },
     { 968.0, 2012.625488, -1329.985595, 23.614383, 2.0, -85.0, 7.0 },
-    { 2909.0, 263.928192, -1333.341064, 53.517715, 6.0, 8.0, 0.0 }
+    { 2909.0, 263.928192, -1333.341064, 53.517715, 6.0, 8.0, 0.0 },
+    { 3089.0, 1407.201049, -29.443000, 1001.166687, 7.0, -90.0, -3.0 },
+    { 3089.0, 1396.844000, -27.052658, 1001.006530, 7.0, 90.0, -3.0 },
+    { 3089.0, 1406.314000, -18.863548, 1001.006530, 7.0, 90.0, -3.0 },
+    { 3089.0, 1416.807250, -15.017000, 1001.127258, 7.0, 90.0, -3.0 },
+    { 3089.0, 1386.815429, -29.424000, 1000.956237, 7.0, 90.0, -3.0 },
+    { 19303.0, 1393.388427, -21.973644, 1001.165771, 8.0, 1.4, -3.0 },
+    { 19303.0, 1393.388427, -15.583640, 1001.165771, 8.0, 1.4, -3.0 },
+    { 19303.0, 1393.388427, -9.193630, 1001.165771, 8.0, 1.4, -3.0 }
 };
 enum E_KAPIJA { kpDb, kpOrg, kpModel, kpTip, Float:kpVrijednost, STREAMER_TAG_OBJECT:kpObjekt, Float:kpX, Float:kpY, Float:kpZ, Float:kpRx, Float:kpRy, Float:kpRz, bool:kpOtvorena, kpToken }
 static gKapija[KAPIJA_MAX][E_KAPIJA], gKapijaBroj;
@@ -60,17 +70,17 @@ static KapijeZadane()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS gate_defaults (version INTEGER NOT NULL)"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT MAX(version) FROM gate_defaults"), verzija = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
     DB_FreeResultSet(res);
-    if (verzija >= 2) return;
+    if (verzija >= 3) return;
     for (new k = 0; k < sizeof gKapijaZadano; k++)
     {
         new model = floatround(gKapijaZadano[k][0]), org = floatround(gKapijaZadano[k][6]), Float:x = gKapijaZadano[k][1], Float:y = gKapijaZadano[k][2], Float:z = gKapijaZadano[k][3];
-        res = DB_ExecuteQuery(gDB, "SELECT org FROM gates WHERE model = %d AND abs(x - %f) < 0.5 AND abs(y - %f) < 0.5 AND abs(z - %f) < 0.5 AND org > 0 ORDER BY id DESC LIMIT 1", model, x, y, z);
+        res = DB_ExecuteQuery(gDB, "SELECT org FROM gates WHERE model = %d AND abs(x - %f) < 0.5 AND abs(y - %f) < 0.5 AND abs(z - %f) < 0.5 AND org != 0 ORDER BY id DESC LIMIT 1", model, x, y, z);
         if (DB_GetRowCount(res)) org = DB_GetFieldInt(res, 0);
         DB_FreeResultSet(res);
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gates WHERE model = %d AND abs(x - %f) < 0.5 AND abs(y - %f) < 0.5 AND abs(z - %f) < 0.5", model, x, y, z));
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gates (org, model, x, y, z, tip, vrijednost) VALUES (%d, %d, %f, %f, %f, %d, %f)", org, model, x, y, z, floatround(gKapijaZadano[k][4]), gKapijaZadano[k][5]));
     }
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gate_defaults (version) VALUES (2)"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gate_defaults (version) VALUES (3)"));
 }
 
 InitKapije()
@@ -102,20 +112,32 @@ static KapijaPostavi(k, STREAMER_TAG_OBJECT:o)
     GetDynamicObjectRot(o, gKapija[k][kpRx], gKapija[k][kpRy], gKapija[k][kpRz]);
 }
 
+static bool:KapijaVrata(k)
+{
+    return gKapija[k][kpTip] == KT_VRATA || gKapija[k][kpTip] == KT_VRATA_KLIZI;
+}
+
+static bool:KapijaDostupna(k, playerid)
+{
+    new org = gKapija[k][kpOrg];
+    if (org < 0 ? GetOrgTip(gOrg[playerid]) != -org : org != gOrg[playerid]) return false;
+    return IsPlayerInRangeOfPoint(playerid, KapijaVrata(k) ? VRATA_DOMET : KAPIJA_DOMET, gKapija[k][kpX], gKapija[k][kpY], gKapija[k][kpZ]);
+}
+
 static KapijaPomakni(k, bool:otvori)
 {
     new Float:x = gKapija[k][kpX], Float:y = gKapija[k][kpY], Float:z = gKapija[k][kpZ], Float:rx = gKapija[k][kpRx], Float:ry = gKapija[k][kpRy], Float:rz = gKapija[k][kpRz], Float:v = gKapija[k][kpVrijednost];
     gKapija[k][kpOtvorena] = otvori;
     if (otvori) switch (gKapija[k][kpTip])
     {
-        case KT_KLIZI:
+        case KT_KLIZI, KT_VRATA_KLIZI:
         {
             x += floatcos(rz, degrees) * v;
             y += floatsin(rz, degrees) * v;
         }
         case KT_RAMPA: ry += v;
         case KT_RAMPA_X: rx += v;
-        case KT_OKRET: rz += v;
+        case KT_OKRET, KT_VRATA: rz += v;
         case KT_DIZI: z += v;
         case KT_KLIZI_Y:
         {
@@ -123,7 +145,7 @@ static KapijaPomakni(k, bool:otvori)
             y += floatcos(rz, degrees) * v;
         }
     }
-    ObjektPomakni(gKapija[k][kpObjekt], x, y, z, rx, ry, rz, KAPIJA_SEKUNDI);
+    ObjektPomakni(gKapija[k][kpObjekt], x, y, z, rx, ry, rz, KapijaVrata(k) ? VRATA_SEKUNDI : KAPIJA_SEKUNDI);
 }
 
 forward KapijaZatvori(k, token);
@@ -139,7 +161,7 @@ KapijaKey(playerid, KEY:newkeys, KEY:oldkeys)
     if ((st != PLAYER_STATE_ONFOOT && st != PLAYER_STATE_DRIVER) || !(newkeys & tipka) || (oldkeys & tipka)) return 0;
     for (new k = 0; k < gKapijaBroj; k++)
     {
-        if (gKapija[k][kpOrg] != gOrg[playerid] || !IsPlayerInRangeOfPoint(playerid, KAPIJA_DOMET, gKapija[k][kpX], gKapija[k][kpY], gKapija[k][kpZ])) continue;
+        if (!KapijaDostupna(k, playerid)) continue;
         KapijaPomakni(k, !gKapija[k][kpOtvorena]);
         if (gKapija[k][kpOtvorena]) SetTimerEx("KapijaZatvori", KAPIJA_OTVORENA_MS, false, "ii", k, ++gKapija[k][kpToken]);
         return 1;
@@ -154,8 +176,8 @@ KapijaSavjet(playerid)
     new naj = -1;
     if (gOrg[playerid])
         for (new k = 0; k < gKapijaBroj && naj == -1; k++)
-            if (gKapija[k][kpOrg] == gOrg[playerid] && IsPlayerInRangeOfPoint(playerid, KAPIJA_DOMET, gKapija[k][kpX], gKapija[k][kpY], gKapija[k][kpZ])) naj = k;
-    if (naj != -1 && naj != gKapijaSavjet[playerid]) Savjet(playerid, T(playerid, "~y~ALT~w~ - kapija"), 4000);
+            if (KapijaDostupna(k, playerid)) naj = k;
+    if (naj != -1 && naj != gKapijaSavjet[playerid]) Savjet(playerid, KapijaVrata(naj) ? T(playerid, "~y~ALT~w~ - vrata") : T(playerid, "~y~ALT~w~ - kapija"), 4000);
     gKapijaSavjet[playerid] = naj;
 }
 
@@ -168,8 +190,8 @@ CMD:kapija(playerid, params[])
 {
     if (!ProvjeriOvlasti(playerid, ALVL_ORG)) return 1;
     new idx = 0, p1[12], p2[12], p3[16];
-    if (!SljedeciParam(params, idx, p1) || !SljedeciParam(params, idx, p2) || !SljedeciParam(params, idx, p3) || !ProvjeriBroj(p1) || !ProvjeriBroj(p2) || strval(p2) < KT_KLIZI || strval(p2) > KT_KLIZI_Y)
-        return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /kapija [id organizacije] [1 klizi, 2 rampa, 3 rampa X, 4 okretna, 5 dize se, 6 klizi uzduz] [metara ili stupnjeva]"));
+    if (!SljedeciParam(params, idx, p1) || !SljedeciParam(params, idx, p2) || !SljedeciParam(params, idx, p3) || !ProvjeriBroj(p1) || !ProvjeriBroj(p2) || strval(p2) < KT_KLIZI || strval(p2) > KT_VRATA_KLIZI)
+        return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /kapija [id organizacije] [1 klizi, 2 rampa, 3 rampa X, 4 okretna, 5 dize se, 6 klizi uzduz, 7 vrata, 8 klizna vrata] [metara ili stupnjeva]"));
     if (gKapijaBroj >= KAPIJA_MAX) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Dosegnut je maksimalan broj kapija."));
     new Float:x, Float:y, Float:z, Float:a;
     GetPlayerPos(playerid, x, y, z);

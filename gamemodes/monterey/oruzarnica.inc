@@ -6,6 +6,7 @@
 #define ORUZARNICA_SKIN         179
 #define ORUZARNICA_TD           5
 #define ORUZARNICA_PULT         0.9
+#define ORUZARNICA_VISINA       0.12
 #define ORUZARNICA_ROBA         12
 #define ORUZARNICA_KATALOG      0
 
@@ -165,7 +166,7 @@ static OruzarnicaPrikazi(playerid)
     PlayerTextDrawSetString(playerid, gOruzarnicaTd[playerid][ORTD_INFO], info);
     if (gOruzarnicaObjekt[playerid] != INVALID_OBJECT_ID) DestroyPlayerObject(playerid, gOruzarnicaObjekt[playerid]);
     new Float:a = gOruz[s][orAa], Float:x = gOruz[s][orAx] + ORUZARNICA_PULT * floatsin(-a, degrees), Float:y = gOruz[s][orAy] + ORUZARNICA_PULT * floatcos(-a, degrees);
-    gOruzarnicaObjekt[playerid] = CreatePlayerObject(playerid, gItems[item][ITEM_MODEL], x, y, gOruz[s][orAz] + 0.05, 90.0, 0.0, a + 90.0);
+    gOruzarnicaObjekt[playerid] = CreatePlayerObject(playerid, gItems[item][ITEM_MODEL], x, y, gOruz[s][orAz] + ORUZARNICA_VISINA, 90.0, 0.0, a + 90.0);
 }
 
 static OruzarnicaOtvori(playerid, s)
@@ -176,7 +177,7 @@ static OruzarnicaOtvori(playerid, s)
     gOruzKupac[s] = playerid;
     new Float:a = gOruz[s][orAa], Float:x = gOruz[s][orAx] + ORUZARNICA_PULT * floatsin(-a, degrees), Float:y = gOruz[s][orAy] + ORUZARNICA_PULT * floatcos(-a, degrees);
     SetPlayerCameraPos(playerid, x + 1.1 * floatsin(-a, degrees), y + 1.1 * floatcos(-a, degrees), gOruz[s][orAz] + 0.7);
-    SetPlayerCameraLookAt(playerid, x, y, gOruz[s][orAz] + 0.05);
+    SetPlayerCameraLookAt(playerid, x, y, gOruz[s][orAz] + ORUZARNICA_VISINA);
     KupovinaGumbi(playerid, gOruzarnicaTd[playerid]);
     OruzarnicaPrikazi(playerid);
 }
