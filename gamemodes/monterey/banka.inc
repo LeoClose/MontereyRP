@@ -76,7 +76,7 @@ enum E_PLJ_EKS { Float:peX, Float:peY, Float:peZ, STREAMER_TAG_OBJECT:peObjekt, 
 enum E_PLJ_SEF { psModel, Float:psX, Float:psY, Float:psZ, STREAMER_TAG_OBJECT:psObjekt, bool:psUzet }
 enum E_VRECA_POD { bool:vpIma, STREAMER_TAG_OBJECT:vpObjekt, Float:vpX, Float:vpY, Float:vpZ, vpSvijet, vpInt, vpIznos, vpIkona }
 static gVrecaPod[VRECA_POD_MAX][E_VRECA_POD], bool:gVrecaCp[MAX_PLAYERS], gVrecaSavjet[MAX_PLAYERS], gPranjeTick;
-static const Float:gPljUlaz[][] = { { 1491.0, 1411.252319, -454.669006, -77.241844, 0.0, 90.0, 1.5 }, { 3089.0, 1434.140000, -450.398345, -75.911865, 180.0, 90.0, 0.8 } };
+static const Float:gPljUlaz[][] = { { 1491.0, 1411.252319, -454.669006, -77.241844, 0.0, 90.0, 1.5 }, { 3089.0, 1434.140000, -450.398345, -75.911865, 90.0, 180.0, 0.8 } };
 static STREAMER_TAG_OBJECT:gPljUlazObjekt[sizeof gPljUlaz];
 static gPlj[BANKA_MAX][E_PLJ], gPljEks[BANKA_MAX][PLJ_EKSPLOZIVA][E_PLJ_EKS], gPljEksBroj[BANKA_MAX], gPljSef[BANKA_MAX][PLJ_SEFOVA][E_PLJ_SEF], gPljSefBroj[BANKA_MAX], Float:gPljPut[BANKA_MAX][PLJ_PUT * 3 + 3], gPljPutBroj[BANKA_MAX], gPljPod[BANKA_MAX][PLJ_PODIZNA][E_PLJ_POD], gPljPodBroj[BANKA_MAX], gPljVreca[MAX_PLAYERS], gPljPoruka[MAX_PLAYERS], bool:gPljUpozoren[MAX_PLAYERS];
 static Float:gApBankaPoz[MAX_PLAYERS][4], gApBanka[MAX_PLAYERS], gBankaMeni[MAX_PLAYERS][sizeof gBankaAkcija], gBankaOdabir[MAX_PLAYERS], gBankaSat;

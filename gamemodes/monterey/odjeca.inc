@@ -228,7 +228,9 @@ OdjecaObuci(playerid)
 
 OdjecaSkinIgraca(playerid)
 {
-    if (gOrgSkin[playerid] >= 0) return gOrgSkin[playerid];
+    new pd = PolicijaSkin(playerid);
+    if (pd > 0) return pd;
+    if (pd < 0 && gOrgSkin[playerid] >= 0) return gOrgSkin[playerid];
     return gOdjecaNosiSkin[playerid] >= 0 ? gOdjecaNosiSkin[playerid] : DEFAULT_SKIN;
 }
 

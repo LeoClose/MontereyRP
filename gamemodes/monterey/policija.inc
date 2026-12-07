@@ -49,6 +49,9 @@
 #define PD_BLJESAK_PUTA     8
 #define PD_ZLOCIN_TABLICE   15
 #define PD_ZLOCIN_WANTED    18
+#define PD_PRESVLACI_MS     700
+#define PD_SKIN_POLICAJAC   280
+#define PD_SKIN_SERIF       283
 
 forward bool:VoziloRegistrirano(v);
 forward bool:IgraObavijestVidljiva(playerid);
@@ -59,11 +62,14 @@ static gDragBy[MAX_PLAYERS], gDragging[MAX_PLAYERS], gDragCount, gDragHoda[MAX_P
 static gLockerUzeo[MAX_PLAYERS];
 static gTragOd[MAX_PLAYERS], gTragVrijeme[MAX_PLAYERS], Float:gTrag[MAX_PLAYERS][3], Float:gVani[MAX_PLAYERS][3], bool:gImaVani[MAX_PLAYERS];
 static gWantedSat[MAX_PLAYERS], gLocate[MAX_PLAYERS], gLocateRacun[MAX_PLAYERS], gLocateGen[MAX_PLAYERS];
-static gPdMeni[MAX_PLAYERS], gPdMeniOdabir[MAX_PLAYERS], gPdMeniToken[MAX_PLAYERS];
+static gPdMeni[MAX_PLAYERS], gPdMeniOdabir[MAX_PLAYERS], gPdMeniToken[MAX_PLAYERS], gPdMeniStrelica[MAX_PLAYERS];
 static gPdPoziv[MAX_PLAYERS], gPdPozivVozilo[MAX_PLAYERS], gPdPozivModel[MAX_PLAYERS], gPdPozivMeta[MAX_PLAYERS], gPdPozivRacun[MAX_PLAYERS], gPdPozivGen[MAX_PLAYERS], gPdPozivTablica[MAX_PLAYERS][12];
 
 enum { PD_MENI_TABLICE, PD_MENI_STOP, PD_MENI_WANTED, PD_MENI_BROJ }
 enum { PD_POZIV_NEMA, PD_POZIV_TABLICE, PD_POZIV_WANTED }
+static gPdSkin[MAX_PLAYERS], gPdPresvlaci[MAX_PLAYERS];
+static const gPdSkinovi[] = { PD_SKIN_POLICAJAC, 300, 306, 284, 285, PD_SKIN_SERIF };
+static const gPdSkinIme[sizeof gPdSkinovi][] = { "Uniforma: policajac", "Uniforma: policajac (bez opreme)", "Uniforma: policajka", "Uniforma: motorist", "Uniforma: SWAT", "Uniforma: serif" };
 static const gPdMeniOpcija[PD_MENI_BROJ][] = { "Provjeri tablice", "Zaustavi vozilo", "Izdaj potjernicu (razina %d)" };
 
 enum { ORMAR_PREDMET, ORMAR_METCI, ORMAR_LIMIT }
@@ -77,8 +83,8 @@ InitPolicija()
 {
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS locker_log (\
         id INTEGER PRIMARY KEY AUTOINCREMENT, org INTEGER NOT NULL, vrijeme INTEGER NOT NULL, ime TEXT NOT NULL, item INTEGER NOT NULL, kolicina INTEGER NOT NULL, uzeo INTEGER NOT NULL)"));
-    AddPdIcon("Duty\n/duty", DUTY_POS, LSPD_INT);
-    AddPdIcon("Locker\n/locker", LOCKER_POS, LSPD_INT);
+    AddPdIcon("Duty\nALT ili /duty", DUTY_POS, LSPD_INT);
+    AddPdIcon("Locker\nALT ili /locker", LOCKER_POS, LSPD_INT);
     AddPdIcon("Jail", ZATVOR_POS, ZATVOR_INT);
     SetTimer("DragTick", VUCA_MS, true);
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM pragma_table_info('accounts') WHERE name = 'zatvor_zvjezdice'");
@@ -488,6 +494,8 @@ PolicijaDisconnect(playerid, bool:izlaz)
     if (gOnDuty[playerid]) LockerVrati(playerid);
     gOnDuty[playerid] = false;
     gLockerUzeo[playerid] = 0;
+    gPdSkin[playerid] = 0;
+    gPdPresvlaci[playerid]++;
     if (gJailTime[playerid]) SaveJail(playerid);
     gWanted[playerid] = 0;
     gJailTime[playerid] = 0;
@@ -649,6 +657,7 @@ CMD:duty(playerid, params[])
         VratiOpremu(playerid, true);
         LockerVrati(playerid);
     }
+    if (tip == ORG_LSPD) PdPresvuci(playerid);
     PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, gOnDuty[playerid] ? ("* %s dolazi na duznost.") : ("* %s odlazi s duznosti."), GetRPIme(playerid), "", 1);
     return 1;
 }
@@ -826,6 +835,55 @@ CMD:taser(playerid, params[])
     return 1;
 }
 
+PolicijaSkin(playerid)
+{
+    if (!gOrg[playerid] || GetOrgTip(gOrg[playerid]) != ORG_LSPD) return -1;
+    if (!gOnDuty[playerid]) return 0;
+    if (gPdSkin[playerid]) return gPdSkin[playerid];
+    return gOrgPerms[playerid] & PERM_LEADER ? PD_SKIN_SERIF : PD_SKIN_POLICAJAC;
+}
+
+static PdSkinBroj(playerid)
+{
+    return gOrgPerms[playerid] & PERM_LEADER ? sizeof gPdSkinovi : sizeof gPdSkinovi - 1;
+}
+
+static PdPresvuci(playerid)
+{
+    ApplyAnimation(playerid, "COP_AMBIENT", "Copbrowse_in", 4.1, false, false, false, true, 0, SYNC_ALL);
+    SetTimerEx("PdPresvuciTama", PD_PRESVLACI_MS, false, "iii", playerid, gAccountId[playerid], ++gPdPresvlaci[playerid]);
+}
+
+forward PdPresvuciTama(playerid, racun, token);
+public PdPresvuciTama(playerid, racun, token)
+{
+    if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun || token != gPdPresvlaci[playerid]) return;
+    Fade(playerid, 0);
+    SetTimerEx("PdPresvuciKraj", FADE_SLOJEVA * FADE_KORAK_MS + 100, false, "iii", playerid, racun, token);
+}
+
+forward PdPresvuciKraj(playerid, racun, token);
+public PdPresvuciKraj(playerid, racun, token)
+{
+    if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun) return;
+    if (token == gPdPresvlaci[playerid])
+    {
+        ClearAnimations(playerid, SYNC_ALL);
+        SetPlayerSkin(playerid, OdjecaSkinIgraca(playerid));
+    }
+    Fade(playerid, FADE_SLOJEVA + 1);
+}
+
+bool:PolicijaAlt(playerid)
+{
+    if (!gOrg[playerid] || GetOrgTip(gOrg[playerid]) != ORG_LSPD || GetPlayerInterior(playerid) != LSPD_INT) return false;
+    new p[1];
+    if (IsPlayerInRangeOfPoint(playerid, HQ_DOMET, DUTY_POS)) cmd_duty(playerid, p);
+    else if (IsPlayerInRangeOfPoint(playerid, HQ_DOMET, LOCKER_POS)) cmd_locker(playerid, p);
+    else return false;
+    return true;
+}
+
 CMD:locker(playerid, params[])
 {
     if (!DutyProvjera(playerid, ORG_LSPD) || !LockerProvjera(playerid)) return 1;
@@ -840,6 +898,12 @@ static PrikaziLocker(playerid)
         format(row, sizeof row, "%s%s\t%d/%d", (gLockerUzeo[playerid] & (1 << i)) ? ("* ") : (""), T(playerid, gItems[gLocker[i][ORMAR_PREDMET]][ITEM_NAME]), gLocker[i][ORMAR_LIMIT] - gLockerVani[i], gLocker[i][ORMAR_LIMIT]);
         DodajStupac(list, len, row);
     }
+    new skin = PolicijaSkin(playerid);
+    for (new i = 0, n = PdSkinBroj(playerid); i < n; i++)
+    {
+        format(row, sizeof row, "%s%s\t", gPdSkinovi[i] == skin ? ("* ") : (""), T(playerid, gPdSkinIme[i]));
+        DodajStupac(list, len, row);
+    }
     return PrikaziDialog(playerid, DLG_ORMAR, DIALOG_STYLE_TABLIST, T(playerid, "Ormar s oruzjem"), list, T(playerid, "Uzmi/vrati"), T(playerid, "Zatvori"));
 }
 
@@ -850,7 +914,15 @@ static LogLocker(playerid, item, kolicina, uzeo)
 
 DLG:ormar(playerid, response, listitem)
 {
-    if (!response || listitem < 0 || listitem >= sizeof gLocker || !DutyProvjera(playerid, ORG_LSPD) || !LockerProvjera(playerid)) return 1;
+    if (!response || listitem < 0 || !DutyProvjera(playerid, ORG_LSPD) || !LockerProvjera(playerid)) return 1;
+    if (listitem >= sizeof gLocker)
+    {
+        new k = listitem - sizeof gLocker;
+        if (k >= PdSkinBroj(playerid) || gPdSkinovi[k] == PolicijaSkin(playerid)) return 1;
+        gPdSkin[playerid] = gPdSkinovi[k];
+        PdPresvuci(playerid);
+        return 1;
+    }
     new item = gLocker[listitem][ORMAR_PREDMET], ammoItem = gItems[item][ITEM_AMMO], metci = gLocker[listitem][ORMAR_METCI];
     if (gLockerUzeo[playerid] & (1 << listitem))
     {
@@ -1009,7 +1081,7 @@ static PdMeniPrikazi(playerid)
         strcat(tekst, red);
         strcat(tekst, "~n~");
     }
-    strcat(tekst, T(playerid, "~w~Q/E - odabir, Y - potvrdi, ALT - zatvori"));
+    strcat(tekst, T(playerid, "~w~~u~/~d~ - odabir, Y - potvrdi, ALT - zatvori"));
     IgraObavijestPanel(playerid, naslov, PD_BOJA, tekst);
 }
 
@@ -1038,9 +1110,22 @@ bool:PdAltKey(playerid, KEY:newkeys, KEY:oldkeys)
     }
     gPdMeni[playerid] = w;
     gPdMeniOdabir[playerid] = 0;
+    gPdMeniStrelica[playerid] = 0;
     PdMeniPrikazi(playerid);
     SetTimerEx("PdMeniIstek", PD_MENI_MS, false, "ii", playerid, ++gPdMeniToken[playerid]);
     return true;
+}
+
+PdMeniUpdate(playerid)
+{
+    if (!gPdMeni[playerid]) return;
+    new KEY:k, ud, lr, smjer = 0;
+    GetPlayerKeys(playerid, k, ud, lr);
+    if (ud != gPdMeniStrelica[playerid]) smjer = ud < 0 ? PD_MENI_BROJ - 1 : ud > 0 ? 1 : 0;
+    gPdMeniStrelica[playerid] = ud;
+    if (!smjer || !IgraObavijestVidljiva(playerid)) return;
+    gPdMeniOdabir[playerid] = (gPdMeniOdabir[playerid] + smjer) % PD_MENI_BROJ;
+    PdMeniPrikazi(playerid);
 }
 
 bool:PdMeniKey(playerid, KEY:newkeys, KEY:oldkeys)
@@ -1054,13 +1139,6 @@ bool:PdMeniKey(playerid, KEY:newkeys, KEY:oldkeys)
     if (PdTipka(newkeys, oldkeys, KEY_FIRE) || PdTipka(newkeys, oldkeys, KEY_NO))
     {
         PdMeniZatvori(playerid);
-        return true;
-    }
-    new smjer = PdTipka(newkeys, oldkeys, KEY_LOOK_RIGHT) ? 1 : PdTipka(newkeys, oldkeys, KEY_LOOK_LEFT) ? PD_MENI_BROJ - 1 : 0;
-    if (smjer)
-    {
-        gPdMeniOdabir[playerid] = (gPdMeniOdabir[playerid] + smjer) % PD_MENI_BROJ;
-        PdMeniPrikazi(playerid);
         return true;
     }
     if (!PdTipka(newkeys, oldkeys, KEY_YES)) return false;

@@ -212,7 +212,7 @@ MapaWilshirePdInt()
     SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
     tmpobjid = CreateDynamicObjectEx(1722, 1406.075195, -39.438514, 999.916015, 0.000000, 0.000000, 270.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
-    tmpobjid = CreateDynamicObjectEx(3089, 1414.685058, -46.000000, 1001.212768, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
+    tmpobjid = CreateDynamicObjectEx(3089, 1414.685058, -46.000000, 1001.212768, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 19480, "signsurf", "sign", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 1, 10101, "2notherbuildsfe", "ferry_build14", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 2, 1355, "break_s_bins", "CJ_WOOD_DARK", 0x00000000);
@@ -534,13 +534,13 @@ MapaWilshirePdInt()
     SetDynamicObjectMaterial(tmpobjid, 0, 10755, "airportrminl_sfse", "ws_airportconc1", 0xFFFFFFFF);
     tmpobjid = CreateDynamicObjectEx(19464, 1396.843017, -26.598716, 1006.017211, 0.000000, -0.000014, 179.999908, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 1736, "cj_ammo", "CJ_Black_metal", 0xFFFFFFFF);
-    tmpobjid = CreateDynamicObjectEx(3089, 1407.201049, -29.443000, 1001.166687, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
+    tmpobjid = CreateDynamicObjectEx(3089, 1407.201049, -29.443000, 1001.166687, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 19480, "signsurf", "sign", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 2, 1355, "break_s_bins", "CJ_WOOD_DARK", 0x00000000);
-    tmpobjid = CreateDynamicObjectEx(3089, 1396.844000, -27.052658, 1001.006530, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
+    tmpobjid = CreateDynamicObjectEx(3089, 1396.844000, -27.052658, 1001.006530, 0.000000, 0.000000, 270.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 19480, "signsurf", "sign", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 2, 1355, "break_s_bins", "CJ_WOOD_DARK", 0x00000000);
-    tmpobjid = CreateDynamicObjectEx(3089, 1406.314000, -18.863548, 1001.006530, 0.000000, 0.000000, 180.000000, 300.00, 300.00);
+    tmpobjid = CreateDynamicObjectEx(3089, 1406.314000, -18.863548, 1001.006530, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 19480, "signsurf", "sign", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 2, 1355, "break_s_bins", "CJ_WOOD_DARK", 0x00000000);
     tmpobjid = CreateDynamicObjectEx(2412, 1418.229370, -34.428642, 999.926513, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
@@ -667,7 +667,7 @@ MapaWilshirePdInt()
     SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
     tmpobjid = CreateDynamicObjectEx(19466, 1415.668579, -15.009972, 1002.536926, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
-    tmpobjid = CreateDynamicObjectEx(3089, 1416.807250, -15.017000, 1001.127258, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
+    tmpobjid = CreateDynamicObjectEx(3089, 1416.807250, -15.017000, 1001.127258, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 19480, "signsurf", "sign", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 2, 1355, "break_s_bins", "CJ_WOOD_DARK", 0x00000000);
     tmpobjid = CreateDynamicObjectEx(19464, 1413.870849, -15.005416, 997.534790, 0.000007, 0.000000, 89.999977, 300.00, 300.00);
@@ -1636,7 +1636,7 @@ MapaWilshirePdInt()
     SetDynamicObjectMaterial(tmpobjid, 0, 1736, "cj_ammo", "CJ_Black_metal", 0xFFFFFFFF);
     tmpobjid = CreateDynamicObjectEx(19464, 1393.886230, -29.429327, 1006.016296, 0.000007, 0.000000, 89.999977, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 1736, "cj_ammo", "CJ_Black_metal", 0xFFFFFFFF);
-    tmpobjid = CreateDynamicObjectEx(3089, 1386.815429, -29.424000, 1000.956237, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
+    tmpobjid = CreateDynamicObjectEx(3089, 1386.815429, -29.424000, 1000.956237, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 2, 1355, "break_s_bins", "CJ_WOOD_DARK", 0x00000000);
     tmpobjid = CreateDynamicObjectEx(19483, 1380.925781, -33.631427, 1001.996520, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 14853, "gen_pol_vegas", "mp_cop_whiteboard", 0x00000000);
