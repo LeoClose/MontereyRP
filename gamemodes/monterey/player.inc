@@ -441,6 +441,8 @@ CMD:help(playerid, params[])
     if (PosaoIgraca(playerid) != POSAO_NEMA) PomocRed(tekst, len, T(playerid, "  Posao: /posao (smjena), /otkaz (napusti posao)"));
     PomocRed(tekst, len, T(playerid, "  Ostalo: /stats, /settings, /fps (prvo lice), /admini"));
     if (gOrg[playerid]) PomocRed(tekst, len, T(playerid, "  Organizacija: /org (clanovi, skin, pozivi, teritoriji). HQ: F ili /ulaz"));
+    if (gOrg[playerid]) PomocRed(tekst, len, T(playerid, "  Chat organizacije: /f ili /r (OOC)"));
+    if (tip >= ORG_LEGALNA) PomocRed(tekst, len, T(playerid, "  Radio: /d (sve legalne organizacije, igraci u blizini cuju)"));
     if (tip == ORG_LSPD || tip == ORG_MEDICINSKA || tip == ORG_VATROGASCI || tip == ORG_TAKSI || tip == ORG_MEHANICAR) PomocRed(tekst, len, T(playerid, "  Sluzba: /duty (dolazak na duznost i odlazak)"));
     if (tip == ORG_VATROGASCI) PomocRed(tekst, len, T(playerid, "  Vatrogasci: /heal (lijecenje), /aparat (aparat za gasenje)"));
     if (tip == ORG_LSPD)

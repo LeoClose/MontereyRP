@@ -2,6 +2,8 @@
 #define ORG_RANK_LEN        32
 #define ORG_VEH_RESPAWN     600
 #define COLOR_ORG           0x8AB4F8FF
+#define COLOR_ORG_RADIO     0xF4A261FF
+#define ORG_LEGALNA         2
 #define ORG_PANEL_FIXED     5
 #define DNEVNIK_DANA        30
 #define DNEVNIK_PRIKAZ      30
@@ -144,6 +146,54 @@ PosaljiOrg(org, const msg[], const a[] = "", const b[] = "", const c[] = "")
 {
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
         if (IsPlayerConnected(i) && gUlogiran[i] && gOrg[i] == org) SendClientMessage(i, COLOR_ORG, T(i, msg), a, b, c);
+}
+
+static OrgChatIme(playerid, ime[], size = sizeof (ime))
+{
+    ime[0] = EOS;
+    if (gOrgRank[playerid][0]) format(ime, size, "%s ", gOrgRank[playerid]);
+    strcat(ime, GetRPIme(playerid), size);
+}
+
+CMD:f(playerid, params[])
+{
+    if (!gUlogiran[playerid]) return 1;
+    if (!gOrg[playerid]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste clan nijedne organizacije."));
+    if (!params[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /f [poruka]"));
+    RemoveBoje(params);
+    new ime[ORG_RANK_LEN + MAX_PLAYER_NAME + 2], msg[256];
+    OrgChatIme(playerid, ime);
+    format(msg, sizeof msg, "(( [F] %s: %s ))", ime, params);
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && gOrg[i] == gOrg[playerid]) SendLong(i, COLOR_ORG, msg);
+    return 1;
+}
+
+CMD:r(playerid, params[]) return cmd_f(playerid, params);
+
+CMD:d(playerid, params[])
+{
+    if (!gUlogiran[playerid]) return 1;
+    if (!gOrg[playerid] || GetOrgTip(gOrg[playerid]) < ORG_LEGALNA) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Radio mogu koristiti samo legalne organizacije."));
+    if (!params[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /d [poruka]"));
+    RemoveBoje(params);
+    new ime[ORG_RANK_LEN + MAX_PLAYER_NAME + 2], org[MAX_ORG_NAME], msg[256];
+    OrgChatIme(playerid, ime);
+    GetOrgIme(gOrg[playerid], org);
+    format(msg, sizeof msg, "[D] [%s] %s: %s", org, ime, params);
+    new Float:x, Float:y, Float:z, svijet = GetPlayerVirtualWorld(playerid), unutra = GetPlayerInterior(playerid);
+    GetPlayerPos(playerid, x, y, z);
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+    {
+        if (!gUlogiran[i]) continue;
+        if (gOrg[i] && GetOrgTip(gOrg[i]) >= ORG_LEGALNA) SendLong(i, COLOR_ORG_RADIO, msg);
+        else if (GetPlayerVirtualWorld(i) == svijet && GetPlayerInterior(i) == unutra && IsPlayerInRangeOfPoint(i, CHAT_RANGE, x, y, z))
+        {
+            new blizu[256];
+            format(blizu, sizeof blizu, T(i, "%s kaze (radio): %s"), GetRPIme(playerid), params);
+            SendLong(i, COLOR_CHAT, blizu);
+        }
+    }
+    return 1;
 }
 
 PosaljiSvima(color, const msg[], const a[] = "", const b[] = "", const c[] = "", const d[] = "")
