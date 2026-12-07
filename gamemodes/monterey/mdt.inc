@@ -379,6 +379,17 @@ static MdtOsobaRacun(playerid, racun)
     return 1;
 }
 
+bool:VoziloRegistrirano(v)
+{
+    return VoziloVlasnikRacun(v) > 0 || gOrgVehOrg[v] > 0;
+}
+
+VoziloVlasnikRacun(v)
+{
+    new racun = VlasnikVozila(v);
+    return racun == VLASNIK_PIJACA ? 0 : racun;
+}
+
 static MdtVozilo(playerid, const unos[])
 {
     new v = 0;
@@ -398,8 +409,7 @@ static MdtVozilo(playerid, const unos[])
     MdtFoto(playerid, model, true);
     format(tekst, sizeof tekst, "%s~n~%s~n~%s~n~%s", T(playerid, "Tablice"), T(playerid, "Model"), T(playerid, "Vlasnik"), T(playerid, "Registrirano"));
     MdtPostavi(playerid, MTD_NAZIVI, tekst);
-    new bool:registrirano = (racun > 0 && racun != VLASNIK_PIJACA) || gOrgVehOrg[v] > 0;
-    format(tekst, sizeof tekst, "%s~n~%s~n~%s~n~%s", tablica, gImenaVozila[model - 400], vlasnik, registrirano ? T(playerid, "~g~Da") : T(playerid, "~r~Ne"));
+    format(tekst, sizeof tekst, "%s~n~%s~n~%s~n~%s", tablica, gImenaVozila[model - 400], vlasnik, VoziloRegistrirano(v) ? T(playerid, "~g~Da") : T(playerid, "~r~Ne"));
     MdtPostavi(playerid, MTD_VRIJEDNOSTI, tekst);
     tekst[0] = EOS;
     if (racun > 0 && racun != VLASNIK_PIJACA)

@@ -38,6 +38,20 @@
 #define JAMCEVINA_POPIS     50
 #define JAMCEVINA_PO_ZVJEZDICI 2000
 #define JAMCEVINA_PO_MINUTI 100
+#define PD_MENI_DOMET       50.0
+#define PD_MENI_MS          15000
+#define PD_DISPECER_JAVI_MS 1500
+#define PD_DISPECER_MS      6000
+#define PD_RADIO_WANTED     2
+#define PD_RADIO_BOJA       0x8DA9C4FF
+#define PD_BOJA             0x1E5AA8E6
+#define PD_BLJESAK_MS       250
+#define PD_BLJESAK_PUTA     8
+#define PD_ZLOCIN_TABLICE   15
+#define PD_ZLOCIN_WANTED    18
+
+forward bool:VoziloRegistrirano(v);
+forward bool:IgraObavijestVidljiva(playerid);
 
 static bool:gOnDuty[MAX_PLAYERS], gWanted[MAX_PLAYERS], gJailTime[MAX_PLAYERS], gJailZvjezdice[MAX_PLAYERS];
 static bool:gCuffed[MAX_PLAYERS], bool:gTased[MAX_PLAYERS], bool:gTaser[MAX_PLAYERS];
@@ -45,6 +59,12 @@ static gDragBy[MAX_PLAYERS], gDragging[MAX_PLAYERS], gDragCount, gDragHoda[MAX_P
 static gLockerUzeo[MAX_PLAYERS];
 static gTragOd[MAX_PLAYERS], gTragVrijeme[MAX_PLAYERS], Float:gTrag[MAX_PLAYERS][3], Float:gVani[MAX_PLAYERS][3], bool:gImaVani[MAX_PLAYERS];
 static gWantedSat[MAX_PLAYERS], gLocate[MAX_PLAYERS], gLocateRacun[MAX_PLAYERS], gLocateGen[MAX_PLAYERS];
+static gPdMeni[MAX_PLAYERS], gPdMeniOdabir[MAX_PLAYERS], gPdMeniToken[MAX_PLAYERS];
+static gPdPoziv[MAX_PLAYERS], gPdPozivVozilo[MAX_PLAYERS], gPdPozivModel[MAX_PLAYERS], gPdPozivMeta[MAX_PLAYERS], gPdPozivRacun[MAX_PLAYERS], gPdPozivGen[MAX_PLAYERS], gPdPozivTablica[MAX_PLAYERS][12];
+
+enum { PD_MENI_TABLICE, PD_MENI_STOP, PD_MENI_WANTED, PD_MENI_BROJ }
+enum { PD_POZIV_NEMA, PD_POZIV_TABLICE, PD_POZIV_WANTED }
+static const gPdMeniOpcija[PD_MENI_BROJ][] = { "Provjeri tablice", "Zaustavi vozilo", "Izdaj potjernicu (razina %d)" };
 
 enum { ORMAR_PREDMET, ORMAR_METCI, ORMAR_LIMIT }
 enum { ZAPIS_POTJERNICA, ZAPIS_UHICENJE }
@@ -438,6 +458,10 @@ static LockerVrati(playerid)
 
 PolicijaDisconnect(playerid, bool:izlaz)
 {
+    gPdMeni[playerid] = 0;
+    gPdMeniToken[playerid]++;
+    gPdPoziv[playerid] = PD_POZIV_NEMA;
+    gPdPozivGen[playerid]++;
     if (izlaz && (gCuffed[playerid] || gTased[playerid] || gDragBy[playerid]) && !gJailTime[playerid])
     {
         new zvjezdice = gWanted[playerid] > 0 ? gWanted[playerid] : 1, globa = zvjezdice * ZATVOR_GLOBA_PO_ZVJEZDICI;
@@ -524,6 +548,7 @@ static bool:SjedaloSlobodno(v, sjedalo)
 
 PolicijaStateChange(playerid, PLAYER_STATE:newstate)
 {
+    if (newstate != PLAYER_STATE_DRIVER) PdMeniZatvori(playerid);
     if (newstate == PLAYER_STATE_ONFOOT)
     {
         VratiLisice(playerid);
@@ -897,37 +922,236 @@ CMD:stop(playerid, params[])
 {
     if (!DutyProvjera(playerid, ORG_LSPD)) return 1;
     if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Morate voziti."));
-    new v = GetPlayerVehicleID(playerid), Float:x, Float:y, Float:z, Float:fx, Float:fy, Float:naj = PD_STOP_DOMET, vozac = INVALID_PLAYER_ID, taksi = 0;
+    new Float:naj = PD_STOP_DOMET, Float:kut, w = PdIspred(playerid, naj);
+    GetVehicleZAngle(GetPlayerVehicleID(playerid), kut);
+    if (Lik_ZaustaviPromet(playerid, kut, naj, PD_STOP_SIRINA)) PdSignal(playerid);
+    else if (w) PdZaustavi(playerid, w);
+    else SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ispred vas nema vozila."));
+    return 1;
+}
+
+static PdIspred(playerid, &Float:naj)
+{
+    new v = GetPlayerVehicleID(playerid), w = 0, Float:x, Float:y, Float:z, Float:fx, Float:fy;
     VoziloSmjer(v, x, y, z, fx, fy);
     for (new i = 0; i < gVozilaCount; i++)
     {
-        new w = gVozila[i], Float:vx, Float:vy, Float:vz;
-        if (w == v) continue;
-        GetVehiclePos(w, vx, vy, vz);
+        new u = gVozila[i], Float:vx, Float:vy, Float:vz;
+        if (u == v) continue;
+        GetVehiclePos(u, vx, vy, vz);
         vx -= x;
         vy -= y;
         new Float:uz = vx * fx + vy * fy;
         if (uz <= 0.0 || uz >= naj || floatabs(vx * fy - vy * fx) > PD_STOP_SIRINA || floatabs(vz - z) > 4.0) continue;
-        new t = TaksiUVoznji(w), d = t ? INVALID_PLAYER_ID : GetVozac(w);
-        if (!t && d == INVALID_PLAYER_ID) continue;
+        if (!TaksiUVoznji(u) && GetVozac(u) == INVALID_PLAYER_ID) continue;
         naj = uz;
-        taksi = t;
-        vozac = d;
+        w = u;
     }
-    new Float:kut;
-    GetVehicleZAngle(v, kut);
-    if (!Lik_ZaustaviPromet(playerid, kut, naj, PD_STOP_SIRINA))
-    {
-        if (taksi) TaksiNaRub(taksi - 1);
-        else if (vozac != INVALID_PLAYER_ID)
-        {
-            GameTextForPlayer(vozac, T(vozac, "~r~POLICIJA~n~~w~Zaustavite vozilo"), 4000, 3);
-            SendClientMessage(vozac, COLOR_ERROR, T(vozac, "Policija vam nalaze da se zaustavite uz rub ceste."));
-        }
-        else return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ispred vas nema vozila."));
-    }
+    return w;
+}
+
+static PdPutnik(v)
+{
+    new p = GetVozac(v);
+    if (p != INVALID_PLAYER_ID) return p;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && GetPlayerVehicleID(i) == v) return i;
+    return INVALID_PLAYER_ID;
+}
+
+static PdSignal(playerid)
+{
+    new v = GetPlayerVehicleID(playerid), e, l, a, d, bn, bt, o;
+    GetVehicleParamsEx(v, e, l, a, d, bn, bt, o);
+    SetTimerEx("PdBljesak", PD_BLJESAK_MS, false, "iii", v, PD_BLJESAK_PUTA, l);
     PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s signalizira vozacu da se zaustavi.", GetRPIme(playerid), "", 1);
+}
+
+forward PdBljesak(v, n, svjetla);
+public PdBljesak(v, n, svjetla)
+{
+    if (!GetVehicleModel(v)) return;
+    new e, l, a, d, bn, bt, o;
+    GetVehicleParamsEx(v, e, l, a, d, bn, bt, o);
+    SetVehicleParamsEx(v, e, n ? n % 2 : svjetla, a, d, bn, bt, o);
+    if (n) SetTimerEx("PdBljesak", PD_BLJESAK_MS, false, "iii", v, n - 1, svjetla);
+}
+
+static PdZaustavi(playerid, w)
+{
+    new taksi = TaksiUVoznji(w);
+    if (taksi) TaksiNaRub(taksi - 1);
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+        if (gUlogiran[i] && GetPlayerVehicleID(i) == w) IgraObavijest(i, T(i, "POLICIJA"), PD_BOJA, T(i, "Policija vam nalaze da se zaustavite uz rub ceste."));
+    PdSignal(playerid);
+}
+
+static PdRadio(const msg[], const a[] = "", const b[] = "", const c[] = "")
+{
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+        if (gUlogiran[i] && PolicajacNaDuznosti(i)) SendClientMessage(i, PD_RADIO_BOJA, T(i, msg), a, b, c);
     return 1;
+}
+
+static bool:PdTipka(KEY:newkeys, KEY:oldkeys, KEY:k)
+{
+    return (newkeys & k) && !(oldkeys & k);
+}
+
+static PdMeniPrikazi(playerid)
+{
+    new w = gPdMeni[playerid], tablica[12], naslov[48], tekst[320], red[80];
+    VoziloTablica(w, tablica);
+    format(naslov, sizeof naslov, "%s - %s", gImenaVozila[GetVehicleModel(w) - 400], tablica);
+    for (new k = 0; k < PD_MENI_BROJ; k++)
+    {
+        format(red, sizeof red, T(playerid, gPdMeniOpcija[k]), PD_RADIO_WANTED);
+        strcat(tekst, k == gPdMeniOdabir[playerid] ? ("~y~> ") : ("~w~"));
+        strcat(tekst, red);
+        strcat(tekst, "~n~");
+    }
+    strcat(tekst, T(playerid, "~w~Q/E - odabir, Y - potvrdi, ALT - zatvori"));
+    IgraObavijestPanel(playerid, naslov, PD_BOJA, tekst);
+}
+
+static PdMeniZatvori(playerid)
+{
+    if (!gPdMeni[playerid]) return;
+    gPdMeni[playerid] = 0;
+    gPdMeniToken[playerid]++;
+    IgraObavijestUkloni(playerid);
+}
+
+forward PdMeniIstek(playerid, token);
+public PdMeniIstek(playerid, token)
+{
+    if (token == gPdMeniToken[playerid]) PdMeniZatvori(playerid);
+}
+
+bool:PdAltKey(playerid, KEY:newkeys, KEY:oldkeys)
+{
+    if (!PdTipka(newkeys, oldkeys, KEY_FIRE) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER || !PolicajacNaDuznosti(playerid)) return false;
+    new Float:naj = PD_STOP_DOMET, w = PdIspred(playerid, naj);
+    if (!w)
+    {
+        ObavijestGreska(playerid, T(playerid, "Ispred vas nema vozila."));
+        return true;
+    }
+    gPdMeni[playerid] = w;
+    gPdMeniOdabir[playerid] = 0;
+    PdMeniPrikazi(playerid);
+    SetTimerEx("PdMeniIstek", PD_MENI_MS, false, "ii", playerid, ++gPdMeniToken[playerid]);
+    return true;
+}
+
+bool:PdMeniKey(playerid, KEY:newkeys, KEY:oldkeys)
+{
+    if (!gPdMeni[playerid]) return false;
+    if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER || !PolicajacNaDuznosti(playerid) || !IgraObavijestVidljiva(playerid))
+    {
+        PdMeniZatvori(playerid);
+        return false;
+    }
+    if (PdTipka(newkeys, oldkeys, KEY_FIRE) || PdTipka(newkeys, oldkeys, KEY_NO))
+    {
+        PdMeniZatvori(playerid);
+        return true;
+    }
+    new smjer = PdTipka(newkeys, oldkeys, KEY_LOOK_RIGHT) ? 1 : PdTipka(newkeys, oldkeys, KEY_LOOK_LEFT) ? PD_MENI_BROJ - 1 : 0;
+    if (smjer)
+    {
+        gPdMeniOdabir[playerid] = (gPdMeniOdabir[playerid] + smjer) % PD_MENI_BROJ;
+        PdMeniPrikazi(playerid);
+        return true;
+    }
+    if (!PdTipka(newkeys, oldkeys, KEY_YES)) return false;
+    new w = gPdMeni[playerid], k = gPdMeniOdabir[playerid], Float:x, Float:y, Float:z;
+    PdMeniZatvori(playerid);
+    GetVehiclePos(w, x, y, z);
+    if (!GetVehicleModel(w) || GetPlayerDistanceFromPoint(playerid, x, y, z) > PD_MENI_DOMET)
+    {
+        ObavijestGreska(playerid, T(playerid, "Vozilo vise nije ispred vas."));
+        return true;
+    }
+    switch (k)
+    {
+        case PD_MENI_TABLICE: PdPozovi(playerid, PD_POZIV_TABLICE, w, PdPutnik(w));
+        case PD_MENI_STOP: PdZaustavi(playerid, w);
+        case PD_MENI_WANTED:
+        {
+            new vozac = GetVozac(w);
+            if (vozac == INVALID_PLAYER_ID) ObavijestGreska(playerid, T(playerid, "U vozilu nema vozaca."));
+            else PdPozovi(playerid, PD_POZIV_WANTED, w, vozac);
+        }
+    }
+    return true;
+}
+
+static PdPozovi(playerid, tip, w, meta)
+{
+    if (gPdPoziv[playerid])
+    {
+        ObavijestGreska(playerid, T(playerid, "Dispecerka jos obraduje vas zahtjev."));
+        return;
+    }
+    gPdPoziv[playerid] = tip;
+    gPdPozivVozilo[playerid] = w;
+    gPdPozivModel[playerid] = GetVehicleModel(w);
+    gPdPozivMeta[playerid] = meta;
+    gPdPozivRacun[playerid] = meta == INVALID_PLAYER_ID ? 0 : gAccountId[meta];
+    VoziloTablica(w, gPdPozivTablica[playerid]);
+    PdRadio(tip == PD_POZIV_TABLICE ? ("[Radio] %s: Dispecerka, 10-28, provjera tablica %s.") : ("[Radio] %s: Dispecerka, trazim potjernicu za vozaca vozila %s."), GetRPIme(playerid), gPdPozivTablica[playerid]);
+    SetTimerEx("PdDispecer", PD_DISPECER_JAVI_MS, false, "iii", playerid, gPdPozivGen[playerid], 0);
+}
+
+forward PdDispecer(playerid, gen, faza);
+public PdDispecer(playerid, gen, faza)
+{
+    if (gen != gPdPozivGen[playerid] || !gPdPoziv[playerid]) return;
+    new tip = gPdPoziv[playerid], meta = gPdPozivMeta[playerid];
+    if (!faza)
+    {
+        PdRadio(tip == PD_POZIV_TABLICE ? ("[Radio] Dispecerka: 10-4, %s, provjeravam.") : ("[Radio] Dispecerka: 10-4, %s, obradujem zahtjev."), GetRPIme(playerid));
+        if (meta != INVALID_PLAYER_ID && IsPlayerConnected(meta)) PlayCrimeReportForPlayer(playerid, meta, tip == PD_POZIV_TABLICE ? PD_ZLOCIN_TABLICE : PD_ZLOCIN_WANTED);
+        SetTimerEx("PdDispecer", PD_DISPECER_MS, false, "iii", playerid, gen, 1);
+        return;
+    }
+    gPdPoziv[playerid] = PD_POZIV_NEMA;
+    if (tip == PD_POZIV_TABLICE) PdTabliceOdgovor(playerid);
+    else PdWantedOdgovor(playerid);
+}
+
+static PdTabliceOdgovor(playerid)
+{
+    new w = gPdPozivVozilo[playerid], model = gPdPozivModel[playerid], vlasnik[MAX_ORG_NAME];
+    if (GetVehicleModel(w) != model) return PdRadio("[Radio] Dispecerka: Tablice %s ne postoje u bazi.", gPdPozivTablica[playerid]);
+    if (VlasnikIme(w, vlasnik) || GetOrgIme(gOrgVehOrg[w], vlasnik)) PdRadio("[Radio] Dispecerka: Tablice %s, %s, vlasnik %s.", gPdPozivTablica[playerid], gImenaVozila[model - 400], vlasnik);
+    else PdRadio("[Radio] Dispecerka: Tablice %s, %s, vozilo Grada Los Santosa.", gPdPozivTablica[playerid], gImenaVozila[model - 400]);
+    PdRadio(VoziloRegistrirano(w) ? ("[Radio] Dispecerka: Vozilo je registrirano.") : ("[Radio] Dispecerka: Vozilo nije registrirano."));
+    new racun = VoziloVlasnikRacun(w);
+    if (!racun) return 1;
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT wanted FROM accounts WHERE id = %d", racun), wanted = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0, razina[8];
+    DB_FreeResultSet(res);
+    if (!wanted) return PdRadio("[Radio] Dispecerka: Vlasnik nije trazen.");
+    valstr(razina, wanted);
+    return PdRadio("[Radio] Dispecerka: Oprez, vlasnik je trazen, razina %s.", razina);
+}
+
+static PdWantedOdgovor(playerid)
+{
+    new t = gPdPozivMeta[playerid], razina[8];
+    if (t == INVALID_PLAYER_ID || !IsPlayerConnected(t) || !gUlogiran[t] || gAccountId[t] != gPdPozivRacun[playerid]) return PdRadio("[Radio] Dispecerka: Ne mogu potvrditi vozaca, zahtjev odbijen.");
+    if (gWanted[t] >= PD_RADIO_WANTED)
+    {
+        valstr(razina, gWanted[t]);
+        return PdRadio("[Radio] Dispecerka: %s je vec trazen, razina %s.", GetRPIme(t), razina);
+    }
+    SetWanted(t, PD_RADIO_WANTED);
+    new zapis[80];
+    format(zapis, sizeof zapis, "%d - Zahtjev preko radija (%s)", PD_RADIO_WANTED, gPdPozivTablica[playerid]);
+    MdtZapis(gAccountId[t], ZAPIS_POTJERNICA, zapis, playerid);
+    valstr(razina, PD_RADIO_WANTED);
+    PdRadio("[Radio] Dispecerka: Potjernica izdana za %s, razina %s. Sve jedinice, pazite na vozilo %s.", GetRPIme(t), razina, gPdPozivTablica[playerid]);
+    return SendClientMessage(t, COLOR_ERROR, T(t, "Policija vas trazi, razina %d."), PD_RADIO_WANTED);
 }
 
 CMD:arrest(playerid, params[])
