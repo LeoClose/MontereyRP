@@ -168,7 +168,9 @@ CMD:rent(playerid, params[])
             return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Vec imate iznajmljeno vozilo. Koristite /unrent za prekid najma."));
         if (RentSlobodan(k) == -1) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Sva vozila ove rent kucice su iznajmljena. Pricekajte slobodno mjesto."));
         gRentKucica[playerid] = k;
-        return PrikaziDialog(playerid, DLG_RENT_VOZILO, DIALOG_STYLE_LIST, T(playerid, "Rent vozila"), "Faggio\nSentinel\nPrevion\nBravura\nAdmiral", T(playerid, "Odaberi"), T(playerid, "Zatvori"));
+        new list[128], len = 0;
+        for (new i = 0; i < sizeof gRentModel; i++) DodajStupac(list, len, gImenaVozila[gRentModel[i] - 400]);
+        return PrikaziDialog(playerid, DLG_RENT_VOZILO, DIALOG_STYLE_LIST, T(playerid, "Rent vozila"), list, T(playerid, "Odaberi"), T(playerid, "Zatvori"));
     }
     return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Morate biti pjesice kod rent kucice."));
 }
@@ -189,7 +191,13 @@ DLG:rent_vozilo(playerid, response, listitem)
     if (!RentBlizu(playerid, gRentKucica[playerid])) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Morate biti pjesice kod rent kucice."));
     if (listitem < 0 || listitem >= sizeof gRentModel) return 1;
     gRentOdabir[playerid] = listitem;
-    return PrikaziDialog(playerid, DLG_RENT_VRIJEME, DIALOG_STYLE_LIST, T(playerid, "Trajanje najma"), "5 min - $150\n10 min - $300\n15 min - $450\n30 min - $900\n60 min - $1800", T(playerid, "Odaberi"), T(playerid, "Zatvori"));
+    new list[128], len = 0, red[24];
+    for (new i = 0; i < sizeof gRentMinute; i++)
+    {
+        format(red, sizeof red, "%d min - $%d", gRentMinute[i], gRentCijena[i]);
+        DodajStupac(list, len, red);
+    }
+    return PrikaziDialog(playerid, DLG_RENT_VRIJEME, DIALOG_STYLE_LIST, T(playerid, "Trajanje najma"), list, T(playerid, "Odaberi"), T(playerid, "Zatvori"));
 }
 
 DLG:rent_vrijeme(playerid, response, listitem)

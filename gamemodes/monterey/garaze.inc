@@ -82,7 +82,8 @@ GarazaSmjesti(v, db)
 static GarazaStvori(g)
 {
     new natpis[96], ime[MAX_PLAYER_NAME + 1];
-    if (!gGaraza[g][gaVlasnik]) format(natpis, sizeof natpis, gGaraza[g][gaKuca] ? ("Garaza\nProdaje se uz kucu") : ("Garaza na prodaju\n$%d"), gGaraza[g][gaCijena]);
+    if (!gGaraza[g][gaVlasnik] && gGaraza[g][gaKuca]) strcopy(natpis, "Garaza\nProdaje se uz kucu");
+    else if (!gGaraza[g][gaVlasnik]) format(natpis, sizeof natpis, "Garaza na prodaju\n$%d", gGaraza[g][gaCijena]);
     else
     {
         strcopy(ime, gGaraza[g][gaVlasnikIme]);

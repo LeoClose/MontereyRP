@@ -1210,7 +1210,7 @@ ShowIzbornikOrg(playerid)
     if (!GetOrgIme(gApOrg[playerid], name)) return ShowPopisOrg(playerid);
     format(title, sizeof title, T(playerid, "Organizacija: %s"), name);
     return PrikaziDialog(playerid, DLG_APANEL_ORG, DIALOG_STYLE_LIST, title,
-        T(playerid, "Postavi lidera\nMakni clana\nDodaj skin\nUkloni skin\nParkiraj vozilo ovdje\nObrisi organizaciju\nPostavi HQ ovdje\nPromijeni boju"), T(playerid, "Odaberi"), T(playerid, "Natrag"));
+        T(playerid, "Postavi lidera\nMakni clana\nDodaj skin\nUkloni skin\nParkiraj vozilo ovdje\nObrisi organizaciju\nPostavi HQ ovdje\nPromijeni boju\nDodaj ulaz u HQ ovdje\nObrisi dodatne ulaze u HQ"), T(playerid, "Odaberi"), T(playerid, "Natrag"));
 }
 
 ShowUnos(playerid, action, const prompt[])
@@ -1382,6 +1382,8 @@ DLG:apanel_org(playerid, response, listitem)
         case 4: return ShowUnos(playerid, AP_ORG_VEH, T(playerid, "Vozilo se parkira na vasem mjestu.\nUnesite: [model 400-611] [boja1] [boja2]"));
         case 6: return ShowHqIzbor(playerid, gApOrg[playerid]);
         case 7: return ShowUnos(playerid, AP_ORG_BOJA, T(playerid, "Unesite boju u hex obliku, npr. FF0000:"));
+        case 8: HqDodajUlaz(playerid, gApOrg[playerid]);
+        case 9: HqObrisiUlaze(playerid, gApOrg[playerid]);
         case 5:
         {
             new name[MAX_ORG_NAME], body[160];
