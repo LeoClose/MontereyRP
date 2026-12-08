@@ -71,6 +71,7 @@ public OnPlayerConnect(playerid)
     DrogaConnect(playerid);
     KuglanjeConnect(playerid);
     IgraObavijestConnect(playerid);
+    MeniConnect(playerid);
     SavjetConnect(playerid);
     PokerConnect(playerid);
     InventarConnect(playerid);
@@ -264,6 +265,8 @@ public OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys)
     if (KaznaKey(playerid, newkeys, oldkeys)) return 1;
     if (KurvaOdgovorKey(playerid, newkeys, oldkeys)) return 1;
     if (UpitKey(playerid, newkeys, oldkeys)) return 1;
+    if (MeniDlgKey(playerid, newkeys, oldkeys)) return 1;
+    if (PredajaKey(playerid, newkeys, oldkeys)) return 1;
     if (ArkadaTipke(playerid, newkeys, oldkeys) || DrogaTipke(playerid, newkeys, oldkeys) || TuningKey(playerid, newkeys, oldkeys) || PrijevozMeniKey(playerid, newkeys, oldkeys) || AtcKey(playerid, newkeys, oldkeys) || MobitelKey(playerid, newkeys, oldkeys) || MdtKey(playerid, newkeys, oldkeys)) return 1;
     if (RestoranKey(playerid, newkeys, oldkeys) || RibarKey(playerid, newkeys, oldkeys) || RepoKey(playerid, newkeys, oldkeys) || VrtlarKey(playerid, newkeys, oldkeys) || PrijevozKey(playerid, newkeys, oldkeys) || PosaoIgraKey(playerid, newkeys, oldkeys)) return 1;
     if (KradjaKey(playerid, newkeys, oldkeys)) return 1;
@@ -334,6 +337,7 @@ public OnPlayerUpdate(playerid)
 {
     AfkUpdate(playerid);
     PdMeniUpdate(playerid);
+    MeniDlgUpdate(playerid);
     SpecUpdate(playerid);
     IkoneUpdate(playerid);
     RanjenUpdate(playerid);
@@ -535,6 +539,11 @@ static AnimStop(playerid)
     if (!gAnimAktivna[playerid]) return;
     gAnimAktivna[playerid] = false;
     ApplyAnimation(playerid, "CARRY", "crry_prtial", 4.0, false, false, false, false, 0, SYNC_ALL);
+}
+
+RukeGore(playerid)
+{
+    return AnimPusti(playerid, 0);
 }
 
 static AnimSavjet(playerid)

@@ -24,9 +24,13 @@ enum
 
 static gDlg[MAX_PLAYERS];
 
+forward bool:DlgUMeni(dialogid, DIALOG_STYLE:style, const info[]);
+
 PrikaziDialog(playerid, dialogid, DIALOG_STYLE:style, const caption[], const info[], const button1[], const button2[] = "")
 {
     gDlg[playerid] = dialogid;
+    if (MeniDlgAktivan(playerid)) MeniDlgZatvori(playerid);
+    if (DlgUMeni(dialogid, style, info)) return MeniDlgOtvori(playerid, dialogid, caption, info);
     return ShowPlayerDialog(playerid, dialogid, style, caption, info, button1, button2);
 }
 

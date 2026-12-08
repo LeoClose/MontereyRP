@@ -64,7 +64,7 @@ static KurvaMotor(v, motor)
 
 static bool:KurvaMozeAuto(v)
 {
-    return !BezKrova(GetVehicleModel(v)) && GetVehicleSeats(GetVehicleModel(v)) >= 2 && GetVehicleOccupant(v, 1) == INVALID_PLAYER_ID;
+    return !BezKrova(GetVehicleModel(v)) && GetVehicleSeats(GetVehicleModel(v)) >= 1 && GetVehicleOccupant(v, 1) == INVALID_PLAYER_ID;
 }
 
 static KurvaProzor(v, &Float:x, &Float:y, &Float:z)

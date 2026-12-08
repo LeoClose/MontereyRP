@@ -12,6 +12,9 @@
 #define VUCA_TRCI           3.0
 #define UBACI_MS            150
 #define PRITVOR_MS          200
+#define NISAN_MS            500
+#define NISAN_PONOVNO_MS    15000
+#define PREDAJA_MS          10000
 #define PRITVOR_VRATA       1.0
 #define PRITVOR_MAX_MS      10000
 #define PRITVOR_ZATVORI_MS  1500
@@ -70,6 +73,7 @@ static bool:gOnDuty[MAX_PLAYERS], gWanted[MAX_PLAYERS], gJailTime[MAX_PLAYERS], 
 static bool:gCuffed[MAX_PLAYERS], bool:gTased[MAX_PLAYERS], bool:gTaser[MAX_PLAYERS];
 static gDragBy[MAX_PLAYERS], gDragging[MAX_PLAYERS], gDragCount, gDragHoda[MAX_PLAYERS], gDragNakon[MAX_PLAYERS], bool:gPritvoren[MAX_PLAYERS];
 static gLockerUzeo[MAX_PLAYERS];
+static gNisanObavijest[MAX_PLAYERS], gPredajaDo[MAX_PLAYERS];
 static gPritvorV[MAX_PLAYERS], gPritvorSjedalo[MAX_PLAYERS], gPritvorTimer[MAX_PLAYERS], gPritvorPocetak[MAX_PLAYERS], bool:gPritvorHoda[MAX_PLAYERS];
 static gTragOd[MAX_PLAYERS], gTragVrijeme[MAX_PLAYERS], Float:gTrag[MAX_PLAYERS][3], Float:gVani[MAX_PLAYERS][3], bool:gImaVani[MAX_PLAYERS];
 static gWantedSat[MAX_PLAYERS], gLocate[MAX_PLAYERS], gLocateRacun[MAX_PLAYERS], gLocateGen[MAX_PLAYERS];
@@ -101,6 +105,7 @@ InitPolicija()
     AddPdIcon("Oprema\nALT ili /oprema", LOCKER_POS, LSPD_INT);
     AddPdIcon("Jail", ZATVOR_POS, ZATVOR_INT);
     SetTimer("DragTick", VUCA_MS, true);
+    SetTimer("NisanTick", NISAN_MS, true);
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM pragma_table_info('accounts') WHERE name = 'zatvor_zvjezdice'");
     new bool:ima = DB_GetRowCount(res) > 0;
     DB_FreeResultSet(res);
@@ -658,6 +663,8 @@ PolicijaDisconnect(playerid, bool:izlaz)
     if (gDragging[playerid]) StopDrag(gDragging[playerid] - 1);
     StopDrag(playerid);
     gDragNakon[playerid] = 0;
+    gPredajaDo[playerid] = 0;
+    gNisanObavijest[playerid] = 0;
     if (gPritvorV[playerid]) PritvorStani(playerid, true);
     gPritvoren[playerid] = false;
     gCuffed[playerid] = false;
@@ -938,13 +945,18 @@ static PocniDrag(playerid, target)
     PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s vuce %s.", GetRPIme(playerid), GetRPIme(target), 1);
 }
 
+static bool:CetiriSjedala(model)
+{
+    new s = GetVehicleSeats(model);
+    return s == 3 || s == 4;
+}
+
 static PolicijaVozilo(playerid)
 {
     new najblize = 0, Float:naj = PD_VOZILO_DOMET, Float:x, Float:y, Float:z;
-    for (new i = 0; i < gVozilaCount; i++)
+    for (new v = 1; v < MAX_VEHICLES; v++)
     {
-        new v = gVozila[i];
-        if (GetVehicleVirtualWorld(v) != GetPlayerVirtualWorld(playerid) || GetVehicleSeats(GetVehicleModel(v)) != 4) continue;
+        if (!GetVehicleModel(v) || GetOrgTip(gOrgVehOrg[v]) != ORG_LSPD || GetVehicleVirtualWorld(v) != GetPlayerVirtualWorld(playerid) || !CetiriSjedala(GetVehicleModel(v))) continue;
         GetVehiclePos(v, x, y, z);
         new Float:d = GetPlayerDistanceFromPoint(playerid, x, y, z);
         if (d >= naj) continue;
@@ -965,8 +977,8 @@ CMD:detain(playerid, params[])
     if (GetPlayerState(target) != PLAYER_STATE_ONFOOT) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac mora biti pjeske."));
     if (gPritvorV[target] || gPritvoren[target]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac se vec odvodi do vozila."));
     new v = PolicijaVozilo(playerid);
-    if (!v) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste kod vozila s cetiri sjedala."));
-    new s = PritvorSjedalo(v);
+    if (!v) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste kod policijskog vozila s cetiri sjedala."));
+    new s = PritvorSjedalo(v, playerid);
     if (s == -1) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "U vozilu nema slobodnog mjesta."));
     if (gDragBy[target]) StopDrag(target);
     PritvorKreni(target, v, s);
@@ -974,10 +986,16 @@ CMD:detain(playerid, params[])
     return 1;
 }
 
-static PritvorSjedalo(v)
+static PritvorSjedalo(v, playerid)
 {
-    for (new s = 2; s <= 3; s++)
+    new Float:vx, Float:vy, Float:vz, Float:a, Float:px, Float:py, Float:pz;
+    GetVehiclePos(v, vx, vy, vz);
+    GetVehicleZAngle(v, a);
+    GetPlayerPos(playerid, px, py, pz);
+    new prvo = (px - vx) * floatcos(a, degrees) + (py - vy) * floatsin(a, degrees) < 0.0 ? 2 : 3;
+    for (new k = 0; k < 2; k++)
     {
+        new s = k ? 5 - prvo : prvo;
         if (!SjedaloSlobodno(v, s)) continue;
         new zauzeto = false;
         for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gPritvorV[i] == v && gPritvorSjedalo[i] == s) { zauzeto = true; break; }
@@ -1062,6 +1080,36 @@ public PritvorTick(t, racun)
     gPritvorHoda[t] = true;
     TogglePlayerControllable(t, true);
     ApplyAnimation(t, "PED", "WALK_civi", 4.1, true, true, true, false, 0, SYNC_ALL);
+}
+
+forward NisanTick();
+public NisanTick()
+{
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+    {
+        if (!gUlogiran[i] || !gOnDuty[i] || GetPlayerState(i) != PLAYER_STATE_ONFOOT) continue;
+        new WEAPON:w = GetPlayerWeapon(i);
+        if (w < WEAPON_COLT45 || w > WEAPON_SNIPER) continue;
+        new t = GetPlayerTargetPlayer(i);
+        if (t == INVALID_PLAYER_ID || t == i || !gUlogiran[t] || gCuffed[t] || gOnDuty[t] || IsRanjen(t) || GetPlayerState(t) != PLAYER_STATE_ONFOOT) continue;
+        new sad = GetTickCount();
+        gPredajaDo[t] = sad + PREDAJA_MS;
+        if (gNisanObavijest[t] && sad - gNisanObavijest[t] < NISAN_PONOVNO_MS) continue;
+        gNisanObavijest[t] = sad;
+        IgraObavijest(t, T(t, "POLICIJA"), PD_BOJA, T(t, "Policajac je uperio oruzje u vas."));
+        Savjet(t, T(t, "~y~Y ~w~predaj se"), PREDAJA_MS);
+    }
+}
+
+bool:PredajaKey(playerid, KEY:newkeys, KEY:oldkeys)
+{
+    if (!(newkeys & KEY_YES) || (oldkeys & KEY_YES) || !gPredajaDo[playerid] || GetTickCount() - gPredajaDo[playerid] >= 0) return false;
+    if (gCuffed[playerid] || IsRanjen(playerid) || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return false;
+    gPredajaDo[playerid] = 0;
+    SavjetMakni(playerid);
+    RukeGore(playerid);
+    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s dize ruke i predaje se.", GetRPIme(playerid), "", 1);
+    return true;
 }
 
 forward PritvorZatvori(v, s);
@@ -1353,7 +1401,7 @@ static PdMeniPrikazi(playerid)
         strcat(tekst, red);
         if (k < PD_MENI_BROJ - 1) strcat(tekst, "~n~");
     }
-    IgraObavijestPanel(playerid, naslov, PD_BOJA, tekst);
+    MeniPanelPrikazi(playerid, naslov, PD_BOJA, tekst);
 }
 
 static PdMeniZatvori(playerid)
@@ -1361,7 +1409,7 @@ static PdMeniZatvori(playerid)
     if (!gPdMeni[playerid]) return;
     gPdMeni[playerid] = 0;
     gPdMeniToken[playerid]++;
-    IgraObavijestUkloni(playerid);
+    MeniPanelSkrij(playerid);
     SavjetMakni(playerid);
 }
 
@@ -1396,7 +1444,7 @@ PdMeniUpdate(playerid)
     GetPlayerKeys(playerid, k, ud, lr);
     if (ud != gPdMeniStrelica[playerid]) smjer = ud < 0 ? PD_MENI_BROJ - 1 : ud > 0 ? 1 : 0;
     gPdMeniStrelica[playerid] = ud;
-    if (!smjer || !IgraObavijestVidljiva(playerid)) return;
+    if (!smjer || !MeniPanelOtvoren(playerid)) return;
     gPdMeniOdabir[playerid] = (gPdMeniOdabir[playerid] + smjer) % PD_MENI_BROJ;
     PdMeniPrikazi(playerid);
 }

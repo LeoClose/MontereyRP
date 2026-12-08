@@ -34,7 +34,7 @@ IgraObavijest(playerid, const naslov[], boja, const tekst[], ms = OBAVIJEST_MS)
     gObZadnji[playerid][0] = EOS;
     strcat(gObZadnji[playerid], tekst[i]);
     PlayerPlaySound(playerid, OBAVIJEST_ZVUK, 0.0, 0.0, 0.0);
-    SavjetMakni(playerid);
+    if (!MeniPanelOtvoren(playerid)) SavjetMakni(playerid);
     if (gObOd[playerid] && GetTickCount() - gObOd[playerid] < OBAVIJEST_SPOJI_MS && strlen(gObTekst[playerid]) + strlen(tekst[i]) < sizeof gObTekst[] - 4) strcat(gObTekst[playerid], "~n~");
     else gObTekst[playerid][0] = EOS;
     strcat(gObTekst[playerid], tekst[i]);
@@ -77,7 +77,7 @@ static const gObLat[64][] = {
     "r", "s", "t", "u", "f", "kh", "ts", "ch", "sh", "sch", "", "y", "", "e", "yu", "ya"
 };
 
-static ObTd(const ulaz[], izlaz[], size)
+ObTd(const ulaz[], izlaz[], size)
 {
     new n = 0;
     for (new i = 0; ulaz[i] && n < size - 4; i++)
@@ -127,16 +127,7 @@ static ObPrikazi(playerid, const naslov[], boja, const tekst[])
         PlayerTextDrawSetShadow(playerid, gObTd[playerid][1], 0);
         PlayerTextDrawSetOutline(playerid, gObTd[playerid][1], 1);
     }
-    new bool:desno = TuningAktivan(playerid) || PrijevozMeniAktivan(playerid) || AtcNaSmjeni(playerid) || MdtOtvoren(playerid) || KazinoAktivan(playerid) || PokerAktivan(playerid) || PcOtvoren(playerid) || DrogaKuha(playerid);
-    if (desno != gObDesno[playerid])
-    {
-        gObDesno[playerid] = desno;
-        new Float:od = desno ? 464.0 : 24.0;
-        PlayerTextDrawSetPos(playerid, gObTd[playerid][0], od, 150.0);
-        PlayerTextDrawSetPos(playerid, gObTd[playerid][1], od, 165.0);
-        PlayerTextDrawTextSize(playerid, gObTd[playerid][0], od + 152.0, 0.0);
-        PlayerTextDrawTextSize(playerid, gObTd[playerid][1], od + 152.0, 0.0);
-    }
+    ObPozicija(playerid);
     PlayerTextDrawBoxColour(playerid, gObTd[playerid][0], boja);
     PlayerTextDrawSetString(playerid, gObTd[playerid][0], n);
     PlayerTextDrawSetString(playerid, gObTd[playerid][1], t);
@@ -145,6 +136,22 @@ static ObPrikazi(playerid, const naslov[], boja, const tekst[])
     gObVidi[playerid] = true;
     gObToken[playerid]++;
     return 1;
+}
+
+ObPozicija(playerid)
+{
+    if (!gObIma[playerid]) return;
+    new bool:desno = TuningAktivan(playerid) || PrijevozMeniAktivan(playerid) || AtcNaSmjeni(playerid) || MdtOtvoren(playerid) || KazinoAktivan(playerid) || PokerAktivan(playerid) || PcOtvoren(playerid) || DrogaKuha(playerid) || MeniPanelOtvoren(playerid) != 0;
+    if (desno == gObDesno[playerid]) return;
+    gObDesno[playerid] = desno;
+    new Float:od = desno ? 464.0 : 24.0;
+    PlayerTextDrawSetPos(playerid, gObTd[playerid][0], od, 150.0);
+    PlayerTextDrawSetPos(playerid, gObTd[playerid][1], od, 165.0);
+    PlayerTextDrawTextSize(playerid, gObTd[playerid][0], od + 152.0, 0.0);
+    PlayerTextDrawTextSize(playerid, gObTd[playerid][1], od + 152.0, 0.0);
+    if (!gObVidi[playerid]) return;
+    PlayerTextDrawShow(playerid, gObTd[playerid][0]);
+    PlayerTextDrawShow(playerid, gObTd[playerid][1]);
 }
 
 forward IgraObavijestSkrij(playerid, token);
