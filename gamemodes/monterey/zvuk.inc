@@ -5,7 +5,7 @@
 #define ZVUK_OSVJEZI_MS     3000
 
 static gZvukToken[MAX_PLAYERS][17], gZvukSpec[MAX_PLAYERS][64], gZvukPoslano[MAX_PLAYERS], bool:gZvukSpawnan[MAX_PLAYERS];
-static gZvukRed[ZVUK_PAKET + 160], gZvukRedLen;
+static gZvukRed[ZVUK_PAKET + 160], gZvukRedLen, gZvukInstanca[24];
 
 InitZvuk()
 {
@@ -31,7 +31,25 @@ static ZvukNaredba(const red[])
 }
 
 forward ZvukOdgovor(index, response_code, const data[]);
-public ZvukOdgovor(index, response_code, const data[]) {}
+public ZvukOdgovor(index, response_code, const data[])
+{
+    if (response_code != 200 || strcmp(data, "OK ", false, 3)) return;
+    if (!gZvukInstanca[0])
+    {
+        strcat(gZvukInstanca, data[3], sizeof gZvukInstanca);
+        return;
+    }
+    if (!strcmp(data[3], gZvukInstanca)) return;
+    gZvukInstanca[0] = EOS;
+    strcat(gZvukInstanca, data[3], sizeof gZvukInstanca);
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+    {
+        if (!IsPlayerConnected(i) || IsPlayerNPC(i)) continue;
+        new bool:spawnan = gZvukSpawnan[i];
+        ZvukConnect(i);
+        if (spawnan) ZvukSpawn(i);
+    }
+}
 
 forward ZvukTick();
 public ZvukTick()

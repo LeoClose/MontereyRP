@@ -739,6 +739,7 @@ static gOruzjeLoseOd[MAX_PLAYERS], gMunicijaLoseOd[MAX_PLAYERS];
 #define OH_IKONA_Y          1.0
 
 #define OH_TD               7
+static gOhIkonaToken[MAX_PLAYERS];
 static PlayerText:gOhTd[MAX_PLAYERS][OH_TD], bool:gOhIma[MAX_PLAYERS], bool:gOhVidi[MAX_PLAYERS], gOhOdabir[MAX_PLAYERS], gOhPrikazano[MAX_PLAYERS], gOhTick[MAX_PLAYERS], bool:gOhIzvadeno[MAX_PLAYERS];
 
 static const gOhIkona[47][] = {
@@ -818,14 +819,14 @@ static OhCrtaj(playerid)
         PlayerTextDrawColour(playerid, gOhTd[playerid][6], 0xFFFFFF01);
         gOhTd[playerid][0] = OhSprite(playerid, OH_IKONA_X, OH_IKONA_Y, 20.0, 18.0, "hud:fist");
         gOhTd[playerid][1] = OhTekst(playerid, OH_IKONA_X + 10.0, OH_IKONA_Y + 17.5, TEXT_DRAW_ALIGN_CENTER);
-        gOhTd[playerid][2] = OhTekst(playerid, OH_IKONA_X - 3.5, OH_IKONA_Y + 4.0, TEXT_DRAW_ALIGN_CENTER);
+        gOhTd[playerid][2] = OhTekst(playerid, OH_IKONA_X - 6.0, OH_IKONA_Y + 4.0, TEXT_DRAW_ALIGN_CENTER);
         PlayerTextDrawLetterSize(playerid, gOhTd[playerid][2], 0.2, 0.85);
         PlayerTextDrawSetString(playerid, gOhTd[playerid][2], "~y~~<~");
-        gOhTd[playerid][3] = OhTekst(playerid, OH_IKONA_X + 23.5, OH_IKONA_Y + 4.0, TEXT_DRAW_ALIGN_CENTER);
+        gOhTd[playerid][3] = OhTekst(playerid, OH_IKONA_X + 21.0, OH_IKONA_Y + 4.0, TEXT_DRAW_ALIGN_CENTER);
         PlayerTextDrawLetterSize(playerid, gOhTd[playerid][3], 0.2, 0.85);
         PlayerTextDrawSetString(playerid, gOhTd[playerid][3], "~y~~>~");
-        gOhTd[playerid][4] = OhTekst(playerid, OH_IKONA_X - 8.0, OH_IKONA_Y + 11.5, TEXT_DRAW_ALIGN_CENTER);
-        gOhTd[playerid][5] = OhTekst(playerid, OH_IKONA_X + 28.0, OH_IKONA_Y + 11.5, TEXT_DRAW_ALIGN_CENTER);
+        gOhTd[playerid][4] = OhTekst(playerid, OH_IKONA_X - 10.0, OH_IKONA_Y + 11.5, TEXT_DRAW_ALIGN_CENTER);
+        gOhTd[playerid][5] = OhTekst(playerid, OH_IKONA_X + 25.5, OH_IKONA_Y + 11.5, TEXT_DRAW_ALIGN_CENTER);
         PlayerTextDrawSetString(playerid, gOhTd[playerid][4], "~y~Num4");
         PlayerTextDrawSetString(playerid, gOhTd[playerid][5], "~y~Num6");
         gOhPrikazano[playerid] = OH_NISTA;
@@ -841,7 +842,17 @@ static OhCrtaj(playerid)
         for (new t = 0; t < OH_TD; t++) PlayerTextDrawShow(playerid, gOhTd[playerid][t]);
         gOhPrikazano[playerid] = k;
         gOhVidi[playerid] = true;
+        gOhIkonaToken[playerid]++;
+        SetTimerEx("OhIkonaOsvjezi", 700, false, "ii", playerid, gOhIkonaToken[playerid]);
+        SetTimerEx("OhIkonaOsvjezi", 2500, false, "ii", playerid, gOhIkonaToken[playerid]);
     }
+}
+
+forward OhIkonaOsvjezi(playerid, token);
+public OhIkonaOsvjezi(playerid, token)
+{
+    if (!IsPlayerConnected(playerid) || token != gOhIkonaToken[playerid] || !gOhVidi[playerid] || !gOhIma[playerid]) return;
+    PlayerTextDrawShow(playerid, gOhTd[playerid][0]);
 }
 
 OruzjeHudUpdate(playerid)
