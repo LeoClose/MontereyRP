@@ -19,7 +19,6 @@ public OnPlayerConnect(playerid)
     MapaCentralBankUkloni(playerid);
     MapaCasinoExtUkloni(playerid);
     MapaMainStreetUkloni(playerid);
-    MapaChinatownUkloni(playerid);
     MapaSantaMariaKineziUkloni(playerid);
     MapaItalijaniUkloni(playerid);
     MapaSurenosiUkloni(playerid);

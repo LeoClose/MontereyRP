@@ -330,8 +330,6 @@ public OnGameModeInit()
     MapaMontereyPeak();
     MapaGlenParkUkloni(INVALID_PLAYER_ID);
     MapaGlenPark();
-    MapaChinatownUkloni(INVALID_PLAYER_ID);
-    MapaChinatown();
     MapaSantaMariaKineziUkloni(INVALID_PLAYER_ID);
     MapaSantaMariaKinezi();
     MapaItalijaniUkloni(INVALID_PLAYER_ID);
@@ -621,7 +619,6 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_hitna.inc"
 #include "monterey/mape/mapa_opstina.inc"
 #include "monterey/mape/mapa_idlewood.inc"
-#include "monterey/mape/mapa_chinatown.inc"
 #include "monterey/mape/mapa_santa_maria_kinezi.inc"
 #include "monterey/kapije.inc"
 #include "monterey/mape/mapa_italijani.inc"
