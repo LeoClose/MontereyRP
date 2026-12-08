@@ -65,10 +65,6 @@
 #define MEGAFON_BOJA        0xFF5A4AFF
 #define MEGAFON_ZVUK_MS     8000
 #define TASER_PUNJENJE_MS   3000
-#define ZVUK_URL_MEGAFON    "https://play.ageofhistory.mp/zvuk/megafon.mp3"
-#define ZVUK_URL_RADIO      "https://play.ageofhistory.mp/zvuk/radio.mp3"
-#define MEGAFON_TRAJANJE    3200
-#define RADIO_TRAJANJE      600
 #define PD_BOJA             0x1E5AA8E6
 #define PD_BLJESAK_MS       250
 #define PD_BLJESAK_PUTA     8
@@ -1488,17 +1484,21 @@ static PdRadio(const msg[], const a[] = "", const b[] = "", const c[] = "")
     return 1;
 }
 
-static ZvukBlizu(playerid, const url[], Float:domet, trajanje, bool:prekini)
+static ZvukBlizu(playerid, const klip[], Float:domet)
 {
     new Float:x, Float:y, Float:z, vw = GetPlayerVirtualWorld(playerid), unutra = GetPlayerInterior(playerid);
     GetPlayerPos(playerid, x, y, z);
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-        if (gUlogiran[i] && !IsPlayerNPC(i) && GetPlayerVirtualWorld(i) == vw && GetPlayerInterior(i) == unutra && IsPlayerInRangeOfPoint(i, domet, x, y, z)) ZvukStream(i, url, x, y, z, domet, trajanje, prekini);
+    {
+        if (!gUlogiran[i] || IsPlayerNPC(i) || GetPlayerVirtualWorld(i) != vw || GetPlayerInterior(i) != unutra) continue;
+        new Float:d = GetPlayerDistanceFromPoint(i, x, y, z);
+        if (d <= domet) ZvukKlip(i, klip, 1.0 - 0.85 * d / domet);
+    }
 }
 
 RadioZvukBlizu(playerid)
 {
-    ZvukBlizu(playerid, ZVUK_URL_RADIO, CHAT_RANGE, RADIO_TRAJANJE, false);
+    ZvukBlizu(playerid, "radio", CHAT_RANGE);
 }
 
 static bool:MegafonVozilo(playerid)
@@ -1525,7 +1525,7 @@ CMD:megafon(playerid, params[])
     new sad = GetTickCount();
     if (gMegafonZvuk[playerid] && sad - gMegafonZvuk[playerid] < MEGAFON_ZVUK_MS) return 1;
     gMegafonZvuk[playerid] = sad;
-    ZvukBlizu(playerid, ZVUK_URL_MEGAFON, MEGAFON_DOMET, MEGAFON_TRAJANJE, true);
+    ZvukBlizu(playerid, "megafon", MEGAFON_DOMET);
     return 1;
 }
 
@@ -1551,6 +1551,11 @@ static PdMeniPrikazi(playerid)
         if (k < PD_MENI_BROJ - 1) strcat(tekst, "~n~");
     }
     MeniPanelPrikazi(playerid, naslov, PD_BOJA, tekst);
+}
+
+PdMeniAktivan(playerid)
+{
+    return gPdMeni[playerid] != 0;
 }
 
 static PdMeniZatvori(playerid)

@@ -23,9 +23,12 @@ MeniBlokirajIzlaz(playerid)
 
 public OnPlayerExitVehicle(playerid, vehicleid)
 {
-    if (!gMeniVratiDo[playerid] || GetTickCount() - gMeniVratiDo[playerid] >= 0) return 1;
+    new bool:prozor = gMeniVratiDo[playerid] && GetTickCount() - gMeniVratiDo[playerid] < 0;
+    if (!prozor && !(gMdDlg[playerid] && gMdVozilo[playerid]) && !PdMeniAktivan(playerid)) return 1;
+    new sjedalo = prozor ? gMeniVratiSjedalo[playerid] : GetPlayerVehicleSeat(playerid);
     gMeniVratiDo[playerid] = 0;
-    PutPlayerInVehicle(playerid, vehicleid, gMeniVratiSjedalo[playerid]);
+    if (sjedalo < 0) sjedalo = 0;
+    PutPlayerInVehicle(playerid, vehicleid, sjedalo);
     return 1;
 }
 

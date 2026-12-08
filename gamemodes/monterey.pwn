@@ -423,6 +423,7 @@ public OnGameModeInit()
     InitRepo();
     InitVrtlar();
     InitSmetlar();
+    InitZvuk();
     InitRadio();
     InitPrijevoz();
     InitProvala();
@@ -595,6 +596,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/oklada.inc"
 #include "monterey/obavijest.inc"
 #include "monterey/meni.inc"
+#include "monterey/zvuk.inc"
 #include "monterey/bilijar.inc"
 #include "monterey/kosarka.inc"
 #include "monterey/arkada.inc"

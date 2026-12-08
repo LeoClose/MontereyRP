@@ -484,7 +484,7 @@ static PosaljiVozilu(playerid, v, bool:unutra, Float:range, color, const msg[], 
 
 static bool:VoziloZatvoreno(v)
 {
-    if (BezKrova(GetVehicleModel(v))) return false;
+    if (OtvorenoVozilo(GetVehicleModel(v))) return false;
     new p[4];
     GetVehicleParamsCarWindows(v, p[0], p[1], p[2], p[3]);
     return p[0] != 0 && p[1] != 0 && p[2] != 0 && p[3] != 0;
@@ -493,7 +493,7 @@ static bool:VoziloZatvoreno(v)
 ShowChat(playerid, const text[], vrsta)
 {
     new bool:mobitel = MobitelURazgovoru(playerid) != 0, v = GetPlayerVehicleID(playerid);
-    if (v && vrsta != CHAT_VIKANJE && !BezKrova(GetVehicleModel(v)) && (VoziloZatvoreno(v) || vrsta == CHAT_SAPTANJE))
+    if (v && vrsta != CHAT_VIKANJE && !OtvorenoVozilo(GetVehicleModel(v)) && (VoziloZatvoreno(v) || vrsta == CHAT_SAPTANJE))
     {
         if (vrsta == CHAT_SAPTANJE)
         {

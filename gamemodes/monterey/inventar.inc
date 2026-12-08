@@ -736,7 +736,7 @@ static gOruzjeLoseOd[MAX_PLAYERS], gMunicijaLoseOd[MAX_PLAYERS];
 #define OH_NISTA            -1
 #define OH_OSVJEZI_MS       500
 #define OH_IKONA_X          511.0
-#define OH_IKONA_Y          3.0
+#define OH_IKONA_Y          1.0
 
 #define OH_TD               7
 static PlayerText:gOhTd[MAX_PLAYERS][OH_TD], bool:gOhIma[MAX_PLAYERS], bool:gOhVidi[MAX_PLAYERS], gOhOdabir[MAX_PLAYERS], gOhPrikazano[MAX_PLAYERS], gOhTick[MAX_PLAYERS], bool:gOhIzvadeno[MAX_PLAYERS];
@@ -818,14 +818,14 @@ static OhCrtaj(playerid)
         PlayerTextDrawColour(playerid, gOhTd[playerid][6], 0xFFFFFF01);
         gOhTd[playerid][0] = OhSprite(playerid, OH_IKONA_X, OH_IKONA_Y, 20.0, 18.0, "hud:fist");
         gOhTd[playerid][1] = OhTekst(playerid, OH_IKONA_X + 10.0, OH_IKONA_Y + 17.5, TEXT_DRAW_ALIGN_CENTER);
-        gOhTd[playerid][2] = OhTekst(playerid, OH_IKONA_X - 10.0, OH_IKONA_Y + 3.0, TEXT_DRAW_ALIGN_CENTER);
+        gOhTd[playerid][2] = OhTekst(playerid, OH_IKONA_X - 3.5, OH_IKONA_Y + 4.0, TEXT_DRAW_ALIGN_CENTER);
         PlayerTextDrawLetterSize(playerid, gOhTd[playerid][2], 0.2, 0.85);
         PlayerTextDrawSetString(playerid, gOhTd[playerid][2], "~y~~<~");
-        gOhTd[playerid][3] = OhTekst(playerid, OH_IKONA_X + 30.0, OH_IKONA_Y + 3.0, TEXT_DRAW_ALIGN_CENTER);
+        gOhTd[playerid][3] = OhTekst(playerid, OH_IKONA_X + 23.5, OH_IKONA_Y + 4.0, TEXT_DRAW_ALIGN_CENTER);
         PlayerTextDrawLetterSize(playerid, gOhTd[playerid][3], 0.2, 0.85);
         PlayerTextDrawSetString(playerid, gOhTd[playerid][3], "~y~~>~");
-        gOhTd[playerid][4] = OhTekst(playerid, OH_IKONA_X - 10.0, OH_IKONA_Y + 11.5, TEXT_DRAW_ALIGN_CENTER);
-        gOhTd[playerid][5] = OhTekst(playerid, OH_IKONA_X + 30.0, OH_IKONA_Y + 11.5, TEXT_DRAW_ALIGN_CENTER);
+        gOhTd[playerid][4] = OhTekst(playerid, OH_IKONA_X - 8.0, OH_IKONA_Y + 11.5, TEXT_DRAW_ALIGN_CENTER);
+        gOhTd[playerid][5] = OhTekst(playerid, OH_IKONA_X + 28.0, OH_IKONA_Y + 11.5, TEXT_DRAW_ALIGN_CENTER);
         PlayerTextDrawSetString(playerid, gOhTd[playerid][4], "~y~Num4");
         PlayerTextDrawSetString(playerid, gOhTd[playerid][5], "~y~Num6");
         gOhPrikazano[playerid] = OH_NISTA;

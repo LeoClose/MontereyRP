@@ -71,6 +71,7 @@ public OnPlayerConnect(playerid)
     DrogaConnect(playerid);
     KuglanjeConnect(playerid);
     IgraObavijestConnect(playerid);
+    ZvukConnect(playerid);
     MeniConnect(playerid);
     SavjetConnect(playerid);
     PokerConnect(playerid);
@@ -104,6 +105,7 @@ public OnPlayerDisconnect(playerid, reason)
     if (playerid == gIgracZadnji) do gIgracZadnji--; while (gIgracZadnji >= 0 && !IsPlayerConnected(gIgracZadnji));
     SpecDisconnect(playerid);
     RadioDisconnect(playerid);
+    ZvukDisconnect(playerid);
     SlucajDisconnect(playerid);
     gPrenosZamrz[playerid] = 0;
     if (IsPlayerNPC(playerid)) return 1;
@@ -186,6 +188,7 @@ public OnPlayerSpawn(playerid)
 {
     if (IsPlayerNPC(playerid)) return 1;
     ShowHud(playerid);
+    ZvukSpawn(playerid);
     LoginSpawn(playerid);
     StetaSpawn(playerid);
     AntiCheatSpawn(playerid);

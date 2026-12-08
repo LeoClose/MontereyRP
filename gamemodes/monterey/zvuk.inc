@@ -1,0 +1,110 @@
+#define ZVUK_STREAM_URL     "http://188.34.198.119:8100/s/%s"
+#define ZVUK_CTL            "127.0.0.1:8100/ctl"
+#define ZVUK_TICK_MS        200
+#define ZVUK_PAKET          1800
+#define ZVUK_OSVJEZI_MS     3000
+
+static gZvukToken[MAX_PLAYERS][17], gZvukSpec[MAX_PLAYERS][64], gZvukPoslano[MAX_PLAYERS], bool:gZvukSpawnan[MAX_PLAYERS];
+static gZvukRed[ZVUK_PAKET + 160], gZvukRedLen;
+
+InitZvuk()
+{
+    ZvukNaredba("Z");
+    SetTimer("ZvukTick", ZVUK_TICK_MS, true);
+}
+
+static ZvukPosalji()
+{
+    if (!gZvukRedLen) return;
+    HTTP(0, HTTP_POST, ZVUK_CTL, gZvukRed, "ZvukOdgovor");
+    gZvukRed[0] = EOS;
+    gZvukRedLen = 0;
+}
+
+static ZvukNaredba(const red[])
+{
+    new n = strlen(red);
+    if (gZvukRedLen + n + 1 > ZVUK_PAKET) ZvukPosalji();
+    strcat(gZvukRed, red);
+    strcat(gZvukRed, "\n");
+    gZvukRedLen += n + 1;
+}
+
+forward ZvukOdgovor(index, response_code, const data[]);
+public ZvukOdgovor(index, response_code, const data[]) {}
+
+forward ZvukTick();
+public ZvukTick()
+{
+    ZvukPosalji();
+}
+
+ZvukStanicaUrl(s, const url[])
+{
+    new red[300];
+    format(red, sizeof red, "U %d %s", s, url);
+    ZvukNaredba(red);
+}
+
+ZvukConnect(playerid)
+{
+    if (IsPlayerNPC(playerid)) return;
+    static const hex[] = "0123456789abcdef";
+    for (new i = 0; i < 16; i++) gZvukToken[playerid][i] = hex[random(16)];
+    gZvukToken[playerid][16] = EOS;
+    gZvukSpec[playerid][0] = EOS;
+    gZvukPoslano[playerid] = 0;
+    gZvukSpawnan[playerid] = false;
+    new red[48], url[96];
+    format(red, sizeof red, "R %d %s", playerid, gZvukToken[playerid]);
+    ZvukNaredba(red);
+    ZvukPosalji();
+    format(url, sizeof url, ZVUK_STREAM_URL, gZvukToken[playerid]);
+    PlayAudioStreamForPlayer(playerid, url);
+}
+
+ZvukDisconnect(playerid)
+{
+    if (IsPlayerNPC(playerid)) return;
+    new red[16];
+    format(red, sizeof red, "X %d", playerid);
+    ZvukNaredba(red);
+}
+
+ZvukSpawn(playerid)
+{
+    if (IsPlayerNPC(playerid) || gZvukSpawnan[playerid]) return;
+    gZvukSpawnan[playerid] = true;
+    new red[16];
+    format(red, sizeof red, "L %d", playerid);
+    ZvukNaredba(red);
+}
+
+ZvukStanice(playerid, const stanice[], const jacine[], n)
+{
+    if (IsPlayerNPC(playerid)) return;
+    new spec[64], dio[16];
+    for (new k = 0; k < n; k++)
+    {
+        if (jacine[k] <= 0) continue;
+        format(dio, sizeof dio, "%s%d:%.2f", spec[0] ? (",") : (""), stanice[k], float(jacine[k]) / 20.0);
+        strcat(spec, dio);
+    }
+    if (!spec[0]) strcat(spec, "-");
+    new sad = GetTickCount();
+    if (!strcmp(spec, gZvukSpec[playerid]) && sad - gZvukPoslano[playerid] < ZVUK_OSVJEZI_MS) return;
+    gZvukSpec[playerid][0] = EOS;
+    strcat(gZvukSpec[playerid], spec, sizeof gZvukSpec[]);
+    gZvukPoslano[playerid] = sad;
+    new red[80];
+    format(red, sizeof red, "S %d %s", playerid, spec);
+    ZvukNaredba(red);
+}
+
+ZvukKlip(playerid, const ime[], Float:jacina)
+{
+    if (IsPlayerNPC(playerid) || jacina <= 0.0) return;
+    new red[48];
+    format(red, sizeof red, "C %d %s %.2f", playerid, ime, jacina > 1.0 ? 1.0 : jacina);
+    ZvukNaredba(red);
+}

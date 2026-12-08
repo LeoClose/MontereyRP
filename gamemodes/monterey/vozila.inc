@@ -1197,6 +1197,16 @@ BezKrova(model)
     return 0;
 }
 
+OtvorenoVozilo(model)
+{
+    if (BezKrova(model)) return 1;
+    switch (model)
+    {
+        case 424, 434, 439, 457, 480, 485, 486, 531, 533, 536, 539, 555, 568, 571, 572, 583: return 1;
+    }
+    return 0;
+}
+
 BezMotora(model)
 {
     return model == 481 || model == 509 || model == 510;

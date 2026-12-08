@@ -4,10 +4,9 @@
 #define RADIO_NATPIS_MS     3000
 #define RADIO_NASUMICNO     -2
 #define RADIO_UGASEN        -1
-#define RADIO_PAUZA         -3
 #define RADIO_VANI_DOMET    25.0
-#define RADIO_POMAK         8.0
-#define RADIO_POMAK_MS      2000
+#define RADIO_VANI_JACINA   0.85
+#define RADIO_IZVORA        4
 
 static const gRadioSa[][] = { "Playback FM", "K-Rose", "K-DST", "Bounce FM", "SF-UR", "Radio Los Santos", "Radio X", "CSR 103.9", "K-Jah West", "Master Sounds 98.3", "WCTR" };
 
@@ -15,9 +14,8 @@ static const gRadioSa[][] = { "Playback FM", "K-Rose", "K-DST", "Bounce FM", "SF
 static const gRadioSaKljuc[][] = { "playback-fm", "k-rose", "k-dst", "bounce-fm", "sfur", "radio-los-santos", "radio-x", "csr", "k-jah", "master-sounds", "wctr" };
 static gRadioIme[RADIO_MAX][32], gRadioUrl[RADIO_MAX][256], gRadioBroj;
 static gVozRadio[MAX_VEHICLES] = { RADIO_NASUMICNO, ... };
-static gRadioSvira[MAX_PLAYERS] = { RADIO_UGASEN, ... }, gRadioVozilo[MAX_PLAYERS], gRadioToken[MAX_PLAYERS], gRadioNatpisDo[MAX_PLAYERS], bool:gRadioUgadja[MAX_PLAYERS];
-static PlayerText:gRadioTd[MAX_PLAYERS], bool:gRadioTdIma[MAX_PLAYERS], gRadioPauzaDo[MAX_PLAYERS];
-static gRadioVani[MAX_PLAYERS], Float:gRadioPoz[MAX_PLAYERS][3], gRadioStart[MAX_PLAYERS];
+static gRadioVozilo[MAX_PLAYERS], gRadioToken[MAX_PLAYERS], gRadioNatpisDo[MAX_PLAYERS], bool:gRadioUgadja[MAX_PLAYERS];
+static PlayerText:gRadioTd[MAX_PLAYERS], bool:gRadioTdIma[MAX_PLAYERS];
 
 InitRadio()
 {
@@ -38,6 +36,7 @@ InitRadio()
             if (id < 1 || id > sizeof gRadioSaKljuc) continue;
             format(gRadioUrl[gRadioBroj], sizeof gRadioUrl[], "%s%s", RADIO_SA_URL, gRadioSaKljuc[id - 1]);
         }
+        ZvukStanicaUrl(gRadioBroj, gRadioUrl[gRadioBroj]);
         gRadioBroj++;
     }
     DB_FreeResultSet(res);
@@ -107,7 +106,7 @@ static bool:RadioCujeVani(v)
     new bool:e, bool:l, bool:a, bool:d, bool:bn, bool:bt, bool:o;
     GetVehicleParamsEx(v, e, l, a, d, bn, bt, o);
     if (!e) return false;
-    if (BezKrova(GetVehicleModel(v))) return true;
+    if (OtvorenoVozilo(GetVehicleModel(v))) return true;
     new p[4];
     GetVehicleParamsCarWindows(v, p[0], p[1], p[2], p[3]);
     return p[0] == 0 || p[1] == 0 || p[2] == 0 || p[3] == 0;
@@ -139,53 +138,39 @@ public RadioTick()
             }
             else RadioNatpisMakni(i);
         }
-        if (gRadioPauzaDo[i] && GetTickCount() - gRadioPauzaDo[i] < 0) continue;
-        gRadioPauzaDo[i] = 0;
-        new s = RadioZeljena(i), vani = 0, Float:vx, Float:vy, Float:vz;
-        if (s == RADIO_UGASEN && !v && nIzvora)
+        new stanice[RADIO_IZVORA], jacine[RADIO_IZVORA], n = 0, s = RadioZeljena(i);
+        if (s != RADIO_UGASEN)
         {
-            new Float:naj = RADIO_VANI_DOMET, Float:x, Float:y, Float:z, vw = GetPlayerVirtualWorld(i);
+            stanice[0] = s;
+            jacine[0] = 20;
+            n = 1;
+        }
+        else if (!v && nIzvora)
+        {
+            new Float:x, Float:y, Float:z, vw = GetPlayerVirtualWorld(i);
             for (new k = 0; k < nIzvora; k++)
             {
                 if (GetVehicleVirtualWorld(izvori[k]) != vw) continue;
                 GetVehiclePos(izvori[k], x, y, z);
                 new Float:d = GetPlayerDistanceFromPoint(i, x, y, z);
-                if (d >= naj) continue;
-                naj = d;
-                vani = izvori[k];
-                vx = x; vy = y; vz = z;
+                if (d >= RADIO_VANI_DOMET) continue;
+                new st = gVozRadio[izvori[k]], q = floatround(RADIO_VANI_JACINA * (1.0 - d / RADIO_VANI_DOMET) * 20.0), m = -1;
+                if (q <= 0) continue;
+                for (new j = 0; j < n; j++) if (stanice[j] == st) m = j;
+                if (m == -1 && n < RADIO_IZVORA) { m = n++; stanice[m] = st; jacine[m] = 0; }
+                else if (m == -1)
+                {
+                    m = 0;
+                    for (new j = 1; j < n; j++) if (jacine[j] < jacine[m]) m = j;
+                    if (jacine[m] >= q) continue;
+                    stanice[m] = st;
+                    jacine[m] = 0;
+                }
+                if (q > jacine[m]) jacine[m] = q;
             }
-            if (vani) s = gVozRadio[vani];
         }
-        if (vani)
-        {
-            new bool:pomak = VectorSize(vx - gRadioPoz[i][0], vy - gRadioPoz[i][1], vz - gRadioPoz[i][2]) > RADIO_POMAK && GetTickCount() - gRadioStart[i] >= RADIO_POMAK_MS;
-            if (s == gRadioSvira[i] && gRadioVani[i] == vani && !pomak) continue;
-            PlayAudioStreamForPlayer(i, gRadioUrl[s], vx, vy, vz, RADIO_VANI_DOMET, true);
-            gRadioPoz[i][0] = vx;
-            gRadioPoz[i][1] = vy;
-            gRadioPoz[i][2] = vz;
-            gRadioStart[i] = GetTickCount();
-        }
-        else
-        {
-            if (s == gRadioSvira[i] && !gRadioVani[i]) continue;
-            if (s == RADIO_UGASEN) StopAudioStreamForPlayer(i);
-            else PlayAudioStreamForPlayer(i, gRadioUrl[s]);
-        }
-        gRadioSvira[i] = s;
-        gRadioVani[i] = vani;
+        ZvukStanice(i, stanice, jacine, n);
     }
-}
-
-ZvukStream(playerid, const url[], Float:x, Float:y, Float:z, Float:domet, trajanje, bool:prekini)
-{
-    new bool:svira = gRadioSvira[playerid] >= 0 || (gRadioPauzaDo[playerid] && GetTickCount() - gRadioPauzaDo[playerid] < 0);
-    if (svira && !prekini) return;
-    PlayAudioStreamForPlayer(playerid, url, x, y, z, domet, true);
-    if (gRadioSvira[playerid] >= 0) gRadioSvira[playerid] = RADIO_PAUZA;
-    new kraj = GetTickCount() + trajanje;
-    if (!gRadioPauzaDo[playerid] || kraj - gRadioPauzaDo[playerid] > 0) gRadioPauzaDo[playerid] = kraj;
 }
 
 static RadioPromijeni(v, s)
@@ -196,7 +181,6 @@ static RadioPromijeni(v, s)
         if (!IsPlayerConnected(i) || IsPlayerNPC(i) || GetPlayerVehicleID(i) != v) continue;
         RadioPokaziStanicu(i, s, 0x969696FF);
         RadioUgadjaj(i);
-        IgraObavijest(i, T(i, "Radio"), 0xDFB35BE6, s == RADIO_UGASEN ? T(i, "Radio iskljucen") : gRadioIme[s], 2500);
     }
 }
 
@@ -246,8 +230,6 @@ bool:RadioKey(playerid, KEY:newkeys, KEY:oldkeys)
 
 RadioDisconnect(playerid)
 {
-    gRadioSvira[playerid] = RADIO_UGASEN;
-    gRadioVani[playerid] = 0;
     gRadioVozilo[playerid] = 0;
     gRadioUgadja[playerid] = false;
     gRadioToken[playerid]++;
