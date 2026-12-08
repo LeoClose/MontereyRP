@@ -154,11 +154,17 @@ SendLong(playerid, color, const tekst[])
         ChatPoruka(playerid, color, tekst);
         return;
     }
-    new part[CHAT_SPLIT + 8];
+    new part[CHAT_SPLIT + 16], boja[9];
     strmid(part, tekst, 0, CHAT_SPLIT);
+    for (new p = CHAT_SPLIT - 8; p >= 0; p--)
+    {
+        if (part[p] != '{' || part[p + 7] != '}') continue;
+        strmid(boja, part, p, p + 8);
+        break;
+    }
     strcat(part, " ...");
     ChatPoruka(playerid, color, part);
-    format(part, sizeof part, "... %s", tekst[CHAT_SPLIT]);
+    format(part, sizeof part, "%s... %s", boja, tekst[CHAT_SPLIT]);
     ChatPoruka(playerid, color, part);
 }
 

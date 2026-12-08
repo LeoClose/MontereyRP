@@ -2250,7 +2250,7 @@ static PokaziPrometnu(t, v)
     GetVehicleHealth(v, zdravlje);
     format(body, sizeof body, T(t, "Vozilo: %s\nTablice: %s\nVlasnik: %s\nGodina: %d\nGorivo: %s\nSpremnik: %s (%d/%d L)\nNajveca brzina: %d km/h\nSjedala: %d\nStanje: %d%%"),
         gImenaVozila[model - 400], tablica, vlasnik, 1990 + v * 7 % 32, BezMotora(model) ? T(t, "Nema") : JeDizel(model) ? T(t, "Dizel") : T(t, "Benzin"),
-        BezMotora(model) ? T(t, "Nema") : Spremnik(t, v), BezMotora(model) ? 0 : floatround(gGorivo[v]), floatround(VoziloTank(v)), gVoziloBrzina[model - 400], GetVehicleSeats(v), floatround(zdravlje / 10.0));
+        BezMotora(model) ? T(t, "Nema") : Spremnik(t, v), BezMotora(model) ? 0 : floatround(gGorivo[v]), floatround(VoziloTank(v)), gVoziloBrzina[model - 400], GetVehicleSeats(model), floatround(zdravlje / 10.0));
     return PrikaziDialog(t, DLG_NONE, DIALOG_STYLE_MSGBOX, T(t, "Prometna dozvola"), body, T(t, "Zatvori"));
 }
 

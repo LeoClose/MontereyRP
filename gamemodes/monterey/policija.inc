@@ -11,6 +11,10 @@
 #define VUCA_TELEPORT       10.0
 #define VUCA_TRCI           3.0
 #define UBACI_MS            150
+#define PRITVOR_MS          200
+#define PRITVOR_VRATA       1.0
+#define PRITVOR_MAX_MS      10000
+#define PRITVOR_ZATVORI_MS  1500
 #define TASER_DOMET         15.0
 #define TASER_MS            7000
 #define TASER_METAK         100
@@ -66,6 +70,7 @@ static bool:gOnDuty[MAX_PLAYERS], gWanted[MAX_PLAYERS], gJailTime[MAX_PLAYERS], 
 static bool:gCuffed[MAX_PLAYERS], bool:gTased[MAX_PLAYERS], bool:gTaser[MAX_PLAYERS];
 static gDragBy[MAX_PLAYERS], gDragging[MAX_PLAYERS], gDragCount, gDragHoda[MAX_PLAYERS], gDragNakon[MAX_PLAYERS], bool:gPritvoren[MAX_PLAYERS];
 static gLockerUzeo[MAX_PLAYERS];
+static gPritvorV[MAX_PLAYERS], gPritvorSjedalo[MAX_PLAYERS], gPritvorTimer[MAX_PLAYERS], gPritvorPocetak[MAX_PLAYERS], bool:gPritvorHoda[MAX_PLAYERS];
 static gTragOd[MAX_PLAYERS], gTragVrijeme[MAX_PLAYERS], Float:gTrag[MAX_PLAYERS][3], Float:gVani[MAX_PLAYERS][3], bool:gImaVani[MAX_PLAYERS];
 static gWantedSat[MAX_PLAYERS], gLocate[MAX_PLAYERS], gLocateRacun[MAX_PLAYERS], gLocateGen[MAX_PLAYERS];
 static gPdMeni[MAX_PLAYERS], gPdMeniOdabir[MAX_PLAYERS], gPdMeniToken[MAX_PLAYERS], gPdMeniStrelica[MAX_PLAYERS];
@@ -653,6 +658,7 @@ PolicijaDisconnect(playerid, bool:izlaz)
     if (gDragging[playerid]) StopDrag(gDragging[playerid] - 1);
     StopDrag(playerid);
     gDragNakon[playerid] = 0;
+    if (gPritvorV[playerid]) PritvorStani(playerid, true);
     gPritvoren[playerid] = false;
     gCuffed[playerid] = false;
     VratiOpremu(playerid, false);
@@ -739,7 +745,7 @@ PolicijaStateChange(playerid, PLAYER_STATE:newstate)
     if ((newstate != PLAYER_STATE_DRIVER && newstate != PLAYER_STATE_PASSENGER) || !gDragging[playerid]) return;
     new t = gDragging[playerid] - 1, v = GetPlayerVehicleID(playerid);
     StopDrag(t);
-    for (new s = GetVehicleSeats(v) - 1; s >= 1; s--)
+    for (new s = GetVehicleSeats(GetVehicleModel(v)) - 1; s >= 1; s--)
     {
         if (!SjedaloSlobodno(v, s)) continue;
         PolicijaUbaci(t, v, s);
@@ -938,7 +944,7 @@ static PolicijaVozilo(playerid)
     for (new i = 0; i < gVozilaCount; i++)
     {
         new v = gVozila[i];
-        if (GetVehicleVirtualWorld(v) != GetPlayerVirtualWorld(playerid) || GetVehicleSeats(v) < 2) continue;
+        if (GetVehicleVirtualWorld(v) != GetPlayerVirtualWorld(playerid) || GetVehicleSeats(GetVehicleModel(v)) != 4) continue;
         GetVehiclePos(v, x, y, z);
         new Float:d = GetPlayerDistanceFromPoint(playerid, x, y, z);
         if (d >= naj) continue;
@@ -957,17 +963,111 @@ CMD:detain(playerid, params[])
     if (target == playerid) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ne mozete to napraviti sami sebi."));
     if (!gCuffed[target]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "%s nema lisice."), GetRPIme(target));
     if (GetPlayerState(target) != PLAYER_STATE_ONFOOT) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac mora biti pjeske."));
+    if (gPritvorV[target] || gPritvoren[target]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac se vec odvodi do vozila."));
     new v = PolicijaVozilo(playerid);
-    if (!v) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste kod vozila."));
-    for (new s = GetVehicleSeats(v) - 1; s >= 1; s--)
+    if (!v) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste kod vozila s cetiri sjedala."));
+    new s = PritvorSjedalo(v);
+    if (s == -1) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "U vozilu nema slobodnog mjesta."));
+    if (gDragBy[target]) StopDrag(target);
+    PritvorKreni(target, v, s);
+    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s smjesta %s u vozilo.", GetRPIme(playerid), GetRPIme(target), 1);
+    return 1;
+}
+
+static PritvorSjedalo(v)
+{
+    for (new s = 2; s <= 3; s++)
     {
         if (!SjedaloSlobodno(v, s)) continue;
-        if (gDragBy[target]) StopDrag(target);
-        PolicijaUbaci(target, v, s);
-        PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s smjesta %s u vozilo.", GetRPIme(playerid), GetRPIme(target), 1);
-        return 1;
+        new zauzeto = false;
+        for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gPritvorV[i] == v && gPritvorSjedalo[i] == s) { zauzeto = true; break; }
+        if (!zauzeto) return s;
     }
-    return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "U vozilu nema slobodnog mjesta."));
+    return -1;
+}
+
+static PritvorVrata(v, s, stanje)
+{
+    new fl, fr, rl, rr;
+    GetVehicleParamsCarDoors(v, fl, fr, rl, rr);
+    if (s == 2) rl = stanje;
+    else rr = stanje;
+    SetVehicleParamsCarDoors(v, fl, fr, rl, rr);
+}
+
+static PritvorTocka(v, s, &Float:px, &Float:py)
+{
+    new Float:sx, Float:sy, Float:sz, Float:vx, Float:vy, Float:vz, Float:a;
+    GetVehicleModelInfo(GetVehicleModel(v), VEHICLE_MODEL_INFO_REAR_SEAT, sx, sy, sz);
+    GetVehiclePos(v, vx, vy, vz);
+    GetVehicleZAngle(v, a);
+    new Float:ox = (s == 2 ? -1.0 : 1.0) * (floatabs(sx) + 1.0);
+    px = vx + ox * floatcos(a, degrees) - sy * floatsin(a, degrees);
+    py = vy + ox * floatsin(a, degrees) + sy * floatcos(a, degrees);
+}
+
+static PritvorKreni(t, v, s)
+{
+    gPritvorV[t] = v;
+    gPritvorSjedalo[t] = s;
+    gPritvorPocetak[t] = GetTickCount();
+    gPritvorHoda[t] = false;
+    TogglePlayerControllable(t, false);
+    PritvorVrata(v, s, 1);
+    gPritvorTimer[t] = SetTimerEx("PritvorTick", PRITVOR_MS, true, "ii", t, gAccountId[t]);
+}
+
+static PritvorStani(t, bool:pusti)
+{
+    KillTimer(gPritvorTimer[t]);
+    if (gPritvorHoda[t]) ClearAnimations(t, SYNC_ALL);
+    gPritvorHoda[t] = false;
+    VratiLisice(t);
+    if (pusti)
+    {
+        if (GetVehicleModel(gPritvorV[t])) PritvorVrata(gPritvorV[t], gPritvorSjedalo[t], 0);
+        if (IsPlayerConnected(t) && !gTased[t]) TogglePlayerControllable(t, true);
+    }
+    gPritvorV[t] = 0;
+}
+
+forward PritvorTick(t, racun);
+public PritvorTick(t, racun)
+{
+    if (!IsPlayerConnected(t) || gAccountId[t] != racun || !gPritvorV[t]) return;
+    new v = gPritvorV[t], s = gPritvorSjedalo[t];
+    if (!GetVehicleModel(v) || !gCuffed[t] || gDragBy[t] || GetPlayerState(t) != PLAYER_STATE_ONFOOT || GetVehicleVirtualWorld(v) != GetPlayerVirtualWorld(t))
+    {
+        PritvorStani(t, true);
+        return;
+    }
+    new Float:px, Float:py, Float:x, Float:y, Float:z;
+    PritvorTocka(v, s, px, py);
+    GetPlayerPos(t, x, y, z);
+    new Float:d = VectorSize(px - x, py - y, 0.0);
+    if (d <= PRITVOR_VRATA || d > VUCA_TELEPORT || GetTickCount() - gPritvorPocetak[t] > PRITVOR_MAX_MS)
+    {
+        if (!SjedaloSlobodno(v, s))
+        {
+            PritvorStani(t, true);
+            return;
+        }
+        PritvorStani(t, false);
+        PolicijaUbaci(t, v, s);
+        SetTimerEx("PritvorZatvori", PRITVOR_ZATVORI_MS, false, "ii", v, s);
+        return;
+    }
+    SetPlayerFacingAngle(t, atan2(x - px, py - y));
+    if (gPritvorHoda[t]) return;
+    gPritvorHoda[t] = true;
+    TogglePlayerControllable(t, true);
+    ApplyAnimation(t, "PED", "WALK_civi", 4.1, true, true, true, false, 0, SYNC_ALL);
+}
+
+forward PritvorZatvori(v, s);
+public PritvorZatvori(v, s)
+{
+    if (GetVehicleModel(v)) PritvorVrata(v, s, 0);
 }
 
 CMD:dragout(playerid, params[])
@@ -1251,9 +1351,8 @@ static PdMeniPrikazi(playerid)
         format(red, sizeof red, T(playerid, gPdMeniOpcija[k]), PD_RADIO_WANTED);
         strcat(tekst, k == gPdMeniOdabir[playerid] ? ("~y~> ") : ("~w~"));
         strcat(tekst, red);
-        strcat(tekst, "~n~");
+        if (k < PD_MENI_BROJ - 1) strcat(tekst, "~n~");
     }
-    strcat(tekst, T(playerid, "~w~~u~/~d~ - odabir, Y - potvrdi, ALT - zatvori"));
     IgraObavijestPanel(playerid, naslov, PD_BOJA, tekst);
 }
 
@@ -1263,6 +1362,7 @@ static PdMeniZatvori(playerid)
     gPdMeni[playerid] = 0;
     gPdMeniToken[playerid]++;
     IgraObavijestUkloni(playerid);
+    SavjetMakni(playerid);
 }
 
 forward PdMeniIstek(playerid, token);
@@ -1284,6 +1384,7 @@ bool:PdAltKey(playerid, KEY:newkeys, KEY:oldkeys)
     gPdMeniOdabir[playerid] = 0;
     gPdMeniStrelica[playerid] = 0;
     PdMeniPrikazi(playerid);
+    Savjet(playerid, T(playerid, "~y~~u~/~d~ ~w~odabir~n~~y~Y ~w~potvrdi~n~~y~ALT ~w~zatvori"), PD_MENI_MS);
     SetTimerEx("PdMeniIstek", PD_MENI_MS, false, "ii", playerid, ++gPdMeniToken[playerid]);
     return true;
 }

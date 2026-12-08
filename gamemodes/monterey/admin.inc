@@ -291,7 +291,7 @@ CMD:a(playerid, params[])
     RemoveBoje(params);
     new msg[200], name[MAX_PLAYER_NAME + 1];
     GetPlayerName(playerid, name, sizeof name);
-    format(msg, sizeof msg, "[A] %s %s: %s", gRankName[gAdmin[playerid]], name, params);
+    format(msg, sizeof msg, "[A] %s %s: {FFFFFF}%s", gRankName[gAdmin[playerid]], name, params);
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (IsPlayerConnected(i) && gAdmin[i] > 0) SendLong(i, COLOR_ADMIN, msg);
     return 1;
 }

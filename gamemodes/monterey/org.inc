@@ -163,8 +163,9 @@ CMD:f(playerid, params[])
     RemoveBoje(params);
     new ime[ORG_RANK_LEN + MAX_PLAYER_NAME + 2], msg[256];
     OrgChatIme(playerid, ime);
-    format(msg, sizeof msg, "(( [F] %s: %s ))", ime, params);
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && gOrg[i] == gOrg[playerid]) SendLong(i, COLOR_ORG, msg);
+    format(msg, sizeof msg, "[F] %s: {FFFFFF}%s", ime, params);
+    new boja = (GetOrgBoja(gOrg[playerid]) & 0xFFFFFF00) | 0xFF;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && gOrg[i] == gOrg[playerid]) SendLong(i, boja, msg);
     return 1;
 }
 

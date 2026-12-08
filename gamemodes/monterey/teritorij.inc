@@ -138,6 +138,7 @@ static DilerOdmor(lik, t, n)
 GetOrgBoja(org)
 {
     if (!org) return 0xFFFFFF40;
+    if (GetOrgTip(org) == ORG_LSPD) return 0x1E5AA880;
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT color FROM org_colors WHERE org = %d", org);
     new boja = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : (((org * 0x9E3779B1) & 0xFFFFFF00) | 0x80);
     DB_FreeResultSet(res);

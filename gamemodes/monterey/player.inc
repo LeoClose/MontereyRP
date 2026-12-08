@@ -514,7 +514,7 @@ static const gAnimacije[][E_ANIMACIJA] = {
     { "Povracanje", "FOOD", "EAT_Vomit_P", false, false }
 };
 
-static const gAnimLib[][] = { "KISSING", "ROB_BANK", "BEACH", "SMOKING", "GANGS", "BAR", "DANCING", "ON_LOOKERS", "CAMERA", "BOMBER", "COP_AMBIENT", "FOOD", "SHOP", "BSKTBALL", "BD_FIRE", "GRENADE", "KNIFE", "POOL" };
+static const gAnimLib[][] = { "KISSING", "ROB_BANK", "BEACH", "SMOKING", "GANGS", "BAR", "DANCING", "ON_LOOKERS", "CAMERA", "BOMBER", "COP_AMBIENT", "FOOD", "SHOP", "BSKTBALL", "BD_FIRE", "GRENADE", "KNIFE", "POOL", "CARRY" };
 static bool:gAnimAktivna[MAX_PLAYERS];
 
 AnimPreload(playerid)
@@ -534,7 +534,13 @@ static AnimStop(playerid)
 {
     if (!gAnimAktivna[playerid]) return;
     gAnimAktivna[playerid] = false;
-    ClearAnimations(playerid);
+    ApplyAnimation(playerid, "CARRY", "crry_prtial", 4.0, false, false, false, false, 0, SYNC_ALL);
+}
+
+static AnimSavjet(playerid)
+{
+    gAnimAktivna[playerid] = true;
+    Savjet(playerid, T(playerid, "~y~SPACE ~w~prekini animaciju"), 4000);
 }
 
 static AnimPusti(playerid, i)
@@ -546,7 +552,7 @@ static AnimPusti(playerid, i)
         AnimStop(playerid);
         return 1;
     }
-    gAnimAktivna[playerid] = true;
+    AnimSavjet(playerid);
     ApplyAnimation(playerid, gAnimacije[i][aLib], gAnimacije[i][aNaziv], 4.1, gAnimacije[i][aPetlja], false, false, gAnimacije[i][aDrzi], 0, SYNC_ALL);
     return 1;
 }
@@ -645,6 +651,8 @@ ParUpit(playerid, meta, opcija, bool:da)
     SetPlayerFacingAngle(playerid, a + 180.0);
     ApplyAnimation(meta, gParAnim[tip][0], gParAnim[tip][1], 4.1, false, false, false, false, 0, SYNC_ALL);
     ApplyAnimation(playerid, gParAnim[tip][2], gParAnim[tip][3], 4.1, false, false, false, false, 0, SYNC_ALL);
+    AnimSavjet(meta);
+    AnimSavjet(playerid);
     strcopy(ime, GetRPIme(playerid));
     PosaljiBlizu(meta, CHAT_RANGE, COLOR_ME, gParMe[tip], GetRPIme(meta), ime, 1);
 }
