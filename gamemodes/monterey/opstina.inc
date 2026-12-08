@@ -274,6 +274,32 @@ ShowUprava(playerid)
     return PrikaziDialog(playerid, DLG_OPSTINA, DIALOG_STYLE_LIST, T(playerid, "Opstina"), list, T(playerid, "Odaberi"), T(playerid, "Zatvori"));
 }
 
+static bool:gKazneUPolicji[MAX_PLAYERS];
+
+static bool:KazneSalter(playerid)
+{
+    return gKazneUPolicji[playerid] ? PdSalterBlizu(playerid) : SalterBlizu(playerid, SALTER_UPRAVA);
+}
+
+static KazneNatrag(playerid)
+{
+    return gKazneUPolicji[playerid] ? PdSalterMeni(playerid) : ShowUprava(playerid);
+}
+
+KazneStanje(playerid, &broj, &ukupno)
+{
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT COUNT(*), COALESCE(SUM(amount), 0) FROM fines WHERE account = %d AND paid = 0", gAccountId[playerid]);
+    broj = DB_GetFieldInt(res, 0);
+    ukupno = DB_GetFieldInt(res, 1);
+    DB_FreeResultSet(res);
+}
+
+KazneUPolicji(playerid)
+{
+    gKazneUPolicji[playerid] = true;
+    return ShowKazne(playerid);
+}
+
 static ShowKazne(playerid)
 {
     new list[2048], row[160], razlog[64], izdao[MAX_PLAYER_NAME + 1], len = 0;
@@ -291,7 +317,7 @@ static ShowKazne(playerid)
     if (!n)
     {
         SendClientMessage(playerid, COLOR_INFO, T(playerid, "Nemate neplacenih kazni."));
-        return ShowUprava(playerid);
+        return KazneNatrag(playerid);
     }
     return PrikaziDialog(playerid, DLG_OPSTINA_KAZNE, DIALOG_STYLE_TABLIST_HEADERS, T(playerid, "Neplacene kazne"), list, T(playerid, "Plati"), T(playerid, "Natrag"));
 }
@@ -299,7 +325,11 @@ static ShowKazne(playerid)
 DLG:opstina(playerid, response, listitem)
 {
     if (!response || !SalterBlizu(playerid, SALTER_UPRAVA)) return 1;
-    if (listitem == 0) return ShowKazne(playerid);
+    if (listitem == 0)
+    {
+        gKazneUPolicji[playerid] = false;
+        return ShowKazne(playerid);
+    }
     if (listitem == 2) return KucaProdajaPopis(playerid);
     if (listitem == 3) return PlacaPoslovi(playerid);
     new body[192];
@@ -309,15 +339,16 @@ DLG:opstina(playerid, response, listitem)
 
 DLG:opstina_kazne(playerid, response, listitem)
 {
-    if (!response) return ShowUprava(playerid);
-    if (!SalterBlizu(playerid, SALTER_UPRAVA) || listitem < 0) return 1;
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, amount FROM fines WHERE account = %d AND paid = 0 ORDER BY id LIMIT 1 OFFSET %d", gAccountId[playerid], listitem);
-    new ima = DB_GetRowCount(res), id = ima ? DB_GetFieldInt(res, 0) : 0, iznos = ima ? DB_GetFieldInt(res, 1) : 0;
+    if (!response) return KazneNatrag(playerid);
+    if (!KazneSalter(playerid) || listitem < 0) return 1;
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, amount, officer FROM fines WHERE account = %d AND paid = 0 ORDER BY id LIMIT 1 OFFSET %d", gAccountId[playerid], listitem);
+    new ima = DB_GetRowCount(res), id = ima ? DB_GetFieldInt(res, 0) : 0, iznos = ima ? DB_GetFieldInt(res, 1) : 0, policajac[MAX_PLAYER_NAME + 1];
+    if (ima) DB_GetFieldString(res, 2, policajac);
     DB_FreeResultSet(res);
     if (!ima) return ShowKazne(playerid);
     if (!DajNovac(playerid, -iznos)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate dovoljno novca.")), ShowKazne(playerid);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE fines SET paid = %d WHERE id = %d", gettime(), id));
-    BlagajnaDodaj(iznos);
+    PdKaznaPlacena(policajac, iznos);
     SendClientMessage(playerid, COLOR_INFO, T(playerid, "Platili ste kaznu od $%d."), iznos);
     return ShowKazne(playerid);
 }

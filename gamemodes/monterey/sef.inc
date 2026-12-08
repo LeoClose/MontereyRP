@@ -44,7 +44,7 @@ static bool:SefPristup(playerid)
 {
     if (!gOrg[playerid] || GetPlayerVirtualWorld(playerid) != HQ_SVIJET + gOrg[playerid]) return false;
     new tip = GetOrgTip(gOrg[playerid]);
-    return tip == 0 || tip == 1;
+    return tip == 0 || tip == 1 || tip == ORG_LSPD;
 }
 
 static SefMeni(playerid)
@@ -84,7 +84,7 @@ static SefUnos(playerid, item, bool:stavlja)
 CMD:sef(playerid, params[])
 {
     if (!gUlogiran[playerid] || IsRanjen(playerid)) return 1;
-    if (!SefPristup(playerid)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Sef organizacije nalazi se u HQ-u bande ili mafije."));
+    if (!SefPristup(playerid)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Sef organizacije nalazi se u HQ-u bande, mafije ili policije."));
     return SefMeni(playerid);
 }
 

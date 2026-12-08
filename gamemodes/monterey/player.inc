@@ -21,6 +21,7 @@ public OnPlayerConnect(playerid)
     MapaCasinoExtUkloni(playerid);
     MapaMainStreetUkloni(playerid);
     MapaChinatownUkloni(playerid);
+    MapaSantaMariaKineziUkloni(playerid);
     MapaItalijaniUkloni(playerid);
     MapaSurenosiUkloni(playerid);
     MapaRuskaMafijaUkloni(playerid);
@@ -449,7 +450,7 @@ CMD:help(playerid, params[])
     if (tip == ORG_LSPD)
     {
         PomocRed(tekst, len, T(playerid, "  LSPD: /wanted, /unwanted, /cuff, /uncuff, /drag, /detain, /dragout, /taser, /oprema, /stop, /arrest"));
-        PomocRed(tekst, len, T(playerid, "  LSPD: /kazna [id/ime] [iznos] [razlog], /provjeripojas [id/ime], /frisktrunk, /trunkput"));
+        PomocRed(tekst, len, T(playerid, "  LSPD: /kazna [id/ime] [iznos] [razlog], /provjeripojas [id/ime], /frisktrunk, /trunkput, /zaplijeni"));
         PomocRed(tekst, len, T(playerid, "  LSPD: /mdt (osobe, vozila, potjernice, pracenje na karti)"));
         if (gOrgPerms[playerid] & PERM_LEADER) PomocRed(tekst, len, T(playerid, "  Lider LSPD: /lockerlog"));
     }

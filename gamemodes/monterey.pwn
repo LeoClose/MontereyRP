@@ -35,6 +35,7 @@ forward bool:AcUkljuceno(code);
 #define PRENOS_MAX  50
 
 #define ZASTITA_MS     2000
+#define PRENOS_SVIJET  60000
 #define PRENOS_FADE_MS 450
 
 forward bool:FadeCrno(playerid);
@@ -48,14 +49,22 @@ forward bool:TerCrackhouseBonus(playerid);
 forward bool:CivilVozilo(v);
 forward bool:AvionVozilo(v);
 
-new gPrenosZamrz[MAX_PLAYERS], bool:gPrenosCekaj[MAX_PLAYERS], bool:gAdminZamrznut[MAX_PLAYERS], gZastitaDo[MAX_PLAYERS];
+new gPrenosZamrz[MAX_PLAYERS], gPrenosSvijet[MAX_PLAYERS] = { -1, ... }, bool:gPrenosCekaj[MAX_PLAYERS], bool:gAdminZamrznut[MAX_PLAYERS], gZastitaDo[MAX_PLAYERS];
 static gPrenosToken;
 stock PrenosConnect(playerid)
 {
     FadeReset(playerid);
     gAdminZamrznut[playerid] = false;
     gPrenosZamrz[playerid] = 0;
+    gPrenosSvijet[playerid] = -1;
     gZastitaDo[playerid] = 0;
+}
+
+stock PrenosVratiSvijet(playerid)
+{
+    if (gPrenosSvijet[playerid] == -1) return;
+    SetPlayerVirtualWorld(playerid, gPrenosSvijet[playerid]);
+    gPrenosSvijet[playerid] = -1;
 }
 
 stock bool:Zasticen(playerid)
@@ -75,6 +84,11 @@ public PrenosOdmrzni(playerid, token, Float:x, Float:y, Float:z, zadnji, korak)
     }
     gPrenosZamrz[playerid] = 0;
     gZastitaDo[playerid] = GetTickCount() + ZASTITA_MS;
+    if (gPrenosSvijet[playerid] != -1)
+    {
+        PrenosVratiSvijet(playerid);
+        Streamer_UpdateEx(playerid, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid), STREAMER_TYPE_OBJECT);
+    }
     SetPlayerPos(playerid, x, y, z);
     TogglePlayerControllable(playerid, !gAdminZamrznut[playerid]);
     PrenosFade(playerid, false);
@@ -92,6 +106,11 @@ stock PrenesiIgraca(playerid, Float:x, Float:y, Float:z)
         gPrenosZamrz[playerid] = ++gPrenosToken ? gPrenosToken : ++gPrenosToken;
         TogglePlayerControllable(playerid, false);
         PrenosFade(playerid, true);
+        if (!IsPlayerInAnyVehicle(playerid) && GetPlayerVirtualWorld(playerid) != PRENOS_SVIJET + playerid)
+        {
+            gPrenosSvijet[playerid] = GetPlayerVirtualWorld(playerid);
+            SetPlayerVirtualWorld(playerid, PRENOS_SVIJET + playerid);
+        }
         SetTimerEx("PrenosOdmrzni", PRENOS_MS, false, "ddfffdd", playerid, gPrenosZamrz[playerid], x, y, z, -1, 0);
     }
     return SetPlayerPos(playerid, x, y, z);
@@ -102,6 +121,7 @@ stock ZamrzniIgraca(playerid, bool:moze)
     {
         gPrenosZamrz[playerid] = 0;
         gZastitaDo[playerid] = GetTickCount() + ZASTITA_MS;
+        PrenosVratiSvijet(playerid);
         PrenosFade(playerid, false);
     }
     return TogglePlayerControllable(playerid, moze && !gAdminZamrznut[playerid]);
@@ -111,6 +131,7 @@ stock ZamrzniIgraca(playerid, bool:moze)
 
 static PrebaciOdmah(playerid, interijer, svijet, Float:x, Float:y, Float:z, Float:kut, bool:cekaj)
 {
+    gPrenosSvijet[playerid] = -1;
     gPrenosCekaj[playerid] = cekaj || interijer != GetPlayerInterior(playerid) || svijet != GetPlayerVirtualWorld(playerid);
     if (gPrenosCekaj[playerid]) SavjetPromjena(playerid);
     SetPlayerInterior(playerid, interijer);
@@ -313,6 +334,8 @@ public OnGameModeInit()
     MapaGlenPark();
     MapaChinatownUkloni(INVALID_PLAYER_ID);
     MapaChinatown();
+    MapaSantaMariaKineziUkloni(INVALID_PLAYER_ID);
+    MapaSantaMariaKinezi();
     MapaItalijaniUkloni(INVALID_PLAYER_ID);
     MapaItalijani();
     MapaSurenosiUkloni(INVALID_PLAYER_ID);
@@ -598,6 +621,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_opstina.inc"
 #include "monterey/mape/mapa_idlewood.inc"
 #include "monterey/mape/mapa_chinatown.inc"
+#include "monterey/mape/mapa_santa_maria_kinezi.inc"
 #include "monterey/kapije.inc"
 #include "monterey/mape/mapa_italijani.inc"
 #include "monterey/mape/mapa_idlewood_flats.inc"

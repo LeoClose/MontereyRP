@@ -17,6 +17,8 @@ static gSalon[SALON_MAX][E_SALON];
 static gApSalon[MAX_PLAYERS];
 static gUSalonu[MAX_PLAYERS] = { -1, ... }, gSalonIdx[MAX_PLAYERS], gSalonVozilo[MAX_PLAYERS] = { INVALID_VEHICLE_ID, ... }, PlayerText:gSalonTd[MAX_PLAYERS][SALON_TD];
 static gVlasnik[MAX_VEHICLES], gVlasnikDb[MAX_VEHICLES], gVlasnikCijena[MAX_VEHICLES], Float:gVlasnikPark[MAX_VEHICLES][4];
+#define VLASNIK_ZAPLJENA_SVIJET 59999
+static bool:gVlasnikZapljena[MAX_VEHICLES];
 static Float:gVlasnikZdravlje[MAX_VEHICLES], gVlasnikOstecenja[MAX_VEHICLES][4], bool:gVlasnikObnova[MAX_VEHICLES], gVlasnikGaraza[MAX_VEHICLES];
 
 static const Float:gSalonAuto[4] = { 617.538, -1.990, 1001.2, 180.0 };
@@ -50,7 +52,11 @@ InitSalon()
     }
     DB_FreeResultSet(res);
 
-    res = DB_ExecuteQuery(gDB, "SELECT id, owner, model, c1, c2, x, y, z, a, price, health, panels, doors, lights, tires, garage FROM player_vehicles");
+    res = DB_ExecuteQuery(gDB, "SELECT 1 FROM pragma_table_info('player_vehicles') WHERE name = 'impound'");
+    new bool:imaZapljenu = DB_GetRowCount(res) > 0;
+    DB_FreeResultSet(res);
+    if (!imaZapljenu) DB_FreeResultSet(DB_ExecuteQuery(gDB, "ALTER TABLE player_vehicles ADD COLUMN impound INTEGER NOT NULL DEFAULT 0"));
+    res = DB_ExecuteQuery(gDB, "SELECT id, owner, model, c1, c2, x, y, z, a, price, health, panels, doors, lights, tires, garage, impound FROM player_vehicles");
     if (DB_GetRowCount(res)) do
     {
         new v = VlasnickoStvori(DB_GetFieldInt(res, 0), DB_GetFieldInt(res, 1), DB_GetFieldInt(res, 2), DB_GetFieldInt(res, 3), DB_GetFieldInt(res, 4),
@@ -59,7 +65,8 @@ InitSalon()
         gVlasnikZdravlje[v] = DB_GetFieldFloat(res, 10);
         for (new i = 0; i < 4; i++) gVlasnikOstecenja[v][i] = DB_GetFieldInt(res, 11 + i);
         gVlasnikGaraza[v] = DB_GetFieldInt(res, 15);
-        GarazaSmjesti(v, gVlasnikGaraza[v]);
+        gVlasnikZapljena[v] = DB_GetFieldInt(res, 16) != 0;
+        VlasnikSmjesti(v);
         VlasnikStetaVrati(v);
     } while (DB_SelectNextRow(res));
     DB_FreeResultSet(res);
@@ -102,6 +109,7 @@ VlasnickoStvori(db, owner, model, c1, c2, Float:x, Float:y, Float:z, Float:a, ci
     gVlasnikZdravlje[v] = 1000.0;
     for (new i = 0; i < 4; i++) gVlasnikOstecenja[v][i] = 0;
     gVlasnikGaraza[v] = 0;
+    gVlasnikZapljena[v] = false;
     TuningPrimijeni(v);
     if (JePrikolica(model)) NamjestajPrikolica(db, v);
     return v;
@@ -114,7 +122,30 @@ VlasnikVozila(v)
 
 VlasnikMakni(v)
 {
-    if (v > 0 && v < MAX_VEHICLES) gVlasnik[v] = gVlasnikDb[v] = gVlasnikCijena[v] = 0;
+    if (v > 0 && v < MAX_VEHICLES)
+    {
+        gVlasnik[v] = gVlasnikDb[v] = gVlasnikCijena[v] = 0;
+        gVlasnikZapljena[v] = false;
+    }
+}
+
+static VlasnikSmjesti(v)
+{
+    GarazaSmjesti(v, gVlasnikGaraza[v]);
+    if (gVlasnikZapljena[v]) SetVehicleVirtualWorld(v, VLASNIK_ZAPLJENA_SVIJET);
+}
+
+bool:VlasnikZaplijenjen(v)
+{
+    return v > 0 && v < MAX_VEHICLES && gVlasnik[v] && gVlasnikZapljena[v];
+}
+
+VlasnikZaplijeni(v, bool:zaplijeni)
+{
+    gVlasnikZapljena[v] = zaplijeni;
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE player_vehicles SET impound = %d WHERE id = %d", zaplijeni ? 1 : 0, gVlasnikDb[v]));
+    if (zaplijeni) SetVehicleVirtualWorld(v, VLASNIK_ZAPLJENA_SVIJET);
+    else VlasnikNaParking(v);
 }
 
 VlasnickoSpawn(v)
@@ -122,7 +153,7 @@ VlasnickoSpawn(v)
     if (!gVlasnik[v]) return;
     SetVehiclePos(v, gVlasnikPark[v][0], gVlasnikPark[v][1], gVlasnikPark[v][2]);
     SetVehicleZAngle(v, gVlasnikPark[v][3]);
-    GarazaSmjesti(v, gVlasnikGaraza[v]);
+    VlasnikSmjesti(v);
     if (gVlasnik[v] == VLASNIK_PIJACA) VoziloZakljucaj(v, true);
     TuningPrimijeni(v);
     VlasnikStetaVrati(v);
@@ -147,7 +178,7 @@ VlasnikNaParking(v)
 {
     SetVehiclePos(v, gVlasnikPark[v][0], gVlasnikPark[v][1], gVlasnikPark[v][2]);
     SetVehicleZAngle(v, gVlasnikPark[v][3]);
-    GarazaSmjesti(v, gVlasnikGaraza[v]);
+    VlasnikSmjesti(v);
 }
 
 bool:VlasnikNaParkingu(v)

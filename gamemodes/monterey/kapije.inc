@@ -30,7 +30,7 @@ static const Float:gKapijaZadano[][7] = {
     { 3089.0, 1406.314000, -18.863548, 1001.006530, 7.0, 0.0, -3.0 },
     { 3089.0, 1416.807250, -15.017000, 1001.127258, 7.0, 0.0, -3.0 },
     { 3089.0, 1386.815429, -29.424000, 1000.956237, 7.0, 0.0, -3.0 },
-    { 3089.0, 1414.685058, -45.556591, 1001.212768, 7.0, 0.0, -3.0 },
+    { 3089.0, 1414.400000, -45.556591, 1001.212768, 7.0, 0.0, -3.0 },
     { 19303.0, 1393.388427, -21.973644, 1001.165771, 8.0, 1.4, -3.0 },
     { 19303.0, 1393.388427, -15.583640, 1001.165771, 8.0, 1.4, -3.0 },
     { 19303.0, 1393.388427, -9.193630, 1001.165771, 8.0, 1.4, -3.0 }
@@ -71,7 +71,7 @@ static KapijeZadane()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS gate_defaults (version INTEGER NOT NULL)"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT MAX(version) FROM gate_defaults"), verzija = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
     DB_FreeResultSet(res);
-    if (verzija >= 6) return;
+    if (verzija >= 7) return;
     for (new k = 0; k < sizeof gKapijaZadano; k++)
     {
         new model = floatround(gKapijaZadano[k][0]), org = floatround(gKapijaZadano[k][6]), Float:x = gKapijaZadano[k][1], Float:y = gKapijaZadano[k][2], Float:z = gKapijaZadano[k][3];
@@ -81,7 +81,7 @@ static KapijeZadane()
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gates WHERE model = %d AND abs(x - %f) < 0.5 AND abs(y - %f) < 0.5 AND abs(z - %f) < 0.5", model, x, y, z));
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gates (org, model, x, y, z, tip, vrijednost) VALUES (%d, %d, %f, %f, %f, %d, %f)", org, model, x, y, z, floatround(gKapijaZadano[k][4]), gKapijaZadano[k][5]));
     }
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gate_defaults (version) VALUES (6)"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gate_defaults (version) VALUES (7)"));
 }
 
 InitKapije()

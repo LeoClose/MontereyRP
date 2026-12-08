@@ -35,7 +35,12 @@
 #define TRAG_POLICIJA_DOMET 60.0
 #define JAMCEVINA_MAX       8
 #define JAMCEVINA_DOMET     2.5
-#define JAMCEVINA_SKIN      71
+#define JAMCEVINA_SKIN      141
+#define DOZVOLA_CIJENA      2500
+#define DOZVOLA_SATI        4
+#define UHICENJE_NAGRADA    250
+#define ZAPLJENA_CIJENA     500
+#define ZAPLJENA_POPIS      16
 #define JAMCEVINA_POPIS     50
 #define JAMCEVINA_PO_ZVJEZDICI 2000
 #define JAMCEVINA_PO_MINUTI 100
@@ -68,7 +73,10 @@ static gPdPoziv[MAX_PLAYERS], gPdPozivVozilo[MAX_PLAYERS], gPdPozivModel[MAX_PLA
 
 enum { PD_MENI_TABLICE, PD_MENI_STOP, PD_MENI_WANTED, PD_MENI_BROJ }
 enum { PD_POZIV_NEMA, PD_POZIV_TABLICE, PD_POZIV_WANTED }
-static gPdSkin[MAX_PLAYERS], gPdPresvlaci[MAX_PLAYERS];
+static gPdSkin[MAX_PLAYERS], gPdPresvlaci[MAX_PLAYERS], gZapljenaPopis[MAX_PLAYERS][ZAPLJENA_POPIS];
+forward bool:VlasnikZaplijenjen(v);
+forward bool:DozvolaOruzje(t);
+forward bool:SefNovacDodaj(org, n);
 static const gPdSkinovi[] = { PD_SKIN_POLICAJAC, 300, 306, 284, 285, PD_SKIN_SERIF };
 static const gPdSkinIme[sizeof gPdSkinovi][] = { "Uniforma: policajac", "Uniforma: policajac (bez opreme)", "Uniforma: policajka", "Uniforma: motorist", "Uniforma: SWAT", "Uniforma: serif" };
 static const gPdMeniOpcija[PD_MENI_BROJ][] = { "Provjeri tablice", "Zaustavi vozilo", "Izdaj potjernicu (razina %d)" };
@@ -133,9 +141,44 @@ static JamcevinaCijena(i)
     return gJailZvjezdice[i] * JAMCEVINA_PO_ZVJEZDICI + prije * JAMCEVINA_PO_MINUTI;
 }
 
+bool:PdSalterBlizu(playerid)
+{
+    return gUlogiran[playerid] && !gJailTime[playerid] && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && JamcevinaBlizu(playerid) != -1;
+}
+
 bool:JamcevinaAlt(playerid)
 {
-    if (!gUlogiran[playerid] || gJailTime[playerid] || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || JamcevinaBlizu(playerid) == -1) return false;
+    if (!PdSalterBlizu(playerid) || IsRanjen(playerid) || ImaLisice(playerid)) return false;
+    PdSalterMeni(playerid);
+    return true;
+}
+
+static PdZaplijenjena(playerid)
+{
+    new vozila[ZAPLJENA_POPIS], n = VlasnistvaIgraca(playerid, vozila), k = 0;
+    for (new i = 0; i < n; i++) if (VlasnikZaplijenjen(vozila[i])) gZapljenaPopis[playerid][k++] = vozila[i];
+    return k;
+}
+
+PdSalterMeni(playerid)
+{
+    new list[512], row[96], len = 0, broj, ukupno;
+    DodajStupac(list, len, T(playerid, "Jamcevina"));
+    if (gWanted[playerid]) format(row, sizeof row, T(playerid, "Predaja policiji (razina %d, pola kazne)"), gWanted[playerid]);
+    else strcopy(row, T(playerid, "Predaja policiji"));
+    DodajStupac(list, len, row);
+    KazneStanje(playerid, broj, ukupno);
+    format(row, sizeof row, T(playerid, "Plati kazne (%d, ukupno $%d)"), broj, ukupno);
+    DodajStupac(list, len, row);
+    format(row, sizeof row, T(playerid, "Dozvola za oruzje ($%d)"), DOZVOLA_CIJENA);
+    DodajStupac(list, len, row);
+    format(row, sizeof row, T(playerid, "Zaplijenjena vozila (%d)"), PdZaplijenjena(playerid));
+    DodajStupac(list, len, row);
+    return PrikaziDialog(playerid, DLG_PD_SALTER, DIALOG_STYLE_LIST, T(playerid, "Policijski salter"), list, T(playerid, "Odaberi"), T(playerid, "Zatvori"));
+}
+
+static PdJamcevina(playerid)
+{
     gJamBroj[playerid] = 0;
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji && gJamBroj[playerid] < JAMCEVINA_POPIS; i++)
     {
@@ -147,8 +190,125 @@ bool:JamcevinaAlt(playerid)
     }
     if (!gJamBroj[playerid]) ObavijestGreska(playerid, T(playerid, "Nitko trenutno nije u zatvoru."));
     else TuningJamcevina(playerid);
-    return true;
+    return 1;
 }
+
+static PdGlavniOrg()
+{
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id FROM orgs WHERE type = %d ORDER BY id LIMIT 1", ORG_LSPD), org = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
+    DB_FreeResultSet(res);
+    return org;
+}
+
+PdSefDodaj(org, iznos)
+{
+    if (org <= 0 || GetOrgTip(org) != ORG_LSPD) org = PdGlavniOrg();
+    if (org > 0 && iznos > 0) SefNovacDodaj(org, iznos);
+}
+
+PdKaznaPlacena(const policajac[], iznos)
+{
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT org FROM accounts WHERE REPLACE(name, '_', ' ') = '%q' LIMIT 1", policajac), org = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
+    DB_FreeResultSet(res);
+    PdSefDodaj(org, iznos);
+}
+
+static PdPredaja(playerid)
+{
+    if (!gWanted[playerid]) return ObavijestGreska(playerid, T(playerid, "Niste trazeni."));
+    new zvjezdice = gWanted[playerid], minuta = zvjezdice * ZATVOR_MIN_PO_ZVJEZDICI / 2, zapis[32];
+    if (minuta < 1) minuta = 1;
+    if (minuta > ZATVOR_MAX_MIN) minuta = ZATVOR_MAX_MIN;
+    SpremiSvoOruzje(playerid);
+    ResetPlayerWeapons(playerid);
+    VratiOpremu(playerid, true);
+    if (gOnDuty[playerid]) LockerVrati(playerid);
+    gOnDuty[playerid] = false;
+    SetWanted(playerid, 0);
+    gJailTime[playerid] = minuta * 60;
+    gJailZvjezdice[playerid] = zvjezdice;
+    SaveJail(playerid);
+    format(zapis, sizeof zapis, "%d min", minuta);
+    MdtZapis(gAccountId[playerid], ZAPIS_UHICENJE, zapis, playerid, "Predaja");
+    PdSefDodaj(0, zvjezdice * UHICENJE_NAGRADA);
+    IgracUCeliju(playerid);
+    return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Predali ste se policiji. Zatvor: %d min, bez globe."), minuta);
+}
+
+static PdDozvola(playerid)
+{
+    if (DozvolaOruzje(playerid)) return ObavijestGreska(playerid, T(playerid, "Vec imate dozvolu za oruzje."));
+    if (gWanted[playerid]) return ObavijestGreska(playerid, T(playerid, "Trazeni ste. Dozvola vam ne moze biti izdana."));
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT COUNT(*) FROM police_records WHERE account = %d AND type = %d AND created > %d", gAccountId[playerid], ZAPIS_UHICENJE, gettime() - DOZVOLA_SATI * 3600), uhicen = DB_GetFieldInt(res, 0), poruka[128];
+    DB_FreeResultSet(res);
+    if (uhicen)
+    {
+        format(poruka, sizeof poruka, T(playerid, "Uhiceni ste u zadnja %d sata. Dozvola vam ne moze biti izdana."), DOZVOLA_SATI);
+        return ObavijestGreska(playerid, poruka);
+    }
+    if (!DajNovac(playerid, -DOZVOLA_CIJENA))
+    {
+        format(poruka, sizeof poruka, T(playerid, "Nemate dovoljno novca ($%d)."), DOZVOLA_CIJENA);
+        return ObavijestGreska(playerid, poruka);
+    }
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET oruzje_dozvola = 1 WHERE id = %d", gAccountId[playerid]));
+    BlagajnaDodaj(DOZVOLA_CIJENA);
+    format(poruka, sizeof poruka, T(playerid, "Kupili ste dozvolu za oruzje ($%d)."), DOZVOLA_CIJENA);
+    return ObavijestInfo(playerid, T(playerid, "Policijski salter"), poruka);
+}
+
+static PdZapljenaPopis(playerid)
+{
+    new n = PdZaplijenjena(playerid);
+    if (!n)
+    {
+        ObavijestInfo(playerid, T(playerid, "Policijski salter"), T(playerid, "Nemate zaplijenjenih vozila."));
+        return PdSalterMeni(playerid);
+    }
+    new list[1024], row[96], tablica[12], len = 0;
+    format(list, sizeof list, "%s\t%s\t%s\n", T(playerid, "Vozilo"), T(playerid, "Tablice"), T(playerid, "Cijena"));
+    len = strlen(list);
+    for (new i = 0; i < n; i++)
+    {
+        new v = gZapljenaPopis[playerid][i];
+        VoziloTablica(v, tablica);
+        format(row, sizeof row, "%s\t%s\t$%d", gImenaVozila[GetVehicleModel(v) - 400], tablica, ZAPLJENA_CIJENA);
+        DodajStupac(list, len, row);
+    }
+    return PrikaziDialog(playerid, DLG_PD_ZAPLJENA, DIALOG_STYLE_TABLIST_HEADERS, T(playerid, "Zaplijenjena vozila"), list, T(playerid, "Plati"), T(playerid, "Natrag"));
+}
+
+DLG:pd_salter(playerid, response, listitem)
+{
+    if (!response || !PdSalterBlizu(playerid)) return 1;
+    switch (listitem)
+    {
+        case 0: return PdJamcevina(playerid);
+        case 1: return PdPredaja(playerid);
+        case 2: return KazneUPolicji(playerid);
+        case 3: return PdDozvola(playerid);
+        case 4: return PdZapljenaPopis(playerid);
+    }
+    return 1;
+}
+
+DLG:pd_zapljena(playerid, response, listitem)
+{
+    if (!response) return PdSalterMeni(playerid);
+    if (!PdSalterBlizu(playerid) || listitem < 0 || listitem >= PdZaplijenjena(playerid)) return 1;
+    new v = gZapljenaPopis[playerid][listitem], poruka[128];
+    if (!DajNovac(playerid, -ZAPLJENA_CIJENA))
+    {
+        format(poruka, sizeof poruka, T(playerid, "Nemate dovoljno novca ($%d)."), ZAPLJENA_CIJENA);
+        ObavijestGreska(playerid, poruka);
+        return PdZapljenaPopis(playerid);
+    }
+    BlagajnaDodaj(ZAPLJENA_CIJENA);
+    VlasnikZaplijeni(v, false);
+    ObavijestInfo(playerid, T(playerid, "Policijski salter"), T(playerid, "Vozilo je pusteno i ceka vas na vasem parkirnom mjestu."));
+    return 1;
+}
+
 
 JamcevinaBroj(playerid)
 {
@@ -1269,6 +1429,8 @@ CMD:arrest(playerid, params[])
     new zapis[16];
     format(zapis, sizeof zapis, "%d min", minuta);
     MdtZapis(gAccountId[target], ZAPIS_UHICENJE, zapis, playerid);
+    PdSefDodaj(gOrg[playerid], zvjezdice * UHICENJE_NAGRADA);
+    SendClientMessage(playerid, COLOR_INFO, T(playerid, "U sef organizacije uplaceno je $%d za uhicenje."), zvjezdice * UHICENJE_NAGRADA);
     PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s odvodi %s u celiju.", GetRPIme(playerid), GetRPIme(target), 1);
     IgracUCeliju(target);
     SendClientMessage(target, COLOR_ERROR, T(target, "Uhiceni ste na %d min."), minuta);
@@ -1412,3 +1574,31 @@ PolicijaLocira(playerid)
 {
     return gLocate[playerid] ? gLocate[playerid] - 1 : INVALID_PLAYER_ID;
 }
+
+CMD:zaplijeni(playerid, params[])
+{
+    if (!DutyProvjera(playerid, ORG_LSPD)) return 1;
+    if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Morate biti pjeske."));
+    new v = 0, Float:naj = PD_VOZILO_DOMET, Float:x, Float:y, Float:z;
+    for (new i = 0; i < gVozilaCount; i++)
+    {
+        new u = gVozila[i], racun = VlasnikVozila(u);
+        if (racun <= 0 || VlasnikZaplijenjen(u) || GetVehicleVirtualWorld(u) != GetPlayerVirtualWorld(playerid)) continue;
+        GetVehiclePos(u, x, y, z);
+        new Float:d = GetPlayerDistanceFromPoint(playerid, x, y, z);
+        if (d >= naj) continue;
+        naj = d;
+        v = u;
+    }
+    if (!v) return ObavijestGreska(playerid, T(playerid, "U blizini nema privatnog vozila."));
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (IsPlayerConnected(i) && GetPlayerVehicleID(i) == v) return ObavijestGreska(playerid, T(playerid, "Vozilo mora biti prazno."));
+    new tablica[12], vlasnik = VlasnikVozila(v);
+    VoziloTablica(v, tablica);
+    VlasnikZaplijeni(v, true);
+    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s zaplijenjuje vozilo %s.", GetRPIme(playerid), tablica, 1);
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+        if (gUlogiran[i] && gAccountId[i] == vlasnik) SendClientMessage(i, COLOR_ERROR, T(i, "Policija je zaplijenila vase vozilo (%s). Preuzmite ga na policijskom salteru za $%d."), tablica, ZAPLJENA_CIJENA);
+    return 1;
+}
+
+CMD:impound(playerid, params[]) return cmd_zaplijeni(playerid, params);

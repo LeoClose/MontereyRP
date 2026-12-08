@@ -577,7 +577,7 @@ static bool:FriskOruzje(t)
     return false;
 }
 
-static bool:FriskDozvola(t)
+bool:DozvolaOruzje(t)
 {
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT oruzje_dozvola FROM accounts WHERE id = %d", gAccountId[t]), bool:dozvola = DB_GetRowCount(res) && DB_GetFieldInt(res, 0);
     DB_FreeResultSet(res);
@@ -600,7 +600,7 @@ static FriskPrikazi(p, playerid)
             DodajStupac(list, len, T(p, "{FF6347}Oduzmi drogu"));
             gFriskAkcija[p][n++] = FA_DROGA;
         }
-        if (FriskOruzje(playerid) && !FriskDozvola(playerid))
+        if (FriskOruzje(playerid) && !DozvolaOruzje(playerid))
         {
             DodajStupac(list, len, T(p, "{FF6347}Oduzmi oruzje (nema dozvolu)"));
             gFriskAkcija[p][n++] = FA_ORUZJE;
@@ -654,7 +654,7 @@ DLG:frisk_lista(playerid, response, listitem)
         }
         case FA_ORUZJE:
         {
-            if (FriskDozvola(t)) return FriskPrikazi(playerid, t);
+            if (DozvolaOruzje(t)) return FriskPrikazi(playerid, t);
             OruzjeSpremiVatreno(t);
             for (new i = 0; i < BROJ_ITEMA; i++) if (gInv[t][i] && FriskVatreno(i)) GiveItem(t, i, -gInv[t][i]);
             ObavijestInfo(playerid, T(playerid, "Pretres"), T(playerid, "Oduzeli ste oruzje i municiju."));

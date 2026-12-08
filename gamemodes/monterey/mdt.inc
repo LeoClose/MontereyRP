@@ -26,9 +26,9 @@ InitMdt()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS police_records (id INTEGER PRIMARY KEY AUTOINCREMENT, account INTEGER NOT NULL, type INTEGER NOT NULL, reason TEXT NOT NULL, officer TEXT NOT NULL, created INTEGER NOT NULL)"));
 }
 
-MdtZapis(racun, tip, const razlog[], policajac)
+MdtZapis(racun, tip, const razlog[], policajac, const izdao[] = "")
 {
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO police_records (account, type, reason, officer, created) VALUES (%d, %d, '%q', '%q', %d)", racun, tip, razlog, GetRPIme(policajac), gettime()));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO police_records (account, type, reason, officer, created) VALUES (%d, %d, '%q', '%q', %d)", racun, tip, razlog, izdao[0] ? izdao : GetRPIme(policajac), gettime()));
 }
 
 static PlayerText:MdtKutija(playerid, Float:x, Float:y, Float:w, Float:h, boja, const slika[] = "LD_SPAC:white")

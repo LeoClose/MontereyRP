@@ -211,7 +211,8 @@ OruzarnicaKlik(playerid, PlayerText:td)
     }
     if (td != gOruzarnicaTd[playerid][ORTD_KUPI]) return 1;
     new r = gOruzarnicaIdx[playerid], item = gOruzRoba[s][r][0], kolicina = gOruzRoba[s][r][1], cijena = gOruzRoba[s][r][2];
-    if (gNovac[playerid] < cijena) SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate dovoljno novca."));
+    if (gItems[item][ITEM_AMMO] != -1 && !DozvolaOruzje(playerid)) ObavijestGreska(playerid, T(playerid, "Za kupnju vatrenog oruzja potrebna je dozvola za oruzje (salter u policiji)."));
+    else if (gNovac[playerid] < cijena) SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate dovoljno novca."));
     else if (!GiveItem(playerid, item, kolicina)) SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ne mozete nositi toliko."));
     else
     {
