@@ -151,13 +151,15 @@ SendLong(playerid, color, const tekst[])
 {
     if (strlen(tekst) <= CHAT_SPLIT)
     {
-        SendClientMessage(playerid, color, "%s", tekst);
+        ChatPoruka(playerid, color, tekst);
         return;
     }
-    new part[CHAT_SPLIT + 5];
+    new part[CHAT_SPLIT + 8];
     strmid(part, tekst, 0, CHAT_SPLIT);
-    SendClientMessage(playerid, color, "%s ...", part);
-    SendClientMessage(playerid, color, "... %s", tekst[CHAT_SPLIT]);
+    strcat(part, " ...");
+    ChatPoruka(playerid, color, part);
+    format(part, sizeof part, "... %s", tekst[CHAT_SPLIT]);
+    ChatPoruka(playerid, color, part);
 }
 
 public OnPlayerText(playerid, text[])

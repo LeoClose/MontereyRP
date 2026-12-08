@@ -212,7 +212,7 @@ MapaWilshirePdInt()
     SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
     tmpobjid = CreateDynamicObjectEx(1722, 1406.075195, -39.438514, 999.916015, 0.000000, 0.000000, 270.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
-    tmpobjid = CreateDynamicObjectEx(3089, 1414.685058, -46.000000, 1001.212768, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
+    tmpobjid = CreateDynamicObjectEx(3089, 1414.685058, -45.556591, 1001.212768, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 19480, "signsurf", "sign", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 1, 10101, "2notherbuildsfe", "ferry_build14", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 2, 1355, "break_s_bins", "CJ_WOOD_DARK", 0x00000000);
@@ -712,10 +712,6 @@ MapaWilshirePdInt()
     SetDynamicObjectMaterial(tmpobjid, 3, 1730, "cj_furniture", "CJ-COUCHL2", 0x00000000);
     tmpobjid = CreateDynamicObjectEx(2002, 1418.395263, -9.655813, 999.926269, 0.000000, 0.000000, 270.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
-    tmpobjid = CreateDynamicObjectEx(955, 1418.472167, -33.664844, 1000.276062, 0.000000, 0.000000, 270.000000, 300.00, 300.00);
-    SetDynamicObjectMaterial(tmpobjid, 0, 12847, "sprunkworks", "bigsprunkcan", 0xFFFFFFFF);
-    tmpobjid = CreateDynamicObjectEx(955, 1418.472167, -32.214851, 1000.276062, 0.000000, 0.000000, 270.000000, 300.00, 300.00);
-    SetDynamicObjectMaterial(tmpobjid, 0, 3083, "billbox", "Sprunk_postersign1", 0xFFFFFFFF);
     tmpobjid = CreateDynamicObjectEx(18075, 1413.132934, -33.659637, 1003.686035, 0.000000, 0.000000, 90.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 1355, "break_s_bins", "CJ_WOOD_DARK", 0xFFFFFFFF);
     SetDynamicObjectMaterial(tmpobjid, 1, 10101, "2notherbuildsfe", "ferry_build14", 0x00000000);

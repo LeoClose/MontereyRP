@@ -4,7 +4,7 @@
 #define COLOR_ORG           0x8AB4F8FF
 #define COLOR_ORG_RADIO     0xF4A261FF
 #define ORG_LEGALNA         2
-#define ORG_PANEL_FIXED     5
+#define ORG_PANEL_FIXED     4
 #define DNEVNIK_DANA        30
 #define DNEVNIK_PRIKAZ      30
 #define ORG_MEMBERS_SQL     "SELECT id, name, org_rank, org_perms FROM accounts WHERE org = %d ORDER BY (org_perms & 8) DESC, name COLLATE NOCASE, id"
@@ -268,7 +268,9 @@ ShowOrgPanel(playerid)
     static list[4096];
     new orgname[MAX_ORG_NAME], name[MAX_PLAYER_NAME + 1], rank[ORG_RANK_LEN], row[96], title[96];
     if (!GetOrgIme(gOrg[playerid], orgname)) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Niste clan nijedne organizacije."));
-    list = "Clan\tRank\tStatus\n{8AB4F8}Odaberi skin\t\t\n{8AB4F8}Pozovi igraca\t\t\n{8AB4F8}Teritoriji organizacije\t\t\n{8AB4F8}Dnevnik organizacije\t\t\n{8AB4F8}Napusti organizaciju\t\t\n";
+    list = "Clan\tRank\tStatus\n{8AB4F8}Pozovi igraca\t\t\n";
+    strcat(list, GetOrgTip(gOrg[playerid]) >= ORG_LEGALNA ? ("{8AB4F8}Zapisnik ormara\t\t\n") : ("{8AB4F8}Teritoriji organizacije\t\t\n"));
+    strcat(list, "{8AB4F8}Dnevnik organizacije\t\t\n{8AB4F8}Napusti organizaciju\t\t\n");
     new len = strlen(list);
 
     new online[MAX_PLAYERS], count = 0;
@@ -342,11 +344,15 @@ DLG:org_panel(playerid, response, listitem)
     if (!response) return 1;
     switch (listitem)
     {
-        case 0: return OrgSkinovi(playerid);
-        case 1: return PrikaziDialog(playerid, DLG_ORG_POZIV_UNOS, DIALOG_STYLE_INPUT, T(playerid, "Pozovi igraca"), T(playerid, "Unesite id/ime igraca:"), T(playerid, "Pozovi"), T(playerid, "Natrag"));
-        case 2: return ShowTerOrg(playerid);
-        case 3: return OrgDnevnikPrikazi(playerid);
-        case 4: return PrikaziDialog(playerid, DLG_ORG_NAPUSTI, DIALOG_STYLE_MSGBOX, T(playerid, "Napusti organizaciju"), T(playerid, "Sigurno zelite napustiti organizaciju?"), T(playerid, "Napusti"), T(playerid, "Natrag"));
+        case 0: return PrikaziDialog(playerid, DLG_ORG_POZIV_UNOS, DIALOG_STYLE_INPUT, T(playerid, "Pozovi igraca"), T(playerid, "Unesite id/ime igraca:"), T(playerid, "Pozovi"), T(playerid, "Natrag"));
+        case 1:
+        {
+            if (GetOrgTip(gOrg[playerid]) < ORG_LEGALNA) return ShowTerOrg(playerid);
+            new p[1];
+            return cmd_lockerlog(playerid, p);
+        }
+        case 2: return OrgDnevnikPrikazi(playerid);
+        case 3: return PrikaziDialog(playerid, DLG_ORG_NAPUSTI, DIALOG_STYLE_MSGBOX, T(playerid, "Napusti organizaciju"), T(playerid, "Sigurno zelite napustiti organizaciju?"), T(playerid, "Napusti"), T(playerid, "Natrag"));
     }
     new DBResult:res = DB_ExecuteQuery(gDB, ORG_MEMBER_AT_SQL, gOrg[playerid], listitem - ORG_PANEL_FIXED);
     gOrgEditAcc[playerid] = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
@@ -401,20 +407,6 @@ DLG:org_napusti(playerid, response)
     return 1;
 }
 
-DLG:org_skin(playerid, response, listitem)
-{
-    if (!response) return 1;
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT skin FROM org_skins WHERE org = %d ORDER BY skin LIMIT 1 OFFSET %d", gOrg[playerid], listitem);
-    if (DB_GetRowCount(res))
-    {
-        gOrgSkin[playerid] = DB_GetFieldInt(res, 0);
-        SetPlayerSkin(playerid, gOrgSkin[playerid]);
-        SpremiClana(playerid);
-    }
-    DB_FreeResultSet(res);
-    return 1;
-}
-
 CMD:org(playerid, params[])
 {
     return ShowOrgPanel(playerid);
@@ -445,16 +437,6 @@ OrgNapusti(playerid)
     OcistiClana(playerid);
     SetPlayerSkin(playerid, DEFAULT_SKIN);
     return 1;
-}
-
-OrgSkinovi(playerid)
-{
-    if (!gOrg[playerid]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Skin mogu birati samo clanovi organizacija."));
-    new list[1024], row[16], len = 0, DBResult:res = DB_ExecuteQuery(gDB, "SELECT skin FROM org_skins WHERE org = %d ORDER BY skin", gOrg[playerid]);
-    if (DB_GetRowCount(res)) do format(row, sizeof row, T(playerid, "Skin %d"), DB_GetFieldInt(res, 0)); while (DodajStupac(list, len, row) && DB_SelectNextRow(res));
-    DB_FreeResultSet(res);
-    if (!list[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Admini jos nisu dodali skinove vasoj organizaciji."));
-    return PrikaziDialog(playerid, DLG_ORG_SKIN, DIALOG_STYLE_LIST, T(playerid, "Odaberite skin"), list, T(playerid, "Odaberi"), T(playerid, "Odustani"));
 }
 
 KreirajOrg(playerid, const params[])

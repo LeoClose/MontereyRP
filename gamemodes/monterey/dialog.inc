@@ -6,7 +6,7 @@ enum
     DLG_REGISTRACIJA, DLG_PRIJAVA,
     DLG_JEZIK, DLG_SKOLA, DLG_PRIJEVOD,
     DLG_ORG_POZIV, DLG_ORG_ZADUZENJA, DLG_ORG_PANEL, DLG_ORG_CLAN, DLG_ORG_POZIV_UNOS,
-    DLG_ORG_RANK_UNOS, DLG_ORG_IZBACI, DLG_ORG_NAPUSTI, DLG_ORG_SKIN,
+    DLG_ORG_RANK_UNOS, DLG_ORG_IZBACI, DLG_ORG_NAPUSTI,
     DLG_INVENTAR, DLG_INVENTAR_PREDMET, DLG_INVENTAR_DAJ, DLG_INVENTAR_BACI,
     DLG_TERITORIJ, DLG_TER_DROGA, DLG_TER_CIJENA, DLG_TER_ORUZJE, DLG_TER_MUNICIJA, DLG_TER_ORG,
     DLG_APANEL_KAT, DLG_APANEL, DLG_APANEL_ORGOVI, DLG_APANEL_TIP_ORG, DLG_APANEL_ORG, DLG_APANEL_BRISANJE_ORG, DLG_APANEL_UNOS,
@@ -106,7 +106,6 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
         case DLG_ORG_RANK_UNOS:    return Dlg_org_rank_unos(playerid, response, inputtext);
         case DLG_ORG_IZBACI:          return Dlg_org_izbaci(playerid, response);
         case DLG_ORG_NAPUSTI:         return Dlg_org_napusti(playerid, response);
-        case DLG_ORG_SKIN:          return Dlg_org_skin(playerid, response, listitem);
         case DLG_INVENTAR:               return Dlg_inventar(playerid, response, listitem);
         case DLG_INVENTAR_PREDMET:          return Dlg_inventar_predmet(playerid, response, listitem);
         case DLG_INVENTAR_DAJ:          return Dlg_inventar_daj(playerid, response, inputtext);

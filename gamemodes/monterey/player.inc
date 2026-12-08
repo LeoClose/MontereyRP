@@ -8,6 +8,7 @@ public OnPlayerConnect(playerid)
     if (playerid > gIgracZadnji) gIgracZadnji = playerid;
     PrenosConnect(playerid);
     KosConnect(playerid);
+    AutomatConnect(playerid);
     IkoneIgracu(playerid);
     MapaOpstinaUkloni(playerid);
     MapaIdlewoodUkloni(playerid);
@@ -302,7 +303,7 @@ static InterakcijaF(playerid)
 static InterakcijaAlt(playerid)
 {
     if (PikadoCilja(playerid) || KuglanjeCilja(playerid) || BilijarCilja(playerid)) return 1;
-    return PolicijaAlt(playerid) || VrtlarAlt(playerid) || SmetlarAlt(playerid) || PrijevozAlt(playerid) || RestoranAlt(playerid) || RacunaloKey(playerid) || StandMeni(playerid) || KurvaUlica(playerid) || TrgovinaKasa(playerid) || OruzarnicaKasa(playerid) || NamjestajKasa(playerid) || OdjecaKasa(playerid) || OpstinaSalter(playerid) || DilerKey(playerid) || KazinoKey(playerid) || BankaKasa(playerid) || ZlataraKasa(playerid) || KaficKasa(playerid) || BilijarKey(playerid) || PikadoKey(playerid) || KuglanjeKey(playerid) || PokerKey(playerid) || ArkadaKey(playerid) || PreprodavacKey(playerid) || DrogaKey(playerid) || KampKey(playerid) || SalonUlaz(playerid) || PijacaKey(playerid) || ProvalaAlt(playerid) || GepekAlt(playerid) || BankaPljackaAlt(playerid) || VrecaAlt(playerid) || ZlataraAlt(playerid) || LabAlt(playerid) || RibarAlt(playerid) || AtcAlt(playerid) || SkladisteAlt(playerid) || RepoAlt(playerid) || JamcevinaAlt(playerid);
+    return PolicijaAlt(playerid) || AutomatAlt(playerid) || VrtlarAlt(playerid) || SmetlarAlt(playerid) || PrijevozAlt(playerid) || RestoranAlt(playerid) || RacunaloKey(playerid) || StandMeni(playerid) || KurvaUlica(playerid) || TrgovinaKasa(playerid) || OruzarnicaKasa(playerid) || NamjestajKasa(playerid) || OdjecaKasa(playerid) || OpstinaSalter(playerid) || DilerKey(playerid) || KazinoKey(playerid) || BankaKasa(playerid) || ZlataraKasa(playerid) || KaficKasa(playerid) || BilijarKey(playerid) || PikadoKey(playerid) || KuglanjeKey(playerid) || PokerKey(playerid) || ArkadaKey(playerid) || PreprodavacKey(playerid) || DrogaKey(playerid) || KampKey(playerid) || SalonUlaz(playerid) || PijacaKey(playerid) || ProvalaAlt(playerid) || GepekAlt(playerid) || BankaPljackaAlt(playerid) || VrecaAlt(playerid) || ZlataraAlt(playerid) || LabAlt(playerid) || RibarAlt(playerid) || AtcAlt(playerid) || SkladisteAlt(playerid) || RepoAlt(playerid) || JamcevinaAlt(playerid);
 }
 
 static Interakcija(playerid)
@@ -447,7 +448,7 @@ CMD:help(playerid, params[])
     if (tip == ORG_VATROGASCI) PomocRed(tekst, len, T(playerid, "  Vatrogasci: /heal (lijecenje), /aparat (aparat za gasenje)"));
     if (tip == ORG_LSPD)
     {
-        PomocRed(tekst, len, T(playerid, "  LSPD: /wanted, /unwanted, /cuff, /uncuff, /drag, /detain, /dragout, /taser, /locker, /stop, /arrest"));
+        PomocRed(tekst, len, T(playerid, "  LSPD: /wanted, /unwanted, /cuff, /uncuff, /drag, /detain, /dragout, /taser, /oprema, /stop, /arrest"));
         PomocRed(tekst, len, T(playerid, "  LSPD: /kazna [id/ime] [iznos] [razlog], /provjeripojas [id/ime], /frisktrunk, /trunkput"));
         PomocRed(tekst, len, T(playerid, "  LSPD: /mdt (osobe, vozila, potjernice, pracenje na karti)"));
         if (gOrgPerms[playerid] & PERM_LEADER) PomocRed(tekst, len, T(playerid, "  Lider LSPD: /lockerlog"));
@@ -512,7 +513,7 @@ static const gAnimacije[][E_ANIMACIJA] = {
     { "Povracanje", "FOOD", "EAT_Vomit_P", false, false }
 };
 
-static const gAnimLib[][] = { "ROB_BANK", "BEACH", "SMOKING", "GANGS", "BAR", "DANCING", "ON_LOOKERS", "CAMERA", "BOMBER", "COP_AMBIENT", "FOOD", "SHOP", "BSKTBALL", "BD_FIRE", "GRENADE", "KNIFE", "POOL" };
+static const gAnimLib[][] = { "KISSING", "ROB_BANK", "BEACH", "SMOKING", "GANGS", "BAR", "DANCING", "ON_LOOKERS", "CAMERA", "BOMBER", "COP_AMBIENT", "FOOD", "SHOP", "BSKTBALL", "BD_FIRE", "GRENADE", "KNIFE", "POOL" };
 static bool:gAnimAktivna[MAX_PLAYERS];
 
 AnimPreload(playerid)
@@ -522,6 +523,7 @@ AnimPreload(playerid)
     ApplyAnimation(playerid, "BLOWJOBZ", "null", 4.1, false, false, false, false, 0);
     ApplyAnimation(playerid, "CRACK", "null", 4.1, false, false, false, false, 0);
     ApplyAnimation(playerid, "PED", "null", 4.1, false, false, false, false, 0);
+    ApplyAnimation(playerid, "VENDING", "null", 4.1, false, false, false, false, 0);
     ApplyAnimation(playerid, "CAR", "null", 4.1, false, false, false, false, 0);
     ApplyAnimation(playerid, "HAIRCUTS", "null", 4.1, false, false, false, false, 0);
     for (new i = 0; i < sizeof gAnimLib; i++) ApplyAnimation(playerid, gAnimLib[i], "null", 4.1, false, false, false, false, 0);
@@ -579,3 +581,73 @@ DLG:anim(playerid, response, listitem)
 }
 
 CMD:animation(playerid, params[]) return cmd_anim(playerid, params);
+CMD:sit(playerid, params[]) return AnimPusti(playerid, 1);
+CMD:lay(playerid, params[]) return AnimPusti(playerid, 2);
+CMD:wave(playerid, params[]) return AnimPusti(playerid, 9);
+
+#define PAR_DOMET           2.0
+#define PAR_PRIHVAT_DOMET   3.0
+
+enum { PAR_ZAGRLJAJ, PAR_RUKOVANJE, PAR_POLJUBAC }
+static const gParPitanje[][] = { "%s vas zeli zagrliti.", "%s se zeli rukovati s vama.", "%s vas zeli poljubiti." };
+static const gParMe[][] = { "* %s grli %s.", "* %s se rukuje s %s.", "* %s ljubi %s." };
+static const gParAnim[][4][] = { { "KISSING", "Playa_Kiss_01", "KISSING", "Grlfrd_Kiss_01" }, { "GANGS", "hndshkfa", "GANGS", "hndshkfa" }, { "KISSING", "Playa_Kiss_02", "KISSING", "Grlfrd_Kiss_02" } };
+static const Float:gParRazmak[] = { 0.8, 1.0, 0.8 };
+
+static bool:ParSlobodan(playerid)
+{
+    return gUlogiran[playerid] && !IsRanjen(playerid) && !ImaLisice(playerid) && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT;
+}
+
+static bool:ParBlizu(a, b, Float:domet)
+{
+    new Float:x, Float:y, Float:z;
+    GetPlayerPos(b, x, y, z);
+    return GetPlayerVirtualWorld(a) == GetPlayerVirtualWorld(b) && GetPlayerInterior(a) == GetPlayerInterior(b) && IsPlayerInRangeOfPoint(a, domet, x, y, z);
+}
+
+static ParZahtjev(playerid, const params[], tip)
+{
+    if (!gUlogiran[playerid]) return 1;
+    if (!ParSlobodan(playerid)) return ObavijestGreska(playerid, T(playerid, "Morate biti pjeske."));
+    new idx = 0, p1[32];
+    if (!SljedeciParam(params, idx, p1)) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Unesite: [id/ime]"));
+    new target = FindPlayer(p1);
+    if (target == INVALID_PLAYER_ID || target == playerid || !gUlogiran[target]) return ObavijestGreska(playerid, T(playerid, "Igrac nije pronaden."));
+    if (!ParBlizu(playerid, target, PAR_DOMET)) return ObavijestGreska(playerid, T(playerid, "Igrac nije blizu vas."));
+    new info[96];
+    format(info, sizeof info, T(target, gParPitanje[tip]), GetRPIme(playerid));
+    UpitDaNe(target, UPIT_PAR, playerid, gAccountId[playerid] * 4 + tip, T(target, "Interakcija"), info);
+    return ObavijestInfo(playerid, T(playerid, "Interakcija"), T(playerid, "Zahtjev je poslan."));
+}
+
+ParUpit(playerid, meta, opcija, bool:da)
+{
+    new tip = opcija % 4;
+    if (meta < 0 || meta >= MAX_PLAYERS || !IsPlayerConnected(meta) || gAccountId[meta] != opcija / 4) return;
+    if (!da)
+    {
+        new poruka[96];
+        format(poruka, sizeof poruka, T(meta, "%s je odbio vas zahtjev."), GetRPIme(playerid));
+        ObavijestGreska(meta, poruka);
+        return;
+    }
+    if (!ParSlobodan(playerid) || !ParSlobodan(meta) || !ParBlizu(playerid, meta, PAR_PRIHVAT_DOMET))
+    {
+        ObavijestGreska(playerid, T(playerid, "Igrac nije blizu vas."));
+        return;
+    }
+    new Float:x, Float:y, Float:z, Float:a, Float:d = gParRazmak[tip], ime[MAX_PLAYER_NAME + 1];
+    GetPlayerPos(meta, x, y, z);
+    GetPlayerFacingAngle(meta, a);
+    SetPlayerPos(playerid, x - floatsin(a, degrees) * d, y + floatcos(a, degrees) * d, z);
+    SetPlayerFacingAngle(playerid, a + 180.0);
+    ApplyAnimation(meta, gParAnim[tip][0], gParAnim[tip][1], 4.1, false, false, false, false, 0, SYNC_ALL);
+    ApplyAnimation(playerid, gParAnim[tip][2], gParAnim[tip][3], 4.1, false, false, false, false, 0, SYNC_ALL);
+    strcopy(ime, GetRPIme(playerid));
+    PosaljiBlizu(meta, CHAT_RANGE, COLOR_ME, gParMe[tip], GetRPIme(meta), ime, 1);
+}
+
+CMD:hug(playerid, params[]) return ParZahtjev(playerid, params, PAR_ZAGRLJAJ);
+CMD:handshake(playerid, params[]) return ParZahtjev(playerid, params, PAR_RUKOVANJE);
+CMD:kiss(playerid, params[]) return ParZahtjev(playerid, params, PAR_POLJUBAC);

@@ -25,11 +25,12 @@ static const Float:gKapijaZadano[][7] = {
     { 968.0, 2052.606689, -1329.985595, 23.844387, 2.0, -85.0, 7.0 },
     { 968.0, 2012.625488, -1329.985595, 23.614383, 2.0, -85.0, 7.0 },
     { 2909.0, 263.928192, -1333.341064, 53.517715, 6.0, 8.0, 0.0 },
-    { 3089.0, 1407.201049, -29.443000, 1001.166687, 7.0, 90.0, -3.0 },
-    { 3089.0, 1396.844000, -27.052658, 1001.006530, 7.0, 90.0, -3.0 },
-    { 3089.0, 1406.314000, -18.863548, 1001.006530, 7.0, 90.0, -3.0 },
-    { 3089.0, 1416.807250, -15.017000, 1001.127258, 7.0, 90.0, -3.0 },
-    { 3089.0, 1386.815429, -29.424000, 1000.956237, 7.0, -90.0, -3.0 },
+    { 3089.0, 1407.201049, -29.443000, 1001.166687, 7.0, 0.0, -3.0 },
+    { 3089.0, 1396.844000, -27.052658, 1001.006530, 7.0, 0.0, -3.0 },
+    { 3089.0, 1406.314000, -18.863548, 1001.006530, 7.0, 0.0, -3.0 },
+    { 3089.0, 1416.807250, -15.017000, 1001.127258, 7.0, 0.0, -3.0 },
+    { 3089.0, 1386.815429, -29.424000, 1000.956237, 7.0, 0.0, -3.0 },
+    { 3089.0, 1414.685058, -45.556591, 1001.212768, 7.0, 0.0, -3.0 },
     { 19303.0, 1393.388427, -21.973644, 1001.165771, 8.0, 1.4, -3.0 },
     { 19303.0, 1393.388427, -15.583640, 1001.165771, 8.0, 1.4, -3.0 },
     { 19303.0, 1393.388427, -9.193630, 1001.165771, 8.0, 1.4, -3.0 }
@@ -70,7 +71,7 @@ static KapijeZadane()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS gate_defaults (version INTEGER NOT NULL)"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT MAX(version) FROM gate_defaults"), verzija = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
     DB_FreeResultSet(res);
-    if (verzija >= 4) return;
+    if (verzija >= 6) return;
     for (new k = 0; k < sizeof gKapijaZadano; k++)
     {
         new model = floatround(gKapijaZadano[k][0]), org = floatround(gKapijaZadano[k][6]), Float:x = gKapijaZadano[k][1], Float:y = gKapijaZadano[k][2], Float:z = gKapijaZadano[k][3];
@@ -80,7 +81,7 @@ static KapijeZadane()
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gates WHERE model = %d AND abs(x - %f) < 0.5 AND abs(y - %f) < 0.5 AND abs(z - %f) < 0.5", model, x, y, z));
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gates (org, model, x, y, z, tip, vrijednost) VALUES (%d, %d, %f, %f, %f, %d, %f)", org, model, x, y, z, floatround(gKapijaZadano[k][4]), gKapijaZadano[k][5]));
     }
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gate_defaults (version) VALUES (4)"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gate_defaults (version) VALUES (6)"));
 }
 
 InitKapije()
@@ -137,7 +138,7 @@ static KapijaPomakni(k, bool:otvori)
         }
         case KT_RAMPA: ry += v;
         case KT_RAMPA_X: rx += v;
-        case KT_OKRET, KT_VRATA: rz += v;
+        case KT_OKRET: rz += v;
         case KT_DIZI: z += v;
         case KT_KLIZI_Y:
         {
@@ -146,6 +147,16 @@ static KapijaPomakni(k, bool:otvori)
         }
     }
     ObjektPomakni(gKapija[k][kpObjekt], x, y, z, rx, ry, rz, KapijaVrata(k) ? VRATA_SEKUNDI : KAPIJA_SEKUNDI);
+}
+
+static VrataOtvori(k, playerid)
+{
+    new Float:rz = gKapija[k][kpRz], Float:dx = floatcos(rz, degrees), Float:dy = floatsin(rz, degrees), Float:h = gKapija[k][kpVrijednost];
+    new Float:sx = gKapija[k][kpX] + dx * h, Float:sy = gKapija[k][kpY] + dy * h, Float:px, Float:py, Float:pz;
+    GetPlayerPos(playerid, px, py, pz);
+    new Float:kut = (px - sx) * -dy + (py - sy) * dx > 0.0 ? -90.0 : 90.0, Float:c = floatcos(kut, degrees), Float:sn = floatsin(kut, degrees);
+    gKapija[k][kpOtvorena] = true;
+    ObjektPomakni(gKapija[k][kpObjekt], sx - (dx * c - dy * sn) * h, sy - (dx * sn + dy * c) * h, gKapija[k][kpZ], gKapija[k][kpRx], gKapija[k][kpRy], rz + kut, VRATA_SEKUNDI);
 }
 
 forward KapijaZatvori(k, token);
@@ -162,6 +173,16 @@ KapijaKey(playerid, KEY:newkeys, KEY:oldkeys)
     for (new k = 0; k < gKapijaBroj; k++)
     {
         if (!KapijaDostupna(k, playerid)) continue;
+        if (gKapija[k][kpTip] == KT_VRATA && !gKapija[k][kpOtvorena])
+        {
+            VrataOtvori(k, playerid);
+            return 1;
+        }
+        if (KapijaVrata(k))
+        {
+            KapijaPomakni(k, !gKapija[k][kpOtvorena]);
+            return 1;
+        }
         KapijaPomakni(k, !gKapija[k][kpOtvorena]);
         if (gKapija[k][kpOtvorena]) SetTimerEx("KapijaZatvori", KAPIJA_OTVORENA_MS, false, "ii", k, ++gKapija[k][kpToken]);
         return 1;

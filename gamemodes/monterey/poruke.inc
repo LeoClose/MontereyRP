@@ -45,4 +45,9 @@ bool:Poruka(playerid, boja, const fmt[], {Float, _}:...)
     return SendClientMessage(playerid, boja, "%s", out);
 }
 
+ChatPoruka(playerid, boja, const tekst[])
+{
+    return SendClientMessage(playerid, boja, "%s", tekst);
+}
+
 #define SendClientMessage Poruka

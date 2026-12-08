@@ -347,6 +347,7 @@ public OnGameModeInit()
     Lik_OsvjeziMapu();
     InitNpcGustoca();
     InitKapije();
+    InitAutomati();
     InitMarica();
     InitPolicija();
     InitMdt();
@@ -664,6 +665,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/stats.inc"
 #include "monterey/settings.inc"
 #include "monterey/rent.inc"
+#include "monterey/automati.inc"
 #include "monterey/player.inc"
 #include "monterey/civili.inc"
 #include "monterey/likovi.inc"
