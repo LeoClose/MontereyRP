@@ -22,7 +22,8 @@
 #define PRITVOR_ZATVORI_MS  1500
 #define TASER_DOMET         15.0
 #define TASER_MS            7000
-#define TASER_METAK         100
+#define TASER_METAK         1
+#define TASER_NAPUNI_MS     150
 #define LSPD_INT            6
 #define DUTY_POS            1393.2286, -42.4317, 1000.9260
 #define LOCKER_POS          1386.1423, -42.7723, 1000.9260
@@ -808,6 +809,7 @@ public PolicijaUbaciKraj(t, racun, v, sjedalo, pokusaj)
 bool:TaserPogodak(playerid, WEAPON:weaponid, BULLET_HIT_TYPE:hittype, hitid)
 {
     if (!gTaser[playerid] || weaponid != WEAPON_SILENCED) return false;
+    SetTimerEx("TaserNapuni", TASER_NAPUNI_MS, false, "ii", playerid, gAccountId[playerid]);
     new sad = GetTickCount();
     if (gTaserZadnji[playerid] && sad - gTaserZadnji[playerid] < TASER_PUNJENJE_MS)
     {
@@ -821,6 +823,7 @@ bool:TaserPogodak(playerid, WEAPON:weaponid, BULLET_HIT_TYPE:hittype, hitid)
         return true;
     }
     gTaserZadnji[playerid] = sad;
+    SetTimerEx("TaserPunjenjeTick", 100, false, "ii", playerid, gAccountId[playerid]);
     if (hittype != BULLET_HIT_TYPE_PLAYER || !gUlogiran[hitid] || gTased[hitid] || IsPlayerInAnyVehicle(hitid) || IsRanjen(hitid)) return true;
     new Float:x, Float:y, Float:z;
     GetPlayerPos(hitid, x, y, z);
@@ -831,6 +834,30 @@ bool:TaserPogodak(playerid, WEAPON:weaponid, BULLET_HIT_TYPE:hittype, hitid)
     PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s pogada %s taserom.", GetRPIme(playerid), GetRPIme(hitid), 1);
     SetTimerEx("TaserEnd", TASER_MS, false, "ii", hitid, gAccountId[hitid]);
     return true;
+}
+
+TaserPunjenje(playerid)
+{
+    if (!gTaserZadnji[playerid]) return -1;
+    new proslo = GetTickCount() - gTaserZadnji[playerid];
+    if (proslo >= TASER_PUNJENJE_MS) return -1;
+    return proslo * 100 / TASER_PUNJENJE_MS;
+}
+
+forward TaserPunjenjeTick(playerid, racun);
+public TaserPunjenjeTick(playerid, racun)
+{
+    if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun) return;
+    StetaOsvjeziTrake(playerid);
+    if (TaserPunjenje(playerid) >= 0) SetTimerEx("TaserPunjenjeTick", 100, false, "ii", playerid, racun);
+}
+
+forward TaserNapuni(playerid, racun);
+public TaserNapuni(playerid, racun)
+{
+    if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun || !gTaser[playerid]) return;
+    if (GetPlayerAmmo(playerid) < TASER_METAK || GetPlayerWeapon(playerid) != WEAPON_SILENCED) GivePlayerWeapon(playerid, WEAPON_SILENCED, TASER_METAK);
+    SetPlayerAmmo(playerid, WEAPON_SILENCED, TASER_METAK);
 }
 
 forward TaserEnd(playerid, racun);

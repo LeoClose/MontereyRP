@@ -738,7 +738,8 @@ static gOruzjeLoseOd[MAX_PLAYERS], gMunicijaLoseOd[MAX_PLAYERS];
 #define OH_IKONA_X          511.0
 #define OH_IKONA_Y          -1.0
 
-static PlayerText:gOhTd[MAX_PLAYERS][3], bool:gOhIma[MAX_PLAYERS], bool:gOhVidi[MAX_PLAYERS], gOhOdabir[MAX_PLAYERS], gOhPrikazano[MAX_PLAYERS], gOhTick[MAX_PLAYERS], bool:gOhIzvadeno[MAX_PLAYERS];
+#define OH_TD               7
+static PlayerText:gOhTd[MAX_PLAYERS][OH_TD], bool:gOhIma[MAX_PLAYERS], bool:gOhVidi[MAX_PLAYERS], gOhOdabir[MAX_PLAYERS], gOhPrikazano[MAX_PLAYERS], gOhTick[MAX_PLAYERS], bool:gOhIzvadeno[MAX_PLAYERS];
 
 static const gOhIkona[47][] = {
     "hud:fist", "brassknuckle:BRASSKNUCKLEicon", "golfclub:golfclubicon", "nitestick:nitestickicon", "knifecur:knifecuricon", "bat:baticon", "shovel:shovelicon", "poolcue:poolcueicon",
@@ -771,6 +772,28 @@ static bool:OhIzvadeno(playerid)
     return ImaIzvadenoOruzje(playerid) || TaserAktivan(playerid) != 0;
 }
 
+static PlayerText:OhTekst(playerid, Float:x, Float:y, TEXT_DRAW_ALIGN:poravnanje)
+{
+    new PlayerText:td = CreatePlayerTextDraw(playerid, x, y, "_");
+    PlayerTextDrawFont(playerid, td, TEXT_DRAW_FONT_1);
+    PlayerTextDrawLetterSize(playerid, td, 0.13, 0.55);
+    PlayerTextDrawAlignment(playerid, td, poravnanje);
+    PlayerTextDrawColour(playerid, td, 0xFFFFFFFF);
+    PlayerTextDrawSetOutline(playerid, td, 1);
+    PlayerTextDrawBackgroundColour(playerid, td, 0x000000FF);
+    PlayerTextDrawSetProportional(playerid, td, true);
+    return td;
+}
+
+static PlayerText:OhSprite(playerid, Float:x, Float:y, Float:w, Float:h, const sprite[])
+{
+    new PlayerText:td = CreatePlayerTextDraw(playerid, x, y, sprite);
+    PlayerTextDrawFont(playerid, td, TEXT_DRAW_FONT_SPRITE_DRAW);
+    PlayerTextDrawTextSize(playerid, td, w, h);
+    PlayerTextDrawColour(playerid, td, 0xFFFFFFFF);
+    return td;
+}
+
 static OhCrtaj(playerid)
 {
     new k = gOhOdabir[playerid];
@@ -779,7 +802,7 @@ static OhCrtaj(playerid)
     {
         if (gOhVidi[playerid])
         {
-            for (new t = 0; t < 3; t++) PlayerTextDrawHide(playerid, gOhTd[playerid][t]);
+            for (new t = 0; t < OH_TD; t++) PlayerTextDrawHide(playerid, gOhTd[playerid][t]);
             gOhVidi[playerid] = false;
         }
         return;
@@ -787,52 +810,30 @@ static OhCrtaj(playerid)
     if (!gOhIma[playerid])
     {
         gOhIma[playerid] = true;
-        gOhTd[playerid][0] = CreatePlayerTextDraw(playerid, OH_IKONA_X, OH_IKONA_Y, "_");
-        PlayerTextDrawFont(playerid, gOhTd[playerid][0], TEXT_DRAW_FONT_SPRITE_DRAW);
-        PlayerTextDrawTextSize(playerid, gOhTd[playerid][0], 20.0, 18.0);
-        PlayerTextDrawBackgroundColour(playerid, gOhTd[playerid][0], 0x00000000);
-        PlayerTextDrawColour(playerid, gOhTd[playerid][0], 0xFFFFFFFF);
-        PlayerTextDrawUseBox(playerid, gOhTd[playerid][0], false);
-        gOhTd[playerid][1] = CreatePlayerTextDraw(playerid, OH_IKONA_X + 10.0, OH_IKONA_Y + 17.5, "_");
-        PlayerTextDrawFont(playerid, gOhTd[playerid][1], TEXT_DRAW_FONT_1);
-        PlayerTextDrawLetterSize(playerid, gOhTd[playerid][1], 0.13, 0.55);
-        PlayerTextDrawAlignment(playerid, gOhTd[playerid][1], TEXT_DRAW_ALIGN_CENTER);
-        PlayerTextDrawColour(playerid, gOhTd[playerid][1], 0xFFFFFFFF);
-        PlayerTextDrawSetOutline(playerid, gOhTd[playerid][1], 1);
-        PlayerTextDrawBackgroundColour(playerid, gOhTd[playerid][1], 0x000000FF);
-        PlayerTextDrawSetProportional(playerid, gOhTd[playerid][1], true);
-        gOhTd[playerid][2] = CreatePlayerTextDraw(playerid, OH_IKONA_X - 2.0, OH_IKONA_Y + 4.0, "_");
-        PlayerTextDrawFont(playerid, gOhTd[playerid][2], TEXT_DRAW_FONT_1);
-        PlayerTextDrawLetterSize(playerid, gOhTd[playerid][2], 0.13, 0.55);
-        PlayerTextDrawAlignment(playerid, gOhTd[playerid][2], TEXT_DRAW_ALIGN_RIGHT);
-        PlayerTextDrawColour(playerid, gOhTd[playerid][2], 0xDDDDDDFF);
-        PlayerTextDrawSetOutline(playerid, gOhTd[playerid][2], 1);
-        PlayerTextDrawBackgroundColour(playerid, gOhTd[playerid][2], 0x000000FF);
-        PlayerTextDrawSetProportional(playerid, gOhTd[playerid][2], true);
+        gOhTd[playerid][6] = CreatePlayerTextDraw(playerid, OH_IKONA_X + 9.0, OH_IKONA_Y + 8.0, "_");
+        PlayerTextDrawFont(playerid, gOhTd[playerid][6], TEXT_DRAW_FONT_MODEL_PREVIEW);
+        PlayerTextDrawTextSize(playerid, gOhTd[playerid][6], 1.0, 1.0);
+        PlayerTextDrawBackgroundColour(playerid, gOhTd[playerid][6], 0x00000000);
+        PlayerTextDrawColour(playerid, gOhTd[playerid][6], 0xFFFFFF01);
+        gOhTd[playerid][0] = OhSprite(playerid, OH_IKONA_X, OH_IKONA_Y, 20.0, 18.0, "hud:fist");
+        gOhTd[playerid][1] = OhTekst(playerid, OH_IKONA_X + 10.0, OH_IKONA_Y + 17.5, TEXT_DRAW_ALIGN_CENTER);
+        gOhTd[playerid][2] = OhSprite(playerid, OH_IKONA_X - 7.0, OH_IKONA_Y + 6.0, 6.0, 6.0, "ld_beat:left");
+        gOhTd[playerid][3] = OhSprite(playerid, OH_IKONA_X + 21.0, OH_IKONA_Y + 6.0, 6.0, 6.0, "ld_beat:right");
+        gOhTd[playerid][4] = OhTekst(playerid, OH_IKONA_X - 4.0, OH_IKONA_Y + 12.5, TEXT_DRAW_ALIGN_CENTER);
+        gOhTd[playerid][5] = OhTekst(playerid, OH_IKONA_X + 24.0, OH_IKONA_Y + 12.5, TEXT_DRAW_ALIGN_CENTER);
+        PlayerTextDrawSetString(playerid, gOhTd[playerid][4], "~y~Num4");
+        PlayerTextDrawSetString(playerid, gOhTd[playerid][5], "~y~Num6");
         gOhPrikazano[playerid] = OH_NISTA;
     }
     new bool:izvadeno = OhIzvadeno(playerid);
     if (gOhPrikazano[playerid] != k || !gOhVidi[playerid] || gOhIzvadeno[playerid] != izvadeno)
     {
         gOhIzvadeno[playerid] = izvadeno;
-        PlayerTextDrawSetString(playerid, gOhTd[playerid][2], izvadeno ? T(playerid, "~y~Num4/6 ~w~odabir~n~~y~H ~w~spremi") : T(playerid, "~y~Num4/6 ~w~odabir~n~~y~H ~w~izvadi"));
-        PlayerTextDrawShow(playerid, gOhTd[playerid][2]);
-        new ime[40];
-        if (k == OH_TASER)
-        {
-            PlayerTextDrawSetString(playerid, gOhTd[playerid][0], gOhIkona[23]);
-            strcat(ime, T(playerid, "Taser"));
-        }
-        else
-        {
-            new w = gItems[k][ITEM_WEAPON];
-            PlayerTextDrawSetString(playerid, gOhTd[playerid][0], gOhIkona[w >= 0 && w < sizeof gOhIkona ? w : 0]);
-            strcat(ime, T(playerid, gItems[k][ITEM_NAME]));
-        }
-        TdCisti(ime);
-        PlayerTextDrawSetString(playerid, gOhTd[playerid][1], ime);
-        PlayerTextDrawShow(playerid, gOhTd[playerid][0]);
-        PlayerTextDrawShow(playerid, gOhTd[playerid][1]);
+        PlayerTextDrawSetString(playerid, gOhTd[playerid][1], izvadeno ? T(playerid, "~y~H ~w~spremi") : T(playerid, "~y~H ~w~izvadi"));
+        new w = k == OH_TASER ? 23 : gItems[k][ITEM_WEAPON];
+        PlayerTextDrawSetString(playerid, gOhTd[playerid][0], gOhIkona[w >= 0 && w < sizeof gOhIkona ? w : 0]);
+        PlayerTextDrawSetPreviewModel(playerid, gOhTd[playerid][6], k == OH_TASER ? 347 : gItems[k][ITEM_MODEL]);
+        for (new t = 0; t < OH_TD; t++) PlayerTextDrawShow(playerid, gOhTd[playerid][t]);
         gOhPrikazano[playerid] = k;
         gOhVidi[playerid] = true;
     }
@@ -963,13 +964,15 @@ static AdminGunProvjera()
 {
     new p = MAX_PLAYERS - 1, item = -1;
     for (new i = 0; i < BROJ_ITEMA && item == -1; i++) if (gItems[i][ITEM_WEAPON] && gItems[i][ITEM_AMMO] != -1) item = i;
-    new slot = _:GetWeaponSlot(WEAPON:gItems[item][ITEM_WEAPON]), stariInv = gInv[p][item], stariEquip = gEquipPredmet[p][slot], stariAmmo = gEquipAmmo[p][slot], municija = 1;
-    gInv[p][item] = 1;
-    gEquipPredmet[p][slot] = -1;
-    assert(AdminGunDaj(p, gItems[item][ITEM_WEAPON], municija) == AGUN_OK && gInv[p][item] == 1 && gEquipPredmet[p][slot] == item);
+    new ammoItem = gItems[item][ITEM_AMMO], stariInv = gInv[p][item], stariAmmo = gInv[p][ammoItem], municija = 1, racun = gAccountId[p];
+    gAccountId[p] = 0;
+    gInv[p][item] = 0;
+    gInv[p][ammoItem] = 0;
+    assert(AdminGunDaj(p, gItems[item][ITEM_WEAPON], municija) == AGUN_OK && gInv[p][item] == 1 && gInv[p][ammoItem] == 1);
     gInv[p][item] = stariInv;
-    gEquipPredmet[p][slot] = stariEquip;
-    gEquipAmmo[p][slot] = stariAmmo;
+    gInv[p][ammoItem] = stariAmmo;
+    gAccountId[p] = racun;
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM inventory WHERE account = 0"));
 }
 
 AdminGunDaj(target, weaponid, &municija)
@@ -983,25 +986,11 @@ AdminGunDaj(target, weaponid, &municija)
         }
     if (item == -1) return AGUN_NEPOZNATO_ORUZJE;
     new ammoItem = gItems[item][ITEM_AMMO];
-    if (ammoItem == -1) municija = 1;
+    if (ammoItem == -1) municija = 0;
     else if (municija < 1 || municija > gItems[ammoItem][ITEM_MAX]) return AGUN_NEISPRAVNA_MUNICIJA;
-
-    new slot = _:GetWeaponSlot(WEAPON:weaponid);
-    if (slot < 0 || slot >= ORUZJE_SLOTOVI) return AGUN_NEPOZNATO_ORUZJE;
-    if (gEquipPredmet[target][slot] == item)
-    {
-        gEquipAmmo[target][slot] = municija;
-    }
-    else
-    {
-        if (gEquipPredmet[target][slot] != -1) StoreSlot(target, slot);
-        if (!gInv[target][item] && !GiveItem(target, item, 1)) return AGUN_PUN_INVENTAR;
-        gEquipPredmet[target][slot] = item;
-        gEquipAmmo[target][slot] = municija;
-    }
-    GivePlayerWeapon(target, WEAPON:weaponid, municija);
-    SetPlayerAmmo(target, WEAPON:weaponid, municija);
-    SetPlayerArmedWeapon(target, WEAPON:weaponid);
+    if (ammoItem != -1 && gInv[target][ammoItem] + municija > gItems[ammoItem][ITEM_MAX]) municija = gItems[ammoItem][ITEM_MAX] - gInv[target][ammoItem];
+    if (!GiveItem(target, item, 1)) return AGUN_PUN_INVENTAR;
+    if (ammoItem != -1 && municija > 0) GiveItem(target, ammoItem, municija);
     return AGUN_OK;
 }
 

@@ -53,6 +53,7 @@ static const gSteta[STETA_ORUZJA][E_STETA] = {
 
 static Float:gZivot[MAX_PLAYERS], Float:gOklop[MAX_PLAYERS], gStetaPrikaz[MAX_PLAYERS], gStetaPostavljeno[MAX_PLAYERS], gStetaBlok[MAX_PLAYERS];
 static gStetaZadnjaZrtva[MAX_PLAYERS] = { INVALID_PLAYER_ID, ... }, gStetaZadnjiMs[MAX_PLAYERS];
+static gStetaDrugaBoja[MAX_PLAYERS];
 static PlayerText:gStetaTd[MAX_PLAYERS][7], bool:gStetaTdVidljiv[MAX_PLAYERS], bool:gStetaOklopVidljiv[MAX_PLAYERS], bool:gStetaDrogaVidljiva[MAX_PLAYERS];
 static gStetaNoz[MAX_PLAYERS], gStetaVozilo[MAX_PLAYERS];
 static gStetaNozNapadac[MAX_PLAYERS], gStetaNozSerijal[MAX_PLAYERS], gStetaNozRacun[MAX_PLAYERS];
@@ -111,6 +112,7 @@ static StetaTraka(playerid)
         gStetaTd[playerid][4] = TdSlika(playerid, STETA_TD_X + 2.0, STETA_TD_Y - STETA_TD_RAZMAK + 1.9, STETA_TD_W - 3.7, STETA_TD_H - 3.5, 0xE1E1E1FF);
         gStetaTd[playerid][5] = TdSlika(playerid, STETA_TD_X, STETA_TD_Y - STETA_TD_RAZMAK * 2.0, STETA_TD_W, STETA_TD_H, 0x000000FF);
         gStetaTd[playerid][6] = TdSlika(playerid, STETA_TD_X + 2.0, STETA_TD_Y - STETA_TD_RAZMAK * 2.0 + 1.9, STETA_TD_W - 3.7, STETA_TD_H - 3.5, 0x2ECC71FF);
+        gStetaDrugaBoja[playerid] = 0x2ECC71FF;
         gStetaTdVidljiv[playerid] = false;
         gStetaOklopVidljiv[playerid] = false;
         gStetaDrogaVidljiva[playerid] = false;
@@ -139,9 +141,15 @@ static StetaDodatna(playerid, prvi, bool:vidljiva, &bool:stanje, Float:postotak)
 StetaOsvjeziTrake(playerid)
 {
     if (gStetaTd[playerid][0] == PlayerText:INVALID_TEXT_DRAW) return;
-    new droga = DrogaPostotak(playerid), Float:oklop = gOklop[playerid] > 100.0 ? 100.0 : gOklop[playerid];
+    new droga = DrogaPostotak(playerid), taser = TaserPunjenje(playerid), Float:oklop = gOklop[playerid] > 100.0 ? 100.0 : gOklop[playerid];
     StetaDodatna(playerid, 3, gStetaTdVidljiv[playerid] && oklop > 0.0, gStetaOklopVidljiv[playerid], oklop);
-    StetaDodatna(playerid, 5, gStetaTdVidljiv[playerid] && droga > 0, gStetaDrogaVidljiva[playerid], float(droga));
+    new boja = taser >= 0 ? 0x1E5AA8FF : 0x2ECC71FF;
+    if (gStetaDrugaBoja[playerid] != boja)
+    {
+        gStetaDrugaBoja[playerid] = boja;
+        PlayerTextDrawColour(playerid, gStetaTd[playerid][6], boja);
+    }
+    StetaDodatna(playerid, 5, gStetaTdVidljiv[playerid] && (taser >= 0 || droga > 0), gStetaDrogaVidljiva[playerid], float(taser >= 0 ? taser : droga));
 }
 
 static StetaTrakaVidljiva(playerid, bool:vidljiva)
