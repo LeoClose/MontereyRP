@@ -18,10 +18,6 @@
 #define KUGLANJE_PAUZA_MS   2500
 #define KUGLANJE_MAX_KUT    5.0
 #define KUGLANJE_BACANJA    21
-#define KUGLANA_SVIJET      120000
-#define KUGLANA_INT         15
-#define KUGLANA_ULAZ        1593.5, -2709.6, 1301.0
-#define KUGLANA_ULAZ_A      270.0
 
 enum { KG_CEKA, KG_IGRA, KG_KOTRLJA, KG_PAUZA }
 enum E_KUGLANA { bool:kgIma, kgDb, Float:kgX, Float:kgY, Float:kgZ, Float:kgA, kgInt, kgSvijet, STREAMER_TAG_OBJECT:kgCunj[10], STREAMER_TAG_OBJECT:kgKugla, STREAMER_TAG_3D_TEXT_LABEL:kgTekst,
@@ -110,34 +106,10 @@ InitKuglanje()
     DB_FreeResultSet(res);
 }
 
-static Float:gKuglanaPovratak[MAX_PLAYERS][4], gKuglanaPovratakInt[MAX_PLAYERS], gKuglanaPovratakSvijet[MAX_PLAYERS], bool:gKuglanaPovratakIma[MAX_PLAYERS];
-
 KuglanjeConnect(playerid)
 {
     gKuglanjeIgrac[playerid] = -1;
     gKgTdIma[playerid] = false;
-    gKuglanaPovratakIma[playerid] = false;
-}
-
-CMD:bowling(playerid, params[])
-{
-    if (!gUlogiran[playerid]) return 1;
-    if (IsRanjen(playerid) || ImaLisice(playerid) || ZatvorProvjera(playerid) || GetWanted(playerid) || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT)
-        return ObavijestGreska(playerid, T(playerid, "Sada ne mozete u kuglanu."));
-    if (GetPlayerVirtualWorld(playerid) == KUGLANA_SVIJET)
-    {
-        if (gKuglanaPovratakIma[playerid]) PrebaciIgraca(playerid, gKuglanaPovratakInt[playerid], gKuglanaPovratakSvijet[playerid], gKuglanaPovratak[playerid][0], gKuglanaPovratak[playerid][1], gKuglanaPovratak[playerid][2], gKuglanaPovratak[playerid][3]);
-        else PrebaciIgraca(playerid, 0, 0, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A);
-        gKuglanaPovratakIma[playerid] = false;
-        return 1;
-    }
-    GetPlayerPos(playerid, gKuglanaPovratak[playerid][0], gKuglanaPovratak[playerid][1], gKuglanaPovratak[playerid][2]);
-    GetPlayerFacingAngle(playerid, gKuglanaPovratak[playerid][3]);
-    gKuglanaPovratakInt[playerid] = GetPlayerInterior(playerid);
-    gKuglanaPovratakSvijet[playerid] = GetPlayerVirtualWorld(playerid);
-    gKuglanaPovratakIma[playerid] = true;
-    PrebaciIgraca(playerid, KUGLANA_INT, KUGLANA_SVIJET, KUGLANA_ULAZ, KUGLANA_ULAZ_A);
-    return 1;
 }
 
 static KuglanjeSvijet(s, Float:lx, Float:ly, &Float:wx, &Float:wy)

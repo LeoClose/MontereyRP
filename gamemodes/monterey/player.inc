@@ -34,6 +34,7 @@ public OnPlayerConnect(playerid)
     MapaGantonUkloni(playerid);
     MapaGantonOkolicaUkloni(playerid);
     MapaJeffersonStanicaUkloni(playerid);
+    MapaIstocniLSUkloni(playerid);
     MapaCrenshawBolnicaUkloni(playerid);
     MapaNovinarUkloni(playerid);
     MapaHarborDepotUkloni(playerid);

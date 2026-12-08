@@ -348,9 +348,10 @@ public OnGameModeInit()
     MapaGanton();
     MapaGantonOkolicaUkloni(INVALID_PLAYER_ID);
     MapaGantonOkolica();
-    MapaKuglana();
     MapaJeffersonStanicaUkloni(INVALID_PLAYER_ID);
     MapaJeffersonStanica();
+    MapaIstocniLSUkloni(INVALID_PLAYER_ID);
+    MapaIstocniLS();
     MapaWilshirePdInt();
     MapaCrenshawBolnicaUkloni(INVALID_PLAYER_ID);
     MapaCrenshawBolnica();
@@ -650,8 +651,8 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_flats_int.inc"
 #include "monterey/mape/mapa_ganton.inc"
 #include "monterey/mape/mapa_ganton_okolica.inc"
-#include "monterey/mape/mapa_kuglana.inc"
 #include "monterey/mape/mapa_jefferson_stanica.inc"
+#include "monterey/mape/mapa_istocni_ls.inc"
 #include "monterey/mape/mapa_novinar.inc"
 #include "monterey/mape/mapa_harbor_depot.inc"
 #include "monterey/mape/mapa_fly_tours.inc"

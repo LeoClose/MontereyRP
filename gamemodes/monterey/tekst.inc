@@ -2139,7 +2139,6 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Spremi", "Save", "Сохранить", "Guardar", "Kaydet" },
     { "Y - da, N - ne", "Y - yes, N - no", "Y - да, N - нет", "Y - si, N - no", "Y - evet, N - hayir" },
     { "Greska", "Error", "Ошибка", "Error", "Hata" },
-    { "Sada ne mozete u kuglanu.", "You can't go bowling right now.", "Сейчас нельзя пойти в боулинг.", "Ahora no puedes ir a la bolera.", "Su an bowlinge gidemezsiniz." },
     { "U sef organizacije uplaceno je $%d za uhicenje.", "$%d for the arrest was paid into the organisation safe.", "За арест в сейф организации поступило $%d.", "Se ingresaron $%d en la caja fuerte por el arresto.", "Tutuklama icin orgut kasasina $%d yatirildi." },
     { "Policijski salter", "Police desk", "Стойка полиции", "Mostrador de policia", "Polis bankosu" },
     { "Predaja policiji", "Turn yourself in", "Сдаться полиции", "Entregarse a la policia", "Polise teslim ol" },
