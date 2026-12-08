@@ -14,7 +14,6 @@ public OnPlayerConnect(playerid)
     MapaIdlewoodUkloni(playerid);
     MapaIdlewoodFlatsUkloni(playerid);
     WilshirePdUkloni(playerid);
-    MapaBusTaxiUkloni(playerid);
     MapaCartierExtUkloni(playerid);
     MapaInternetKaficExtUkloni(playerid);
     MapaCentralBankUkloni(playerid);
@@ -34,6 +33,7 @@ public OnPlayerConnect(playerid)
     MapaAerodromUkloni(playerid);
     MapaFlatsIntUkloni(playerid);
     MapaGantonUkloni(playerid);
+    MapaGantonOkolicaUkloni(playerid);
     MapaJeffersonStanicaUkloni(playerid);
     MapaCrenshawBolnicaUkloni(playerid);
     MapaNovinarUkloni(playerid);

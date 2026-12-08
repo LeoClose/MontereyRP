@@ -17,10 +17,6 @@ static const Float:gKapijaZadano[][7] = {
     { 19870.0, 771.219787, -1374.905761, 14.263403, 4.0, 90.0, 7.0 },
     { 19870.0, 780.529235, -1329.864868, 14.263403, 4.0, 90.0, 7.0 },
     { 2957.0, 941.489074, -943.515502, 40.671039, 5.0, 3.0, 0.0 },
-    { 1508.0, 1502.098388, -1796.114379, 14.056897, 5.0, 3.2, 0.0 },
-    { 1508.0, 1508.368530, -1796.114379, 14.056897, 5.0, 3.2, 0.0 },
-    { 1508.0, 1472.338867, -1796.114379, 14.056897, 5.0, 3.2, 0.0 },
-    { 1508.0, 1478.609008, -1796.114379, 14.056897, 5.0, 3.2, 0.0 },
     { 968.0, 1836.565673, -1393.025390, 13.312517, 2.0, 80.0, 0.0 },
     { 968.0, 2052.606689, -1329.985595, 23.844387, 2.0, -85.0, 7.0 },
     { 968.0, 2012.625488, -1329.985595, 23.614383, 2.0, -85.0, 7.0 },
@@ -71,7 +67,8 @@ static KapijeZadane()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS gate_defaults (version INTEGER NOT NULL)"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT MAX(version) FROM gate_defaults"), verzija = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
     DB_FreeResultSet(res);
-    if (verzija >= 9) return;
+    if (verzija >= 10) return;
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gates WHERE model = 1508 AND abs(y + 1796.11) < 0.5 AND x > 1460.0 AND x < 1520.0"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gates WHERE model = 19870 AND abs(y + 1745.1) < 0.5 AND (abs(x - 228.4173) < 0.5 OR abs(x - 237.9472) < 0.5)"));
     for (new k = 0; k < sizeof gKapijaZadano; k++)
     {
@@ -82,7 +79,7 @@ static KapijeZadane()
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gates WHERE model = %d AND abs(x - %f) < 0.5 AND abs(y - %f) < 0.5 AND abs(z - %f) < 0.5", model, x, y, z));
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gates (org, model, x, y, z, tip, vrijednost) VALUES (%d, %d, %f, %f, %f, %d, %f)", org, model, x, y, z, floatround(gKapijaZadano[k][4]), gKapijaZadano[k][5]));
     }
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gate_defaults (version) VALUES (9)"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gate_defaults (version) VALUES (10)"));
 }
 
 InitKapije()

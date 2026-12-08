@@ -35,7 +35,7 @@ forward bool:AcUkljuceno(code);
 #define PRENOS_MAX  50
 
 #define ZASTITA_MS     2000
-#define PRENOS_SVIJET  60000
+#define PRENOS_SVIJET  130000
 #define PRENOS_FADE_MS 450
 
 forward bool:FadeCrno(playerid);
@@ -303,8 +303,6 @@ public OnGameModeInit()
     MapaDacoradiona();
     WilshirePdUkloni(INVALID_PLAYER_ID);
     WilshirePd();
-    MapaBusTaxiUkloni(INVALID_PLAYER_ID);
-    MapaBusTaxi();
     MapaDiamondCasino();
     MapaCartierZlatara();
     MapaInternetKafic();
@@ -350,6 +348,9 @@ public OnGameModeInit()
     MapaAerodrom();
     MapaGantonUkloni(INVALID_PLAYER_ID);
     MapaGanton();
+    MapaGantonOkolicaUkloni(INVALID_PLAYER_ID);
+    MapaGantonOkolica();
+    MapaKuglana();
     MapaJeffersonStanicaUkloni(INVALID_PLAYER_ID);
     MapaJeffersonStanica();
     MapaWilshirePdInt();
@@ -627,7 +628,6 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_idlewood_flats.inc"
 #include "monterey/mape/mapa_dacoradiona.inc"
 #include "monterey/mape/wilshire_pd.inc"
-#include "monterey/mape/mapa_bus_taxi.inc"
 #include "monterey/mape/mapa_diamond_casino.inc"
 #include "monterey/mape/mapa_cartier_zlatara.inc"
 #include "monterey/mape/mapa_internet_kafic.inc"
@@ -652,6 +652,8 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_aerodrom.inc"
 #include "monterey/mape/mapa_flats_int.inc"
 #include "monterey/mape/mapa_ganton.inc"
+#include "monterey/mape/mapa_ganton_okolica.inc"
+#include "monterey/mape/mapa_kuglana.inc"
 #include "monterey/mape/mapa_jefferson_stanica.inc"
 #include "monterey/mape/mapa_novinar.inc"
 #include "monterey/mape/mapa_harbor_depot.inc"
