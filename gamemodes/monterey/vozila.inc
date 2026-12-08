@@ -1984,8 +1984,8 @@ VoziloVozac(playerid)
     if (!gUlogiran[playerid]) return;
     if (ImaKljuc(playerid, v))
     {
-        if (!BezMotora(GetVehicleModel(v)) && VoziloGet(v, VP_MOTOR) != 1) Savjet(playerid, T(playerid, "~y~2~w~ - upali motor~n~~y~Y~w~ - opcije"), 4000);
-        else Savjet(playerid, T(playerid, "~y~Y~w~ - opcije"), 4000);
+        if (!BezMotora(GetVehicleModel(v)) && VoziloGet(v, VP_MOTOR) != 1) Savjet(playerid, T(playerid, "~y~2~w~ - upali motor~n~~y~ALT~w~ - opcije~n~~y~Q/E~w~ - radio stanica"), 4000);
+        else Savjet(playerid, T(playerid, "~y~ALT~w~ - opcije~n~~y~Q/E~w~ - radio stanica"), 4000);
         return;
     }
     if (MozeKljuc(v) && VoziloGet(v, VP_MOTOR) == 1) return;
@@ -2028,7 +2028,8 @@ VoziloKey(playerid, KEY:newkeys, KEY:oldkeys)
     if ((newkeys & KEY_CROUCH) && !(oldkeys & KEY_CROUCH) && GetPlayerState(playerid) == PLAYER_STATE_DRIVER) TuningTrubi(playerid);
 }
 
-enum { VM_MOTOR, VM_SVJETLA, VM_HAUBA, VM_PRTLJAZNIK, VM_ZAKLJUCAJ, VM_PARKIRAJ, VM_PROZOR, VM_POJAS, VM_PROMETNA }
+forward bool:RadioDostupan(v);
+enum { VM_MOTOR, VM_SVJETLA, VM_HAUBA, VM_PRTLJAZNIK, VM_ZAKLJUCAJ, VM_PARKIRAJ, VM_PROZOR, VM_POJAS, VM_PROMETNA, VM_RADIO }
 static gVoziloMeni[MAX_PLAYERS][9], gVoziloMeniBroj[MAX_PLAYERS], gVoziloMeniV[MAX_PLAYERS];
 
 static VoziloMojeBlizu(playerid)
@@ -2082,6 +2083,7 @@ VoziloMeni(playerid)
         gVoziloMeni[playerid][n++] = VM_MOTOR;
         gVoziloMeni[playerid][n++] = VM_SVJETLA;
     }
+    if (vozac && RadioDostupan(v)) gVoziloMeni[playerid][n++] = VM_RADIO;
     if (vozac && HasGepek(v))
     {
         gVoziloMeni[playerid][n++] = VM_HAUBA;
@@ -2109,6 +2111,7 @@ VoziloMeni(playerid)
             case VM_PROZOR: format(row, sizeof row, "%s", T(playerid, "Prozor"));
             case VM_POJAS: format(row, sizeof row, "%s", gPojas[playerid] ? T(playerid, "Skini pojas") : T(playerid, "Stavi pojas"));
             case VM_PROMETNA: format(row, sizeof row, "%s", T(playerid, "Prometna dozvola"));
+            case VM_RADIO: RadioRed(playerid, v, row, sizeof row);
         }
         DodajStupac(list, len, row);
     }
@@ -2147,6 +2150,7 @@ DLG:vozilo_meni(playerid, response, listitem)
         case VM_PROZOR: cmd_prozor(playerid, prazno);
         case VM_POJAS: cmd_pojas(playerid, prazno);
         case VM_PROMETNA: return cmd_prometna(playerid, prazno);
+        case VM_RADIO: return RadioMeni(playerid);
     }
     return VoziloMeni(playerid);
 }

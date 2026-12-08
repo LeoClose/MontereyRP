@@ -62,13 +62,13 @@
 #define PD_RADIO_BOJA       0x8DA9C4FF
 #define MEGAFON_DOMET       60.0
 #define MEGAFON_VOZILO      4.0
-#define MEGAFON_BOJA        0xFFE066FF
+#define MEGAFON_BOJA        0xFF5A4AFF
 #define MEGAFON_ZVUK_MS     8000
 #define TASER_PUNJENJE_MS   3000
-#define RADIO_ZVUK          45400
-#define RADIO_ZVUK_KRAJ     43000
-#define RADIO_ZVUK_RAZMAK   350
-#define MEGAFON_ZVUK        15800
+#define ZVUK_URL_MEGAFON    "https://play.ageofhistory.mp/zvuk/megafon.mp3"
+#define ZVUK_URL_RADIO      "https://play.ageofhistory.mp/zvuk/radio.mp3"
+#define MEGAFON_TRAJANJE    3200
+#define RADIO_TRAJANJE      600
 #define PD_BOJA             0x1E5AA8E6
 #define PD_BLJESAK_MS       250
 #define PD_BLJESAK_PUTA     8
@@ -1218,7 +1218,7 @@ CMD:taser(playerid, params[])
     if (gTaser[playerid])
     {
         VratiOpremu(playerid, true);
-        ApplyAnimation(playerid, "SILENCED", "Silence_reload", 4.1, false, true, true, false, 0, SYNC_ALL);
+        if (GetPlayerState(playerid) == PLAYER_STATE_ONFOOT) ApplyAnimation(playerid, "SILENCED", "Silence_reload", 4.1, false, true, true, false, 0, SYNC_ALL);
         PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s sprema taser.", GetRPIme(playerid), "", 1);
         return 1;
     }
@@ -1231,7 +1231,7 @@ TaserIzvadi(playerid)
     if (gTaser[playerid]) return;
     OruzjeSpremiSve(playerid);
     gTaser[playerid] = true;
-    ApplyAnimation(playerid, "COLT45", "colt45_reload", 4.1, false, true, true, false, 0, SYNC_ALL);
+    if (GetPlayerState(playerid) == PLAYER_STATE_ONFOOT) ApplyAnimation(playerid, "COLT45", "colt45_reload", 4.1, false, true, true, false, 0, SYNC_ALL);
     GivePlayerWeapon(playerid, WEAPON_SILENCED, TASER_METAK);
     PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s vadi taser.", GetRPIme(playerid), "", 1);
 }
@@ -1478,7 +1478,7 @@ static PdRadio(const msg[], const a[] = "", const b[] = "", const c[] = "")
     new tekst[192], red[200];
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
-        if (!gUlogiran[i] || !gOrg[i] || GetOrgTip(gOrg[i]) < ORG_LEGALNA) continue;
+        if (!gUlogiran[i] || !gOrg[i] || GetOrgTip(gOrg[i]) < ORG_LEGALNA || !gOnDuty[i]) continue;
         format(tekst, sizeof tekst, T(i, msg), a, b, c);
         new k = tekst[0] == '[' ? strfind(tekst, "] ") : -1;
         if (k == -1) format(red, sizeof red, "[D] %s", tekst);
@@ -1488,24 +1488,17 @@ static PdRadio(const msg[], const a[] = "", const b[] = "", const c[] = "")
     return 1;
 }
 
-static ZvukBlizu(playerid, zvuk, Float:domet)
+static ZvukBlizu(playerid, const url[], Float:domet, trajanje, bool:prekini)
 {
     new Float:x, Float:y, Float:z, vw = GetPlayerVirtualWorld(playerid), unutra = GetPlayerInterior(playerid);
     GetPlayerPos(playerid, x, y, z);
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-        if (gUlogiran[i] && GetPlayerVirtualWorld(i) == vw && GetPlayerInterior(i) == unutra && IsPlayerInRangeOfPoint(i, domet, x, y, z)) PlayerPlaySound(i, zvuk, 0.0, 0.0, 0.0);
+        if (gUlogiran[i] && !IsPlayerNPC(i) && GetPlayerVirtualWorld(i) == vw && GetPlayerInterior(i) == unutra && IsPlayerInRangeOfPoint(i, domet, x, y, z)) ZvukStream(i, url, x, y, z, domet, trajanje, prekini);
 }
 
 RadioZvukBlizu(playerid)
 {
-    ZvukBlizu(playerid, RADIO_ZVUK, CHAT_RANGE);
-    SetTimerEx("RadioZvukKraj", RADIO_ZVUK_RAZMAK, false, "ii", playerid, gAccountId[playerid]);
-}
-
-forward RadioZvukKraj(playerid, racun);
-public RadioZvukKraj(playerid, racun)
-{
-    if (IsPlayerConnected(playerid) && gAccountId[playerid] == racun) ZvukBlizu(playerid, RADIO_ZVUK_KRAJ, CHAT_RANGE);
+    ZvukBlizu(playerid, ZVUK_URL_RADIO, CHAT_RANGE, RADIO_TRAJANJE, false);
 }
 
 static bool:MegafonVozilo(playerid)
@@ -1532,7 +1525,7 @@ CMD:megafon(playerid, params[])
     new sad = GetTickCount();
     if (gMegafonZvuk[playerid] && sad - gMegafonZvuk[playerid] < MEGAFON_ZVUK_MS) return 1;
     gMegafonZvuk[playerid] = sad;
-    ZvukBlizu(playerid, MEGAFON_ZVUK, MEGAFON_DOMET);
+    ZvukBlizu(playerid, ZVUK_URL_MEGAFON, MEGAFON_DOMET, MEGAFON_TRAJANJE, true);
     return 1;
 }
 
@@ -1579,11 +1572,7 @@ bool:PdAltKey(playerid, KEY:newkeys, KEY:oldkeys)
 {
     if (!PdTipka(newkeys, oldkeys, KEY_FIRE) || GetPlayerState(playerid) != PLAYER_STATE_DRIVER || !PolicajacNaDuznosti(playerid)) return false;
     new Float:naj = PD_STOP_DOMET, w = PdIspred(playerid, naj);
-    if (!w)
-    {
-        ObavijestGreska(playerid, T(playerid, "Ispred vas nema vozila."));
-        return true;
-    }
+    if (!w) return false;
     gPdMeni[playerid] = w;
     gPdMeniOdabir[playerid] = 0;
     gPdMeniStrelica[playerid] = 0;

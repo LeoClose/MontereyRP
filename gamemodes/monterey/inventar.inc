@@ -736,7 +736,7 @@ static gOruzjeLoseOd[MAX_PLAYERS], gMunicijaLoseOd[MAX_PLAYERS];
 #define OH_NISTA            -1
 #define OH_OSVJEZI_MS       500
 #define OH_IKONA_X          511.0
-#define OH_IKONA_Y          -1.0
+#define OH_IKONA_Y          3.0
 
 #define OH_TD               7
 static PlayerText:gOhTd[MAX_PLAYERS][OH_TD], bool:gOhIma[MAX_PLAYERS], bool:gOhVidi[MAX_PLAYERS], gOhOdabir[MAX_PLAYERS], gOhPrikazano[MAX_PLAYERS], gOhTick[MAX_PLAYERS], bool:gOhIzvadeno[MAX_PLAYERS];
@@ -797,7 +797,8 @@ static PlayerText:OhSprite(playerid, Float:x, Float:y, Float:w, Float:h, const s
 static OhCrtaj(playerid)
 {
     new k = gOhOdabir[playerid];
-    new bool:vidi = k != OH_NISTA && gUlogiran[playerid] && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT;
+    new PLAYER_STATE:st = GetPlayerState(playerid);
+    new bool:vidi = k != OH_NISTA && gUlogiran[playerid] && (st == PLAYER_STATE_ONFOOT || st == PLAYER_STATE_DRIVER || st == PLAYER_STATE_PASSENGER);
     if (!vidi)
     {
         if (gOhVidi[playerid])
@@ -817,10 +818,14 @@ static OhCrtaj(playerid)
         PlayerTextDrawColour(playerid, gOhTd[playerid][6], 0xFFFFFF01);
         gOhTd[playerid][0] = OhSprite(playerid, OH_IKONA_X, OH_IKONA_Y, 20.0, 18.0, "hud:fist");
         gOhTd[playerid][1] = OhTekst(playerid, OH_IKONA_X + 10.0, OH_IKONA_Y + 17.5, TEXT_DRAW_ALIGN_CENTER);
-        gOhTd[playerid][2] = OhSprite(playerid, OH_IKONA_X - 7.0, OH_IKONA_Y + 6.0, 6.0, 6.0, "ld_beat:left");
-        gOhTd[playerid][3] = OhSprite(playerid, OH_IKONA_X + 21.0, OH_IKONA_Y + 6.0, 6.0, 6.0, "ld_beat:right");
-        gOhTd[playerid][4] = OhTekst(playerid, OH_IKONA_X - 4.0, OH_IKONA_Y + 12.5, TEXT_DRAW_ALIGN_CENTER);
-        gOhTd[playerid][5] = OhTekst(playerid, OH_IKONA_X + 24.0, OH_IKONA_Y + 12.5, TEXT_DRAW_ALIGN_CENTER);
+        gOhTd[playerid][2] = OhTekst(playerid, OH_IKONA_X - 10.0, OH_IKONA_Y + 3.0, TEXT_DRAW_ALIGN_CENTER);
+        PlayerTextDrawLetterSize(playerid, gOhTd[playerid][2], 0.2, 0.85);
+        PlayerTextDrawSetString(playerid, gOhTd[playerid][2], "~y~~<~");
+        gOhTd[playerid][3] = OhTekst(playerid, OH_IKONA_X + 30.0, OH_IKONA_Y + 3.0, TEXT_DRAW_ALIGN_CENTER);
+        PlayerTextDrawLetterSize(playerid, gOhTd[playerid][3], 0.2, 0.85);
+        PlayerTextDrawSetString(playerid, gOhTd[playerid][3], "~y~~>~");
+        gOhTd[playerid][4] = OhTekst(playerid, OH_IKONA_X - 10.0, OH_IKONA_Y + 11.5, TEXT_DRAW_ALIGN_CENTER);
+        gOhTd[playerid][5] = OhTekst(playerid, OH_IKONA_X + 30.0, OH_IKONA_Y + 11.5, TEXT_DRAW_ALIGN_CENTER);
         PlayerTextDrawSetString(playerid, gOhTd[playerid][4], "~y~Num4");
         PlayerTextDrawSetString(playerid, gOhTd[playerid][5], "~y~Num6");
         gOhPrikazano[playerid] = OH_NISTA;
@@ -855,12 +860,14 @@ OruzjeSpremiSve(playerid)
 
 static OhAnimacija(playerid, bool:vadi)
 {
+    if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return;
     ApplyAnimation(playerid, vadi ? ("COLT45") : ("SILENCED"), vadi ? ("colt45_reload") : ("Silence_reload"), 4.1, false, true, true, false, 0, SYNC_ALL);
 }
 
 bool:OruzjeHudKey(playerid, KEY:newkeys, KEY:oldkeys)
 {
-    if (!gUlogiran[playerid] || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return false;
+    new PLAYER_STATE:st = GetPlayerState(playerid);
+    if (!gUlogiran[playerid] || (st != PLAYER_STATE_ONFOOT && st != PLAYER_STATE_DRIVER && st != PLAYER_STATE_PASSENGER)) return false;
     new smjer = 0;
     if ((newkeys & KEY_ANALOG_LEFT) && !(oldkeys & KEY_ANALOG_LEFT)) smjer = -1;
     else if ((newkeys & KEY_ANALOG_RIGHT) && !(oldkeys & KEY_ANALOG_RIGHT)) smjer = 1;

@@ -4,7 +4,7 @@
 #define ORG_RANK_LEN        32
 #define ORG_VEH_RESPAWN     600
 #define COLOR_ORG           0x8AB4F8FF
-#define COLOR_ORG_RADIO     0xF4A261FF
+#define COLOR_ORG_RADIO     0x3A5A9AFF
 #define ORG_LEGALNA         2
 #define ORG_PANEL_FIXED     4
 #define DNEVNIK_DANA        30
@@ -210,6 +210,7 @@ CMD:d(playerid, params[])
 {
     if (!gUlogiran[playerid]) return 1;
     if (!gOrg[playerid] || GetOrgTip(gOrg[playerid]) < ORG_LEGALNA) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Radio mogu koristiti samo legalne organizacije."));
+    if (!NaDuznosti(playerid)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Radio mozete koristiti samo na duznosti."));
     if (!params[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /d [poruka]"));
     RemoveBoje(params);
     new ime[ORG_RANK_LEN + MAX_PLAYER_NAME + 2], org[MAX_ORG_NAME], msg[256];
@@ -222,7 +223,7 @@ CMD:d(playerid, params[])
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
         if (!gUlogiran[i]) continue;
-        if (gOrg[i] && GetOrgTip(gOrg[i]) >= ORG_LEGALNA) SendLong(i, COLOR_ORG_RADIO, msg);
+        if (gOrg[i] && GetOrgTip(gOrg[i]) >= ORG_LEGALNA && NaDuznosti(i)) SendLong(i, COLOR_ORG_RADIO, msg);
         else if (GetPlayerVirtualWorld(i) == svijet && GetPlayerInterior(i) == unutra && IsPlayerInRangeOfPoint(i, CHAT_RANGE, x, y, z))
         {
             new blizu[256];
