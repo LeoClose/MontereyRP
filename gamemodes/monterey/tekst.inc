@@ -2139,6 +2139,8 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Spremi", "Save", "Сохранить", "Guardar", "Kaydet" },
     { "Y - da, N - ne", "Y - yes, N - no", "Y - да, N - нет", "Y - si, N - no", "Y - evet, N - hayir" },
     { "Greska", "Error", "Ошибка", "Error", "Hata" },
+    { "~y~Num4/6 ~w~odabir~n~~y~H ~w~izvadi", "~y~Num4/6 ~w~select~n~~y~H ~w~draw", "~y~Num4/6 ~w~выбор~n~~y~H ~w~достать", "~y~Num4/6 ~w~elegir~n~~y~H ~w~sacar", "~y~Num4/6 ~w~sec~n~~y~H ~w~cek" },
+    { "~y~Num4/6 ~w~odabir~n~~y~H ~w~spremi", "~y~Num4/6 ~w~select~n~~y~H ~w~holster", "~y~Num4/6 ~w~выбор~n~~y~H ~w~убрать", "~y~Num4/6 ~w~elegir~n~~y~H ~w~guardar", "~y~Num4/6 ~w~sec~n~~y~H ~w~kilifa koy" },
     { "* %s sprema %s.", "* %s holsters the %s.", "* %s убирает %s.", "* %s guarda el %s.", "* %s %s silahini kilifina koyar." },
     { "Taser", "Taser", "Тазер", "Taser", "Sok tabancasi" },
     { "Koristenje: /m [poruka]", "Usage: /m [message]", "Использование: /m [сообщение]", "Uso: /m [mensaje]", "Kullanim: /m [mesaj]" },

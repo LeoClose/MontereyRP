@@ -735,10 +735,19 @@ static gOruzjeLoseOd[MAX_PLAYERS], gMunicijaLoseOd[MAX_PLAYERS];
 #define OH_TASER            -2
 #define OH_NISTA            -1
 #define OH_OSVJEZI_MS       500
-#define OH_IKONA_X          506.0
-#define OH_IKONA_Y          2.0
+#define OH_IKONA_X          511.0
+#define OH_IKONA_Y          -1.0
 
-static PlayerText:gOhTd[MAX_PLAYERS][2], bool:gOhIma[MAX_PLAYERS], bool:gOhVidi[MAX_PLAYERS], gOhOdabir[MAX_PLAYERS], gOhPrikazano[MAX_PLAYERS], gOhTick[MAX_PLAYERS];
+static PlayerText:gOhTd[MAX_PLAYERS][3], bool:gOhIma[MAX_PLAYERS], bool:gOhVidi[MAX_PLAYERS], gOhOdabir[MAX_PLAYERS], gOhPrikazano[MAX_PLAYERS], gOhTick[MAX_PLAYERS], bool:gOhIzvadeno[MAX_PLAYERS];
+
+static const gOhIkona[47][] = {
+    "hud:fist", "brassknuckle:BRASSKNUCKLEicon", "golfclub:golfclubicon", "nitestick:nitestickicon", "knifecur:knifecuricon", "bat:baticon", "shovel:shovelicon", "poolcue:poolcueicon",
+    "katana:katanaicon", "chnsaw:chnsawicon", "gun_dildo1:gun_dildo1icon", "gun_dildo2:gun_dildo2icon", "gun_vibe1:gun_vibe1icon", "gun_vibe2:gun_vibe2icon", "flowera:floweraicon", "gun_cane:gun_caneicon",
+    "grenade:grenadeicon", "teargas:TearGasicon", "molotov:molotovicon", "hud:fist", "hud:fist", "hud:fist", "colt45:colt45icon", "silenced:silencedicon",
+    "desert_eagle:desert_eagleicon", "chromegun:chromegunicon", "sawnoff:sawnofficon", "shotgspa:shotgspaicon", "micro_uzi:micro_uziicon", "mp5lng:mp5lngicon", "ak47:ak47icon", "m4:M4icon",
+    "tec9:tec9icon", "cuntgun:cuntgunicon", "sniper:SNIPERicon", "rocketla:rocketlaicon", "heatseek:heatseekicon", "flame:flameicon", "minigun:minigunicon", "satchel:satchelicon",
+    "bomb:bombicon", "spraycan:SPRAYCANicon", "fire_ex:fire_exicon", "camera:Cameraicon", "nvgoggles:nvgogglesicon", "irgoggles:irgogglesicon", "gun_para:gun_paraIcon"
+};
 
 static bool:OhDostupno(playerid, k)
 {
@@ -770,8 +779,7 @@ static OhCrtaj(playerid)
     {
         if (gOhVidi[playerid])
         {
-            PlayerTextDrawHide(playerid, gOhTd[playerid][0]);
-            PlayerTextDrawHide(playerid, gOhTd[playerid][1]);
+            for (new t = 0; t < 3; t++) PlayerTextDrawHide(playerid, gOhTd[playerid][t]);
             gOhVidi[playerid] = false;
         }
         return;
@@ -780,35 +788,47 @@ static OhCrtaj(playerid)
     {
         gOhIma[playerid] = true;
         gOhTd[playerid][0] = CreatePlayerTextDraw(playerid, OH_IKONA_X, OH_IKONA_Y, "_");
-        PlayerTextDrawFont(playerid, gOhTd[playerid][0], TEXT_DRAW_FONT_MODEL_PREVIEW);
-        PlayerTextDrawTextSize(playerid, gOhTd[playerid][0], 26.0, 20.0);
+        PlayerTextDrawFont(playerid, gOhTd[playerid][0], TEXT_DRAW_FONT_SPRITE_DRAW);
+        PlayerTextDrawTextSize(playerid, gOhTd[playerid][0], 20.0, 18.0);
         PlayerTextDrawBackgroundColour(playerid, gOhTd[playerid][0], 0x00000000);
         PlayerTextDrawColour(playerid, gOhTd[playerid][0], 0xFFFFFFFF);
         PlayerTextDrawUseBox(playerid, gOhTd[playerid][0], false);
-        gOhTd[playerid][1] = CreatePlayerTextDraw(playerid, OH_IKONA_X - 2.0, OH_IKONA_Y + 6.0, "_");
+        gOhTd[playerid][1] = CreatePlayerTextDraw(playerid, OH_IKONA_X + 10.0, OH_IKONA_Y + 17.5, "_");
         PlayerTextDrawFont(playerid, gOhTd[playerid][1], TEXT_DRAW_FONT_1);
-        PlayerTextDrawLetterSize(playerid, gOhTd[playerid][1], 0.18, 0.8);
-        PlayerTextDrawAlignment(playerid, gOhTd[playerid][1], TEXT_DRAW_ALIGN_RIGHT);
+        PlayerTextDrawLetterSize(playerid, gOhTd[playerid][1], 0.13, 0.55);
+        PlayerTextDrawAlignment(playerid, gOhTd[playerid][1], TEXT_DRAW_ALIGN_CENTER);
         PlayerTextDrawColour(playerid, gOhTd[playerid][1], 0xFFFFFFFF);
         PlayerTextDrawSetOutline(playerid, gOhTd[playerid][1], 1);
         PlayerTextDrawBackgroundColour(playerid, gOhTd[playerid][1], 0x000000FF);
         PlayerTextDrawSetProportional(playerid, gOhTd[playerid][1], true);
+        gOhTd[playerid][2] = CreatePlayerTextDraw(playerid, OH_IKONA_X - 2.0, OH_IKONA_Y + 4.0, "_");
+        PlayerTextDrawFont(playerid, gOhTd[playerid][2], TEXT_DRAW_FONT_1);
+        PlayerTextDrawLetterSize(playerid, gOhTd[playerid][2], 0.13, 0.55);
+        PlayerTextDrawAlignment(playerid, gOhTd[playerid][2], TEXT_DRAW_ALIGN_RIGHT);
+        PlayerTextDrawColour(playerid, gOhTd[playerid][2], 0xDDDDDDFF);
+        PlayerTextDrawSetOutline(playerid, gOhTd[playerid][2], 1);
+        PlayerTextDrawBackgroundColour(playerid, gOhTd[playerid][2], 0x000000FF);
+        PlayerTextDrawSetProportional(playerid, gOhTd[playerid][2], true);
         gOhPrikazano[playerid] = OH_NISTA;
     }
-    if (gOhPrikazano[playerid] != k || !gOhVidi[playerid])
+    new bool:izvadeno = OhIzvadeno(playerid);
+    if (gOhPrikazano[playerid] != k || !gOhVidi[playerid] || gOhIzvadeno[playerid] != izvadeno)
     {
+        gOhIzvadeno[playerid] = izvadeno;
+        PlayerTextDrawSetString(playerid, gOhTd[playerid][2], izvadeno ? T(playerid, "~y~Num4/6 ~w~odabir~n~~y~H ~w~spremi") : T(playerid, "~y~Num4/6 ~w~odabir~n~~y~H ~w~izvadi"));
+        PlayerTextDrawShow(playerid, gOhTd[playerid][2]);
         new ime[40];
         if (k == OH_TASER)
         {
-            PlayerTextDrawSetPreviewModel(playerid, gOhTd[playerid][0], 347);
+            PlayerTextDrawSetString(playerid, gOhTd[playerid][0], gOhIkona[23]);
             strcat(ime, T(playerid, "Taser"));
         }
         else
         {
-            PlayerTextDrawSetPreviewModel(playerid, gOhTd[playerid][0], gItems[k][ITEM_MODEL]);
+            new w = gItems[k][ITEM_WEAPON];
+            PlayerTextDrawSetString(playerid, gOhTd[playerid][0], gOhIkona[w >= 0 && w < sizeof gOhIkona ? w : 0]);
             strcat(ime, T(playerid, gItems[k][ITEM_NAME]));
         }
-        PlayerTextDrawSetPreviewRot(playerid, gOhTd[playerid][0], 0.0, 0.0, 0.0, 1.0);
         TdCisti(ime);
         PlayerTextDrawSetString(playerid, gOhTd[playerid][1], ime);
         PlayerTextDrawShow(playerid, gOhTd[playerid][0]);
