@@ -288,7 +288,7 @@ public OnGameModeInit()
     InitInventar();
     InitMobitel();
     InitTeritorij();
-    CreateDynamic3DTextLabel("Mode name: Monterey RolePlay\nScript by: Leo & Krti\nMaps by: Benedetto & Roman & Randy\nMode Version: v1.0\n{8AB4F8}www.monterey-rp.com", 0xFFFFFFFF, SPAWN_X, SPAWN_Y, SPAWN_Z + 2.0, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
+    OznakaSpawn(SPAWN_X, SPAWN_Y, SPAWN_Z + 0.6);
     InitTaksi();
     InitKurve();
     InitHq();

@@ -59,6 +59,7 @@ static gStetaNozNapadac[MAX_PLAYERS], gStetaNozSerijal[MAX_PLAYERS], gStetaNozRa
 static PlayerText:gStetaInfoTd[MAX_PLAYERS][STETA_INFO_BROJ];
 static bool:gStetaInfoVidljiva[MAX_PLAYERS][STETA_INFO_BROJ];
 static gStetaInfoOd[MAX_PLAYERS][STETA_INFO_BROJ];
+static gStetaInfoIzvor[MAX_PLAYERS][STETA_INFO_BROJ][MAX_PLAYER_NAME + 16], Float:gStetaInfoHp[MAX_PLAYERS][STETA_INFO_BROJ], Float:gStetaInfoOklop[MAX_PLAYERS][STETA_INFO_BROJ], gStetaInfoBroj[MAX_PLAYERS][STETA_INFO_BROJ];
 
 Float:StetaIzgubljeno(Float:prije, Float:poslije)
 {
@@ -268,8 +269,24 @@ static StetaInfoPrikazi(playerid, smjer, Float:hp, Float:oklop, const izvor[])
         PlayerTextDrawBackgroundColour(playerid, td, 0x000000FF);
         PlayerTextDrawSetProportional(playerid, td, true);
     }
-    new poruka[160];
-    format(poruka, sizeof poruka, T(playerid, smjer == STETA_INFO_PRIMLJENA ? ("%s~n~-%.1f HP / -%.1f pancir") : ("%s~n~%.1f HP / %.1f pancir")), izvor, hp, oklop);
+    if (gStetaInfoVidljiva[playerid][smjer] && !strcmp(gStetaInfoIzvor[playerid][smjer], izvor))
+    {
+        gStetaInfoHp[playerid][smjer] += hp;
+        gStetaInfoOklop[playerid][smjer] += oklop;
+        gStetaInfoBroj[playerid][smjer]++;
+    }
+    else
+    {
+        gStetaInfoIzvor[playerid][smjer][0] = EOS;
+        strcat(gStetaInfoIzvor[playerid][smjer], izvor);
+        gStetaInfoHp[playerid][smjer] = hp;
+        gStetaInfoOklop[playerid][smjer] = oklop;
+        gStetaInfoBroj[playerid][smjer] = 1;
+    }
+    new poruka[160], naslov[MAX_PLAYER_NAME + 24];
+    if (gStetaInfoBroj[playerid][smjer] > 1) format(naslov, sizeof naslov, "%s x%d", izvor, gStetaInfoBroj[playerid][smjer]);
+    else strcat(naslov, izvor);
+    format(poruka, sizeof poruka, T(playerid, smjer == STETA_INFO_PRIMLJENA ? ("%s~n~-%.1f HP / -%.1f pancir") : ("%s~n~%.1f HP / %.1f pancir")), naslov, gStetaInfoHp[playerid][smjer], gStetaInfoOklop[playerid][smjer]);
     PlayerTextDrawSetString(playerid, gStetaInfoTd[playerid][smjer], "%s", poruka);
     PlayerTextDrawShow(playerid, gStetaInfoTd[playerid][smjer]);
     gStetaInfoVidljiva[playerid][smjer] = true;

@@ -222,6 +222,15 @@ OznakeIgrac(playerid)
     Streamer_Update(playerid, STREAMER_TYPE_3D_TEXT_LABEL);
 }
 
+OznakaSpawn(Float:x, Float:y, Float:z)
+{
+    OznakaStvori("Naziv moda: Monterey RolePlay
+Skripta: Leo & Krti
+Mape: Benedetto & Roman & Randy
+Verzija moda: v1.0
+{8AB4F8}www.monterey-rp.com", 0xFFFFFFFF, x, y, z, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
+}
+
 #define CreateDynamic3DTextLabel OznakaStvori
 #define DestroyDynamic3DTextLabel OznakaUnisti
 #define UpdateDynamic3DTextLabelText OznakaTekst
