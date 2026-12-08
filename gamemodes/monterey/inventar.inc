@@ -212,7 +212,7 @@ static gInvCount[MAX_PLAYERS];
 static gInvItem[MAX_PLAYERS];
 static gItemUsedAt[MAX_PLAYERS];
 forward bool:PolicajacNaDuznosti(playerid);
-static bool:gInvSpremi[MAX_PLAYERS], gFriskOd[MAX_PLAYERS], gFriskMeta[MAX_PLAYERS], gFriskRacun[MAX_PLAYERS], gFriskAkcija[MAX_PLAYERS][4];
+static bool:gInvSpremi[MAX_PLAYERS], gFriskOd[MAX_PLAYERS], gFriskMeta[MAX_PLAYERS], gFriskRacun[MAX_PLAYERS], gFriskAkcija[MAX_PLAYERS][BROJ_ITEMA + 2], gFriskBroj[MAX_PLAYERS];
 #define FRISK_MS            5000
 
 InitInventar()
@@ -558,23 +558,11 @@ public FriskEnd(p, playerid, racunP, racun)
 }
 
 static const gDroge[] = { ITEM_MARIHUANA, ITEM_KOKAIN, ITEM_SJEME, ITEM_METH, ITEM_KOKA, ITEM_KEMIKALIJE };
-enum { FA_VRECA = 1, FA_DROGA, FA_ORUZJE }
-
-static bool:FriskDroga(t)
-{
-    for (new i = 0; i < sizeof gDroge; i++) if (gInv[t][gDroge[i]]) return true;
-    return false;
-}
+enum { FA_VRECA = 1, FA_PREDMET = 100 }
 
 static bool:FriskVatreno(item)
 {
     return gItems[item][ITEM_AMMO] != -1 || (item >= ITEM_MUN_PISTOLJ && item <= ITEM_MUN_PUSKA);
-}
-
-static bool:FriskOruzje(t)
-{
-    for (new i = 0; i < BROJ_ITEMA; i++) if (gInv[t][i] && FriskVatreno(i)) return true;
-    return false;
 }
 
 bool:DozvolaOruzje(t)
@@ -584,83 +572,79 @@ bool:DozvolaOruzje(t)
     return dozvola;
 }
 
+static bool:FriskJeDroga(item)
+{
+    for (new i = 0; i < sizeof gDroge; i++) if (gDroge[i] == item) return true;
+    return false;
+}
+
+bool:DozvolaRacun(racun)
+{
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT oruzje_dozvola FROM accounts WHERE id = %d", racun), bool:dozvola = DB_GetRowCount(res) && DB_GetFieldInt(res, 0);
+    DB_FreeResultSet(res);
+    return dozvola;
+}
+
+bool:PredmetIlegalan(item, bool:dozvola)
+{
+    return FriskJeDroga(item) || (FriskVatreno(item) && !dozvola);
+}
+
 static FriskPrikazi(p, playerid)
 {
-    new list[1024], row[96], title[64], len = 0, n = 0, bool:policija = PolicajacNaDuznosti(p);
-    if (policija)
+    new list[1536], row[96], title[64], len = 0, n = 0, bool:policija = PolicajacNaDuznosti(p), bool:dozvola = policija && DozvolaOruzje(playerid);
+    if (BankaVrecaIznos(playerid))
     {
-        if (BankaVrecaIznos(playerid))
-        {
-            format(row, sizeof row, T(p, "{FF6347}Oduzmi vrecu novca ($%d)"), BankaVrecaIznos(playerid));
-            DodajStupac(list, len, row);
-            gFriskAkcija[p][n++] = FA_VRECA;
-        }
-        if (FriskDroga(playerid))
-        {
-            DodajStupac(list, len, T(p, "{FF6347}Oduzmi drogu"));
-            gFriskAkcija[p][n++] = FA_DROGA;
-        }
-        if (FriskOruzje(playerid) && !DozvolaOruzje(playerid))
-        {
-            DodajStupac(list, len, T(p, "{FF6347}Oduzmi oruzje (nema dozvolu)"));
-            gFriskAkcija[p][n++] = FA_ORUZJE;
-        }
-    }
-    gFriskAkcija[p][n] = 0;
-    if (!policija && BankaVrecaIznos(playerid))
-    {
-        format(row, sizeof row, T(p, "Vreca novca ($%d)"), BankaVrecaIznos(playerid));
+        format(row, sizeof row, policija ? T(p, "{FF6347}Vreca novca ($%d)") : T(p, "Vreca novca ($%d)"), BankaVrecaIznos(playerid));
         DodajStupac(list, len, row);
+        gFriskAkcija[p][n++] = policija ? FA_VRECA : 0;
     }
-    new predmeta = 0;
     for (new i = 0; i < BROJ_ITEMA; i++)
     {
         if (!gInv[playerid][i]) continue;
-        format(row, sizeof row, "%s - %d %s", T(p, gItems[i][ITEM_NAME]), gInv[playerid][i], T(p, gItems[i][ITEM_UNIT]));
+        new bool:ilegalno = policija && (FriskJeDroga(i) || (FriskVatreno(i) && !dozvola));
+        format(row, sizeof row, "%s%s - %d %s", ilegalno ? ("{FF6347}") : (""), T(p, gItems[i][ITEM_NAME]), gInv[playerid][i], T(p, gItems[i][ITEM_UNIT]));
         DodajStupac(list, len, row);
-        predmeta++;
+        gFriskAkcija[p][n++] = ilegalno ? FA_PREDMET + i : 0;
     }
+    if (!n)
+    {
+        DodajStupac(list, len, T(p, "Nista nije pronadeno."));
+        gFriskAkcija[p][n++] = 0;
+    }
+    gFriskBroj[p] = n;
     format(title, sizeof title, T(p, "Pretres: %s"), GetRPIme(playerid));
-    if (!policija) return PrikaziDialog(p, DLG_NONE, DIALOG_STYLE_MSGBOX, title, len ? list : T(p, "Nista nije pronadeno."), T(p, "Zatvori"));
-    if (!n && !predmeta && !BankaVrecaIznos(playerid)) return PrikaziDialog(p, DLG_NONE, DIALOG_STYLE_MSGBOX, title, T(p, "Nista nije pronadeno."), T(p, "Zatvori"));
-    return PrikaziDialog(p, DLG_FRISK_LISTA, DIALOG_STYLE_LIST, title, list, T(p, "Odaberi"), T(p, "Zatvori"));
+    return PrikaziDialog(p, DLG_FRISK_LISTA, DIALOG_STYLE_LIST, title, list, T(p, "Oduzmi"), T(p, "Zatvori"));
 }
 
 DLG:frisk_lista(playerid, response, listitem)
 {
     new t = gFriskMeta[playerid], Float:x, Float:y, Float:z;
-    if (!response || t < 0 || t >= MAX_PLAYERS || !gUlogiran[t] || gAccountId[t] != gFriskRacun[playerid] || !PolicajacNaDuznosti(playerid)) return 1;
+    if (!response || t < 0 || t >= MAX_PLAYERS || !gUlogiran[t] || gAccountId[t] != gFriskRacun[playerid]) return 1;
+    if (listitem < 0 || listitem >= gFriskBroj[playerid] || !gFriskAkcija[playerid][listitem] || !PolicajacNaDuznosti(playerid)) return FriskPrikazi(playerid, t);
     GetPlayerPos(t, x, y, z);
     if (!IsPlayerInRangeOfPoint(playerid, 3.0, x, y, z)) return ObavijestGreska(playerid, T(playerid, "Igrac nije u vasoj blizini.")), 1;
-    if (listitem < 0 || listitem >= sizeof gFriskAkcija[]) return FriskPrikazi(playerid, t);
-    for (new k = 0; k <= listitem; k++) if (!gFriskAkcija[playerid][k]) return FriskPrikazi(playerid, t);
-    switch (gFriskAkcija[playerid][listitem])
+    new akcija = gFriskAkcija[playerid][listitem], tekst[96];
+    if (akcija == FA_VRECA)
     {
-        case FA_VRECA:
+        new iznos = BankaVrecaOduzmi(t, playerid);
+        if (iznos)
         {
-            new iznos = BankaVrecaOduzmi(t, playerid), tekst[96];
-            if (iznos)
-            {
-                format(tekst, sizeof tekst, T(playerid, "Oduzeli ste vrecu novca ($%d)."), iznos);
-                ObavijestInfo(playerid, T(playerid, "Pretres"), tekst);
-                ObavijestGreska(t, T(t, "Policija vam je oduzela vrecu novca."));
-            }
+            format(tekst, sizeof tekst, T(playerid, "Oduzeli ste vrecu novca ($%d)."), iznos);
+            ObavijestInfo(playerid, T(playerid, "Pretres"), tekst);
+            ObavijestGreska(t, T(t, "Policija vam je oduzela vrecu novca."));
         }
-        case FA_DROGA:
-        {
-            for (new i = 0; i < sizeof gDroge; i++) if (gInv[t][gDroge[i]]) GiveItem(t, gDroge[i], -gInv[t][gDroge[i]]);
-            ObavijestInfo(playerid, T(playerid, "Pretres"), T(playerid, "Oduzeli ste drogu."));
-            ObavijestGreska(t, T(t, "Policija vam je oduzela drogu."));
-        }
-        case FA_ORUZJE:
-        {
-            if (DozvolaOruzje(t)) return FriskPrikazi(playerid, t);
-            OruzjeSpremiVatreno(t);
-            for (new i = 0; i < BROJ_ITEMA; i++) if (gInv[t][i] && FriskVatreno(i)) GiveItem(t, i, -gInv[t][i]);
-            ObavijestInfo(playerid, T(playerid, "Pretres"), T(playerid, "Oduzeli ste oruzje i municiju."));
-            ObavijestGreska(t, T(t, "Policija vam je oduzela oruzje i municiju."));
-        }
+        return FriskPrikazi(playerid, t);
     }
+    new item = akcija - FA_PREDMET;
+    if (item < 0 || item >= BROJ_ITEMA || !gInv[t][item]) return FriskPrikazi(playerid, t);
+    if (!FriskJeDroga(item) && (!FriskVatreno(item) || DozvolaOruzje(t))) return FriskPrikazi(playerid, t);
+    if (FriskVatreno(item)) OruzjeSpremiVatreno(t);
+    GiveItem(t, item, -gInv[t][item]);
+    format(tekst, sizeof tekst, T(playerid, "Oduzeli ste: %s."), T(playerid, gItems[item][ITEM_NAME]));
+    ObavijestInfo(playerid, T(playerid, "Pretres"), tekst);
+    format(tekst, sizeof tekst, T(t, "Policija vam je oduzela: %s."), T(t, gItems[item][ITEM_NAME]));
+    ObavijestGreska(t, tekst);
     return FriskPrikazi(playerid, t);
 }
 
@@ -748,8 +732,149 @@ static gEquipPredmet[MAX_PLAYERS][ORUZJE_SLOTOVI];
 static gEquipAmmo[MAX_PLAYERS][ORUZJE_SLOTOVI];
 static gOruzjeLoseOd[MAX_PLAYERS], gMunicijaLoseOd[MAX_PLAYERS];
 
+#define OH_TASER            -2
+#define OH_NISTA            -1
+#define OH_OSVJEZI_MS       500
+#define OH_IKONA_X          506.0
+#define OH_IKONA_Y          2.0
+
+static PlayerText:gOhTd[MAX_PLAYERS][2], bool:gOhIma[MAX_PLAYERS], bool:gOhVidi[MAX_PLAYERS], gOhOdabir[MAX_PLAYERS], gOhPrikazano[MAX_PLAYERS], gOhTick[MAX_PLAYERS];
+
+static bool:OhDostupno(playerid, k)
+{
+    if (k == OH_TASER) return PolicajacNaDuznosti(playerid);
+    return k >= 0 && k < BROJ_ITEMA && gItems[k][ITEM_WEAPON] && gInv[playerid][k] > 0;
+}
+
+static OhSljedeci(playerid, k, smjer)
+{
+    new popis[BROJ_ITEMA + 1], n = 0, tren = -1;
+    if (PolicajacNaDuznosti(playerid)) popis[n++] = OH_TASER;
+    for (new i = 0; i < BROJ_ITEMA; i++) if (gItems[i][ITEM_WEAPON] && gInv[playerid][i] > 0) popis[n++] = i;
+    if (!n) return OH_NISTA;
+    for (new i = 0; i < n; i++) if (popis[i] == k) tren = i;
+    if (tren == -1) return popis[0];
+    return popis[(tren + smjer + n) % n];
+}
+
+static bool:OhIzvadeno(playerid)
+{
+    return ImaIzvadenoOruzje(playerid) || TaserAktivan(playerid) != 0;
+}
+
+static OhCrtaj(playerid)
+{
+    new k = gOhOdabir[playerid];
+    new bool:vidi = k != OH_NISTA && gUlogiran[playerid] && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT;
+    if (!vidi)
+    {
+        if (gOhVidi[playerid])
+        {
+            PlayerTextDrawHide(playerid, gOhTd[playerid][0]);
+            PlayerTextDrawHide(playerid, gOhTd[playerid][1]);
+            gOhVidi[playerid] = false;
+        }
+        return;
+    }
+    if (!gOhIma[playerid])
+    {
+        gOhIma[playerid] = true;
+        gOhTd[playerid][0] = CreatePlayerTextDraw(playerid, OH_IKONA_X, OH_IKONA_Y, "_");
+        PlayerTextDrawFont(playerid, gOhTd[playerid][0], TEXT_DRAW_FONT_MODEL_PREVIEW);
+        PlayerTextDrawTextSize(playerid, gOhTd[playerid][0], 26.0, 20.0);
+        PlayerTextDrawBackgroundColour(playerid, gOhTd[playerid][0], 0x00000000);
+        PlayerTextDrawColour(playerid, gOhTd[playerid][0], 0xFFFFFFFF);
+        PlayerTextDrawUseBox(playerid, gOhTd[playerid][0], false);
+        gOhTd[playerid][1] = CreatePlayerTextDraw(playerid, OH_IKONA_X - 2.0, OH_IKONA_Y + 6.0, "_");
+        PlayerTextDrawFont(playerid, gOhTd[playerid][1], TEXT_DRAW_FONT_1);
+        PlayerTextDrawLetterSize(playerid, gOhTd[playerid][1], 0.18, 0.8);
+        PlayerTextDrawAlignment(playerid, gOhTd[playerid][1], TEXT_DRAW_ALIGN_RIGHT);
+        PlayerTextDrawColour(playerid, gOhTd[playerid][1], 0xFFFFFFFF);
+        PlayerTextDrawSetOutline(playerid, gOhTd[playerid][1], 1);
+        PlayerTextDrawBackgroundColour(playerid, gOhTd[playerid][1], 0x000000FF);
+        PlayerTextDrawSetProportional(playerid, gOhTd[playerid][1], true);
+        gOhPrikazano[playerid] = OH_NISTA;
+    }
+    if (gOhPrikazano[playerid] != k || !gOhVidi[playerid])
+    {
+        new ime[40];
+        if (k == OH_TASER)
+        {
+            PlayerTextDrawSetPreviewModel(playerid, gOhTd[playerid][0], 347);
+            strcat(ime, T(playerid, "Taser"));
+        }
+        else
+        {
+            PlayerTextDrawSetPreviewModel(playerid, gOhTd[playerid][0], gItems[k][ITEM_MODEL]);
+            strcat(ime, T(playerid, gItems[k][ITEM_NAME]));
+        }
+        PlayerTextDrawSetPreviewRot(playerid, gOhTd[playerid][0], 0.0, 0.0, 0.0, 1.0);
+        TdCisti(ime);
+        PlayerTextDrawSetString(playerid, gOhTd[playerid][1], ime);
+        PlayerTextDrawShow(playerid, gOhTd[playerid][0]);
+        PlayerTextDrawShow(playerid, gOhTd[playerid][1]);
+        gOhPrikazano[playerid] = k;
+        gOhVidi[playerid] = true;
+    }
+}
+
+OruzjeHudUpdate(playerid)
+{
+    new sad = GetTickCount();
+    if (sad - gOhTick[playerid] < OH_OSVJEZI_MS) return;
+    gOhTick[playerid] = sad;
+    if (!OhDostupno(playerid, gOhOdabir[playerid])) gOhOdabir[playerid] = OhSljedeci(playerid, gOhOdabir[playerid], 0);
+    OhCrtaj(playerid);
+}
+
+OruzjeSpremiSve(playerid)
+{
+    for (new slot = 0; slot < ORUZJE_SLOTOVI; slot++) if (gEquipPredmet[playerid][slot] != -1) StoreSlot(playerid, slot);
+}
+
+static OhAnimacija(playerid, bool:vadi)
+{
+    ApplyAnimation(playerid, vadi ? ("COLT45") : ("SILENCED"), vadi ? ("colt45_reload") : ("Silence_reload"), 4.1, false, true, true, false, 0, SYNC_ALL);
+}
+
+bool:OruzjeHudKey(playerid, KEY:newkeys, KEY:oldkeys)
+{
+    if (!gUlogiran[playerid] || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return false;
+    new smjer = 0;
+    if ((newkeys & KEY_ANALOG_LEFT) && !(oldkeys & KEY_ANALOG_LEFT)) smjer = -1;
+    else if ((newkeys & KEY_ANALOG_RIGHT) && !(oldkeys & KEY_ANALOG_RIGHT)) smjer = 1;
+    if (smjer)
+    {
+        gOhOdabir[playerid] = OhSljedeci(playerid, gOhOdabir[playerid], smjer);
+        OhCrtaj(playerid);
+        return true;
+    }
+    if (!(newkeys & KEY_CTRL_BACK) || (oldkeys & KEY_CTRL_BACK)) return false;
+    if (IsRanjen(playerid) || ImaLisice(playerid)) return true;
+    if (OhIzvadeno(playerid))
+    {
+        new ime[32];
+        if (TaserAktivan(playerid)) strcat(ime, "taser");
+        else for (new s = 0; s < ORUZJE_SLOTOVI; s++) if (gEquipPredmet[playerid][s] != -1) { strcat(ime, gItems[gEquipPredmet[playerid][s]][ITEM_NAME]); break; }
+        OhAnimacija(playerid, false);
+        TaserSpremi(playerid);
+        OruzjeSpremiSve(playerid);
+        PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s sprema %s.", GetRPIme(playerid), ime, 2);
+        return true;
+    }
+    new k = gOhOdabir[playerid];
+    if (!OhDostupno(playerid, k)) return true;
+    if (k == OH_TASER) TaserIzvadi(playerid);
+    else IzvadiOruzje(playerid, k);
+    return true;
+}
+
 OruzjeConnect(playerid)
 {
+    gOhIma[playerid] = false;
+    gOhVidi[playerid] = false;
+    gOhOdabir[playerid] = OH_NISTA;
+    gOhTick[playerid] = 0;
     for (new s = 0; s < ORUZJE_SLOTOVI; s++) gEquipPredmet[playerid][s] = -1;
     gOruzjeLoseOd[playerid] = gMunicijaLoseOd[playerid] = 0;
 }
@@ -788,11 +913,6 @@ OruzjeSpremiVatreno(playerid)
     }
 }
 
-StoreUtor(playerid, slot)
-{
-    if (gEquipPredmet[playerid][slot] != -1) StoreSlot(playerid, slot);
-}
-
 StoreItem(playerid, item)
 {
     new slot = _:GetWeaponSlot(WEAPON:gItems[item][ITEM_WEAPON]);
@@ -803,9 +923,12 @@ IzvadiOruzje(playerid, item)
 {
     new weapon = gItems[item][ITEM_WEAPON], ammoItem = gItems[item][ITEM_AMMO];
     new slot = _:GetWeaponSlot(WEAPON:weapon);
-    if (gEquipPredmet[playerid][slot] != -1) StoreSlot(playerid, slot);
+    if (ammoItem != -1 && !gInv[playerid][ammoItem] && gEquipPredmet[playerid][slot] != item) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate municije (%s)."), T(playerid, gItems[ammoItem][ITEM_NAME]));
+    TaserSpremi(playerid);
+    OruzjeSpremiSve(playerid);
     new ammo = ammoItem == -1 ? 1 : gInv[playerid][ammoItem];
     if (!ammo) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate municije (%s)."), T(playerid, gItems[ammoItem][ITEM_NAME]));
+    OhAnimacija(playerid, true);
     if (ammoItem != -1) GiveItem(playerid, ammoItem, -ammo);
     gEquipPredmet[playerid][slot] = item;
     gEquipAmmo[playerid][slot] = ammo;

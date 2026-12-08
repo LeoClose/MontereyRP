@@ -274,6 +274,7 @@ public OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys)
     if (RadioKey(playerid, newkeys, oldkeys)) return 1;
     if (KapijaKey(playerid, newkeys, oldkeys)) return 1;
     if (PdAltKey(playerid, newkeys, oldkeys)) return 1;
+    if (OruzjeHudKey(playerid, newkeys, oldkeys)) return 1;
     if (UtrkaKey(playerid, newkeys, oldkeys)) return 1;
     TaksiKey(playerid, newkeys, oldkeys);
     MaricaKey(playerid, newkeys, oldkeys);
@@ -338,6 +339,7 @@ public OnPlayerUpdate(playerid)
     AfkUpdate(playerid);
     PdMeniUpdate(playerid);
     MeniDlgUpdate(playerid);
+    OruzjeHudUpdate(playerid);
     SpecUpdate(playerid);
     IkoneUpdate(playerid);
     RanjenUpdate(playerid);
@@ -453,7 +455,7 @@ CMD:help(playerid, params[])
     if (tip == ORG_VATROGASCI) PomocRed(tekst, len, T(playerid, "  Vatrogasci: /heal (lijecenje), /aparat (aparat za gasenje)"));
     if (tip == ORG_LSPD)
     {
-        PomocRed(tekst, len, T(playerid, "  LSPD: /wanted, /unwanted, /cuff, /uncuff, /drag, /detain, /dragout, /taser, /oprema, /stop, /arrest"));
+        PomocRed(tekst, len, T(playerid, "  LSPD: /wanted, /unwanted, /cuff, /uncuff, /drag, /detain, /dragout, /taser, /oprema, /stop, /arrest, /m"));
         PomocRed(tekst, len, T(playerid, "  LSPD: /kazna [id/ime] [iznos] [razlog], /provjeripojas [id/ime], /frisktrunk, /trunkput, /zaplijeni"));
         PomocRed(tekst, len, T(playerid, "  LSPD: /mdt (osobe, vozila, potjernice, pracenje na karti)"));
         if (gOrgPerms[playerid] & PERM_LEADER) PomocRed(tekst, len, T(playerid, "  Lider LSPD: /lockerlog"));
@@ -518,7 +520,7 @@ static const gAnimacije[][E_ANIMACIJA] = {
     { "Povracanje", "FOOD", "EAT_Vomit_P", false, false }
 };
 
-static const gAnimLib[][] = { "KISSING", "ROB_BANK", "BEACH", "SMOKING", "GANGS", "BAR", "DANCING", "ON_LOOKERS", "CAMERA", "BOMBER", "COP_AMBIENT", "FOOD", "SHOP", "BSKTBALL", "BD_FIRE", "GRENADE", "KNIFE", "POOL", "CARRY" };
+static const gAnimLib[][] = { "KISSING", "ROB_BANK", "BEACH", "SMOKING", "GANGS", "BAR", "DANCING", "ON_LOOKERS", "CAMERA", "BOMBER", "COP_AMBIENT", "FOOD", "SHOP", "BSKTBALL", "BD_FIRE", "GRENADE", "KNIFE", "POOL", "CARRY", "COLT45", "SILENCED" };
 static bool:gAnimAktivna[MAX_PLAYERS];
 
 AnimPreload(playerid)

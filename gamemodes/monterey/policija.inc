@@ -59,6 +59,12 @@
 #define PD_DISPECER_MS      6000
 #define PD_RADIO_WANTED     2
 #define PD_RADIO_BOJA       0x8DA9C4FF
+#define MEGAFON_DOMET       60.0
+#define MEGAFON_VOZILO      4.0
+#define MEGAFON_BOJA        0xFFE066FF
+#define MEGAFON_ZVUK_MS     8000
+#define TASER_PUNJENJE_MS   3000
+#define RADIO_ZVUK          1084
 #define PD_BOJA             0x1E5AA8E6
 #define PD_BLJESAK_MS       250
 #define PD_BLJESAK_PUTA     8
@@ -76,6 +82,8 @@ static bool:gCuffed[MAX_PLAYERS], bool:gTased[MAX_PLAYERS], bool:gTaser[MAX_PLAY
 static gDragBy[MAX_PLAYERS], gDragging[MAX_PLAYERS], gDragCount, gDragHoda[MAX_PLAYERS], gDragNakon[MAX_PLAYERS], bool:gPritvoren[MAX_PLAYERS];
 static gLockerUzeo[MAX_PLAYERS];
 static gNisanObavijest[MAX_PLAYERS], gPredajaDo[MAX_PLAYERS], gIzvlaci[MAX_PLAYERS];
+static gTaserZadnji[MAX_PLAYERS], gTaserPoruka[MAX_PLAYERS], gMegafonZvuk[MAX_PLAYERS], gMegafonRed[MAX_PLAYERS];
+static const gMegafonZvukovi[] = { 15800, 15855, 10200 };
 static gPritvorV[MAX_PLAYERS], gPritvorSjedalo[MAX_PLAYERS], gPritvorTimer[MAX_PLAYERS], gPritvorPocetak[MAX_PLAYERS], bool:gPritvorHoda[MAX_PLAYERS];
 static gTragOd[MAX_PLAYERS], gTragVrijeme[MAX_PLAYERS], Float:gTrag[MAX_PLAYERS][3], Float:gVani[MAX_PLAYERS][3], bool:gImaVani[MAX_PLAYERS];
 static gWantedSat[MAX_PLAYERS], gLocate[MAX_PLAYERS], gLocateRacun[MAX_PLAYERS], gLocateGen[MAX_PLAYERS];
@@ -668,6 +676,8 @@ PolicijaDisconnect(playerid, bool:izlaz)
     gPredajaDo[playerid] = 0;
     gNisanObavijest[playerid] = 0;
     gIzvlaci[playerid] = 0;
+    gTaserZadnji[playerid] = 0;
+    gMegafonZvuk[playerid] = 0;
     if (gPritvorV[playerid]) PritvorStani(playerid, true);
     gPritvoren[playerid] = false;
     gCuffed[playerid] = false;
@@ -796,6 +806,19 @@ public PolicijaUbaciKraj(t, racun, v, sjedalo, pokusaj)
 bool:TaserPogodak(playerid, WEAPON:weaponid, BULLET_HIT_TYPE:hittype, hitid)
 {
     if (!gTaser[playerid] || weaponid != WEAPON_SILENCED) return false;
+    new sad = GetTickCount();
+    if (gTaserZadnji[playerid] && sad - gTaserZadnji[playerid] < TASER_PUNJENJE_MS)
+    {
+        if (sad - gTaserPoruka[playerid] >= 1000)
+        {
+            new tekst[64];
+            gTaserPoruka[playerid] = sad;
+            format(tekst, sizeof tekst, T(playerid, "Taser se puni... %.1f s"), float(TASER_PUNJENJE_MS - (sad - gTaserZadnji[playerid])) / 1000.0);
+            IgraObavijest(playerid, T(playerid, "Taser"), PD_BOJA, tekst, 1200);
+        }
+        return true;
+    }
+    gTaserZadnji[playerid] = sad;
     if (hittype != BULLET_HIT_TYPE_PLAYER || !gUlogiran[hitid] || gTased[hitid] || IsPlayerInAnyVehicle(hitid) || IsRanjen(hitid)) return true;
     new Float:x, Float:y, Float:z;
     GetPlayerPos(hitid, x, y, z);
@@ -1166,14 +1189,32 @@ CMD:taser(playerid, params[])
     if (gTaser[playerid])
     {
         VratiOpremu(playerid, true);
+        ApplyAnimation(playerid, "SILENCED", "Silence_reload", 4.1, false, true, true, false, 0, SYNC_ALL);
         PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s sprema taser.", GetRPIme(playerid), "", 1);
         return 1;
     }
-    StoreUtor(playerid, 2);
+    TaserIzvadi(playerid);
+    return 1;
+}
+
+TaserIzvadi(playerid)
+{
+    if (gTaser[playerid]) return;
+    OruzjeSpremiSve(playerid);
     gTaser[playerid] = true;
+    ApplyAnimation(playerid, "COLT45", "colt45_reload", 4.1, false, true, true, false, 0, SYNC_ALL);
     GivePlayerWeapon(playerid, WEAPON_SILENCED, TASER_METAK);
     PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s vadi taser.", GetRPIme(playerid), "", 1);
-    return 1;
+}
+
+TaserSpremi(playerid)
+{
+    VratiOpremu(playerid, true);
+}
+
+TaserAktivan(playerid)
+{
+    return gTaser[playerid];
 }
 
 PolicijaSkin(playerid)
@@ -1405,10 +1446,61 @@ static PdZaustavi(playerid, w)
 
 static PdRadio(const msg[], const a[] = "", const b[] = "", const c[] = "")
 {
+    new tekst[192], red[200];
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-        if (gUlogiran[i] && PolicajacNaDuznosti(i)) SendClientMessage(i, PD_RADIO_BOJA, T(i, msg), a, b, c);
+    {
+        if (!gUlogiran[i] || !gOrg[i] || GetOrgTip(gOrg[i]) < ORG_LEGALNA) continue;
+        format(tekst, sizeof tekst, T(i, msg), a, b, c);
+        new k = tekst[0] == '[' ? strfind(tekst, "] ") : -1;
+        if (k == -1) format(red, sizeof red, "[D] %s", tekst);
+        else format(red, sizeof red, "[D] %s", tekst[k + 2]);
+        SendLong(i, COLOR_ORG_RADIO, red);
+    }
     return 1;
 }
+
+RadioZvukBlizu(playerid)
+{
+    new Float:x, Float:y, Float:z, vw = GetPlayerVirtualWorld(playerid), unutra = GetPlayerInterior(playerid);
+    GetPlayerPos(playerid, x, y, z);
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+        if (gUlogiran[i] && GetPlayerVirtualWorld(i) == vw && GetPlayerInterior(i) == unutra && IsPlayerInRangeOfPoint(i, CHAT_RANGE, x, y, z)) PlayerPlaySound(i, RADIO_ZVUK, 0.0, 0.0, 0.0);
+}
+
+static bool:MegafonVozilo(playerid)
+{
+    new v = GetPlayerVehicleID(playerid);
+    if (v) return GetOrgTip(gOrgVehOrg[v]) == ORG_LSPD;
+    new Float:x, Float:y, Float:z;
+    for (new u = 1; u < MAX_VEHICLES; u++)
+    {
+        if (!GetVehicleModel(u) || GetOrgTip(gOrgVehOrg[u]) != ORG_LSPD || GetVehicleVirtualWorld(u) != GetPlayerVirtualWorld(playerid)) continue;
+        GetVehiclePos(u, x, y, z);
+        if (IsPlayerInRangeOfPoint(playerid, MEGAFON_VOZILO, x, y, z)) return true;
+    }
+    return false;
+}
+
+CMD:megafon(playerid, params[])
+{
+    if (!DutyProvjera(playerid, ORG_LSPD)) return 1;
+    if (!params[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /m [poruka]"));
+    if (!MegafonVozilo(playerid)) return ObavijestGreska(playerid, T(playerid, "Megafon mozete koristiti samo u policijskom vozilu ili pored njega."));
+    RemoveBoje(params);
+    PosaljiBlizu(playerid, MEGAFON_DOMET, MEGAFON_BOJA, "%s (megafon): %s", GetRPIme(playerid), params, 1);
+    new sad = GetTickCount();
+    if (gMegafonZvuk[playerid] && sad - gMegafonZvuk[playerid] < MEGAFON_ZVUK_MS) return 1;
+    gMegafonZvuk[playerid] = sad;
+    new Float:x, Float:y, Float:z, vw = GetPlayerVirtualWorld(playerid), zvuk = gMegafonZvukovi[gMegafonRed[playerid]++ % sizeof gMegafonZvukovi];
+    GetPlayerPos(playerid, x, y, z);
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+        if (gUlogiran[i] && GetPlayerVirtualWorld(i) == vw && IsPlayerInRangeOfPoint(i, MEGAFON_DOMET, x, y, z)) PlayerPlaySound(i, zvuk, x, y, z);
+    return 1;
+}
+
+CMD:m(playerid, params[]) return cmd_megafon(playerid, params);
+CMD:megaphone(playerid, params[]) return cmd_megafon(playerid, params);
+CMD:megafono(playerid, params[]) return cmd_megafon(playerid, params);
 
 static bool:PdTipka(KEY:newkeys, KEY:oldkeys, KEY:k)
 {
@@ -1458,7 +1550,7 @@ bool:PdAltKey(playerid, KEY:newkeys, KEY:oldkeys)
     gPdMeniOdabir[playerid] = 0;
     gPdMeniStrelica[playerid] = 0;
     PdMeniPrikazi(playerid);
-    Savjet(playerid, T(playerid, "~y~~u~/~d~ ~w~odabir~n~~y~Y ~w~potvrdi~n~~y~ALT ~w~zatvori"), PD_MENI_MS);
+    Savjet(playerid, T(playerid, "~y~~u~/~d~ ~w~odabir~n~~y~ENTER ~w~potvrdi~n~~y~ALT ~w~zatvori"), PD_MENI_MS);
     SetTimerEx("PdMeniIstek", PD_MENI_MS, false, "ii", playerid, ++gPdMeniToken[playerid]);
     return true;
 }
@@ -1478,7 +1570,7 @@ PdMeniUpdate(playerid)
 bool:PdMeniKey(playerid, KEY:newkeys, KEY:oldkeys)
 {
     if (!gPdMeni[playerid]) return false;
-    if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER || !PolicajacNaDuznosti(playerid) || !IgraObavijestVidljiva(playerid))
+    if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER || !PolicajacNaDuznosti(playerid) || !MeniPanelOtvoren(playerid))
     {
         PdMeniZatvori(playerid);
         return false;
@@ -1488,7 +1580,8 @@ bool:PdMeniKey(playerid, KEY:newkeys, KEY:oldkeys)
         PdMeniZatvori(playerid);
         return true;
     }
-    if (!PdTipka(newkeys, oldkeys, KEY_YES)) return false;
+    if (!PdTipka(newkeys, oldkeys, KEY_SECONDARY_ATTACK)) return false;
+    MeniBlokirajIzlaz(playerid);
     new w = gPdMeni[playerid], k = gPdMeniOdabir[playerid], Float:x, Float:y, Float:z;
     PdMeniZatvori(playerid);
     GetVehiclePos(w, x, y, z);

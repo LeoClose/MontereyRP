@@ -469,9 +469,41 @@ AktorKaze(playerid, aktor, const ime[], const tekst[])
     SendClientMessage(playerid, COLOR_CHAT, T(playerid, "%s kaze: %s"), T(playerid, ime), T(playerid, tekst));
 }
 
+static PosaljiVozilu(playerid, v, bool:unutra, Float:range, color, const msg[], const a[], const b[] = "")
+{
+    new Float:x, Float:y, Float:z, vw = GetPlayerVirtualWorld(playerid), tekst[160];
+    GetPlayerPos(playerid, x, y, z);
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+    {
+        if (!gUlogiran[i] || GetPlayerVirtualWorld(i) != vw || (GetPlayerVehicleID(i) == v) != unutra) continue;
+        if (!unutra && !IsPlayerInRangeOfPoint(i, range, x, y, z)) continue;
+        format(tekst, sizeof tekst, T(i, msg), a, b);
+        SendLong(i, color, tekst);
+    }
+}
+
+static bool:VoziloZatvoreno(v)
+{
+    if (BezKrova(GetVehicleModel(v))) return false;
+    new p[4];
+    GetVehicleParamsCarWindows(v, p[0], p[1], p[2], p[3]);
+    return p[0] != 0 && p[1] != 0 && p[2] != 0 && p[3] != 0;
+}
+
 ShowChat(playerid, const text[], vrsta)
 {
-    new bool:mobitel = MobitelURazgovoru(playerid) != 0;
+    new bool:mobitel = MobitelURazgovoru(playerid) != 0, v = GetPlayerVehicleID(playerid);
+    if (v && vrsta != CHAT_VIKANJE && !BezKrova(GetVehicleModel(v)) && (VoziloZatvoreno(v) || vrsta == CHAT_SAPTANJE))
+    {
+        if (vrsta == CHAT_SAPTANJE)
+        {
+            PosaljiVozilu(playerid, v, true, 0.0, COLOR_CHAT, mobitel ? ("%s sapuce (telefon): %s") : ("%s sapuce: %s"), GetRPIme(playerid), text);
+            if (!VoziloZatvoreno(v)) PosaljiVozilu(playerid, v, false, CHAT_RANGE_SAPTANJE * 2.0, COLOR_ME, "* %s nesto sapuce u vozilu.", GetRPIme(playerid));
+        }
+        else PosaljiVozilu(playerid, v, true, 0.0, COLOR_CHAT, mobitel ? ("%s kaze (telefon): %s") : ("%s kaze: %s"), GetRPIme(playerid), text);
+        MobitelGovor(playerid, text, vrsta);
+        return;
+    }
     switch (vrsta)
     {
         case CHAT_SAPTANJE: PosaljiBlizu(playerid, CHAT_RANGE_SAPTANJE, COLOR_CHAT, mobitel ? ("%s sapuce (telefon): %s") : ("%s sapuce: %s"), GetRPIme(playerid), text, 1);

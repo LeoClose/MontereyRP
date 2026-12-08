@@ -1,4 +1,6 @@
 #define MAX_ORG_NAME        32
+#define ORG_KRATICA_LEN     12
+#define ORG_KRATICE         128
 #define ORG_RANK_LEN        32
 #define ORG_VEH_RESPAWN     600
 #define COLOR_ORG           0x8AB4F8FF
@@ -28,6 +30,7 @@ new gOrgInvite[MAX_PLAYERS];
 new gOrgEditAcc[MAX_PLAYERS];
 new gOrgVehOrg[MAX_VEHICLES];
 new gOrgVehDb[MAX_VEHICLES];
+static gOrgKraticaId[ORG_KRATICE], gOrgKratica[ORG_KRATICE][ORG_KRATICA_LEN], gOrgKraticaBroj;
 
 enum { DNEVNIK_NOVAC_STAVI, DNEVNIK_NOVAC_UZMI, DNEVNIK_STAVI, DNEVNIK_UZMI, DNEVNIK_SANDUK, DNEVNIK_TER_ZAUZET, DNEVNIK_TER_IZGUBLJEN, DNEVNIK_TRGOVINA, DNEVNIK_BANKA, DNEVNIK_ZLATARA, DNEVNIK_ULAZ, DNEVNIK_IZLAZ, DNEVNIK_IZBACEN }
 
@@ -54,8 +57,38 @@ InitOrg()
             DB_GetFieldInt(res, 7), DB_GetFieldInt(res, 8));
     } while (DB_SelectNextRow(res));
     DB_FreeResultSet(res);
+    res = DB_ExecuteQuery(gDB, "SELECT id, name FROM orgs LIMIT %d", ORG_KRATICE);
+    gOrgKraticaBroj = 0;
+    if (DB_GetRowCount(res)) do
+    {
+        new ime[MAX_ORG_NAME];
+        DB_GetFieldString(res, 1, ime, sizeof ime);
+        gOrgKraticaId[gOrgKraticaBroj] = DB_GetFieldInt(res, 0);
+        OrgKraticaIzradi(ime, gOrgKratica[gOrgKraticaBroj], ORG_KRATICA_LEN);
+        gOrgKraticaBroj++;
+    } while (DB_SelectNextRow(res));
+    DB_FreeResultSet(res);
+    assert(OrgKraticaTest());
     return 1;
 }
+
+static OrgKraticaIzradi(const ime[], out[], size)
+{
+    new n = 0;
+    for (new i = 0; ime[i] && n < size - 1; i++) if (ime[i] >= 'A' && ime[i] <= 'Z') out[n++] = ime[i];
+    if (!n && ime[0] && size > 1) out[n++] = ime[0] >= 'a' && ime[0] <= 'z' ? ime[0] - 32 : ime[0];
+    out[n] = EOS;
+}
+
+static OrgKraticaTest()
+{
+    new k[ORG_KRATICA_LEN];
+    OrgKraticaIzradi("Los Santos Police Department", k, sizeof k);
+    if (strcmp(k, "LSPD")) return false;
+    OrgKraticaIzradi("ballas", k, sizeof k);
+    return !strcmp(k, "B");
+}
+
 
 
 KreirajOrgVozilo(dbid, org, model, Float:x, Float:y, Float:z, Float:a, c1, c2)
@@ -163,7 +196,9 @@ CMD:f(playerid, params[])
     RemoveBoje(params);
     new ime[ORG_RANK_LEN + MAX_PLAYER_NAME + 2], msg[256];
     OrgChatIme(playerid, ime);
-    format(msg, sizeof msg, GetOrgTip(gOrg[playerid]) >= ORG_LEGALNA ? ("[R] %s: {FFFFFF}%s") : ("[F] %s: {FFFFFF}%s"), ime, params);
+    new kratica[ORG_KRATICA_LEN];
+    GetOrgKratica(gOrg[playerid], kratica);
+    format(msg, sizeof msg, "[%s] %s: {FFFFFF}%s", kratica, ime, params);
     new boja = (GetOrgBoja(gOrg[playerid]) & 0xFFFFFF00) | 0xFF;
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && gOrg[i] == gOrg[playerid]) SendLong(i, boja, msg);
     return 1;
@@ -179,10 +214,11 @@ CMD:d(playerid, params[])
     RemoveBoje(params);
     new ime[ORG_RANK_LEN + MAX_PLAYER_NAME + 2], org[MAX_ORG_NAME], msg[256];
     OrgChatIme(playerid, ime);
-    GetOrgIme(gOrg[playerid], org);
+    GetOrgKratica(gOrg[playerid], org);
     format(msg, sizeof msg, "[D] [%s] %s: %s", org, ime, params);
     new Float:x, Float:y, Float:z, svijet = GetPlayerVirtualWorld(playerid), unutra = GetPlayerInterior(playerid);
     GetPlayerPos(playerid, x, y, z);
+    RadioZvukBlizu(playerid);
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
         if (!gUlogiran[i]) continue;
@@ -952,4 +988,17 @@ OrgLokacija(i, &Float:x, &Float:y, &Float:z, &Float:a)
     z = gHq[i][hZ];
     a = gHq[i][hA];
     return gHq[i][hOrg];
+}
+
+GetOrgKratica(org, out[], size = sizeof (out))
+{
+    out[0] = EOS;
+    for (new i = 0; i < gOrgKraticaBroj; i++)
+    {
+        if (gOrgKraticaId[i] != org) continue;
+        strcat(out, gOrgKratica[i], size);
+        return;
+    }
+    new ime[MAX_ORG_NAME];
+    if (GetOrgIme(org, ime)) OrgKraticaIzradi(ime, out, size);
 }
