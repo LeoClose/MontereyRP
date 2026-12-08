@@ -12,6 +12,8 @@
 #define VUCA_TRCI           3.0
 #define UBACI_MS            150
 #define PRITVOR_MS          200
+#define IZVLACI_MS          700
+#define IZVLACI_ZATVORI_MS  2500
 #define NISAN_MS            500
 #define NISAN_PONOVNO_MS    15000
 #define PREDAJA_MS          10000
@@ -73,7 +75,7 @@ static bool:gOnDuty[MAX_PLAYERS], gWanted[MAX_PLAYERS], gJailTime[MAX_PLAYERS], 
 static bool:gCuffed[MAX_PLAYERS], bool:gTased[MAX_PLAYERS], bool:gTaser[MAX_PLAYERS];
 static gDragBy[MAX_PLAYERS], gDragging[MAX_PLAYERS], gDragCount, gDragHoda[MAX_PLAYERS], gDragNakon[MAX_PLAYERS], bool:gPritvoren[MAX_PLAYERS];
 static gLockerUzeo[MAX_PLAYERS];
-static gNisanObavijest[MAX_PLAYERS], gPredajaDo[MAX_PLAYERS];
+static gNisanObavijest[MAX_PLAYERS], gPredajaDo[MAX_PLAYERS], gIzvlaci[MAX_PLAYERS];
 static gPritvorV[MAX_PLAYERS], gPritvorSjedalo[MAX_PLAYERS], gPritvorTimer[MAX_PLAYERS], gPritvorPocetak[MAX_PLAYERS], bool:gPritvorHoda[MAX_PLAYERS];
 static gTragOd[MAX_PLAYERS], gTragVrijeme[MAX_PLAYERS], Float:gTrag[MAX_PLAYERS][3], Float:gVani[MAX_PLAYERS][3], bool:gImaVani[MAX_PLAYERS];
 static gWantedSat[MAX_PLAYERS], gLocate[MAX_PLAYERS], gLocateRacun[MAX_PLAYERS], gLocateGen[MAX_PLAYERS];
@@ -665,6 +667,7 @@ PolicijaDisconnect(playerid, bool:izlaz)
     gDragNakon[playerid] = 0;
     gPredajaDo[playerid] = 0;
     gNisanObavijest[playerid] = 0;
+    gIzvlaci[playerid] = 0;
     if (gPritvorV[playerid]) PritvorStani(playerid, true);
     gPritvoren[playerid] = false;
     gCuffed[playerid] = false;
@@ -1008,8 +1011,13 @@ static PritvorVrata(v, s, stanje)
 {
     new fl, fr, rl, rr;
     GetVehicleParamsCarDoors(v, fl, fr, rl, rr);
-    if (s == 2) rl = stanje;
-    else rr = stanje;
+    switch (s)
+    {
+        case 0: fl = stanje;
+        case 1: fr = stanje;
+        case 2: rl = stanje;
+        default: rr = stanje;
+    }
     SetVehicleParamsCarDoors(v, fl, fr, rl, rr);
 }
 
@@ -1127,11 +1135,29 @@ CMD:dragout(playerid, params[])
     if (target == INVALID_PLAYER_ID) return 1;
     if (target == playerid) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ne mozete to napraviti sami sebi."));
     if (!IsPlayerInAnyVehicle(target)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac nije u vozilu."));
+    if (gIzvlaci[target]) return 1;
+    new v = GetPlayerVehicleID(target), s = GetPlayerVehicleSeat(target), Float:x, Float:y, Float:z, Float:px, Float:py, Float:pz;
     if (gPritvoren[target]) TogglePlayerControllable(target, true);
-    RemovePlayerFromVehicle(target);
-    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s izvlaci %s iz vozila.", GetRPIme(playerid), GetRPIme(target), 1);
-    if (gCuffed[target]) gDragNakon[target] = playerid + 1;
+    if (s >= 0 && s <= 3) PritvorVrata(v, s, 1);
+    GetPlayerPos(target, x, y, z);
+    GetPlayerPos(playerid, px, py, pz);
+    SetPlayerFacingAngle(playerid, atan2(px - x, y - py));
+    if (!gCuffed[target]) ApplyAnimation(playerid, "PED", s % 2 ? ("CAR_pullout_RHS") : ("CAR_pullout_LHS"), 4.1, false, false, false, false, 0, SYNC_ALL);
+    gIzvlaci[target] = playerid + 1;
+    SetTimerEx("IzvlaciKraj", IZVLACI_MS, false, "iiiii", target, gAccountId[target], playerid, v, s);
+    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, gCuffed[target] ? ("* %s otvara vrata i izvodi %s iz vozila.") : ("* %s izvlaci %s iz vozila."), GetRPIme(playerid), GetRPIme(target), 1);
     return 1;
+}
+
+forward IzvlaciKraj(target, racun, playerid, v, s);
+public IzvlaciKraj(target, racun, playerid, v, s)
+{
+    if (s >= 0 && s <= 3) SetTimerEx("PritvorZatvori", IZVLACI_ZATVORI_MS, false, "ii", v, s);
+    if (!IsPlayerConnected(target) || gAccountId[target] != racun) return;
+    gIzvlaci[target] = 0;
+    if (!IsPlayerInVehicle(target, v)) return;
+    RemovePlayerFromVehicle(target);
+    if (gCuffed[target] && IsPlayerConnected(playerid)) gDragNakon[target] = playerid + 1;
 }
 
 CMD:taser(playerid, params[])

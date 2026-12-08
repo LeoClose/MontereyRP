@@ -2139,6 +2139,7 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Spremi", "Save", "Сохранить", "Guardar", "Kaydet" },
     { "Y - da, N - ne", "Y - yes, N - no", "Y - да, N - нет", "Y - si, N - no", "Y - evet, N - hayir" },
     { "Greska", "Error", "Ошибка", "Error", "Hata" },
+    { "* %s otvara vrata i izvodi %s iz vozila.", "* %s opens the door and leads %s out of the vehicle.", "* %s открывает дверь и выводит %s из машины.", "* %s abre la puerta y saca a %s del vehiculo.", "* %s kapiyi acar ve %s adli kisiyi aractan cikarir." },
     { "Naziv moda: Monterey RolePlay", "Mode name: Monterey RolePlay", "Название мода: Monterey RolePlay", "Nombre del modo: Monterey RolePlay", "Mod adi: Monterey RolePlay" },
     { "Skripta: Leo & Krti", "Script by: Leo & Krti", "Скрипт: Leo & Krti", "Script: Leo & Krti", "Script: Leo & Krti" },
     { "Mape: Benedetto & Roman & Randy", "Maps by: Benedetto & Roman & Randy", "Карты: Benedetto & Roman & Randy", "Mapas: Benedetto & Roman & Randy", "Haritalar: Benedetto & Roman & Randy" },
