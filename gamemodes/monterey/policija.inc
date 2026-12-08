@@ -64,7 +64,10 @@
 #define MEGAFON_BOJA        0xFFE066FF
 #define MEGAFON_ZVUK_MS     8000
 #define TASER_PUNJENJE_MS   3000
-#define RADIO_ZVUK          1084
+#define RADIO_ZVUK          45400
+#define RADIO_ZVUK_KRAJ     43000
+#define RADIO_ZVUK_RAZMAK   350
+#define MEGAFON_ZVUK        15800
 #define PD_BOJA             0x1E5AA8E6
 #define PD_BLJESAK_MS       250
 #define PD_BLJESAK_PUTA     8
@@ -82,8 +85,7 @@ static bool:gCuffed[MAX_PLAYERS], bool:gTased[MAX_PLAYERS], bool:gTaser[MAX_PLAY
 static gDragBy[MAX_PLAYERS], gDragging[MAX_PLAYERS], gDragCount, gDragHoda[MAX_PLAYERS], gDragNakon[MAX_PLAYERS], bool:gPritvoren[MAX_PLAYERS];
 static gLockerUzeo[MAX_PLAYERS];
 static gNisanObavijest[MAX_PLAYERS], gPredajaDo[MAX_PLAYERS], gIzvlaci[MAX_PLAYERS];
-static gTaserZadnji[MAX_PLAYERS], gTaserPoruka[MAX_PLAYERS], gMegafonZvuk[MAX_PLAYERS], gMegafonRed[MAX_PLAYERS];
-static const gMegafonZvukovi[] = { 15800, 15855, 10200 };
+static gTaserZadnji[MAX_PLAYERS], gTaserPoruka[MAX_PLAYERS], gMegafonZvuk[MAX_PLAYERS];
 static gPritvorV[MAX_PLAYERS], gPritvorSjedalo[MAX_PLAYERS], gPritvorTimer[MAX_PLAYERS], gPritvorPocetak[MAX_PLAYERS], bool:gPritvorHoda[MAX_PLAYERS];
 static gTragOd[MAX_PLAYERS], gTragVrijeme[MAX_PLAYERS], Float:gTrag[MAX_PLAYERS][3], Float:gVani[MAX_PLAYERS][3], bool:gImaVani[MAX_PLAYERS];
 static gWantedSat[MAX_PLAYERS], gLocate[MAX_PLAYERS], gLocateRacun[MAX_PLAYERS], gLocateGen[MAX_PLAYERS];
@@ -1459,12 +1461,24 @@ static PdRadio(const msg[], const a[] = "", const b[] = "", const c[] = "")
     return 1;
 }
 
-RadioZvukBlizu(playerid)
+static ZvukBlizu(playerid, zvuk, Float:domet)
 {
     new Float:x, Float:y, Float:z, vw = GetPlayerVirtualWorld(playerid), unutra = GetPlayerInterior(playerid);
     GetPlayerPos(playerid, x, y, z);
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-        if (gUlogiran[i] && GetPlayerVirtualWorld(i) == vw && GetPlayerInterior(i) == unutra && IsPlayerInRangeOfPoint(i, CHAT_RANGE, x, y, z)) PlayerPlaySound(i, RADIO_ZVUK, 0.0, 0.0, 0.0);
+        if (gUlogiran[i] && GetPlayerVirtualWorld(i) == vw && GetPlayerInterior(i) == unutra && IsPlayerInRangeOfPoint(i, domet, x, y, z)) PlayerPlaySound(i, zvuk, 0.0, 0.0, 0.0);
+}
+
+RadioZvukBlizu(playerid)
+{
+    ZvukBlizu(playerid, RADIO_ZVUK, CHAT_RANGE);
+    SetTimerEx("RadioZvukKraj", RADIO_ZVUK_RAZMAK, false, "ii", playerid, gAccountId[playerid]);
+}
+
+forward RadioZvukKraj(playerid, racun);
+public RadioZvukKraj(playerid, racun)
+{
+    if (IsPlayerConnected(playerid) && gAccountId[playerid] == racun) ZvukBlizu(playerid, RADIO_ZVUK_KRAJ, CHAT_RANGE);
 }
 
 static bool:MegafonVozilo(playerid)
@@ -1491,10 +1505,7 @@ CMD:megafon(playerid, params[])
     new sad = GetTickCount();
     if (gMegafonZvuk[playerid] && sad - gMegafonZvuk[playerid] < MEGAFON_ZVUK_MS) return 1;
     gMegafonZvuk[playerid] = sad;
-    new Float:x, Float:y, Float:z, vw = GetPlayerVirtualWorld(playerid), zvuk = gMegafonZvukovi[gMegafonRed[playerid]++ % sizeof gMegafonZvukovi];
-    GetPlayerPos(playerid, x, y, z);
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-        if (gUlogiran[i] && GetPlayerVirtualWorld(i) == vw && IsPlayerInRangeOfPoint(i, MEGAFON_DOMET, x, y, z)) PlayerPlaySound(i, zvuk, x, y, z);
+    ZvukBlizu(playerid, MEGAFON_ZVUK, MEGAFON_DOMET);
     return 1;
 }
 
