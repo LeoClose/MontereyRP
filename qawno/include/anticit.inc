@@ -4,7 +4,6 @@
 #define _anticit_included
 
 native bool:Ac_ProvjeriKlijent(playerid, admin);
-native bool:Ac_Snimaj(playerid, bool:ukljuci);
 native bool:Ac_BrzinaModela(model, kmh);
 native bool:Ac_VoziloMotor(vehicleid, razina);
 

@@ -233,31 +233,3 @@ DLG:apanel_ac_log(playerid, response, listitem)
     #pragma unused response, listitem
     return ShowAntiCheat(playerid);
 }
-
-CMD:acsnimaj(playerid, params[])
-{
-    new idx = 0, p1[32], p2[4];
-    if (!ProvjeriOvlasti(playerid, ALVL_MANAGE)) return 1;
-    if (!SljedeciParam(params, idx, p1))
-    {
-        ObavijestInfo(playerid, T(playerid, "Anticheat"), T(playerid, "Koristenje: /acsnimaj [id/ime] [1/0]"));
-        return 1;
-    }
-    new target = FindPlayer(p1);
-    if (target == INVALID_PLAYER_ID || !gUlogiran[target])
-    {
-        ObavijestGreska(playerid, T(playerid, "Igrac nije pronaden."));
-        return 1;
-    }
-    new bool:ukljuci = !SljedeciParam(params, idx, p2) || p2[0] != '0';
-    if (!Ac_Snimaj(target, ukljuci))
-    {
-        ObavijestGreska(playerid, T(playerid, "Snimanje nije uspjelo."));
-        return 1;
-    }
-    new tekst[96];
-    if (ukljuci) format(tekst, sizeof tekst, T(playerid, "Snimanje igraca %s je ukljuceno."), GetRPIme(target));
-    else format(tekst, sizeof tekst, T(playerid, "Snimanje igraca %s je iskljuceno."), GetRPIme(target));
-    ObavijestInfo(playerid, T(playerid, "Anticheat"), tekst);
-    return 1;
-}

@@ -3,7 +3,6 @@ new gMapaInt, gMapaSvijet = -1, bool:gMapaBezSitnih, bool:gMapaBezKolizije;
 static const gMapaVeliki[] = { 8650, 8661, 14793, 18762, 18763, 18764, 18765, 18766, 18980, 18981, 19325, 19357, 19358, 19376, 19377, 19378, 19379, 19445, 19446, 19447, 19448, 19449, 19450, 19451, 19452, 19453, 19454, 19455, 19456, 19457, 19458, 19459, 19460, 19461, 19462, 19463, 19464, 19466, 19531, 19545, 19548, 19550 };
 
 #define MAPA_DALEKO         1500.0
-#define MAPA_LS             4000.0
 #define MAPA_VIDLJIVO       600
 #define MAPA_MALI           150.0
 #define MAPA_SREDNJI        220.0
@@ -136,26 +135,41 @@ static const gMapaDaleko[] = { 620, 694, 716, 729, 732, 1260, 3509, 3636, 3661, 
 
 static const gMapaSitni[] = { 3509, 8661, 8673 };
 
-static const gMapaLSModeli[] = {
-    694, 3483, 3486, 3584, 3603, 4005, 4028, 4101, 4103, 4176, 4182, 4565, 4590, 4681, 4683, 4810, 4811, 4812, 4813, 4823,
-    4853, 4875, 5135, 5137, 5144, 5173, 5182, 5402, 5403, 5425, 5461, 5474, 5490, 5494, 5507, 5628, 5631, 5859, 5875, 6035,
-    6038, 6039, 6057, 6058, 6063, 6113, 6127, 6132, 6138, 6199, 6203, 6322, 6329, 6334, 6428, 6966, 7245, 7533, 7534, 7662,
-    8661, 10376, 11008, 11095, 11556, 13691, 16119, 16335, 17533, 17545, 17552, 17575, 17597, 17612, 17613, 17615, 17616, 17618, 17626, 17632,
-    17640, 17645, 17878, 17886, 17887, 18228, 18268, 18850, 19533, 19536, 19913
+static const gMapaDomet[][2] = {
+    { 694, 349 }, { 3483, 200 }, { 3486, 200 }, { 3584, 140 }, { 3603, 130 }, { 4005, 160 }, { 4028, 190 }, { 4101, 200 },
+    { 4103, 200 }, { 4176, 160 }, { 4182, 200 }, { 4565, 170 }, { 4590, 200 }, { 4681, 200 }, { 4683, 200 }, { 4810, 300 },
+    { 4811, 200 }, { 4812, 200 }, { 4813, 230 }, { 4823, 200 }, { 4851, 300 }, { 4852, 300 }, { 4853, 200 }, { 4865, 300 },
+    { 4866, 300 }, { 4867, 300 }, { 4869, 300 }, { 4875, 300 }, { 5002, 300 }, { 5003, 300 }, { 5004, 320 }, { 5135, 175 },
+    { 5137, 210 }, { 5144, 200 }, { 5173, 200 }, { 5182, 120 }, { 5402, 200 }, { 5403, 200 }, { 5425, 200 }, { 5458, 190 },
+    { 5459, 200 }, { 5461, 200 }, { 5474, 200 }, { 5476, 180 }, { 5490, 200 }, { 5494, 200 }, { 5507, 180 }, { 5628, 150 },
+    { 5631, 200 }, { 5640, 200 }, { 5677, 190 }, { 5859, 212 }, { 5875, 140 }, { 6035, 200 }, { 6038, 150 }, { 6039, 150 },
+    { 6057, 140 }, { 6058, 140 }, { 6063, 160 }, { 6113, 200 }, { 6127, 200 }, { 6132, 170 }, { 6138, 140 }, { 6199, 150 },
+    { 6203, 200 }, { 6322, 200 }, { 6329, 200 }, { 6334, 170 }, { 6428, 200 }, { 6966, 200 }, { 7245, 200 }, { 7533, 180 },
+    { 7534, 180 }, { 7662, 167 }, { 8038, 300 }, { 8661, 180 }, { 10376, 150 }, { 11008, 200 }, { 11095, 225 }, { 11556, 349 },
+    { 11696, 649 }, { 13691, 250 }, { 16119, 270 }, { 16335, 200 }, { 17533, 170 }, { 17545, 130 }, { 17552, 110 }, { 17575, 170 },
+    { 17597, 300 }, { 17612, 200 }, { 17613, 200 }, { 17615, 200 }, { 17616, 200 }, { 17618, 200 }, { 17626, 200 }, { 17632, 200 },
+    { 17640, 200 }, { 17645, 200 }, { 17878, 200 }, { 17886, 170 }, { 17887, 200 }, { 18228, 349 }, { 18268, 340 }, { 18850, 250 },
+    { 19533, 649 }, { 19536, 649 }, { 19913, 349 }
 };
 
-new STREAMER_TAG_AREA:gMapaLS = STREAMER_TAG_AREA:-1, gMapaLSBroj;
+new gMapaStatikBroj;
 
 MapaVidljivo()
 {
-    Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, MAPA_VIDLJIVO + gMapaLSBroj);
-    printf("[Mapa] %d objekata vidljivo iz cijelog LS-a", gMapaLSBroj);
+    Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, MAPA_VIDLJIVO + gMapaStatikBroj);
 }
 
-static STREAMER_TAG_AREA:MapaLSPodrucje()
+static Float:MapaDomet(model)
 {
-    if (gMapaLS == STREAMER_TAG_AREA:-1) gMapaLS = CreateDynamicRectangle(-100.0, -3000.0, 3100.0, -650.0, -1, 0);
-    return gMapaLS;
+    new lo = 0, hi = sizeof gMapaDomet - 1;
+    while (lo <= hi)
+    {
+        new mid = (lo + hi) / 2;
+        if (gMapaDomet[mid][0] == model) return float(gMapaDomet[mid][1]);
+        if (gMapaDomet[mid][0] < model) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return 0.0;
 }
 
 static bool:MapaDaleko(model)
@@ -198,14 +212,8 @@ static MapaPrioritet(model)
     return 0;
 }
 
-STREAMER_TAG_OBJECT:MapaObjekt(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:stream = 300.0, Float:draw = 300.0)
+static STREAMER_TAG_OBJECT:MapaStvori(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:stream, Float:draw)
 {
-    if (!gMapaBezKolizije) Kolizija_Dodaj(model, x, y, z, rx, ry, rz);
-    if (!gMapaInt && MapaUNizu(gMapaLSModeli, sizeof gMapaLSModeli, model))
-    {
-        gMapaLSBroj++;
-        return CreateDynamicObject(model, x, y, z, rx, ry, rz, gMapaSvijet, 0, -1, MAPA_LS, MAPA_LS, MapaLSPodrucje(), 1);
-    }
     if (!gMapaInt && MapaDaleko(model)) return CreateDynamicObject(model, x, y, z, rx, ry, rz, -1, 0, -1, MAPA_DALEKO, MAPA_DALEKO, STREAMER_TAG_AREA:-1, 1);
     new prioritet = MapaPrioritet(model);
     new Float:rekvizit = prioritet ? 0.0 : MapaRekvizit(model);
@@ -214,8 +222,19 @@ STREAMER_TAG_OBJECT:MapaObjekt(model, Float:x, Float:y, Float:z, Float:rx, Float
         if (stream > rekvizit) stream = rekvizit;
         if (draw > rekvizit || draw <= 0.0) draw = rekvizit;
     }
-    else prioritet = 1;
+    else
+    {
+        prioritet = 1;
+        new Float:domet = MapaDomet(model);
+        if (domet > 0.0) stream = draw = domet;
+    }
     return CreateDynamicObject(model, x, y, z, rx, ry, rz, gMapaSvijet, gMapaInt, -1, stream, draw, STREAMER_TAG_AREA:-1, prioritet);
+}
+
+STREAMER_TAG_OBJECT:MapaObjekt(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:stream = 300.0, Float:draw = 300.0)
+{
+    if (!gMapaBezKolizije) Kolizija_Dodaj(model, x, y, z, rx, ry, rz);
+    return MapaStvori(model, x, y, z, rx, ry, rz, stream, draw);
 }
 
 MapaUkloni(playerid, model, Float:x, Float:y, Float:z, Float:radius)
@@ -227,9 +246,9 @@ MapaUkloni(playerid, model, Float:x, Float:y, Float:z, Float:radius)
 MapaStatik(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:udaljenost = 0.0)
 {
     #pragma unused udaljenost
-    new STREAMER_TAG_OBJECT:o = CreateDynamicObject(model, x, y, z, rx, ry, rz, -1, 0, -1, MAPA_LS, MAPA_LS, MapaLSPodrucje(), 1);
+    new STREAMER_TAG_OBJECT:o = MapaStvori(model, x, y, z, rx, ry, rz, 300.0, 300.0);
     if (!IsValidDynamicObject(o)) return INVALID_OBJECT_ID;
-    gMapaLSBroj++;
+    gMapaStatikBroj++;
     return _:o;
 }
 
