@@ -35,6 +35,20 @@ public OnLikSmiren(lik)
     return 1;
 }
 
+forward OnNpcPrijava(playerid, vrsta, Float:x, Float:y, Float:z);
+public OnNpcPrijava(playerid, vrsta, Float:x, Float:y, Float:z)
+{
+    static const opis[][] = { "", "Dojava: gradjanin prijavljuje pucnjavu, %s.", "Dojava: gradjanin prijavljuje da je vozilo udarilo pjesaka, %s.", "Dojava: gradjanin prijavljuje ubojstvo, %s." };
+    #pragma unused z
+    if (vrsta < 1 || vrsta >= sizeof opis || !IsPlayerConnected(playerid) || PolicajacNaDuznosti(playerid)) return 1;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+    {
+        if (!IsPlayerConnected(i) || IsPlayerNPC(i) || !PolicajacNaDuznosti(i)) continue;
+        SendClientMessage(i, COLOR_ERROR, T(i, opis[vrsta]), CestaZona(x, y));
+    }
+    return 1;
+}
+
 public OnLikRanjen(lik, napadac)
 {
     #pragma unused napadac

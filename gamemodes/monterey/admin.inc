@@ -451,6 +451,7 @@ CMD:weather(playerid, params[])
     if (!AdminBrojParam(params, 22, vrijeme))
         return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /weather [ID 0-22]"));
     SetWeather(vrijeme);
+    VrijemeNpc();
     return SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Vrijeme na serveru postavljeno je na ID %d."), vrijeme);
 }
 

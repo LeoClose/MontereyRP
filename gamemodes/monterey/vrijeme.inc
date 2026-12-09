@@ -123,7 +123,13 @@ static VrijemeOsvjezi()
     }
     SetWorldTime(gVrijemeSat);
     Lik_SvjetlaAuta(gVrijemeSat >= 20 || gVrijemeSat < 7);
+    VrijemeNpc();
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (IsPlayerConnected(i) && !IsPlayerNPC(i)) VrijemeIgrac(i);
+}
+
+VrijemeNpc()
+{
+    Lik_Okolis(gVrijemeSat, GetWeather());
 }
 
 VrijemeTick()

@@ -87,6 +87,7 @@ native bool:Lik_SkiniObjekt(lik);
 native bool:Lik_Kruzi(lik, Float:brzina = 11.0);
 native bool:Lik_Sirena(lik, bool:upaljena);
 native Lik_SvjetlaAuta(bool:upaljena);
+native Lik_Okolis(sat, vrijeme);
 native bool:Lik_PrikaceniSebi(playerid, bool:vidljivi);
 native Lik_Gustoca(promet, pjesaci);
 native bool:Lik_Trubi(lik, ms = 500);
