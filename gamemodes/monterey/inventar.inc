@@ -139,7 +139,7 @@ enum
     ITEM_MOBITEL, ITEM_NAOCALE1, ITEM_NAOCALE2, ITEM_NAOCALE3, ITEM_BANDANA1, ITEM_BANDANA2, ITEM_BANDANA3, ITEM_KAPA1, ITEM_KAPA2, ITEM_KAPA3, ITEM_ZETONI, ITEM_KARTICA,
     ITEM_SAT1, ITEM_SAT2, ITEM_SAT3, ITEM_PRSTEN, ITEM_LANAC, ITEM_OGRLICA, ITEM_UKRADENI_NAKIT, ITEM_ZLATO, ITEM_ZLATNE_NAOCALE, ITEM_SREBRNE_NAOCALE,
     ITEM_METH, ITEM_KOKA, ITEM_KEMIKALIJE, ITEM_CIGARETE, ITEM_SRECKA, ITEM_KUTIJA, ITEM_EKSPLOZIV, ITEM_SANDUK_KOKA, ITEM_SANDUK_KEM,
-    ITEM_SKUSA, ITEM_ORADA, ITEM_BRANCIN, ITEM_ZUBATAC, ITEM_TUNA
+    ITEM_SKUSA, ITEM_ORADA, ITEM_BRANCIN, ITEM_ZUBATAC, ITEM_TUNA, ITEM_RADIO
 }
 
 enum E_ITEM { ITEM_NAME[28], ITEM_UNIT[4], ITEM_MAX, ITEM_WEAPON, ITEM_AMMO, ITEM_MODEL }
@@ -200,7 +200,8 @@ new const gItems[][E_ITEM] = {
     { "Orada",                  "kom", 10,  0,  -1, 19630 },
     { "Brancin",                "kom", 10,  0,  -1, 19630 },
     { "Zubatac",                "kom", 10,  0,  -1, 19630 },
-    { "Tuna",                   "kom", 10,  0,  -1, 19630 }
+    { "Tuna",                   "kom", 10,  0,  -1, 19630 },
+    { "Prijenosni radio",       "kom", 1,   0,  -1, 2226  }
 };
 #define BROJ_ITEMA          sizeof (gItems)
 #define MAX_PUSAKA          7
@@ -290,6 +291,7 @@ static KoristiItem(playerid, item)
     if (item == ITEM_SJEME) return DrogaPosadi(playerid);
     if (item >= ITEM_SKUSA && item <= ITEM_TUNA) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Ribu prodajte otkupljivacu ribe."));
     if (item == ITEM_SRECKA) return SreckaOgrebi(playerid);
+    if (item == ITEM_RADIO) return PrRadioRame(playerid);
     if (item == ITEM_CIGARETE)
     {
         if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Morate biti pjeske."));
@@ -337,6 +339,7 @@ static PredmetOpcije(playerid)
     new item = gInvItem[playerid], title[64];
     if (!gInv[playerid][item]) return PrikaziInventar(playerid);
     format(title, sizeof title, T(playerid, "%s (%d %s)"), T(playerid, gItems[item][ITEM_NAME]), gInv[playerid][item], T(playerid, gItems[item][ITEM_UNIT]));
+    if (item == ITEM_RADIO) return PrRadioOpcije(playerid, title);
     return PrikaziDialog(playerid, DLG_INVENTAR_PREDMET, DIALOG_STYLE_LIST, title, T(playerid, "Koristi\nDaj igracu\nBaci"), T(playerid, "Odaberi"), T(playerid, "Natrag"));
 }
 
@@ -358,6 +361,7 @@ DLG:inventar(playerid, response, listitem)
 DLG:inventar_predmet(playerid, response, listitem)
 {
     if (!response) return PrikaziInventar(playerid);
+    if (gInvItem[playerid] == ITEM_RADIO) return PrRadioPredmet(playerid, listitem);
     if (listitem >= 1 && LabSanduk(gInvItem[playerid])) return ObavijestGreska(playerid, T(playerid, "Sanduk spustite s ALT ili ga stavite u prtljaznik.")), PredmetOpcije(playerid);
     switch (listitem)
     {
@@ -987,6 +991,7 @@ StoreItem(playerid, item)
 
 IzvadiOruzje(playerid, item)
 {
+    if (PrRadioNaRamenu(playerid)) return ObavijestGreska(playerid, T(playerid, "Ne mozete dok nosite radio."));
     new weapon = gItems[item][ITEM_WEAPON], ammoItem = gItems[item][ITEM_AMMO];
     new slot = _:GetWeaponSlot(WEAPON:weapon);
     if (ammoItem != -1 && !gInv[playerid][ammoItem] && gEquipPredmet[playerid][slot] != item) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate municije (%s)."), T(playerid, gItems[ammoItem][ITEM_NAME]));

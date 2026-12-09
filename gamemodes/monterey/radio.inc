@@ -10,6 +10,18 @@
 #define RADIO_STEREO_DOMET  45.0
 #define RADIO_STEREO_JACINA 1.0
 static gRadioVani[MAX_VEHICLES], gRadioVaniBroj, bool:gRadioVaniIma[MAX_VEHICLES];
+#define RADIO_IZVORA_MAX    (MAX_VEHICLES + MAX_PLAYERS * 2)
+static Float:gIzvX[RADIO_IZVORA_MAX], Float:gIzvY[RADIO_IZVORA_MAX], Float:gIzvZ[RADIO_IZVORA_MAX], gIzvSvijet[RADIO_IZVORA_MAX], gIzvStanica[RADIO_IZVORA_MAX], Float:gIzvDomet[RADIO_IZVORA_MAX], Float:gIzvJacina[RADIO_IZVORA_MAX], gIzvVlasnik[RADIO_IZVORA_MAX];
+#define PR_NISTA            0
+#define PR_RAME             1
+#define PR_TLO              2
+#define PRADIO_SLOT         8
+#define PRADIO_MODEL        2226
+#define PRADIO_DOMET        20.0
+#define PRADIO_JACINA       0.9
+#define PRADIO_ALT_DOMET    2.0
+#define PRADIO_IKONA        48
+static gPrStanje[MAX_PLAYERS], gPrStanica[MAX_PLAYERS] = { RADIO_NASUMICNO, ... }, STREAMER_TAG_OBJECT:gPrObjekt[MAX_PLAYERS], STREAMER_TAG_MAP_ICON:gPrIkona[MAX_PLAYERS], Float:gPrPos[MAX_PLAYERS][3], gPrSvijet[MAX_PLAYERS];
 
 #define RADIO_IZVOR         "https://audio.gtaradio.net/"
 static const gRadioPopisIme[][] = { "Flash FM", "V-Rock", "VCPR", "Radio Los Santos", "K-DST", "K-Rose", "WCTR", "Vladivostok FM", "WKTT", "Non-Stop-Pop FM", "Los Santos Rock Radio" };
@@ -136,8 +148,37 @@ public RadioTick()
         gRadioVaniIma[v] = false;
         gRadioVani[k] = gRadioVani[--gRadioVaniBroj];
     }
-    new izvori[MAX_VEHICLES], nIzvora = 0;
-    for (new k = 0; k < gRadioVaniBroj; k++) izvori[nIzvora++] = gRadioVani[k];
+    new nIzvora = 0;
+    for (new k = 0; k < gRadioVaniBroj; k++)
+    {
+        new v = gRadioVani[k], bool:stereo = GetVehicleComponentInSlot(v, CARMODTYPE_STEREO) != 0;
+        GetVehiclePos(v, gIzvX[nIzvora], gIzvY[nIzvora], gIzvZ[nIzvora]);
+        gIzvSvijet[nIzvora] = GetVehicleVirtualWorld(v);
+        gIzvStanica[nIzvora] = gVozRadio[v];
+        gIzvDomet[nIzvora] = stereo ? RADIO_STEREO_DOMET : RADIO_VANI_DOMET;
+        gIzvJacina[nIzvora] = stereo ? RADIO_STEREO_JACINA : RADIO_VANI_JACINA;
+        gIzvVlasnik[nIzvora++] = INVALID_PLAYER_ID;
+    }
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+    {
+        if (!IsPlayerConnected(i) || gPrStanje[i] == PR_NISTA) continue;
+        PrRadioOdrzavaj(i);
+        if (gPrStanje[i] == PR_NISTA || gPrStanica[i] < 0 || gPrStanica[i] >= gRadioBroj) continue;
+        if (gPrStanje[i] == PR_RAME)
+        {
+            GetPlayerPos(i, gIzvX[nIzvora], gIzvY[nIzvora], gIzvZ[nIzvora]);
+            gIzvSvijet[nIzvora] = GetPlayerVirtualWorld(i);
+        }
+        else
+        {
+            gIzvX[nIzvora] = gPrPos[i][0]; gIzvY[nIzvora] = gPrPos[i][1]; gIzvZ[nIzvora] = gPrPos[i][2];
+            gIzvSvijet[nIzvora] = gPrSvijet[i];
+        }
+        gIzvStanica[nIzvora] = gPrStanica[i];
+        gIzvDomet[nIzvora] = PRADIO_DOMET;
+        gIzvJacina[nIzvora] = PRADIO_JACINA;
+        gIzvVlasnik[nIzvora++] = gPrStanje[i] == PR_RAME ? i : INVALID_PLAYER_ID;
+    }
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
         if (!IsPlayerConnected(i) || IsPlayerNPC(i)) continue;
@@ -161,17 +202,21 @@ public RadioTick()
             jacine[0] = 20;
             n = 1;
         }
-        else if (!v && nIzvora)
+        else if (!v && gPrStanje[i] == PR_RAME && gPrStanica[i] >= 0 && gPrStanica[i] < gRadioBroj)
         {
-            new Float:x, Float:y, Float:z, vw = GetPlayerVirtualWorld(i);
+            stanice[0] = gPrStanica[i];
+            jacine[0] = 20;
+            n = 1;
+        }
+        if (!v && s == RADIO_UGASEN && nIzvora)
+        {
+            new vw = GetPlayerVirtualWorld(i);
             for (new k = 0; k < nIzvora; k++)
             {
-                if (GetVehicleVirtualWorld(izvori[k]) != vw) continue;
-                GetVehiclePos(izvori[k], x, y, z);
-                new bool:stereo = GetVehicleComponentInSlot(izvori[k], CARMODTYPE_STEREO) != 0;
-                new Float:domet = stereo ? RADIO_STEREO_DOMET : RADIO_VANI_DOMET, Float:d = GetPlayerDistanceFromPoint(i, x, y, z);
+                if (gIzvSvijet[k] != vw || gIzvVlasnik[k] == i) continue;
+                new Float:domet = gIzvDomet[k], Float:d = GetPlayerDistanceFromPoint(i, gIzvX[k], gIzvY[k], gIzvZ[k]);
                 if (d >= domet) continue;
-                new st = gVozRadio[izvori[k]], q = floatround((stereo ? RADIO_STEREO_JACINA : RADIO_VANI_JACINA) * (1.0 - d / domet) * 20.0), m = -1;
+                new st = gIzvStanica[k], q = floatround(gIzvJacina[k] * (1.0 - d / domet) * 20.0), m = -1;
                 if (q <= 0) continue;
                 for (new j = 0; j < n; j++) if (stanice[j] == st) m = j;
                 if (m == -1 && n < RADIO_IZVORA) { m = n++; stanice[m] = st; jacine[m] = 0; }
@@ -247,6 +292,8 @@ bool:RadioKey(playerid, KEY:newkeys, KEY:oldkeys)
 
 RadioDisconnect(playerid)
 {
+    PrRadioMakni(playerid);
+    gPrStanica[playerid] = RADIO_NASUMICNO;
     gRadioVozilo[playerid] = 0;
     gRadioUgadja[playerid] = false;
     gRadioToken[playerid]++;
@@ -257,4 +304,208 @@ RadioDisconnect(playerid)
 RadioVoziloNovo(v)
 {
     if (v > 0 && v < MAX_VEHICLES) gVozRadio[v] = RADIO_NASUMICNO;
+}
+
+bool:PrRadioNaRamenu(playerid)
+{
+    return gPrStanje[playerid] == PR_RAME;
+}
+
+static bool:PrRadioBlizu(playerid)
+{
+    return gPrStanje[playerid] == PR_TLO && GetPlayerVirtualWorld(playerid) == gPrSvijet[playerid] && IsPlayerInRangeOfPoint(playerid, PRADIO_ALT_DOMET, gPrPos[playerid][0], gPrPos[playerid][1], gPrPos[playerid][2]);
+}
+
+static PrRadioStanica(playerid)
+{
+    if (gRadioBroj && (gPrStanica[playerid] == RADIO_NASUMICNO || gPrStanica[playerid] >= gRadioBroj)) gPrStanica[playerid] = random(gRadioBroj);
+}
+
+PrRadioMakni(playerid)
+{
+    if (gPrStanje[playerid] == PR_RAME)
+    {
+        RemovePlayerAttachedObject(playerid, PRADIO_SLOT);
+        if (GetPlayerSpecialAction(playerid) == SPECIAL_ACTION_USECELLPHONE && !MobitelOtvoren(playerid)) SetPlayerSpecialAction(playerid, SPECIAL_ACTION_NONE);
+    }
+    else if (gPrStanje[playerid] == PR_TLO)
+    {
+        if (IsValidDynamicObject(gPrObjekt[playerid])) DestroyDynamicObject(gPrObjekt[playerid]);
+        if (IsValidDynamicMapIcon(gPrIkona[playerid])) DestroyDynamicMapIcon(gPrIkona[playerid]);
+        gPrObjekt[playerid] = STREAMER_TAG_OBJECT:0;
+        gPrIkona[playerid] = STREAMER_TAG_MAP_ICON:0;
+    }
+    gPrStanje[playerid] = PR_NISTA;
+}
+
+static bool:PrRadioMoze(playerid)
+{
+    if (!gUlogiran[playerid] || !gInv[playerid][ITEM_RADIO]) return false;
+    if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT)
+    {
+        ObavijestGreska(playerid, T(playerid, "Morate biti pjeske."));
+        return false;
+    }
+    if (IsRanjen(playerid) || ImaLisice(playerid) || MobitelOtvoren(playerid))
+    {
+        ObavijestGreska(playerid, T(playerid, "Ne mozete sada koristiti radio."));
+        return false;
+    }
+    return true;
+}
+
+PrRadioRame(playerid)
+{
+    if (gPrStanje[playerid] == PR_RAME || !PrRadioMoze(playerid)) return 1;
+    if (gPrStanje[playerid] == PR_TLO) return ObavijestGreska(playerid, T(playerid, "Radio vec stoji na tlu."));
+    if (IsPlayerAttachedObjectSlotUsed(playerid, PRADIO_SLOT)) return ObavijestGreska(playerid, T(playerid, "Ne mozete sada koristiti radio."));
+    TaserSpremi(playerid);
+    OruzjeSpremiSve(playerid);
+    SetPlayerArmedWeapon(playerid, WEAPON_FIST);
+    SetPlayerAttachedObject(playerid, PRADIO_SLOT, PRADIO_MODEL, 6, 0.06, 0.02, 0.12, 0.0, 180.0, 90.0);
+    SetPlayerSpecialAction(playerid, SPECIAL_ACTION_USECELLPHONE);
+    gPrStanje[playerid] = PR_RAME;
+    PrRadioStanica(playerid);
+    RadioPokaziStanicu(playerid, gPrStanica[playerid], 0x969696FF);
+    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s stavlja radio na rame.", GetRPIme(playerid), "", 1);
+    return 1;
+}
+
+static PrRadioTlo(playerid)
+{
+    if (gPrStanje[playerid] == PR_TLO) return ObavijestGreska(playerid, T(playerid, "Radio vec stoji na tlu."));
+    if (!PrRadioMoze(playerid)) return 1;
+    PrRadioMakni(playerid);
+    new Float:x, Float:y, Float:z, Float:a;
+    GetPlayerPos(playerid, x, y, z);
+    GetPlayerFacingAngle(playerid, a);
+    x += 0.7 * floatsin(-a, degrees);
+    y += 0.7 * floatcos(-a, degrees);
+    z -= 0.95;
+    gPrPos[playerid][0] = x; gPrPos[playerid][1] = y; gPrPos[playerid][2] = z;
+    gPrSvijet[playerid] = GetPlayerVirtualWorld(playerid);
+    new interijer = GetPlayerInterior(playerid);
+    gPrObjekt[playerid] = CreateDynamicObject(PRADIO_MODEL, x, y, z, 0.0, 0.0, a, gPrSvijet[playerid], interijer);
+    gPrIkona[playerid] = CreateDynamicMapIcon(x, y, z, PRADIO_IKONA, 0, gPrSvijet[playerid], interijer, playerid, 6000.0, MAPICON_GLOBAL);
+    gPrStanje[playerid] = PR_TLO;
+    PrRadioStanica(playerid);
+    ApplyAnimation(playerid, "BOMBER", "BOM_Plant", 4.1, false, false, false, false, 0, SYNC_ALL);
+    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s spusta radio na tlo.", GetRPIme(playerid), "", 1);
+    return 1;
+}
+
+static PrRadioUzmi(playerid)
+{
+    if (gPrStanje[playerid] != PR_TLO) return 1;
+    if (!PrRadioBlizu(playerid)) return ObavijestGreska(playerid, T(playerid, "Predaleko ste od radija."));
+    PrRadioMakni(playerid);
+    ApplyAnimation(playerid, "BOMBER", "BOM_Plant", 4.1, false, false, false, false, 0, SYNC_ALL);
+    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s uzima radio.", GetRPIme(playerid), "", 1);
+    return 1;
+}
+
+static PrRadioOdrzavaj(playerid)
+{
+    if (gInv[playerid][ITEM_RADIO] <= 0)
+    {
+        PrRadioMakni(playerid);
+        return;
+    }
+    if (gPrStanje[playerid] != PR_RAME) return;
+    if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || IsRanjen(playerid) || ImaLisice(playerid))
+    {
+        PrRadioMakni(playerid);
+        return;
+    }
+    if (GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_USECELLPHONE && !MobitelOtvoren(playerid)) SetPlayerSpecialAction(playerid, SPECIAL_ACTION_USECELLPHONE);
+    if (GetPlayerWeapon(playerid) != WEAPON_FIST) SetPlayerArmedWeapon(playerid, WEAPON_FIST);
+}
+
+static PrRadioMeni(playerid)
+{
+    new list[640], len = 0;
+    DodajStupac(list, len, T(playerid, "Radio iskljucen"));
+    for (new s = 0; s < gRadioBroj; s++) DodajStupac(list, len, gRadioIme[s]);
+    if (gPrStanje[playerid] == PR_RAME)
+    {
+        DodajStupac(list, len, T(playerid, "Spremi radio"));
+        DodajStupac(list, len, T(playerid, "Spusti na tlo"));
+    }
+    else DodajStupac(list, len, T(playerid, "Uzmi radio"));
+    return PrikaziDialog(playerid, DLG_PRIJENOSNI_RADIO, DIALOG_STYLE_LIST, T(playerid, "Prijenosni radio"), list, T(playerid, "Odaberi"), T(playerid, "Zatvori"));
+}
+
+PrRadioAlt(playerid)
+{
+    if (!gUlogiran[playerid] || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return 0;
+    if (gPrStanje[playerid] == PR_RAME || PrRadioBlizu(playerid))
+    {
+        PrRadioMeni(playerid);
+        return 1;
+    }
+    return 0;
+}
+
+DLG:prijenosni_radio(playerid, response, listitem)
+{
+    if (!response || listitem < 0) return 1;
+    if (gPrStanje[playerid] == PR_NISTA || (gPrStanje[playerid] == PR_TLO && !PrRadioBlizu(playerid))) return 1;
+    if (listitem <= gRadioBroj)
+    {
+        gPrStanica[playerid] = listitem == 0 ? RADIO_UGASEN : listitem - 1;
+        RadioPokaziStanicu(playerid, gPrStanica[playerid], 0xDFB35BFF);
+        return 1;
+    }
+    listitem -= gRadioBroj + 1;
+    if (gPrStanje[playerid] == PR_TLO) return PrRadioUzmi(playerid);
+    if (listitem == 0)
+    {
+        PrRadioMakni(playerid);
+        PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s sprema radio.", GetRPIme(playerid), "", 1);
+        return 1;
+    }
+    return PrRadioTlo(playerid);
+}
+
+PrRadioOpcije(playerid, const naslov[])
+{
+    new list[160], len = 0;
+    if (gPrStanje[playerid] == PR_RAME)
+    {
+        DodajStupac(list, len, T(playerid, "Spremi radio"));
+        DodajStupac(list, len, T(playerid, "Spusti na tlo"));
+    }
+    else if (gPrStanje[playerid] == PR_TLO) DodajStupac(list, len, T(playerid, "Uzmi radio"));
+    else
+    {
+        DodajStupac(list, len, T(playerid, "Koristi"));
+        DodajStupac(list, len, T(playerid, "Spusti na tlo"));
+        DodajStupac(list, len, T(playerid, "Daj igracu"));
+        DodajStupac(list, len, T(playerid, "Baci"));
+    }
+    return PrikaziDialog(playerid, DLG_INVENTAR_PREDMET, DIALOG_STYLE_LIST, naslov, list, T(playerid, "Odaberi"), T(playerid, "Natrag"));
+}
+
+PrRadioPredmet(playerid, listitem)
+{
+    if (gPrStanje[playerid] == PR_RAME)
+    {
+        if (listitem == 0)
+        {
+            PrRadioMakni(playerid);
+            PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s sprema radio.", GetRPIme(playerid), "", 1);
+            return 1;
+        }
+        if (listitem == 1) return PrRadioTlo(playerid);
+        return 1;
+    }
+    if (gPrStanje[playerid] == PR_TLO) return listitem == 0 ? PrRadioUzmi(playerid) : 1;
+    switch (listitem)
+    {
+        case 0: return PrRadioRame(playerid);
+        case 1: return PrRadioTlo(playerid);
+        case 2: return PrikaziDialog(playerid, DLG_INVENTAR_DAJ, DIALOG_STYLE_INPUT, T(playerid, "Daj igracu"), T(playerid, "Unesite: [id/ime] [kolicina]\nIgrac mora biti blizu vas."), T(playerid, "Daj"), T(playerid, "Natrag"));
+        case 3: return PrikaziDialog(playerid, DLG_INVENTAR_BACI, DIALOG_STYLE_INPUT, T(playerid, "Baci"), T(playerid, "Unesite kolicinu koju bacate:"), T(playerid, "Baci"), T(playerid, "Natrag"));
+    }
+    return 1;
 }

@@ -26,13 +26,14 @@ static PlayerText:gTrgTd[MAX_PLAYERS][TGTD_BROJ], gTrgU[MAX_PLAYERS] = { -1, ...
 
 forward PlayerText:SalonGumb(playerid, Float:x, Float:y, const tekst[], boja, Float:sirina, bool:gumb = true, Float:slovo = 0.4, Float:visina = 1.6, Float:kutija = 16.0);
 static const Float:gTrgovinaUlaz[3] = { -25.884, -185.869, 1003.547 };
-static const gTrgovinaRoba[][3] = { { ITEM_CRIJEVO, 25, 1 }, { ITEM_KANISTER, 25, 1 }, { ITEM_MOBITEL, 300, 1 }, { ITEM_CIGARETE, 8, 20 }, { ITEM_SRECKA, 5, 1 } };
+static const gTrgovinaRoba[][3] = { { ITEM_CRIJEVO, 25, 1 }, { ITEM_KANISTER, 25, 1 }, { ITEM_MOBITEL, 300, 1 }, { ITEM_CIGARETE, 8, 20 }, { ITEM_SRECKA, 5, 1 }, { ITEM_RADIO, 150, 1 } };
 static const gSreckaIznosi[] = { 5, 10, 25, 100, 1000 };
 static gSreckaPolje[MAX_PLAYERS][SRECKA_POLJA], gSreckaOtvoreno[MAX_PLAYERS], bool:gSrecka[MAX_PLAYERS], PlayerText:gSreckaTd[MAX_PLAYERS][SRECKA_POLJA + 1];
 
 InitTrgovina()
 {
     SreckaProvjera();
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS scratch_wins (account INTEGER PRIMARY KEY, amount INTEGER NOT NULL DEFAULT 0)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS shops (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, Aktor INTEGER NOT NULL DEFAULT 0, ax REAL NOT NULL DEFAULT 0, ay REAL NOT NULL DEFAULT 0, az REAL NOT NULL DEFAULT 0, aa REAL NOT NULL DEFAULT 0)"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, x, y, z, a, Aktor, ax, ay, az, aa FROM shops ORDER BY id LIMIT %d", TRGOVINA_MAX);
     for (new s = 0, n = DB_GetRowCount(res); s < n; s++)
@@ -126,6 +127,20 @@ TrgovinaKasa(playerid)
     new s = TrgovinaIgraca(playerid);
     if (s == -1 || !gTrg[s][tgImaAktor] || !IsPlayerInRangeOfPoint(playerid, TRGOVINA_KASA_DOMET, gTrg[s][tgAx], gTrg[s][tgAy], gTrg[s][tgAz])) return 0;
     if (gTrgU[playerid] != -1) return 1;
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT amount FROM scratch_wins WHERE account = %d", gAccountId[playerid]);
+    new dobitak = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
+    DB_FreeResultSet(res);
+    if (dobitak > 0)
+    {
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM scratch_wins WHERE account = %d", gAccountId[playerid]));
+        DajNovac(playerid, dobitak);
+        PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
+        AktorKaze(playerid, gTrg[s][tgAktor], "Prodavac", "Cestitamo! Evo vaseg dobitka.");
+        new tekst[96];
+        format(tekst, sizeof tekst, T(playerid, "Preuzeli ste dobitak od $%d."), dobitak);
+        ObavijestInfo(playerid, T(playerid, "Srecka"), tekst);
+        return 1;
+    }
     AktorKaze(playerid, gTrg[s][tgAktor], "Prodavac", "Izvolite, sto ce biti?");
     TrgovinaOtvori(playerid, s);
     return 1;
@@ -485,7 +500,11 @@ SreckaKraj(playerid)
         SendClientMessage(playerid, COLOR_INFO, T(playerid, "Srecka: ovaj put nista. Vise srece drugi put!"));
         return;
     }
-    DajNovac(playerid, dobitak);
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO scratch_wins (account, amount) VALUES (%d, 0)", gAccountId[playerid]));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE scratch_wins SET amount = amount + %d WHERE account = %d", dobitak, gAccountId[playerid]));
+    if (!IsPlayerConnected(playerid)) return;
     PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
-    SendClientMessage(playerid, COLOR_INFO, T(playerid, "Srecka: osvojili ste $%d!"), dobitak);
+    new tekst[128];
+    format(tekst, sizeof tekst, T(playerid, "Osvojili ste $%d! Dobitak preuzmite u bilo kojoj 24/7 trgovini."), dobitak);
+    ObavijestInfo(playerid, T(playerid, "Srecka"), tekst);
 }

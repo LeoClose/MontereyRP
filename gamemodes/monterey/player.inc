@@ -293,7 +293,7 @@ public OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys)
     if ((newkeys & KEY_SECONDARY_ATTACK) && !(oldkeys & KEY_SECONDARY_ATTACK)) InterakcijaF(playerid);
     if ((newkeys & KEY_ACTION) && !(oldkeys & KEY_ACTION) && GetPlayerState(playerid) == PLAYER_STATE_DRIVER) PijacaKey(playerid);
     if ((newkeys & KEY_YES) && !(oldkeys & KEY_YES)) Interakcija(playerid);
-    if ((newkeys & KEY_WALK) && !(oldkeys & KEY_WALK) && !IsRanjen(playerid) && !KosKey(playerid) && !BacenoPodigni(playerid) && !InterakcijaAlt(playerid) && !VoziloMeniAlt(playerid)) KosPodigni(playerid);
+    if ((newkeys & KEY_WALK) && !(oldkeys & KEY_WALK) && !IsRanjen(playerid) && !PrRadioAlt(playerid) && !KosKey(playerid) && !BacenoPodigni(playerid) && !InterakcijaAlt(playerid) && !VoziloMeniAlt(playerid)) KosPodigni(playerid);
     if ((newkeys & KEY_FIRE) && !(oldkeys & KEY_FIRE) && IsPlayerInAnyVehicle(playerid)) VoziloMeniAlt(playerid);
     return 1;
 }
@@ -516,7 +516,7 @@ enum E_ANIMACIJA { aIme[20], aLib[12], aNaziv[20], bool:aPetlja, bool:aDrzi }
 
 static const gAnimacije[][E_ANIMACIJA] = {
     { "Ruke gore", "ROB_BANK", "SHP_HandsUp_Scr", false, true },
-    { "Sjedenje", "BEACH", "ParkSit_M_loop", true, false },
+    { "Sjedenje", "PED", "SEAT_idle", true, false },
     { "Lezanje", "BEACH", "bather", true, false },
     { "Pusenje", "SMOKING", "M_smklean_loop", true, false },
     { "Naslanjanje", "GANGS", "leanIDLE", true, false },

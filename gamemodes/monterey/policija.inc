@@ -1230,6 +1230,11 @@ CMD:taser(playerid, params[])
 TaserIzvadi(playerid)
 {
     if (gTaser[playerid]) return;
+    if (PrRadioNaRamenu(playerid))
+    {
+        ObavijestGreska(playerid, T(playerid, "Ne mozete dok nosite radio."));
+        return;
+    }
     OruzjeSpremiSve(playerid);
     gTaser[playerid] = true;
     if (GetPlayerState(playerid) == PLAYER_STATE_ONFOOT) ApplyAnimation(playerid, "COLT45", "colt45_reload", 4.1, false, true, true, false, 0, SYNC_ALL);
