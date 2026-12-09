@@ -368,7 +368,7 @@ BilijarTipke(playerid, KEY:newkeys, KEY:oldkeys)
         GetPlayerPos(playerid, px, py, pz);
         if (VectorSize(px - bx, py - by, 0.0) > 2.2) return IgraObavijest(playerid, T(playerid, "Bilijar"), OBAVIJEST_GRESKA, T(playerid, "Pridite blize bijeloj kugli.")), 1;
         gBilijar[s][bsNisani] = playerid;
-        ZvukIgraTocka(gBilijar[s][bsX], gBilijar[s][bsY], gBilijar[s][bsZ] + BILIJAR_VISINA, gBilijar[s][bsSvijet], gBilijar[s][bsInt], 31807, 15.0);
+        ZvukIgraTocka(gBilijar[s][bsX], gBilijar[s][bsY], gBilijar[s][bsZ] + BILIJAR_VISINA, gBilijar[s][bsSvijet], gBilijar[s][bsInt], 1018, 15.0);
         gBilijar[s][bsKut] = atan2(by - py, bx - px) - 90.0;
         gBilijar[s][bsSnaga] = 0.0;
         gBilijar[s][bsSnagaGore] = true;
@@ -384,7 +384,7 @@ BilijarTipke(playerid, KEY:newkeys, KEY:oldkeys)
     {
         new Float:brzina = 0.4 + gBilijar[s][bsSnaga] / 100.0 * 4.1, Float:h = gBilijar[s][bsKut];
         ApplyAnimation(playerid, "POOL", gBilijarUdarac[BilijarNisanKraj(s)], 4.1, false, true, true, false, 0);
-        PlayerPlaySound(playerid, 31810, 0.0, 0.0, 0.0);
+        ZvukIgraTocka(gBilijar[s][bsX], gBilijar[s][bsY], gBilijar[s][bsZ] + BILIJAR_VISINA, gBilijar[s][bsSvijet], gBilijar[s][bsInt], 1014, 15.0);
         new Float:c = floatcos(gBilijar[s][bsA], degrees), Float:sn = floatsin(gBilijar[s][bsA], degrees), Float:wx = -floatsin(h, degrees) * brzina, Float:wy = floatcos(h, degrees) * brzina;
         BilijarSimuliraj(s, wx * c + wy * sn, -wx * sn + wy * c);
         return 1;
@@ -500,9 +500,9 @@ public BilijarAnim(s, token)
         return;
     }
     new Float:z = gBilijar[s][bsZ] + BILIJAR_VISINA;
-    if (gBilijarSudarZ[s][f]) ZvukIgraTocka(gBilijar[s][bsX], gBilijar[s][bsY], z, gBilijar[s][bsSvijet], gBilijar[s][bsInt], 31800 + random(3), 15.0);
-    if (gBilijarRupaZ[s][f]) ZvukIgraTocka(gBilijar[s][bsX], gBilijar[s][bsY], z, gBilijar[s][bsSvijet], gBilijar[s][bsInt], 31803 + random(3), 15.0);
-    if (gBilijarBandaZ[s][f]) ZvukIgraTocka(gBilijar[s][bsX], gBilijar[s][bsY], z, gBilijar[s][bsSvijet], gBilijar[s][bsInt], 31808 + random(2), 15.0);
+    if (gBilijarSudarZ[s][f]) ZvukIgraTocka(gBilijar[s][bsX], gBilijar[s][bsY], z, gBilijar[s][bsSvijet], gBilijar[s][bsInt], 1015, 15.0);
+    if (gBilijarRupaZ[s][f]) ZvukIgraTocka(gBilijar[s][bsX], gBilijar[s][bsY], z, gBilijar[s][bsSvijet], gBilijar[s][bsInt], 1017, 15.0);
+    if (gBilijarBandaZ[s][f]) ZvukIgraTocka(gBilijar[s][bsX], gBilijar[s][bsY], z, gBilijar[s][bsSvijet], gBilijar[s][bsInt], 1016, 15.0);
     for (new k = 0; k < BILIJAR_KUGLI; k++)
     {
         if (gBilijar[s][bsUbacena][k]) continue;
