@@ -3,6 +3,7 @@
 #define AUTOMAT_HP          5.0
 #define AUTOMAT_KORISTI_MS  2500
 #define AUTOMAT_PIJE_MS     2500
+#define AUTOMAT_LIMENKA     2601
 
 static const Float:gAutomat[][6] = {
     { 955.0, -14.7031, 1175.3594, 18.9531, 0.0, 180.0 },
@@ -121,7 +122,7 @@ public AutomatPije(playerid, racun)
     hp += AUTOMAT_HP;
     SetPlayerHealth(playerid, hp > 100.0 ? 100.0 : hp);
     if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return;
-    SetPlayerSpecialAction(playerid, SPECIAL_ACTION_DRINK_SPRUNK);
+    SetPlayerAttachedObject(playerid, REST_HRANA_SLOT, AUTOMAT_LIMENKA, 5, 0.06, 0.03, -0.02, 0.0, 0.0, 0.0);
     ApplyAnimation(playerid, "VENDING", "VEND_Drink2_P", 4.1, false, false, false, false, 0, SYNC_ALL);
     SetTimerEx("AutomatGotov", AUTOMAT_PIJE_MS, false, "ii", playerid, racun);
 }
@@ -129,5 +130,5 @@ public AutomatPije(playerid, racun)
 forward AutomatGotov(playerid, racun);
 public AutomatGotov(playerid, racun)
 {
-    if (IsPlayerConnected(playerid) && gAccountId[playerid] == racun && GetPlayerSpecialAction(playerid) == SPECIAL_ACTION_DRINK_SPRUNK) SetPlayerSpecialAction(playerid, SPECIAL_ACTION_NONE);
+    if (IsPlayerConnected(playerid) && gAccountId[playerid] == racun) RemovePlayerAttachedObject(playerid, REST_HRANA_SLOT);
 }
