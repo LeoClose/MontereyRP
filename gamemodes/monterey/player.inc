@@ -525,7 +525,7 @@ static const gAnimacije[][E_ANIMACIJA] = {
     { "Povracanje", "FOOD", "EAT_Vomit_P", false, false }
 };
 
-static const gAnimLib[][] = { "KISSING", "ROB_BANK", "BEACH", "SMOKING", "GANGS", "BAR", "DANCING", "ON_LOOKERS", "CAMERA", "BOMBER", "COP_AMBIENT", "FOOD", "SHOP", "BSKTBALL", "BD_FIRE", "GRENADE", "KNIFE", "POOL", "CARRY", "COLT45", "SILENCED" };
+static const gAnimLib[][] = { "KISSING", "ROB_BANK", "BEACH", "SMOKING", "GANGS", "BAR", "DANCING", "ON_LOOKERS", "CAMERA", "BOMBER", "COP_AMBIENT", "FOOD", "SHOP", "BSKTBALL", "BD_FIRE", "GRENADE", "KNIFE", "POOL", "CARRY", "COLT45", "SILENCED", "POLICE", "INT_SHOP", "INT_HOUSE", "FIGHT_D" };
 static bool:gAnimAktivna[MAX_PLAYERS];
 
 AnimPreload(playerid)
