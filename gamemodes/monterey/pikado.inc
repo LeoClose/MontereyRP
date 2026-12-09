@@ -311,6 +311,7 @@ static PikadoKraj(s)
 
 static PikadoPobjeda(s, pobjednik)
 {
+    ZvukTocka(gPikado[s][pkX], gPikado[s][pkY], gPikado[s][pkZ], gPikado[s][pkSvijet], gPikado[s][pkInt], "pobjeda", 15.0);
     new p = gPikado[s][pkIgrac][pobjednik], w[1];
     if (gPikado[s][pkSam])
     {
@@ -520,6 +521,7 @@ static PikadoBaci(playerid, s)
     gPikado[s][pkBacio]++;
     gPikado[s][pkUkupno]++;
     ApplyAnimation(playerid, "GRENADE", "WEAPON_throwu", 4.1, false, false, false, false, 0);
+    ZvukTocka(gPikado[s][pkX], gPikado[s][pkY], gPikado[s][pkZ], gPikado[s][pkSvijet], gPikado[s][pkInt], "pikado", 12.0);
     PikadoStrelicaCrtaj(playerid, d, x, y);
     new b = PikadoBodovi(x, y), ostalo = gPikado[s][pkBodovi][n] - b;
     PikadoPoruka(s, "[Pikado] %s pogada %d (preostalo %d).", playerid, b, ostalo < 0 ? gPikado[s][pkPrije] : ostalo);

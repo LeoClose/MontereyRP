@@ -419,6 +419,7 @@ static PokerUlozi(s, m, iznos)
     gPo[s][poStog][m] -= iznos;
     gPo[s][poUlog][m] += iznos;
     gPo[s][poUkupno][m] += iznos;
+    if (iznos > 0) ZvukTocka(gPo[s][poX], gPo[s][poY], gPo[s][poZ], gPo[s][poSvijet], gPo[s][poInt], "zetoni", 8.0, 0.8);
 }
 
 static PokerDijeli(s)

@@ -27,7 +27,7 @@
 enum { KF_SLOBODNA, KF_NOSI, KF_LET, KF_NEMA }
 enum { KH_STOJI, KH_HODA, KH_TRCI }
 enum E_KOS { bool:koIma, koDb, Float:koX, Float:koY, Float:koZ, Float:koA, koInt, koSvijet, STREAMER_TAG_OBJECT:koObj, STREAMER_TAG_OBJECT:koLopta, STREAMER_TAG_3D_TEXT_LABEL:koTekst,
-    koFaza, koNosi, Float:koLx, Float:koLy, Float:koLz, Float:koRot, koToken, koPn, koPi, koPogodak, koPoeni, koStrijelac, koPrima, koMetaTeren, koMeta, koTeren, koPar, Float:koSx, Float:koSy, Float:koSz, Float:koR, koBod[2] }
+    koFaza, koNosi, Float:koLx, Float:koLy, Float:koLz, Float:koRot, koToken, koPn, koPi, koPogodak, koObruc, koPoeni, koStrijelac, koPrima, koMetaTeren, koMeta, koTeren, koPar, Float:koSx, Float:koSy, Float:koSz, Float:koR, koBod[2] }
 
 static const Float:gKosSa[][4] = {
     { 2768.15625, -2019.6171875, 14.6015625, 90.0 }, { 2795.4921875, -2019.6171875, 14.59375, -90.0 }, { 2533.8828125, -1667.578125, 16.2890625, -90.0 },
@@ -38,7 +38,7 @@ static const gKosTimIme[2][] = { "PLAVI", "CRVENI" };
 static const gKosTimBoja[2][] = { "~b~", "~r~" };
 
 static gKosHint[MAX_PLAYERS], gKos[KOS_MAX][E_KOS], Float:gKosPut[KOS_MAX][KOS_TOCAKA][3], gKosDrzi[MAX_PLAYERS] = { -1, ... }, bool:gKosNabija[MAX_PLAYERS], Float:gKosSnaga[MAX_PLAYERS], bool:gKosGore[MAX_PLAYERS], gKosKradja[MAX_PLAYERS], PlayerText:gKosTd[MAX_PLAYERS][2], gApKos[MAX_PLAYERS][KOS_MAX];
-static gKosTeren[MAX_PLAYERS] = { -1, ... }, gKosTim[MAX_PLAYERS], PlayerText:gKosHud[MAX_PLAYERS][KOS_HUD], gKosHod[MAX_PLAYERS], gKosAnimDo[MAX_PLAYERS];
+static gKosTeren[MAX_PLAYERS] = { -1, ... }, gKosTim[MAX_PLAYERS], PlayerText:gKosHud[MAX_PLAYERS][KOS_HUD], gKosHod[MAX_PLAYERS], gKosAnimDo[MAX_PLAYERS], gKosDribl[MAX_PLAYERS];
 
 static KosNaprijed(Float:a, &Float:fx, &Float:fy)
 {
@@ -311,6 +311,7 @@ KosOkladaTeren(playerid)
 
 static KosPobjeda(t, tim)
 {
+    ZvukTocka(gKos[t][koX], gKos[t][koY], gKos[t][koZ], gKos[t][koSvijet], gKos[t][koInt], "pobjeda", 40.0);
     new pobjednici[KOS_TIM_MAX], n = 0;
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
@@ -378,6 +379,7 @@ static KosPusti(playerid)
     gKos[k][koLz] = z + 0.6;
     gKos[k][koPn] = gKos[k][koPi] = 0;
     gKos[k][koPogodak] = -1;
+    gKos[k][koObruc] = -1;
     gKos[k][koPrima] = INVALID_PLAYER_ID;
     gKos[k][koStrijelac] = playerid;
     gKos[k][koMetaTeren] = -1;
@@ -406,8 +408,17 @@ public KosKorak(k, token)
     new Float:d = VectorSize(gKosPut[k][p][0] - ox, gKosPut[k][p][1] - oy, gKosPut[k][p][2] - oz);
     gKos[k][koRot] += d * 160.0;
     MoveDynamicObject(gKos[k][koLopta], gKosPut[k][p][0], gKosPut[k][p][1], gKosPut[k][p][2], d < 0.01 ? 0.1 : d * 1000.0 / KOS_KORAK_MS, gKos[k][koRot], 0.0, 0.0);
+    new Float:pod = gKos[k][koZ] + KOS_LOPTA_Z;
+    if (p == gKos[k][koPogodak]) KosZvuk(k, p, "kos_mreza");
+    else if (p == gKos[k][koObruc]) KosZvuk(k, p, "kos_obruc");
+    else if (gKosPut[k][p][2] <= pod + 0.01 && oz > pod + 0.01) KosZvuk(k, p, "kos_odbij");
     if (p == gKos[k][koPogodak]) KosObjavi(k);
     SetTimerEx("KosKorak", KOS_KORAK_MS, false, "ii", k, token);
+}
+
+static KosZvuk(k, p, const klip[])
+{
+    ZvukTocka(gKosPut[k][p][0], gKosPut[k][p][1], gKosPut[k][p][2], gKos[k][koSvijet], gKos[k][koInt], klip, 25.0);
 }
 
 static KosObjavi(k)
@@ -547,6 +558,7 @@ static KosSutni(playerid, Float:snaga)
         new Float:ox = rx + float(random(51) - 25) / 100.0, Float:oy = ry + float(random(51) - 25) / 100.0, Float:kut = atan2(hy, hx) + float(random(141) - 70), Float:dalj = 1.5 + float(random(21)) / 10.0;
         new Float:bx = rx + floatcos(kut, degrees) * dalj, Float:by = ry + floatsin(kut, degrees) * dalj, Float:ux = (bx - rx) / dalj, Float:uy = (by - ry) / dalj;
         KosLuk(k, sx, sy, sz, ox, oy, rz + 0.1, vis, zakucaj ? 3 : koraka);
+        gKos[k][koObruc] = gKos[k][koPn] - 1;
         KosLuk(k, ox, oy, rz + 0.1, bx, by, tz, 1.0, 6);
         KosLuk(k, bx, by, tz, bx + ux * 0.9, by + uy * 0.9, tz, 0.4, 3);
         KosLuk(k, bx + ux * 0.9, by + uy * 0.9, tz, bx + ux * 1.3, by + uy * 1.3, tz, 0.15, 2);
@@ -661,6 +673,11 @@ public KosHod()
         new hod = !gore && !strana ? KH_STOJI : (tipke & KEY_SPRINT) ? KH_TRCI : KH_HODA, lib[16], ime[32];
         GetAnimationName(GetPlayerAnimationIndex(p), lib, sizeof lib, ime, sizeof ime);
         if (strcmp(lib, "BSKTBALL", true)) gKosHod[p] = -1;
+        else if (sad - gKosDribl[p] >= 0)
+        {
+            gKosDribl[p] = sad + (hod == KH_TRCI ? 330 : hod == KH_HODA ? 450 : 520);
+            ZvukBlizu(p, "kos_odbij", 25.0, 0.7);
+        }
         if (hod == gKosHod[p]) continue;
         gKosHod[p] = hod;
         if (hod == KH_STOJI) ApplyAnimation(p, "BSKTBALL", "BBALL_idleloop", 4.1, true, false, false, false, 0);

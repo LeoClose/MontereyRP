@@ -292,6 +292,8 @@ static KzKraj(playerid, const ishod[], ulog, isplata, bool:placeno = false)
     gKzIgra[playerid] = false;
     if (isplata && !placeno && !GiveItem(playerid, ITEM_ZETONI, isplata)) DajNovac(playerid, isplata);
     KzDiler(playerid, isplata > ulog ? ("cards_lose") : ("cards_win"));
+    if (isplata > ulog) ZvukKlip(playerid, "kazino_dobitak", 0.9);
+    else if (isplata < ulog) ZvukKlip(playerid, "kazino_gubitak", 0.8);
     format(tekst, sizeof tekst, T(playerid, "%s Ulog: $%d, isplata: $%d"), T(playerid, ishod), ulog, isplata);
     SendClientMessage(playerid, isplata > ulog ? COLOR_INFO : COLOR_ERROR, "%s: %s", T(playerid, gKzIme[gKzTip[playerid]]), tekst);
     if (!gKzOtvoren[playerid]) return;
@@ -371,6 +373,7 @@ static bool:KzPokreni(playerid, ulog)
         return false;
     }
     GiveItem(playerid, ITEM_ZETONI, -ulog);
+    ZvukKlip(playerid, "zetoni", 0.8);
     gKzBira[playerid] = false;
     gKzUlog[playerid] = ulog;
     gKzIgra[playerid] = true;

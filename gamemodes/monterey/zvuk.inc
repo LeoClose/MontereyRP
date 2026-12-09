@@ -173,6 +173,24 @@ ZvukStanice(playerid, const stanice[], const jacine[], n)
     ZvukNaredba(red);
 }
 
+ZvukTocka(Float:x, Float:y, Float:z, vw, unutra, const klip[], Float:domet, Float:jacina = 1.0)
+{
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+    {
+        if (!gUlogiran[i] || IsPlayerNPC(i) || GetPlayerVirtualWorld(i) != vw || GetPlayerInterior(i) != unutra) continue;
+        new Float:d = GetPlayerDistanceFromPoint(i, x, y, z);
+        if (d <= domet) ZvukKlip(i, klip, jacina * (1.0 - 0.85 * d / domet));
+    }
+    ZvukPosalji();
+}
+
+ZvukBlizu(playerid, const klip[], Float:domet, Float:jacina = 1.0)
+{
+    new Float:x, Float:y, Float:z;
+    GetPlayerPos(playerid, x, y, z);
+    ZvukTocka(x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid), klip, domet, jacina);
+}
+
 ZvukKlip(playerid, const ime[], Float:jacina)
 {
     if (IsPlayerNPC(playerid) || jacina <= 0.0) return;

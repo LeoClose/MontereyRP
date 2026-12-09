@@ -319,6 +319,7 @@ static KoristiItem(playerid, item)
         gCigaretaZadnji[playerid] = GetTickCount();
         gCigaretaToken[playerid]++;
         PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s pali cigaretu.", GetRPIme(playerid), "", 1);
+        ZvukBlizu(playerid, "upaljac", 10.0);
         Savjet(playerid, T(playerid, "~y~LMB ~w~povuci dim"), 5000);
         return 1;
     }
@@ -1426,6 +1427,7 @@ bool:CigaretaKey(playerid, KEY:newkeys, KEY:oldkeys)
     if (sad - gCigaretaZadnji[playerid] < CIGARETA_DIM_MS) return true;
     gCigaretaZadnji[playerid] = sad;
     ApplyAnimation(playerid, "SMOKING", "M_smk_drag", 4.1, false, false, false, false, 0, SYNC_ALL);
+    ZvukBlizu(playerid, "cigareta_dim", 6.0, 0.8);
     gCigaretaDim[playerid]--;
     if (CIGARETA_DIMOVA - gCigaretaDim[playerid] == CIGARETA_UCINAK_DIM) CigaretaZapali(playerid);
     if (!gCigaretaDim[playerid])

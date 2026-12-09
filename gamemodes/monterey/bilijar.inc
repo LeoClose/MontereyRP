@@ -42,7 +42,7 @@ static const gBilijarUdarac[][] = { "POOL_Short_Shot", "POOL_Med_Shot", "POOL_Lo
 static const Float:gBilijarRupe[][2] = { { 0.955, 0.51 }, { 0.955, -0.49 }, { 0.005, 0.55 }, { 0.007, -0.535 }, { -0.945, 0.513 }, { -0.945, -0.49 } };
 
 static gBilijar[BILIJAR_MAX][E_BILIJAR], Float:gBilijarPut[BILIJAR_MAX][BILIJAR_OKVIRA][BILIJAR_KUGLI][2], gBilijarIgrac[MAX_PLAYERS] = { -1, ... }, gApBilijar[MAX_PLAYERS][BILIJAR_MAX];
-static PlayerText:gBilijarTd[MAX_PLAYERS][2];
+static PlayerText:gBilijarTd[MAX_PLAYERS][2], Float:gBilijarSudarZ[BILIJAR_MAX][BILIJAR_OKVIRA], bool:gBilijarRupaZ[BILIJAR_MAX][BILIJAR_OKVIRA];
 
 static BilijarSvijet(s, Float:lx, Float:ly, &Float:wx, &Float:wy)
 {
@@ -219,6 +219,7 @@ static BilijarToken(s)
 
 static BilijarPobjeda(s, pobjednik)
 {
+    ZvukTocka(gBilijar[s][bsX], gBilijar[s][bsY], gBilijar[s][bsZ], gBilijar[s][bsSvijet], gBilijar[s][bsInt], "pobjeda", 15.0);
     new p = gBilijar[s][bsIgrac][pobjednik], g = gBilijar[s][bsIgrac][1 - pobjednik];
     if (p != INVALID_PLAYER_ID && g != INVALID_PLAYER_ID) BilijarPoruka(s, "[Bilijar] %s je pobijedio protiv %s!", p, g);
     new w[1];
@@ -392,7 +393,7 @@ BilijarTipke(playerid, KEY:newkeys, KEY:oldkeys)
 
 static BilijarSimuliraj(s, Float:vx0, Float:vy0)
 {
-    new Float:x[BILIJAR_KUGLI], Float:y[BILIJAR_KUGLI], Float:vx[BILIJAR_KUGLI], Float:vy[BILIJAR_KUGLI], bool:u[BILIJAR_KUGLI], okvir = 0, korak = 0, prva = -1;
+    new Float:x[BILIJAR_KUGLI], Float:y[BILIJAR_KUGLI], Float:vx[BILIJAR_KUGLI], Float:vy[BILIJAR_KUGLI], bool:u[BILIJAR_KUGLI], okvir = 0, korak = 0, prva = -1, Float:sudar = 0.0, bool:rupa = false;
     for (new k = 0; k < BILIJAR_KUGLI; k++)
     {
         x[k] = gBilijar[s][bsKx][k];
@@ -424,6 +425,7 @@ static BilijarSimuliraj(s, Float:vx0, Float:vy0)
             {
                 if (VectorSize(x[k] - gBilijarRupe[r][0], y[k] - gBilijarRupe[r][1], 0.0) >= BILIJAR_RUPA) continue;
                 u[k] = true;
+                rupa = true;
                 x[k] = gBilijarRupe[r][0];
                 y[k] = gBilijarRupe[r][1];
                 vx[k] = vy[k] = 0.0;
@@ -446,6 +448,7 @@ static BilijarSimuliraj(s, Float:vx0, Float:vy0)
                 new Float:d = floatsqroot(dd), Float:nx = dx / d, Float:ny = dy / d, Float:rel = (vx[a] - vx[b]) * nx + (vy[a] - vy[b]) * ny;
                 if (rel <= 0.0) continue;
                 if (a == 0 && prva == -1) prva = b;
+                if (rel > sudar) sudar = rel;
                 new Float:imp = rel * (1.0 + BILIJAR_SUDAR) / 2.0, Float:pomak = (2.0 * BILIJAR_R - d) / 2.0;
                 vx[a] -= imp * nx;
                 vy[a] -= imp * ny;
@@ -466,6 +469,10 @@ static BilijarSimuliraj(s, Float:vx0, Float:vy0)
                 gBilijarPut[s][okvir][k][0] = x[k];
                 gBilijarPut[s][okvir][k][1] = y[k];
             }
+            gBilijarSudarZ[s][okvir] = sudar;
+            gBilijarRupaZ[s][okvir] = rupa;
+            sudar = 0.0;
+            rupa = false;
             if (++okvir >= BILIJAR_OKVIRA || !mice) break;
         }
     }
@@ -492,6 +499,12 @@ public BilijarAnim(s, token)
         return;
     }
     new Float:z = gBilijar[s][bsZ] + BILIJAR_VISINA;
+    if (gBilijarSudarZ[s][f] > 0.05)
+    {
+        new Float:jacina = 0.25 + gBilijarSudarZ[s][f] / 3.0;
+        ZvukTocka(gBilijar[s][bsX], gBilijar[s][bsY], z, gBilijar[s][bsSvijet], gBilijar[s][bsInt], "bilijar_sudar", 15.0, jacina > 1.0 ? 1.0 : jacina);
+    }
+    if (gBilijarRupaZ[s][f]) ZvukTocka(gBilijar[s][bsX], gBilijar[s][bsY], z, gBilijar[s][bsSvijet], gBilijar[s][bsInt], "bilijar_rupa", 15.0);
     for (new k = 0; k < BILIJAR_KUGLI; k++)
     {
         if (gBilijar[s][bsUbacena][k]) continue;

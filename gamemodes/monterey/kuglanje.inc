@@ -256,6 +256,7 @@ static KuglanjeKraj(s)
 
 static KuglanjePobjeda(s, pobjednik)
 {
+    ZvukTocka(gKg[s][kgX], gKg[s][kgY], gKg[s][kgZ], gKg[s][kgSvijet], gKg[s][kgInt], "pobjeda", 25.0);
     new w[2], n = 0;
     if (pobjednik == -1)
     {
@@ -499,6 +500,7 @@ static KuglanjeBaci(playerid, s)
     gKg[s][kgNisani] = INVALID_PLAYER_ID;
     KuglanjeTdUnisti(playerid);
     ApplyAnimation(playerid, "GRENADE", "WEAPON_throwu", 4.1, false, false, false, false, 0);
+    ZvukTocka(gKg[s][kgX], gKg[s][kgY], gKg[s][kgZ], gKg[s][kgSvijet], gKg[s][kgInt], "kugla_baci", 25.0);
     new pali = KuglanjeSimuliraj(s, bx, kut, snaga, kraj), Float:wx, Float:wy, Float:brzina = 5.0 + snaga * 0.07;
     KuglanjeSvijet(s, bx + floattan(kut, degrees) * kraj, kraj, wx, wy);
     MoveDynamicObject(gKg[s][kgKugla], wx, wy, gKg[s][kgZ] + KUGLANJE_KUGLA_Z, brzina, float(random(360)), 90.0, 0.0);
@@ -532,6 +534,7 @@ public KuglanjeUdarac(s, token)
         MoveDynamicObject(gKg[s][kgCunj][k], x + float(random(61) - 30) / 100.0, y + float(random(61) - 30) / 100.0, gKg[s][kgZ] + KUGLANJE_CUNJ_Z, 3.0, 90.0, 0.0, float(random(360)));
     }
     new n = gKg[s][kgNaPotezu], p = gKg[s][kgIgrac][n], pali = gKgRoll[s][n][gKgN[s][n] - 1];
+    if (pali) ZvukTocka(gKg[s][kgX], gKg[s][kgY], gKg[s][kgZ], gKg[s][kgSvijet], gKg[s][kgInt], "cunjevi", 25.0, pali >= 10 ? 1.0 : 0.45 + float(pali) * 0.05);
     new bool:cisto = true;
     for (new k = 0; k < 10; k++) if (gKg[s][kgStoji][k]) cisto = false;
     if (cisto && pali == 10) KuglanjePoruka(s, "[Kuglanje] %s: STRIKE!", p);

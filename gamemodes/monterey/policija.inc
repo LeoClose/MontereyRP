@@ -1500,18 +1500,6 @@ static PdRadio(const msg[], const a[] = "", const b[] = "", const c[] = "")
     return 1;
 }
 
-static ZvukBlizu(playerid, const klip[], Float:domet)
-{
-    new Float:x, Float:y, Float:z, vw = GetPlayerVirtualWorld(playerid), unutra = GetPlayerInterior(playerid);
-    GetPlayerPos(playerid, x, y, z);
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-    {
-        if (!gUlogiran[i] || IsPlayerNPC(i) || GetPlayerVirtualWorld(i) != vw || GetPlayerInterior(i) != unutra) continue;
-        new Float:d = GetPlayerDistanceFromPoint(i, x, y, z);
-        if (d <= domet) ZvukKlip(i, klip, 1.0 - 0.85 * d / domet);
-    }
-}
-
 RadioZvukBlizu(playerid)
 {
     ZvukBlizu(playerid, "radio", CHAT_RANGE);
