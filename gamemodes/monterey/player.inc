@@ -436,44 +436,34 @@ static PomocRed(out[], &len, const red[])
     PomocPisi(out, len, "\n");
 }
 
+static PomocKat(out[], &len, playerid, const kategorija[], const komande[])
+{
+    new red[256];
+    format(red, sizeof red, "  %s: %s", T(playerid, kategorija), komande);
+    PomocRed(out, len, red);
+}
+
 CMD:help(playerid, params[])
 {
     new tekst[4096], len = 0, tip = gOrg[playerid] ? GetOrgTip(gOrg[playerid]) : -1;
-    PomocRed(tekst, len, T(playerid, "  Chat: /me [radnja], /do [opis], /setme [opis lika], /showme [id/ime]"));
-    PomocRed(tekst, len, T(playerid, "  Govor: /w (sapat), /s ili /shout (vika), /ooc (izvan uloge)"));
-    PomocRed(tekst, len, T(playerid, "  Bez prijevoda: /t (govor), /wt (sapat), /st (vika)"));
-    PomocRed(tekst, len, T(playerid, "  Jezici: /skola (gradska vijecnica), /prijevod, mobitel (Postavke, Jezik)"));
-    PomocRed(tekst, len, T(playerid, "  Animacije: /anim (popis), /anim [broj], /anim 0 ili Space za prekid"));
-    PomocRed(tekst, len, T(playerid, "  Pretres: /frisk [id/ime]"));
-    PomocRed(tekst, len, T(playerid, "  Ozljede: /odustani (nakon 10 s, gubite inventar)"));
-    PomocRed(tekst, len, T(playerid, "  Novac i predmeti: /plati [id/ime] [iznos], /inv, /spremi (spremi izvadeno oruzje)"));
-    PomocRed(tekst, len, T(playerid, "  Vozilo: /motor (tipka 2), /svjetla, /prozor, /pojas, /zakljucaj, /prometna [id/ime]"));
-    PomocRed(tekst, len, T(playerid, "  Vozilo: /trunk (prtljaznik), /hood (hauba), /zakaci (prikolica), /trunkout"));
-    PomocRed(tekst, len, T(playerid, "  Vozilo: /tankaj (kod pumpe), /ukradi (bez kljuceva)"));
-    PomocRed(tekst, len, T(playerid, "  Salon automobila: ALT kod salona. Vlastito vozilo: /parkiraj (novo mjesto parkiranja)"));
-    PomocRed(tekst, len, T(playerid, "  Auto pijaca: ALT u svom vozilu kod otkupa (1/3 cijene), ALT kod vozila na prodaji (kupnja)"));
-    PomocRed(tekst, len, T(playerid, "  Rent vozila: /rent kod rent kucice, /unrent za prekid"));
-    PomocRed(tekst, len, T(playerid, "  Trgovine: F za ulaz, ALT kod blagajne"));
-    PomocRed(tekst, len, T(playerid, "  Opstina: ALT kod saltera (kazne, promjena imena, prodaja vozila)"));
-    PomocRed(tekst, len, T(playerid, "  Kuce: /kuca (vlasnik, adresa, cijena i najam najblize kuce)"));
-    PomocRed(tekst, len, T(playerid, "  Firme: /firma (unutar trgovine 24/7 ili frizera: kupnja, zarada, rad)"));
-    PomocRed(tekst, len, T(playerid, "  Teritoriji: ALT ili /diler (kod dilera)"));
-    PomocRed(tekst, len, T(playerid, "  Kurva: ALT ili /kurva kod nje, truba iz vozila"));
-    if (PosaoIgraca(playerid) != POSAO_NEMA) PomocRed(tekst, len, T(playerid, "  Posao: /posao (smjena), /otkaz (napusti posao)"));
-    PomocRed(tekst, len, T(playerid, "  Ostalo: /stats, /settings, /fps (prvo lice), /admini"));
-    if (gOrg[playerid]) PomocRed(tekst, len, T(playerid, "  Organizacija: /org (clanovi, skin, pozivi, teritoriji). HQ: F ili /ulaz"));
-    if (gOrg[playerid]) PomocRed(tekst, len, T(playerid, "  Chat organizacije: /f ili /r (OOC)"));
-    if (tip >= ORG_LEGALNA) PomocRed(tekst, len, T(playerid, "  Radio: /d (sve legalne organizacije, igraci u blizini cuju)"));
-    if (tip == ORG_LSPD || tip == ORG_MEDICINSKA || tip == ORG_VATROGASCI || tip == ORG_TAKSI || tip == ORG_MEHANICAR) PomocRed(tekst, len, T(playerid, "  Sluzba: /duty (dolazak na duznost i odlazak)"));
-    if (tip == ORG_VATROGASCI) PomocRed(tekst, len, T(playerid, "  Vatrogasci: /heal (lijecenje), /aparat (aparat za gasenje)"));
+    PomocKat(tekst, len, playerid, "Chat", "/me, /do, /try, /setme, /showme, /w, /s, /ooc, /t, /wt, /st, /prijevod, /pitaj, /report");
+    PomocKat(tekst, len, playerid, "Animacije", "/anim, /sit, /lay, /wave, /hug, /kiss, /handshake, /smoke");
+    PomocKat(tekst, len, playerid, "Igrac", "/stats, /settings, /fps, /inv, /spremi, /plati, /frisk, /odustani, /phone, /namjestinaocale, /namjestisat, /skola, /admini");
+    PomocKat(tekst, len, playerid, "Vozilo", "/motor, /svjetla, /prozor, /pojas, /zakljucaj, /prometna, /trunk, /trunkout, /hood, /zakaci, /tankaj, /ukradi, /parkiraj, /rent, /unrent");
+    PomocKat(tekst, len, playerid, "Imovina", "/kuca, /firma, /sef");
+    PomocKat(tekst, len, playerid, "Ostalo", "/diler, /kurva, /oklada, /racunalo");
+    if (PosaoIgraca(playerid) != POSAO_NEMA) PomocKat(tekst, len, playerid, "Posao", "/posao, /otkaz");
+    if (gOrg[playerid]) PomocKat(tekst, len, playerid, "Organizacija", "/org, /f, /r, /ulaz");
+    if (tip >= ORG_LEGALNA) PomocKat(tekst, len, playerid, "Radio", "/d");
+    if (tip == ORG_LSPD || tip == ORG_MEDICINSKA || tip == ORG_VATROGASCI || tip == ORG_TAKSI || tip == ORG_MEHANICAR) PomocKat(tekst, len, playerid, "Sluzba", "/duty");
+    if (tip == ORG_VATROGASCI) PomocKat(tekst, len, playerid, "Vatrogasci", "/heal, /aparat");
     if (tip == ORG_LSPD)
     {
-        PomocRed(tekst, len, T(playerid, "  LSPD: /wanted, /unwanted, /cuff, /uncuff, /drag, /detain, /dragout, /taser, /oprema, /stop, /arrest, /m"));
-        PomocRed(tekst, len, T(playerid, "  LSPD: /kazna [id/ime] [iznos] [razlog], /provjeripojas [id/ime], /frisktrunk, /trunkput, /zaplijeni"));
-        PomocRed(tekst, len, T(playerid, "  LSPD: /mdt (osobe, vozila, potjernice, pracenje na karti)"));
-        if (gOrgPerms[playerid] & PERM_LEADER) PomocRed(tekst, len, T(playerid, "  Lider LSPD: /lockerlog"));
+        PomocKat(tekst, len, playerid, "LSPD", "/wanted, /unwanted, /cuff, /uncuff, /drag, /detain, /dragout, /taser, /oprema, /stop, /arrest, /m");
+        PomocKat(tekst, len, playerid, "LSPD", "/kazna, /provjeripojas, /frisktrunk, /trunkput, /zaplijeni, /mdt");
+        if (gOrgPerms[playerid] & PERM_LEADER) PomocKat(tekst, len, playerid, "Lider LSPD", "/lockerlog");
     }
-    if (gAdmin[playerid]) PomocRed(tekst, len, T(playerid, "  Admin: /ahelp"));
+    if (gAdmin[playerid]) PomocKat(tekst, len, playerid, "Admin", "/ahelp");
     return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Komande:"), tekst, T(playerid, "Zatvori"));
 }
 
