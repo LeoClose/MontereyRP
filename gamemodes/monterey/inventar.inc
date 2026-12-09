@@ -787,8 +787,11 @@ static gOruzjeLoseOd[MAX_PLAYERS], gMunicijaLoseOd[MAX_PLAYERS];
 #define OH_TD               4
 #define OH_LIJEVO_X         (OH_IKONA_X - 20.0)
 #define OH_STRELICE_MS      3000
+#define OH_PRE_MAX          16
+#define OH_PRE_MS           3000
 static bool:gOhStrelice[MAX_PLAYERS], gOhStreliceToken[MAX_PLAYERS];
 static gOhSavjet[MAX_PLAYERS];
+static PlayerText:gOhPre[MAX_PLAYERS][OH_PRE_MAX], gOhPreBroj[MAX_PLAYERS];
 static PlayerText:gOhTd[MAX_PLAYERS][OH_TD], bool:gOhIma[MAX_PLAYERS], bool:gOhVidi[MAX_PLAYERS], gOhOdabir[MAX_PLAYERS], gOhPrikazano[MAX_PLAYERS], gOhTick[MAX_PLAYERS];
 
 static const gOhIkona[47][] = {
@@ -899,6 +902,34 @@ static OhCrtaj(playerid)
     }
 }
 
+OruzjeIkoneUcitaj(playerid)
+{
+    OhPreMakni(playerid);
+    new n = 0;
+    for (new i = -1; i < BROJ_ITEMA && n < OH_PRE_MAX; i++)
+    {
+        if (i != -1 && !gItems[i][ITEM_WEAPON]) continue;
+        new PlayerText:td = CreatePlayerTextDraw(playerid, 0.0, 0.0, "_");
+        if (td == INVALID_PLAYER_TEXT_DRAW) break;
+        PlayerTextDrawFont(playerid, td, TEXT_DRAW_FONT_MODEL_PREVIEW);
+        PlayerTextDrawTextSize(playerid, td, 1.0, 1.0);
+        PlayerTextDrawBackgroundColour(playerid, td, 0x00000000);
+        PlayerTextDrawColour(playerid, td, 0xFFFFFF01);
+        PlayerTextDrawSetPreviewModel(playerid, td, i == -1 ? 347 : gItems[i][ITEM_MODEL]);
+        PlayerTextDrawShow(playerid, td);
+        gOhPre[playerid][n++] = td;
+    }
+    gOhPreBroj[playerid] = n;
+    SetTimerEx("OhPreMakni", OH_PRE_MS, false, "i", playerid);
+}
+
+forward OhPreMakni(playerid);
+public OhPreMakni(playerid)
+{
+    for (new t = 0; t < gOhPreBroj[playerid]; t++) PlayerTextDrawDestroy(playerid, gOhPre[playerid][t]);
+    gOhPreBroj[playerid] = 0;
+}
+
 OruzjeStrelice(playerid)
 {
     gOhStrelice[playerid] = true;
@@ -975,6 +1006,7 @@ OruzjeConnect(playerid)
     gOhStreliceToken[playerid]++;
     gOhOdabir[playerid] = OH_NISTA;
     gOhTick[playerid] = 0;
+    gOhPreBroj[playerid] = 0;
     for (new s = 0; s < ORUZJE_SLOTOVI; s++) gEquipPredmet[playerid][s] = -1;
     gOruzjeLoseOd[playerid] = gMunicijaLoseOd[playerid] = 0;
 }

@@ -198,6 +198,7 @@ public OnPlayerSpawn(playerid)
     SetPlayerSkin(playerid, OdjecaSkinIgraca(playerid));
     PrebaciIgraca(playerid, 0, 0, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A);
     AnimPreload(playerid);
+    OruzjeIkoneUcitaj(playerid);
     PolicijaSpawn(playerid);
     GepekSpawn(playerid);
     if (!RanjenBolnicaCeka(playerid)) SettingsSpawn(playerid);
