@@ -909,7 +909,8 @@ CMD:wanted(playerid, params[])
             format(row, sizeof row, "%s - %d", GetRPIme(i), gWanted[i]);
             DodajStupac(list, len, row);
         }
-        return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Trazeni"), len ? list : T(playerid, "Nitko nije trazen."), T(playerid, "Zatvori"));
+        if (!len) return ObavijestInfo(playerid, T(playerid, "Trazeni"), T(playerid, "Nitko nije trazen."));
+        return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Trazeni"), list, T(playerid, "Zatvori"));
     }
     new idx = 0, p1[32], p2[8], razlog[64];
     if (!SljedeciParam(params, idx, p1) || !SljedeciParam(params, idx, p2) || !ProvjeriBroj(p2))

@@ -607,12 +607,8 @@ static FriskPrikazi(p, playerid)
         DodajStupac(list, len, row);
         gFriskAkcija[p][n++] = ilegalno ? FA_PREDMET + i : 0;
     }
-    if (!n)
-    {
-        DodajStupac(list, len, T(p, "Nista nije pronadeno."));
-        gFriskAkcija[p][n++] = 0;
-    }
     gFriskBroj[p] = n;
+    if (!n) return ObavijestInfo(p, T(p, "Pretres"), T(p, "Nista nije pronadeno."));
     format(title, sizeof title, T(p, "Pretres: %s"), GetRPIme(playerid));
     return PrikaziDialog(p, DLG_FRISK_LISTA, DIALOG_STYLE_LIST, title, list, T(p, "Oduzmi"), T(p, "Zatvori"));
 }

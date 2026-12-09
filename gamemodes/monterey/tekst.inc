@@ -2110,6 +2110,7 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Spremi", "Save", "Сохранить", "Guardar", "Kaydet" },
     { "Y - da, N - ne", "Y - yes, N - no", "Y - да, N - нет", "Y - si, N - no", "Y - evet, N - hayir" },
     { "Greska", "Error", "Ошибка", "Error", "Hata" },
+    { "Ostavi otvoren", "Keep open", "Оставить открытым", "Dejar abierto", "Acik birak" },
     { "Oznaci sve kao procitano", "Mark all as read", "Отметить все как прочитанные", "Marcar todo como leido", "Hepsini okundu isaretle" },
     { "Imate %d novih poruka.", "You have %d new messages.", "У вас %d новых сообщений.", "Tienes %d mensajes nuevos.", "%d yeni mesajiniz var." },
     { "se prijavio na server.", "joined the server.", "зашёл на сервер.", "se ha conectado al servidor.", "sunucuya katildi." },

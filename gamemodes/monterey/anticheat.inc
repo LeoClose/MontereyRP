@@ -313,7 +313,11 @@ static ShowAcLog(playerid)
         DodajStupac(list, len, red);
     }
     DB_FreeResultSet(res);
-    if (!len) DodajStupac(list, len, T(playerid, "Nema detekcija."));
+    if (!len)
+    {
+        ObavijestInfo(playerid, T(playerid, "Zadnje detekcije"), T(playerid, "Nema detekcija."));
+        return ShowAntiCheat(playerid);
+    }
     return PrikaziDialog(playerid, DLG_APANEL_AC_LOG, DIALOG_STYLE_LIST, T(playerid, "Zadnje detekcije"), list, T(playerid, "Natrag"));
 }
 

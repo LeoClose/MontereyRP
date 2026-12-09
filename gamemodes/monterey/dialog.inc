@@ -99,7 +99,7 @@ PrikaziDialog(playerid, dialogid, DIALOG_STYLE:style, const caption[], const inf
 {
     gDlg[playerid] = dialogid;
     if (MeniDlgAktivan(playerid)) MeniDlgZatvori(playerid);
-    if (DlgUMeni(dialogid, style, info)) return MeniDlgOtvori(playerid, dialogid, caption, info);
+    if (DlgUMeni(dialogid, style, info)) return MeniDlgOtvori(playerid, dialogid, style, caption, info);
     return ShowPlayerDialog(playerid, dialogid, style, caption, info, button1, button2);
 }
 

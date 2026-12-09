@@ -9,7 +9,7 @@ enum { GEPEK_OK, GEPEK_NEMA, GEPEK_PUN }
 static gGepek[MAX_VEHICLES][BROJ_ITEMA];
 static gGepekV[MAX_PLAYERS], gGepekItem[MAX_PLAYERS], gGepekRed[MAX_PLAYERS][BROJ_ITEMA], gGepekBroj[MAX_PLAYERS], bool:gGepekPut[MAX_PLAYERS];
 
-static gGepekPlayer[MAX_VEHICLES], gInGepek[MAX_PLAYERS], gGepekGleda[MAX_VEHICLES];
+static gGepekPlayer[MAX_VEHICLES], gInGepek[MAX_PLAYERS], gGepekGleda[MAX_VEHICLES], bool:gGepekDrzi[MAX_VEHICLES];
 static STREAMER_TAG_OBJECT:gGepekKamObj[MAX_PLAYERS][2];
 
 static GepekKameraMakni(playerid)
@@ -169,8 +169,8 @@ GepekZonaDodaj(v)
     if (!ImaGepek(v) || JePrikolica(GetVehicleModel(v))) return;
     new Float:sx, Float:sy, Float:sz;
     GetVehicleModelInfo(GetVehicleModel(v), VEHICLE_MODEL_INFO_SIZE, sx, sy, sz);
-    gGepekZona[v] = InterakcijaZona(0.0, 0.0, 0.0, GEPEK_DOMET - 0.5, 0, 0, SAVJET_GEPEK);
-    AttachDynamicAreaToVehicle(gGepekZona[v], v, 0.0, -sy / 2.0, 0.0);
+    gGepekZona[v] = InterakcijaZona(0.0, 0.0, 0.0, 1.1, 0, 0, SAVJET_GEPEK);
+    AttachDynamicAreaToVehicle(gGepekZona[v], v, 0.0, -sy / 2.0 - 1.0, 0.0);
 }
 
 GepekZonaMakni(v)
@@ -197,7 +197,13 @@ static bool:BlizuKraja(playerid, v, Float:smjer)
     if (GetVehicleVirtualWorld(v) != GetPlayerVirtualWorld(playerid) || !GetVehiclePos(v, x, y, z)) return false;
     GetVehicleZAngle(v, a);
     GetVehicleModelInfo(GetVehicleModel(v), VEHICLE_MODEL_INFO_SIZE, sx, sy, sz);
-    return IsPlayerInRangeOfPoint(playerid, GEPEK_DOMET, x - smjer * sy / 2.0 * floatsin(a, degrees), y + smjer * sy / 2.0 * floatcos(a, degrees), z);
+    new Float:px, Float:py, Float:pz;
+    GetPlayerPos(playerid, px, py, pz);
+    if (floatabs(pz - z) > 2.0) return false;
+    px -= x; py -= y;
+    new Float:naprijed = (px * -floatsin(a, degrees) + py * floatcos(a, degrees)) * smjer - sy / 2.0;
+    new Float:bocno = px * floatcos(a, degrees) + py * floatsin(a, degrees);
+    return naprijed >= -0.6 && naprijed <= GEPEK_DOMET - 0.5 && floatabs(bocno) <= sx / 2.0;
 }
 
 static GepekVozilo(playerid, Float:smjer)
@@ -253,7 +259,7 @@ static ShowGepek(playerid)
 {
     new v = gGepekV[playerid], list[640], row[64], title[96], count = 0;
     gGepekGleda[v] = playerid + 1;
-    format(list, sizeof list, "%s\t%s\n{8AB4F8}%s\t\n{8AB4F8}%s\t\n", T(playerid, "Predmet"), T(playerid, "Kolicina"), T(playerid, "Stavi predmet"), T(playerid, "Zatvori prtljaznik"));
+    format(list, sizeof list, "%s\t%s\n{8AB4F8}%s\t\n{8AB4F8}%s\t\n", T(playerid, "Predmet"), T(playerid, "Kolicina"), T(playerid, "Stavi predmet"), T(playerid, gGepekDrzi[v] ? ("Zatvori prtljaznik") : ("Ostavi otvoren")));
     new len = strlen(list);
     for (new i = 0; i < BROJ_ITEMA; i++)
     {
@@ -291,12 +297,24 @@ DLG:gepek(playerid, response, listitem)
 {
     if (!response)
     {
+        new v = gGepekV[playerid];
         GepekPusti(playerid);
+        if (GetVehicleModel(v) && !gGepekDrzi[v] && GepekOtvoren(v))
+        {
+            Poklopac(v, false);
+            PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s zatvara prtljaznik.", GetRPIme(playerid), "", 1);
+        }
         return 1;
     }
     if (!IsGepekOpen(playerid)) return 1;
+    if (listitem == 1 && !gGepekDrzi[gGepekV[playerid]])
+    {
+        gGepekDrzi[gGepekV[playerid]] = true;
+        return ShowGepek(playerid);
+    }
     if (listitem == 1)
     {
+        gGepekDrzi[gGepekV[playerid]] = false;
         GepekPusti(playerid);
         Poklopac(gGepekV[playerid], false);
         PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s zatvara prtljaznik.", GetRPIme(playerid), "", 1);
@@ -440,7 +458,8 @@ public GepekPretresEnd(playerid, racun, v, otvorio)
         format(row, sizeof row, "%s%s - %d %s", PredmetIlegalan(i, dozvola) ? ("{FF6347}") : (""), T(playerid, gItems[i][ITEM_NAME]), gGepek[v][i], T(playerid, gItems[i][ITEM_UNIT]));
         DodajStupac(list, len, row);
     }
-    PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Pretres prtljaznika"), len ? list : T(playerid, "Nista nije pronadeno."), T(playerid, "Zatvori"));
+    if (!len) ObavijestInfo(playerid, T(playerid, "Pretres prtljaznika"), T(playerid, "Nista nije pronadeno."));
+    else PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Pretres prtljaznika"), list, T(playerid, "Zatvori"));
 }
 
 CMD:trunkput(playerid, params[])
@@ -495,6 +514,7 @@ CMD:trunk(playerid, params[])
     if (GepekZauzet(playerid, v)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Netko vec pretrazuje prtljaznik."));
     if (!GepekOtvoren(v))
     {
+        gGepekDrzi[v] = false;
         Poklopac(v, false);
         PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s otvara prtljaznik.", GetRPIme(playerid), "", 1);
     }

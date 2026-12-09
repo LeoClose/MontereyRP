@@ -7,6 +7,9 @@
 #define RADIO_VANI_DOMET    25.0
 #define RADIO_VANI_JACINA   0.85
 #define RADIO_IZVORA        4
+#define RADIO_STEREO_DOMET  45.0
+#define RADIO_STEREO_JACINA 1.0
+static gRadioVani[MAX_VEHICLES], gRadioVaniBroj, bool:gRadioVaniIma[MAX_VEHICLES];
 
 #define RADIO_IZVOR         "https://audio.gtaradio.net/"
 static const gRadioPopisIme[][] = { "Flash FM", "V-Rock", "VCPR", "Radio Los Santos", "K-DST", "K-Rose", "WCTR", "Vladivostok FM", "WKTT", "Non-Stop-Pop FM", "Los Santos Rock Radio" };
@@ -116,13 +119,25 @@ static bool:RadioCujeVani(v)
 forward RadioTick();
 public RadioTick()
 {
-    new izvori[MAX_PLAYERS], nIzvora = 0;
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
         if (!IsPlayerConnected(i) || GetPlayerState(i) != PLAYER_STATE_DRIVER) continue;
         new v = GetPlayerVehicleID(i);
-        if (RadioCujeVani(v)) izvori[nIzvora++] = v;
+        if (v > 0 && v < MAX_VEHICLES && !gRadioVaniIma[v] && RadioCujeVani(v))
+        {
+            gRadioVaniIma[v] = true;
+            gRadioVani[gRadioVaniBroj++] = v;
+        }
     }
+    for (new k = gRadioVaniBroj - 1; k >= 0; k--)
+    {
+        new v = gRadioVani[k];
+        if (GetVehicleModel(v) && RadioCujeVani(v)) continue;
+        gRadioVaniIma[v] = false;
+        gRadioVani[k] = gRadioVani[--gRadioVaniBroj];
+    }
+    new izvori[MAX_VEHICLES], nIzvora = 0;
+    for (new k = 0; k < gRadioVaniBroj; k++) izvori[nIzvora++] = gRadioVani[k];
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
         if (!IsPlayerConnected(i) || IsPlayerNPC(i)) continue;
@@ -153,9 +168,10 @@ public RadioTick()
             {
                 if (GetVehicleVirtualWorld(izvori[k]) != vw) continue;
                 GetVehiclePos(izvori[k], x, y, z);
-                new Float:d = GetPlayerDistanceFromPoint(i, x, y, z);
-                if (d >= RADIO_VANI_DOMET) continue;
-                new st = gVozRadio[izvori[k]], q = floatround(RADIO_VANI_JACINA * (1.0 - d / RADIO_VANI_DOMET) * 20.0), m = -1;
+                new bool:stereo = GetVehicleComponentInSlot(izvori[k], CARMODTYPE_STEREO) != 0;
+                new Float:domet = stereo ? RADIO_STEREO_DOMET : RADIO_VANI_DOMET, Float:d = GetPlayerDistanceFromPoint(i, x, y, z);
+                if (d >= domet) continue;
+                new st = gVozRadio[izvori[k]], q = floatround((stereo ? RADIO_STEREO_JACINA : RADIO_VANI_JACINA) * (1.0 - d / domet) * 20.0), m = -1;
                 if (q <= 0) continue;
                 for (new j = 0; j < n; j++) if (stanice[j] == st) m = j;
                 if (m == -1 && n < RADIO_IZVORA) { m = n++; stanice[m] = st; jacine[m] = 0; }
