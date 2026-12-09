@@ -107,7 +107,7 @@ bool:AutomatAlt(playerid)
     GetPlayerPos(playerid, x, y, z);
     SetPlayerFacingAngle(playerid, atan2(x - gAutomat[naj][1], gAutomat[naj][2] - y));
     ApplyAnimation(playerid, "VENDING", "VEND_Use", 4.1, false, false, false, false, 0, SYNC_ALL);
-    ZvukTocka(gAutomat[naj][1], gAutomat[naj][2], gAutomat[naj][3], GetPlayerVirtualWorld(playerid), unutra, "automat", 15.0);
+    ZvukIgraTocka(gAutomat[naj][1], gAutomat[naj][2], gAutomat[naj][3], GetPlayerVirtualWorld(playerid), unutra, 42600, 15.0);
     SetTimerEx("AutomatPije", AUTOMAT_KORISTI_MS, false, "ii", playerid, gAccountId[playerid]);
     return true;
 }
@@ -123,7 +123,6 @@ public AutomatPije(playerid, racun)
     if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return;
     SetPlayerSpecialAction(playerid, SPECIAL_ACTION_DRINK_SPRUNK);
     ApplyAnimation(playerid, "VENDING", "VEND_Drink2_P", 4.1, false, false, false, false, 0, SYNC_ALL);
-    ZvukBlizu(playerid, "limenka", 8.0);
     SetTimerEx("AutomatGotov", AUTOMAT_PIJE_MS, false, "ii", playerid, racun);
 }
 

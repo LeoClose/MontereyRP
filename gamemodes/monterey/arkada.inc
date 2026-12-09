@@ -159,7 +159,7 @@ bool:ArkadaKey(playerid)
     if (!DajNovac(playerid, -ARK_CIJENA)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate dovoljno novca.")), true;
     BlagajnaDodaj(ARK_CIJENA);
     ArkPokreni(playerid, m);
-    ArkZvuk(m, "ark_start");
+    ArkZvuk(m, 1065);
     return true;
 }
 
@@ -262,16 +262,15 @@ static ArkPokreni(playerid, m)
     if (gArk[m][amIgra] == AI_ZMIJA) SetTimerEx("ArkZmijaTick", gArk[m][amMs], false, "ii", m, gArk[m][amToken]);
 }
 
-static ArkZvuk(m, const klip[])
+static ArkZvuk(m, zvuk)
 {
-    ZvukTocka(gArk[m][amX], gArk[m][amY], gArk[m][amZ], gArk[m][amSvijet], gArk[m][amInt], klip, 8.0);
+    ZvukIgraTocka(gArk[m][amX], gArk[m][amY], gArk[m][amZ], gArk[m][amSvijet], gArk[m][amInt], zvuk, 10.0);
 }
 
 static ArkTon(m, c)
 {
-    new klip[12];
-    format(klip, sizeof klip, "ark_ton%d", c);
-    ArkZvuk(m, klip);
+    static const tonovi[9] = { 1052, 1053, 1056, 1057, 1137, 1138, 1139, 1064, 1173 };
+    ArkZvuk(m, tonovi[c]);
 }
 
 static ArkHrana(m)
@@ -327,7 +326,7 @@ public ArkZmijaTick(m, token)
     {
         gArk[m][amBod] += 10;
         if (gArk[m][amMs] > 75) gArk[m][amMs] -= 5;
-        ArkZvuk(m, "ark_bod");
+        ArkZvuk(m, 1071);
         ArkBodovi(m);
         if (gArk[m][amDuz] >= ARK_CELIJA)
         {
@@ -369,7 +368,7 @@ static ArkPucNova(m)
 static ArkPucPogodjen(m)
 {
     new p = gArk[m][amIgrac];
-    ArkZvuk(m, "ark_pogodjen");
+    ArkZvuk(m, 1070);
     gArk[m][amZivoti] -= ARK_PUC_STETA;
     if (gArk[m][amZivoti] < 0) gArk[m][amZivoti] = 0;
     ArkBodovi(m);
@@ -434,7 +433,7 @@ static ArkPucaj(m)
     if (a > 2.5) a = 2.5;
     ArkPucNisan(m, a, float(sad % 360000) / 1000.0, x, y);
     gArkCod[m] = sad;
-    ArkZvuk(m, "ark_pucanj");
+    ArkZvuk(m, 1059);
     if (y < ARK_PUC_FIG_Y + 4.0 || y > ARK_PUC_TLO) return;
     for (new i = 0; i < ARK_METE; i++)
     {
@@ -450,7 +449,7 @@ static ArkPucaj(m)
         }
         gArk[m][amBod] += 10 + (gArkMe[m][i] - sad) / 100;
         gArkMe[m][i] = sad + 450;
-        ArkZvuk(m, "ark_eksplozija");
+        ArkZvuk(m, 1061);
         ArkBodovi(m);
         return;
     }
@@ -556,7 +555,7 @@ static bool:ArkTrakeKorak(m)
     gArk[m][amMs] = 300 - gArk[m][amBod] * 4;
     if (gArk[m][amMs] < 90) gArk[m][amMs] = 90;
     if (gArk[m][amBod] != prije) ArkBodovi(m);
-    if (gArk[m][amBod] / 10 != prije / 10) ArkZvuk(m, "ark_bod");
+    if (gArk[m][amBod] / 10 != prije / 10) ArkZvuk(m, 1173);
     return true;
 }
 
@@ -612,7 +611,7 @@ static ArkKraj(m)
     if (gArk[m][amKraj]) return;
     gArk[m][amKraj] = true;
     gArk[m][amToken]++;
-    ArkZvuk(m, "ark_kraj");
+    ArkZvuk(m, 1067);
     new p = gArk[m][amIgrac], tekst[512], red[64];
     if (gArk[m][amBod] > 0) DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO arcade_scores (machine, account, score, created) VALUES (%d, %d, %d, %d)", gArk[m][amDb], gAccountId[p], gArk[m][amBod], gettime()));
     format(tekst, sizeof tekst, "~r~%s~n~~w~%s: ~y~%d~n~~n~~w~TOP 5", T(p, "KRAJ IGRE"), T(p, "BODOVI"), gArk[m][amBod]);
