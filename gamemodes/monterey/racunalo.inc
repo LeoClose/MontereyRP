@@ -81,7 +81,6 @@ static const gPcIkonaDio[][E_PC_IKONA] = {
     { 5, 15.0, 16.0, 10.0, 10.0, 0xFFD54FFF, 1 }, { 5, 18.5, 19.5, 3.0, 3.0, 0xF57F17FF, 1 },
     { 6, 7.0, 6.0, 16.0, 18.0, 0xFFFFFFFF, 0 }, { 6, 9.0, 8.0, 12.0, 3.0, 0xC62828FF, 0 }
 };
-static const gPcJezici[BROJ_JEZIKA][] = { "Hrvatski", "English", "Russkiy", "Espanol", "Turkce" };
 static PlayerText:gPcIkonaTd[MAX_PLAYERS][sizeof gPcIkonaDio];
 static const gPcIkonaBoja[] = { 0, 0x2E7D32FF, 0xEF6C00FF, 0x6A1B9AFF, 0xE91E63FF, 0x00897BFF, 0xC62828FF };
 static gKladPar[MAX_PLAYERS][KLAD_PAROVA][16], gKladTip[MAX_PLAYERS][KLAD_PAROVA], gKladKoefPar[MAX_PLAYERS][KLAD_PAROVA], gKladN[MAX_PLAYERS], gKladStr[MAX_PLAYERS], bool:gKladIma[MAX_PLAYERS], gKladRed[MAX_PLAYERS][KLAD_RED][16], gKladSat;
@@ -1639,7 +1638,7 @@ static PcOtvori(playerid)
     gPc[playerid][PTD_LSPOKRIV + 2] = PcKutija(playerid, 30.0, 227.5, 131.0, 16.5, 0x0D141CFF);
     gPc[playerid][PTD_LSPOKRIV + 3] = PcKutija(playerid, 30.0, 244.0, 131.0, 4.0, 0x111111FF);
     for (new i = 1; i < sizeof gPcAplikacije; i++) gPc[playerid][PTD_TRAKA + i] = PcGumb(playerid, 58.0, 229.0, 44.0, 0xFFFFFF16, T(playerid, gPcAplikacije[i]));
-    for (new j = 0; j < BROJ_JEZIKA; j++) gPc[playerid][PTD_JEZIK_MENI + j] = PcGumb(playerid, 346.0, 152.0 + 14.0 * float(j), 54.0, j == gJezik[playerid] ? 0x2C5A8CF2 : 0x1B2430F2, gPcJezici[j]);
+    for (new j = 0; j < BROJ_JEZIKA; j++) gPc[playerid][PTD_JEZIK_MENI + j] = PcGumb(playerid, 346.0, 138.0 + 14.0 * float(JezikMjesto(j)), 54.0, j == gJezik[playerid] ? 0x2C5A8CF2 : 0x1B2430F2, gJezikName[j]);
     new ime[MAX_PLAYER_NAME + 1], slovo[2];
     format(ime, sizeof ime, "%s", GetRPIme(playerid));
     format(slovo, sizeof slovo, "%c", ime[0]);

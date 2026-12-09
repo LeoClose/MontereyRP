@@ -101,7 +101,6 @@ static const gMobitelGrupeSql[][] = {
     "SELECT x, y, z, '' FROM dealerships ORDER BY id",
     "SELECT x, y, z, 'Opstina' FROM city_hall WHERE slot = 2 UNION ALL SELECT x, y, z, 'Pijaca' FROM market"
 };
-static const gMobitelJezici[BROJ_JEZIKA][] = { "Hrvatski", "English", "Russkiy", "Espanol", "Turkce" };
 
 static PlayerText:gMobitelTd[MAX_PLAYERS][MOBITEL_TD], gMobitelBroj[MAX_PLAYERS];
 static PlayerText:gMobitelNaslov[MAX_PLAYERS], PlayerText:gMobitelOznaka[MAX_PLAYERS], PlayerText:gMobitelStavke[MAX_PLAYERS][MOBITEL_REDOVA];
@@ -340,6 +339,12 @@ static MobitelObavijestZvuk(playerid)
     MobitelZvuk(playerid, gMobitelObavijesti[gMobitelObavijestOdabir[playerid]][mzKlip], MOBITEL_PORUKA_DOMET);
 }
 
+static MobitelZvukProbaj(playerid, ekran, s)
+{
+    if (ekran == MOBITEL_ZVONA) ZvukKlip(playerid, gMobitelZvona[s][mzKlip], 1.0);
+    else if (ekran == MOBITEL_OBAVIJESTI) ZvukKlip(playerid, gMobitelObavijesti[s][mzKlip], 1.0);
+}
+
 static MobitelZvukSpremi(playerid)
 {
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO phone_sounds (account, ringtone, notification) VALUES (%d, %d, %d)", gAccountId[playerid], gMobitelZvonoOdabir[playerid], gMobitelObavijestOdabir[playerid]));
@@ -515,7 +520,7 @@ static MobitelPrikazi(playerid)
             else format(tdTekst, sizeof tdTekst, "%s%s", gMobitelObavijestOdabir[playerid] == s ? ("~g~") : (""), T(playerid, gMobitelObavijesti[s][mzIme]));
             TdTekstAko(playerid, td, tdTekst);
         }
-        else if (ekran == MOBITEL_JEZIK) TdTekstAko(playerid, td, gMobitelJezici[s]);
+        else if (ekran == MOBITEL_JEZIK) TdTekstAko(playerid, td, gJezikName[gJezikRedom[s]]);
         else if (ekran == MOBITEL_KAMERA) TdTekstAko(playerid, td, T(playerid, s ? ("Selfie") : ("Fotoaparat")));
         else if (ekran == MOBITEL_HRANA && HranaAktivna(playerid)) TdTekstAko(playerid, td, T(playerid, "Prekini dostavu"));
         else if (ekran == MOBITEL_HRANA) TdTekstAko(playerid, td, T(playerid, "Zapocni dostavu"));
@@ -1137,33 +1142,33 @@ static MobitelOdaberi(playerid)
         {
             gMobitelEkran[playerid] = MOBITEL_ZVONA;
             gMobitelOdabir[playerid] = gMobitelZvonoOdabir[playerid];
+            MobitelZvukProbaj(playerid, gMobitelEkran[playerid], gMobitelOdabir[playerid]);
         }
         else if (odabir == 2)
         {
             gMobitelEkran[playerid] = MOBITEL_OBAVIJESTI;
             gMobitelOdabir[playerid] = gMobitelObavijestOdabir[playerid];
+            MobitelZvukProbaj(playerid, gMobitelEkran[playerid], gMobitelOdabir[playerid]);
         }
         else
         {
             gMobitelEkran[playerid] = MOBITEL_JEZIK;
-            gMobitelOdabir[playerid] = gJezik[playerid];
+            gMobitelOdabir[playerid] = JezikMjesto(gJezik[playerid]);
         }
     }
     else if (ekran == MOBITEL_ZVONA)
     {
         gMobitelZvonoOdabir[playerid] = odabir;
         MobitelZvukSpremi(playerid);
-        ZvukKlip(playerid, gMobitelZvona[odabir][mzKlip], 1.0);
     }
     else if (ekran == MOBITEL_OBAVIJESTI)
     {
         gMobitelObavijestOdabir[playerid] = odabir;
         MobitelZvukSpremi(playerid);
-        ZvukKlip(playerid, gMobitelObavijesti[odabir][mzKlip], 1.0);
     }
     else if (ekran == MOBITEL_JEZIK)
     {
-        JezikPromijeni(playerid, odabir);
+        JezikPromijeni(playerid, gJezikRedom[odabir]);
         MobitelZatvori(playerid);
         MobitelOtvori(playerid);
         gMobitelEkran[playerid] = MOBITEL_POSTAVKE;
@@ -1269,6 +1274,7 @@ static MobitelTipka(playerid, KEY:pritisnuto)
     else if (pritisnuto & KEY_ANALOG_UP) gMobitelOdabir[playerid] = (gMobitelOdabir[playerid] + broj - 1) % broj;
     else if (pritisnuto & KEY_ANALOG_DOWN) gMobitelOdabir[playerid] = (gMobitelOdabir[playerid] + 1) % broj;
     else return;
+    if (pritisnuto & (KEY_ANALOG_UP | KEY_ANALOG_DOWN)) MobitelZvukProbaj(playerid, ekran, gMobitelOdabir[playerid]);
     if (gMobitelOtvoren[playerid]) MobitelPrikazi(playerid);
 }
 

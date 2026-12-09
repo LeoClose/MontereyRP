@@ -300,7 +300,7 @@ CMD:showme(playerid, params[])
     return 1;
 }
 
-#define BROJ_JEZIKA          5
+#define BROJ_JEZIKA          6
 #define LANG_NONE           -1
 #define SKOLA_TEST          10000
 #define SKOLA_X             1481.0
@@ -308,8 +308,9 @@ CMD:showme(playerid, params[])
 #define SKOLA_Z             18.8
 #define JEZICI_SERVER       "127.0.0.1:7780/t?f=%s&t=%s"
 
-new const gJezikCode[BROJ_JEZIKA][] = { "hr", "en", "ru", "es", "tr" };
-static const gJezikName[BROJ_JEZIKA][] = { "Hrvatski / Srpski / Bosanski", "English", "Russkiy", "Espanol", "Turkce" };
+new const gJezikCode[BROJ_JEZIKA][] = { "hr", "en", "ru", "es", "tr", "sr" };
+new const gJezikName[BROJ_JEZIKA][] = { "Hrvatski", "English", "Russkiy", "Espanol", "Turkce", "Srpski" };
+new const gJezikRedom[BROJ_JEZIKA] = { 0, 5, 1, 2, 3, 4 };
 
 new gJezik[MAX_PLAYERS];
 new gNauceniJezici[MAX_PLAYERS];
@@ -317,6 +318,12 @@ new gOdabranJezik[MAX_PLAYERS];
 new gUciJezik[MAX_PLAYERS];
 new gConnSerial[MAX_PLAYERS];
 new gPendingPoruka[MAX_PLAYERS][144];
+
+JezikMjesto(jezik)
+{
+    for (new k = 0; k < BROJ_JEZIKA; k++) if (gJezikRedom[k] == jezik) return k;
+    return 0;
+}
 
 InitJezik()
 {
@@ -364,16 +371,16 @@ SpremiJezik(playerid)
 PokaziJezike(playerid)
 {
     new list[160], len = 0;
-    for (new i = 0; i < BROJ_JEZIKA; i++) DodajStupac(list, len, gJezikName[i]);
+    for (new k = 0; k < BROJ_JEZIKA; k++) DodajStupac(list, len, gJezikName[gJezikRedom[k]]);
     return PrikaziDialog(playerid, DLG_JEZIK, DIALOG_STYLE_LIST, T(playerid, "Vas materinji jezik"), list, T(playerid, "Odaberi"), T(playerid, "Izlaz"));
 }
 
 DLG:jezik(playerid, response, listitem)
 {
     if (!response || listitem < 0 || listitem >= BROJ_JEZIKA) return KickTimer(playerid);
-    gJezik[playerid] = listitem;
+    gJezik[playerid] = gJezikRedom[listitem];
     OznakeIgrac(playerid);
-    gNauceniJezici[playerid] = 1 << listitem;
+    gNauceniJezici[playerid] = 1 << gJezik[playerid];
     SpremiJezik(playerid);
     return ZavrsiLogin(playerid);
 }
@@ -412,9 +419,9 @@ DLG:prijevod(playerid, response, listitem)
 
 NtiJezik(playerid, n, bool:known)
 {
-    for (new i = 0; i < BROJ_JEZIKA; i++)
+    for (new k = 0; k < BROJ_JEZIKA; k++)
     {
-        new bool:has = (gNauceniJezici[playerid] & (1 << i)) != 0;
+        new i = gJezikRedom[k], bool:has = (gNauceniJezici[playerid] & (1 << i)) != 0;
         if (i == gJezik[playerid] || has != known) continue;
         if (n-- == 0) return i;
     }
@@ -429,8 +436,8 @@ CMD:skola(playerid, params[])
     if (gUciJezik[playerid] != LANG_NONE)
         return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Vec ucite %s."), gJezikName[gUciJezik[playerid]]);
     new list[160], len = 0;
-    for (new i = 0; i < BROJ_JEZIKA; i++)
-        if (!(gNauceniJezici[playerid] & (1 << i))) DodajStupac(list, len, gJezikName[i]);
+    for (new k = 0; k < BROJ_JEZIKA; k++)
+        if (!(gNauceniJezici[playerid] & (1 << gJezikRedom[k]))) DodajStupac(list, len, gJezikName[gJezikRedom[k]]);
     if (!list[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Vec znate sve jezike."));
     return PrikaziDialog(playerid, DLG_SKOLA, DIALOG_STYLE_LIST, T(playerid, "Skola jezika"), list, T(playerid, "Upisi"), T(playerid, "Odustani"));
 }
@@ -441,8 +448,8 @@ CMD:prijevod(playerid, params[])
     new list[192], count = 0;
     strcat(list, T(playerid, "Bez prijevoda (prikazi sto napisem)\n"));
     new len = strlen(list);
-    for (new i = 0; i < BROJ_JEZIKA; i++)
-        if (i != gJezik[playerid] && (gNauceniJezici[playerid] & (1 << i))) { DodajStupac(list, len, gJezikName[i]); count++; }
+    for (new k = 0, i; k < BROJ_JEZIKA; k++)
+        if ((i = gJezikRedom[k]) != gJezik[playerid] && (gNauceniJezici[playerid] & (1 << i))) { DodajStupac(list, len, gJezikName[i]); count++; }
     if (!count) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Znate samo materinji jezik. Naucite novi u skoli jezika (/skola)."));
     return PrikaziDialog(playerid, DLG_PRIJEVOD, DIALOG_STYLE_LIST, T(playerid, "Jezik vasih poruka"), list, T(playerid, "Odaberi"), T(playerid, "Odustani"));
 }

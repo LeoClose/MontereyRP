@@ -1769,8 +1769,9 @@ static DashTocka(Float:cx, Float:cy, Float:r, Float:kut, &Float:x, &Float:y)
 static DashSakrij(playerid)
 {
     if (!gDashV[playerid]) return;
-    for (new t = 0; t < DASH_TD; t++) PlayerTextDrawHide(playerid, gDash[playerid][t]);
+    for (new t = 0; t < DASH_TD; t++) PlayerTextDrawDestroy(playerid, gDash[playerid][t]);
     gDashV[playerid] = 0;
+    gDashIma[playerid] = false;
 }
 
 static DashSkala(v)

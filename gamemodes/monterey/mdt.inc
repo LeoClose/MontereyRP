@@ -11,7 +11,6 @@ static PlayerText:gMdtTd[MAX_PLAYERS][MDT_TD], gMdtBroj[MAX_PLAYERS], PlayerText
 static gMdtOtvorene[MAX_PLAYERS], gMdtOsobaZadnja[MAX_PLAYERS], gMdtVoziloZadnje[MAX_PLAYERS], bool:gMdtStart[MAX_PLAYERS], bool:gMdtJezikMeni[MAX_PLAYERS];
 static gMdtPovrsinaOd[MAX_PLAYERS], gMdtPovrsinaDo[MAX_PLAYERS], gMdtProzorDo[MAX_PLAYERS], gMdtStartOd[MAX_PLAYERS];
 static const gMdtAplikacije[MDT_APLIKACIJA][] = { "Policajac", "Osoba", "Vozilo", "Potjernice" };
-static const gMdtJezici[BROJ_JEZIKA][] = { "Hrvatski", "English", "Russkiy", "Espanol", "Turkce" };
 static const gMdtBoja[MDT_APLIKACIJA] = { 0x1E5AA8FF, 0x00897BFF, 0xEF6C00FF, 0xC62828FF };
 enum E_MDT_IKONA { miApp, Float:miX, Float:miY, Float:miW, Float:miH, miBoja, bool:miKrug }
 static const gMdtIkonaDio[][E_MDT_IKONA] = {
@@ -546,7 +545,7 @@ static MdtOtvori(playerid)
     for (new i = 0; i < 2; i++) gMdt[playerid][MTD_VEZA + i] = MdtGumb(playerid, 220.0 + float(i) * 82.0, 116.0, 78.0, 0x1F3A5FFF, "_");
     gMdt[playerid][MTD_POTJERNICA] = MdtGumb(playerid, 345.0, 137.0, 60.0, 0xB71C1CFF, T(playerid, "POTJERNICA"));
     for (new i = 0; i < MDT_APLIKACIJA; i++) gMdt[playerid][MTD_TRAKA + i] = MdtGumb(playerid, 52.0, 243.0, 44.0, 0xFFFFFF16, T(playerid, gMdtAplikacije[i]), true);
-    for (new j = 0; j < BROJ_JEZIKA; j++) gMdt[playerid][MTD_JEZIK_MENI + j] = MdtGumb(playerid, 336.0, 166.0 + 14.0 * float(j), 54.0, j == gJezik[playerid] ? 0x2C5A8CF2 : 0x1B2430F2, gMdtJezici[j], true);
+    for (new j = 0; j < BROJ_JEZIKA; j++) gMdt[playerid][MTD_JEZIK_MENI + j] = MdtGumb(playerid, 336.0, 152.0 + 14.0 * float(JezikMjesto(j)), 54.0, j == gJezik[playerid] ? 0x2C5A8CF2 : 0x1B2430F2, gJezikName[j], true);
     new ime[MAX_PLAYER_NAME + 1], slovo[2], rang[ORG_RANK_LEN] = "LSPD";
     format(ime, sizeof ime, "%s", GetRPIme(playerid));
     format(slovo, sizeof slovo, "%c", ime[0]);

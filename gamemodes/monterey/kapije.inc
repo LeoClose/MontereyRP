@@ -113,7 +113,7 @@ static KapijaPostavi(k, STREAMER_TAG_OBJECT:o)
 {
     Streamer_SetFloatData(STREAMER_TYPE_OBJECT, o, E_STREAMER_STREAM_DISTANCE, KAPIJA_VIDLJIVO);
     Streamer_SetFloatData(STREAMER_TYPE_OBJECT, o, E_STREAMER_DRAW_DISTANCE, KAPIJA_VIDLJIVO);
-    Streamer_SetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_PRIORITY, 0);
+    Streamer_SetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_PRIORITY, 1);
     gKapija[k][kpObjekt] = o;
     gKapija[k][kpOtvorena] = false;
     GetDynamicObjectPos(o, gKapija[k][kpX], gKapija[k][kpY], gKapija[k][kpZ]);
