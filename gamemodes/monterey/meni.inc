@@ -179,8 +179,9 @@ MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info
 
 static MeniDlgStavka(playerid, r, izlaz[], size)
 {
-    izlaz[0] = EOS;
-    strmid(izlaz, gMdTekst[playerid], gMdRed[playerid][r], gMdKraj[playerid][r], size);
+    new n = 0;
+    for (new i = gMdRed[playerid][r], kraj = gMdKraj[playerid][r]; i < kraj && n < size - 1; i++) izlaz[n++] = gMdTekst[playerid][i];
+    izlaz[n] = EOS;
 }
 
 static MeniDlgCrtaj(playerid)

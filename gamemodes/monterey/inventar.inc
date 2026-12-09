@@ -328,10 +328,8 @@ PrikaziInventar(playerid)
         if (DodajStupac(list, len, row)) gInvList[playerid][count++] = i;
     }
     gInvCount[playerid] = count;
-    if (!count && !gInvSpremi[playerid]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Inventar je prazan. Novac: $%d."), gNovac[playerid]);
-    new title[48];
-    format(title, sizeof title, T(playerid, "Inventar - novac: $%d"), gNovac[playerid]);
-    return PrikaziDialog(playerid, DLG_INVENTAR, DIALOG_STYLE_TABLIST_HEADERS, title, list, T(playerid, "Odaberi"), T(playerid, "Zatvori"));
+    if (!count && !gInvSpremi[playerid]) return ObavijestInfo(playerid, T(playerid, "Inventar"), T(playerid, "Inventar je prazan."));
+    return PrikaziDialog(playerid, DLG_INVENTAR, DIALOG_STYLE_TABLIST_HEADERS, T(playerid, "Inventar"), list, T(playerid, "Odaberi"), T(playerid, "Zatvori"));
 }
 
 static PredmetOpcije(playerid)
