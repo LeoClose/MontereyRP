@@ -8,7 +8,7 @@
 #define COLOR_CHAT          0xFFFFFFFF
 #define COLOR_ME            0xC2A2DAFF
 
-enum { CHAT_GOVOR, CHAT_SAPTANJE, CHAT_VIKANJE }
+enum { CHAT_GOVOR, CHAT_SAPTANJE, CHAT_VIKANJE, CHAT_ME, CHAT_DO, CHAT_TRY_DA, CHAT_TRY_NE, CHAT_OOC, CHAT_ORG, CHAT_RADIO, CHAT_ADMIN, CHAT_TIKET }
 
 GetRPIme(playerid)
 {
@@ -133,7 +133,7 @@ PosaljiBlizu(playerid, Float:range, color, const msg[], const a[] = "", const b[
         if (!IsPlayerConnected(i) || !gUlogiran[i]) continue;
         if (GetPlayerVirtualWorld(i) != vw || GetPlayerInterior(i) != interior) continue;
         new Float:d = GetPlayerDistanceFromPoint(i, x, y, z);
-        if (d > range) continue;
+        if (d > range || !ChatPrima(i)) continue;
         if (!prevedi) strcopy(tekst, msg);
         else switch (n)
         {
@@ -207,9 +207,7 @@ CMD:ooc(playerid, params[])
     if (!gUlogiran[playerid]) return 1;
     if (!params[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /ooc [poruka]"));
     RemoveBoje(params);
-    new msg[160];
-    format(msg, sizeof msg, "(( OOC %s: %s ))", GetRPIme(playerid), params);
-    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_INFO, msg);
+    SendChat(playerid, params, CHAT_OOC);
     return 1;
 }
 
@@ -231,9 +229,7 @@ CMD:me(playerid, params[])
     if (!gUlogiran[playerid]) return 1;
     if (!params[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /me [radnja]"));
     RemoveBoje(params);
-    new msg[160];
-    format(msg, sizeof msg, "* %s %s", GetRPIme(playerid), params);
-    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, msg);
+    SendChat(playerid, params, CHAT_ME);
     return 1;
 }
 
@@ -242,9 +238,7 @@ CMD:try(playerid, params[])
     if (!gUlogiran[playerid]) return 1;
     if (!params[0]) return ObavijestInfo(playerid, T(playerid, "Pomoc"), T(playerid, "Koristenje: /try [radnja]"));
     RemoveBoje(params);
-    new msg[176];
-    format(msg, sizeof msg, random(2) ? ("[TRY] %s pokusava %s i uspijeva.") : ("[TRY] %s pokusava %s, ali ne uspijeva."), GetRPIme(playerid), params);
-    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, msg);
+    SendChat(playerid, params, random(2) ? CHAT_TRY_DA : CHAT_TRY_NE);
     return 1;
 }
 
@@ -253,9 +247,7 @@ CMD:do(playerid, params[])
     if (!gUlogiran[playerid]) return 1;
     if (!params[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /do [opis situacije]"));
     RemoveBoje(params);
-    new msg[160];
-    format(msg, sizeof msg, "* %s (( %s ))", params, GetRPIme(playerid));
-    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, msg);
+    SendChat(playerid, params, CHAT_DO);
     return 1;
 }
 
@@ -301,23 +293,29 @@ CMD:showme(playerid, params[])
 }
 
 #define BROJ_JEZIKA          6
-#define LANG_NONE           -1
-#define SKOLA_TEST          10000
-#define SKOLA_X             1481.0
-#define SKOLA_Y             -1771.0
-#define SKOLA_Z             18.8
 #define JEZICI_SERVER       "127.0.0.1:7780/t?f=%s&t=%s"
+#define PRIJEVOD_SLOTOVA    128
+#define PRIJEVOD_MAX        24
 
 new const gJezikCode[BROJ_JEZIKA][] = { "hr", "en", "ru", "es", "tr", "sr" };
 new const gJezikName[BROJ_JEZIKA][] = { "Hrvatski", "English", "Russkiy", "Espanol", "Turkce", "Srpski" };
 new const gJezikRedom[BROJ_JEZIKA] = { 0, 5, 1, 2, 3, 4 };
 
 new gJezik[MAX_PLAYERS];
-new gNauceniJezici[MAX_PLAYERS];
-new gOdabranJezik[MAX_PLAYERS];
-new gUciJezik[MAX_PLAYERS];
 new gConnSerial[MAX_PLAYERS];
-new gPendingPoruka[MAX_PLAYERS][144];
+new gChatMaska = -1;
+new bool:gChatSkupi;
+new gChatTrebaju;
+new gPrijevodTekst[PRIJEVOD_SLOTOVA][144];
+new gPrijevodIgrac[PRIJEVOD_SLOTOVA];
+new gPrijevodSerijal[PRIJEVOD_SLOTOVA];
+new gPrijevodVrsta[PRIJEVOD_SLOTOVA];
+new gPrijevodDodatak[PRIJEVOD_SLOTOVA];
+new gPrijevodRbr[PRIJEVOD_SLOTOVA];
+new gPrijevodCeka[PRIJEVOD_SLOTOVA];
+new gPrijevodSlot;
+new gPrijevodBrojac;
+new gPrijevodUToku;
 
 JezikMjesto(jezik)
 {
@@ -325,47 +323,39 @@ JezikMjesto(jezik)
     return 0;
 }
 
-InitJezik()
+JezikGrupa(jezik) return (jezik == 0 || jezik == 5) ? 0x21 : 1 << jezik;
+
+ChatPrima(i)
 {
-    CreatePickup(1239, 1, SKOLA_X, SKOLA_Y, SKOLA_Z);
-    Create3DTextLabel("Skola jezika\n/skola", 0xC2A2DAFF, SKOLA_X, SKOLA_Y, SKOLA_Z + 0.5, 11.0, 0);
+    if (gChatSkupi)
+    {
+        gChatTrebaju |= 1 << gJezik[i];
+        return 0;
+    }
+    return (gChatMaska >>> gJezik[i]) & 1;
 }
 
 JezikConnect(playerid)
 {
     gConnSerial[playerid]++;
     gJezik[playerid] = 0;
-    gNauceniJezici[playerid] = 1;
-    gOdabranJezik[playerid] = LANG_NONE;
-    gUciJezik[playerid] = LANG_NONE;
     OznakeIgrac(playerid);
 }
 
 bool:UcitajJezik(playerid)
 {
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT jezik, jezici, prijevod, ucenje FROM accounts WHERE id = %d", gAccountId[playerid]);
-    new lang = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : LANG_NONE;
-    if (lang >= 0 && lang < BROJ_JEZIKA)
-    {
-        gJezik[playerid] = lang;
-        gNauceniJezici[playerid] = DB_GetFieldInt(res, 1) | (1 << lang);
-        gOdabranJezik[playerid] = DB_GetFieldInt(res, 2);
-        gUciJezik[playerid] = DB_GetFieldInt(res, 3);
-        OznakeIgrac(playerid);
-    }
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT jezik FROM accounts WHERE id = %d", gAccountId[playerid]);
+    new lang = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : -1;
     DB_FreeResultSet(res);
     if (lang < 0 || lang >= BROJ_JEZIKA) return false;
-    if (gUciJezik[playerid] < 0 || gUciJezik[playerid] >= BROJ_JEZIKA) gUciJezik[playerid] = LANG_NONE;
-    else ZapocniUcenje(playerid);
-    if (gOdabranJezik[playerid] < 0 || gOdabranJezik[playerid] >= BROJ_JEZIKA || !(gNauceniJezici[playerid] & (1 << gOdabranJezik[playerid])))
-        gOdabranJezik[playerid] = LANG_NONE;
+    gJezik[playerid] = lang;
+    OznakeIgrac(playerid);
     return true;
 }
 
-SpremiJezik(playerid)
+static SpremiJezik(playerid)
 {
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET jezik = %d, jezici = %d, prijevod = %d, ucenje = %d WHERE id = %d",
-        gJezik[playerid], gNauceniJezici[playerid], gOdabranJezik[playerid], gUciJezik[playerid], gAccountId[playerid]));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET jezik = %d WHERE id = %d", gJezik[playerid], gAccountId[playerid]));
 }
 
 PokaziJezike(playerid)
@@ -380,7 +370,6 @@ DLG:jezik(playerid, response, listitem)
     if (!response || listitem < 0 || listitem >= BROJ_JEZIKA) return KickTimer(playerid);
     gJezik[playerid] = gJezikRedom[listitem];
     OznakeIgrac(playerid);
-    gNauceniJezici[playerid] = 1 << gJezik[playerid];
     SpremiJezik(playerid);
     return ZavrsiLogin(playerid);
 }
@@ -388,97 +377,74 @@ DLG:jezik(playerid, response, listitem)
 JezikPromijeni(playerid, jezik)
 {
     if (jezik < 0 || jezik >= BROJ_JEZIKA || jezik == gJezik[playerid]) return;
-    gNauceniJezici[playerid] = (gNauceniJezici[playerid] & ~(1 << gJezik[playerid])) | (1 << jezik);
-    if (gOdabranJezik[playerid] == gJezik[playerid] || gOdabranJezik[playerid] == jezik) gOdabranJezik[playerid] = LANG_NONE;
-    if (gUciJezik[playerid] == jezik) gUciJezik[playerid] = LANG_NONE;
     gJezik[playerid] = jezik;
     OznakeIgrac(playerid);
     SpremiJezik(playerid);
     SendClientMessage(playerid, COLOR_ME, T(playerid, "Jezik je promijenjen: %s."), gJezikName[jezik]);
 }
 
-DLG:skola(playerid, response, listitem)
+static ChatDostavi(playerid, const text[], vrsta, dodatak)
 {
-    if (!response) return 1;
-    new lang = NtiJezik(playerid, listitem, false);
-    if (lang == LANG_NONE) return 1;
-    gUciJezik[playerid] = lang;
-    ZapocniUcenje(playerid);
-    SpremiJezik(playerid);
-    return SendClientMessage(playerid, COLOR_ME, T(playerid, "Upisali ste tecaj: %s. Nauciti cete ga za %d sekundi."), gJezikName[lang], SKOLA_TEST / 1000);
-}
-
-DLG:prijevod(playerid, response, listitem)
-{
-    if (!response) return 1;
-    gOdabranJezik[playerid] = listitem == 0 ? LANG_NONE : NtiJezik(playerid, listitem - 1, true);
-    SpremiJezik(playerid);
-    if (gOdabranJezik[playerid] == LANG_NONE) return SendClientMessage(playerid, COLOR_ME, T(playerid, "Vase poruke se vise ne prevode."));
-    return SendClientMessage(playerid, COLOR_ME, T(playerid, "Vase poruke ce se prevoditi na: %s."), gJezikName[gOdabranJezik[playerid]]);
-}
-
-NtiJezik(playerid, n, bool:known)
-{
-    for (new k = 0; k < BROJ_JEZIKA; k++)
+    new msg[176];
+    switch (vrsta)
     {
-        new i = gJezikRedom[k], bool:has = (gNauceniJezici[playerid] & (1 << i)) != 0;
-        if (i == gJezik[playerid] || has != known) continue;
-        if (n-- == 0) return i;
+        case CHAT_ME:
+        {
+            format(msg, sizeof msg, "* %s %s", GetRPIme(playerid), text);
+            PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, msg);
+        }
+        case CHAT_DO:
+        {
+            format(msg, sizeof msg, "* %s (( %s ))", text, GetRPIme(playerid));
+            PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, msg);
+        }
+        case CHAT_TRY_DA, CHAT_TRY_NE:
+        {
+            format(msg, sizeof msg, vrsta == CHAT_TRY_DA ? ("[TRY] %s pokusava %s i uspijeva.") : ("[TRY] %s pokusava %s, ali ne uspijeva."), GetRPIme(playerid), text);
+            PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, msg);
+        }
+        case CHAT_OOC:
+        {
+            format(msg, sizeof msg, "(( OOC %s: %s ))", GetRPIme(playerid), text);
+            PosaljiBlizu(playerid, CHAT_RANGE, COLOR_INFO, msg);
+        }
+        case CHAT_ORG: OrgChatDostavi(playerid, text);
+        case CHAT_RADIO: OrgRadioDostavi(playerid, text);
+        case CHAT_ADMIN: AdminChatDostavi(playerid, text);
+        case CHAT_TIKET: TiketObavijestSvima(dodatak, text);
+        default: ShowChat(playerid, text, vrsta);
     }
-    return LANG_NONE;
 }
 
-CMD:skola(playerid, params[])
+SendChat(playerid, const text[], vrsta, dodatak = 0)
 {
-    if (!gUlogiran[playerid]) return 1;
-    if (!IsPlayerInRangeOfPoint(playerid, 3.0, SKOLA_X, SKOLA_Y, SKOLA_Z))
-        return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste kod skole jezika (gradska vijecnica)."));
-    if (gUciJezik[playerid] != LANG_NONE)
-        return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Vec ucite %s."), gJezikName[gUciJezik[playerid]]);
-    new list[160], len = 0;
-    for (new k = 0; k < BROJ_JEZIKA; k++)
-        if (!(gNauceniJezici[playerid] & (1 << gJezikRedom[k]))) DodajStupac(list, len, gJezikName[gJezikRedom[k]]);
-    if (!list[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Vec znate sve jezike."));
-    return PrikaziDialog(playerid, DLG_SKOLA, DIALOG_STYLE_LIST, T(playerid, "Skola jezika"), list, T(playerid, "Upisi"), T(playerid, "Odustani"));
-}
-
-CMD:prijevod(playerid, params[])
-{
-    if (!gUlogiran[playerid]) return 1;
-    new list[192], count = 0;
-    strcat(list, T(playerid, "Bez prijevoda (prikazi sto napisem)\n"));
-    new len = strlen(list);
-    for (new k = 0, i; k < BROJ_JEZIKA; k++)
-        if ((i = gJezikRedom[k]) != gJezik[playerid] && (gNauceniJezici[playerid] & (1 << i))) { DodajStupac(list, len, gJezikName[i]); count++; }
-    if (!count) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Znate samo materinji jezik. Naucite novi u skoli jezika (/skola)."));
-    return PrikaziDialog(playerid, DLG_PRIJEVOD, DIALOG_STYLE_LIST, T(playerid, "Jezik vasih poruka"), list, T(playerid, "Odaberi"), T(playerid, "Odustani"));
-}
-
-ZapocniUcenje(playerid)
-{
-    SetTimerEx("UcenjeZavrseno", SKOLA_TEST, false, "ii", playerid, gAccountId[playerid]);
-}
-
-forward UcenjeZavrseno(playerid, account);
-public UcenjeZavrseno(playerid, account)
-{
-    if (gAccountId[playerid] != account || gUciJezik[playerid] == LANG_NONE) return;
-    gNauceniJezici[playerid] |= 1 << gUciJezik[playerid];
-    SendClientMessage(playerid, COLOR_ME, T(playerid, "Naucili ste %s! Odaberite jezik svojih poruka s /prijevod."), gJezikName[gUciJezik[playerid]]);
-    gUciJezik[playerid] = LANG_NONE;
-    SpremiJezik(playerid);
-}
-
-SendChat(playerid, const text[], vrsta)
-{
-    if (gOdabranJezik[playerid] != LANG_NONE)
+    gChatSkupi = true;
+    gChatTrebaju = 0;
+    ChatDostavi(playerid, text, vrsta, dodatak);
+    gChatSkupi = false;
+    new treba = gChatTrebaju & ~JezikGrupa(gJezik[playerid]);
+    if (treba)
     {
-        new url[64];
-        format(url, sizeof url, JEZICI_SERVER, gJezikCode[gJezik[playerid]], gJezikCode[gOdabranJezik[playerid]]);
-        strcopy(gPendingPoruka[playerid], text);
-        if (HTTP((gConnSerial[playerid] << 12) | (vrsta << 10) | playerid, HTTP_POST, url, text, "Prijevod")) return;
+        new s = gPrijevodSlot, url[64];
+        gPrijevodSlot = (s + 1) % PRIJEVOD_SLOTOVA;
+        strcopy(gPrijevodTekst[s], text);
+        gPrijevodIgrac[s] = playerid;
+        gPrijevodSerijal[s] = gConnSerial[playerid];
+        gPrijevodVrsta[s] = vrsta;
+        gPrijevodDodatak[s] = dodatak;
+        gPrijevodRbr[s] = gPrijevodBrojac = (gPrijevodBrojac + 1) & 0xFFFFF;
+        for (new j = 0; j < BROJ_JEZIKA; j++)
+        {
+            if (!(treba & (1 << j))) continue;
+            format(url, sizeof url, JEZICI_SERVER, gJezikCode[gJezik[playerid]], gJezikCode[j]);
+            if (gPrijevodUToku < PRIJEVOD_MAX && HTTP((gPrijevodRbr[s] << 10) | (j << 7) | s, HTTP_POST, url, text, "Prijevod")) gPrijevodUToku++;
+            else treba &= ~(1 << j);
+        }
+        gPrijevodCeka[s] = treba;
     }
-    ShowChat(playerid, text, vrsta);
+    gChatMaska = ~treba;
+    ChatDostavi(playerid, text, vrsta, dodatak);
+    gChatMaska = -1;
 }
 
 AktorKaze(playerid, aktor, const ime[], const tekst[])
@@ -495,6 +461,7 @@ static PosaljiVozilu(playerid, v, bool:unutra, Float:range, color, const msg[], 
     {
         if (!gUlogiran[i] || GetPlayerVirtualWorld(i) != vw || (GetPlayerVehicleID(i) == v) != unutra) continue;
         if (!unutra && !IsPlayerInRangeOfPoint(i, range, x, y, z)) continue;
+        if (!ChatPrima(i)) continue;
         format(tekst, sizeof tekst, T(i, msg), a, b);
         SendLong(i, color, tekst);
     }
@@ -534,12 +501,30 @@ ShowChat(playerid, const text[], vrsta)
 forward Prijevod(index, response_code, const data[]);
 public Prijevod(index, response_code, const data[])
 {
-    new playerid = index & 0x3FF;
-    if (playerid >= MAX_PLAYERS || !IsPlayerConnected(playerid) || (index >>> 12) != gConnSerial[playerid]) return 1;
+    gPrijevodUToku--;
+    new s = index & 0x7F, bit = 1 << ((index >>> 7) & 7), playerid = gPrijevodIgrac[s];
+    if ((index >>> 10) != gPrijevodRbr[s] || !(gPrijevodCeka[s] & bit)) return 1;
+    gPrijevodCeka[s] &= ~bit;
+    if (!IsPlayerConnected(playerid) || !gUlogiran[playerid] || gPrijevodSerijal[s] != gConnSerial[playerid]) return 1;
     new text[144];
     if (response_code == 200 && data[0]) strcopy(text, data);
-    else strcopy(text, gPendingPoruka[playerid]);
+    else strcopy(text, gPrijevodTekst[s]);
     RemoveBoje(text);
-    ShowChat(playerid, text, (index >>> 10) & 3);
+    gChatMaska = bit;
+    ChatDostavi(playerid, text, gPrijevodVrsta[s], gPrijevodDodatak[s]);
+    gChatMaska = -1;
     return 1;
+}
+
+JezikDisconnect(playerid)
+{
+    if (!gUlogiran[playerid]) return;
+    for (new s = 0; s < PRIJEVOD_SLOTOVA; s++)
+    {
+        if (!gPrijevodCeka[s] || gPrijevodIgrac[s] != playerid || gPrijevodSerijal[s] != gConnSerial[playerid]) continue;
+        gChatMaska = gPrijevodCeka[s];
+        gPrijevodCeka[s] = 0;
+        ChatDostavi(playerid, gPrijevodTekst[s], gPrijevodVrsta[s], gPrijevodDodatak[s]);
+    }
+    gChatMaska = -1;
 }

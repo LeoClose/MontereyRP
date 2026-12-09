@@ -110,6 +110,7 @@ public OnPlayerDisconnect(playerid, reason)
     SlucajDisconnect(playerid);
     gPrenosZamrz[playerid] = 0;
     if (IsPlayerNPC(playerid)) return 1;
+    JezikDisconnect(playerid);
     HudDisconnect(playerid);
     if (gUlogiran[playerid]) StetaDisconnect(playerid);
     AdminOznakaDisconnect(playerid);
@@ -447,9 +448,9 @@ static PomocKat(out[], &len, playerid, const kategorija[], const komande[])
 CMD:help(playerid, params[])
 {
     new tekst[4096], len = 0, tip = gOrg[playerid] ? GetOrgTip(gOrg[playerid]) : -1;
-    PomocKat(tekst, len, playerid, "Chat", "/me, /do, /try, /setme, /showme, /w, /s, /ooc, /t, /wt, /st, /prijevod, /pitaj, /report");
+    PomocKat(tekst, len, playerid, "Chat", "/me, /do, /try, /setme, /showme, /w, /s, /ooc, /t, /wt, /st, /pitaj, /report");
     PomocKat(tekst, len, playerid, "Animacije", "/anim, /sit, /lay, /wave, /hug, /kiss, /handshake, /smoke");
-    PomocKat(tekst, len, playerid, "Igrac", "/stats, /settings, /fps, /inv, /spremi, /plati, /frisk, /odustani, /phone, /namjestinaocale, /namjestisat, /skola, /admini");
+    PomocKat(tekst, len, playerid, "Igrac", "/stats, /settings, /fps, /inv, /spremi, /plati, /frisk, /odustani, /phone, /namjestinaocale, /namjestisat, /admini");
     PomocKat(tekst, len, playerid, "Vozilo", "/motor, /svjetla, /prozor, /pojas, /zakljucaj, /prometna, /trunk, /trunkout, /hood, /zakaci, /tankaj, /ukradi, /parkiraj, /rent, /unrent");
     PomocKat(tekst, len, playerid, "Imovina", "/kuca, /firma, /sef");
     PomocKat(tekst, len, playerid, "Ostalo", "/diler, /kurva, /oklada, /racunalo");
@@ -499,8 +500,6 @@ CMD:ahelp(playerid, params[])
 CMD:pay(playerid, params[]) return cmd_plati(playerid, params);
 CMD:holster(playerid, params[]) return cmd_spremi(playerid, params);
 CMD:dealer(playerid, params[]) return cmd_diler(playerid, params);
-CMD:school(playerid, params[]) return cmd_skola(playerid, params);
-CMD:translate(playerid, params[]) return cmd_prijevod(playerid, params);
 CMD:admins(playerid, params[]) return cmd_admini(playerid, params);
 CMD:inventory(playerid, params[]) return cmd_inventar(playerid, params);
 

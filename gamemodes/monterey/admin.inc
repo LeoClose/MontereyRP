@@ -305,11 +305,16 @@ CMD:a(playerid, params[])
     if (!ProvjeriOvlasti(playerid, 1)) return 1;
     if (!params[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /a [poruka]"));
     RemoveBoje(params);
+    SendChat(playerid, params, CHAT_ADMIN);
+    return 1;
+}
+
+AdminChatDostavi(playerid, const text[])
+{
     new msg[200], name[MAX_PLAYER_NAME + 1];
     GetPlayerName(playerid, name, sizeof name);
-    format(msg, sizeof msg, "[A] %s %s: {FFFFFF}%s", gRankName[gAdmin[playerid]], name, params);
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (IsPlayerConnected(i) && gAdmin[i] > 0) SendLong(i, 0x1E5AA8FF, msg);
-    return 1;
+    format(msg, sizeof msg, "[A] %s %s: {FFFFFF}%s", gRankName[gAdmin[playerid]], name, text);
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (IsPlayerConnected(i) && gAdmin[i] > 0 && ChatPrima(i)) SendLong(i, 0x1E5AA8FF, msg);
 }
 
 CMD:pm(playerid, params[])

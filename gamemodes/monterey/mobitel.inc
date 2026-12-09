@@ -954,7 +954,7 @@ MobitelURazgovoru(playerid)
 static MobitelCuje(playerid, const poruka[], const a[], const b[] = "")
 {
     if (gMobitelZvucnik[playerid]) PosaljiBlizu(playerid, CHAT_RANGE, COLOR_SMS, poruka, a, b, 1);
-    else SendClientMessage(playerid, COLOR_SMS, T(playerid, poruka), a, b);
+    else if (ChatPrima(playerid)) SendClientMessage(playerid, COLOR_SMS, T(playerid, poruka), a, b);
 }
 
 MobitelGovor(playerid, const text[], vrsta)

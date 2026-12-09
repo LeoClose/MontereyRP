@@ -3,12 +3,12 @@
 #define TIKET_LEN           128
 
 enum { TIKET_PITANJE, TIKET_PRIJAVA }
-enum { TP_ADMINU = 1, TP_IGRACU, TP_OBAVIJEST }
+enum { TP_ADMINU = 1, TP_IGRACU }
 enum E_TIKET { bool:tkIma, tkTip, tkIgrac, tkRacun, tkCilj, tkTekst[TIKET_LEN], tkVrijeme, tkBroj }
 static gTiket[TIKET_MAX][E_TIKET], gTiketBroj, gTiketZadnji[MAX_PLAYERS], gTiketOdabran[MAX_PLAYERS] = { -1, ... }, gTiketPopis[MAX_PLAYERS][TIKET_MAX];
 static gTiketOdgovor[MAX_PLAYERS][TIKET_LEN], gTiketPrima[MAX_PLAYERS], gTiketPrimaRacun[MAX_PLAYERS];
 
-forward bool:TiketPrevedi(playerid, vrsta, od, za, const tekst[], t = 0);
+forward bool:TiketPrevedi(playerid, vrsta, od, za, const tekst[]);
 
 static TiketObavijestPosalji(i, t, const tekst[])
 {
@@ -37,11 +37,7 @@ static TiketNovi(playerid, tip, cilj, const tekst[])
     gTiket[t][tkTekst][0] = EOS;
     strcat(gTiket[t][tkTekst], tekst, TIKET_LEN);
     RemoveBoje(gTiket[t][tkTekst]);
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-    {
-        if (!gUlogiran[i] || !gAdmin[i]) continue;
-        if (!TiketPrevedi(i, TP_OBAVIJEST, gJezik[playerid], gJezik[i], gTiket[t][tkTekst], t)) TiketObavijestPosalji(i, t, gTiket[t][tkTekst]);
-    }
+    SendChat(playerid, gTiket[t][tkTekst], CHAT_TIKET, (gTiket[t][tkBroj] << 5) | t);
     return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Vas upit je poslan adminima (#%d)."), gTiket[t][tkBroj]);
 }
 
@@ -55,6 +51,13 @@ static bool:TiketValjan(t)
         return false;
     }
     return true;
+}
+
+TiketObavijestSvima(dodatak, const tekst[])
+{
+    new t = dodatak & 0x1F;
+    if (!TiketValjan(t) || gTiket[t][tkBroj] != dodatak >>> 5) return;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && gAdmin[i] && ChatPrima(i)) TiketObavijestPosalji(i, t, tekst);
 }
 
 CMD:pitaj(playerid, params[])
@@ -116,12 +119,12 @@ static TiketPrikazi(playerid, const prijevod[])
     return PrikaziDialog(playerid, DLG_TIKET, DIALOG_STYLE_INPUT, naslov, body, T(playerid, "Odgovori"), T(playerid, "Natrag"));
 }
 
-bool:TiketPrevedi(playerid, vrsta, od, za, const tekst[], t = 0)
+bool:TiketPrevedi(playerid, vrsta, od, za, const tekst[])
 {
-    if (od == za) return false;
+    if (JezikGrupa(od) == JezikGrupa(za)) return false;
     new url[64];
     format(url, sizeof url, JEZICI_SERVER, gJezikCode[od], gJezikCode[za]);
-    return HTTP((gConnSerial[playerid] << 17) | (t << 12) | (vrsta << 10) | playerid, HTTP_POST, url, tekst, "TiketPrijevod") != 0;
+    return HTTP((gConnSerial[playerid] << 12) | (vrsta << 10) | playerid, HTTP_POST, url, tekst, "TiketPrijevod") != 0;
 }
 
 DLG:tiketi(playerid, response, listitem)
@@ -171,19 +174,11 @@ forward TiketPrijevod(index, response_code, const data[]);
 public TiketPrijevod(index, response_code, const data[])
 {
     new playerid = index & 0x3FF;
-    if (playerid >= MAX_PLAYERS || !IsPlayerConnected(playerid) || (index >>> 17) != (gConnSerial[playerid] & 0x7FFF)) return 1;
+    if (playerid >= MAX_PLAYERS || !IsPlayerConnected(playerid) || (index >>> 12) != (gConnSerial[playerid] & 0xFFFFF)) return 1;
     new tekst[TIKET_LEN + 16];
     if (response_code == 200 && data[0]) strcat(tekst, data);
     RemoveBoje(tekst);
     if (((index >>> 10) & 3) == TP_ADMINU) return TiketPrikazi(playerid, tekst);
-    if (((index >>> 10) & 3) == TP_OBAVIJEST)
-    {
-        new t = (index >>> 12) & 0x1F;
-        if (!TiketValjan(t)) return 1;
-        if (tekst[0]) TiketObavijestPosalji(playerid, t, tekst);
-        else TiketObavijestPosalji(playerid, t, gTiket[t][tkTekst]);
-        return 1;
-    }
     TiketPosalji(playerid, tekst[0] ? tekst : gTiketOdgovor[playerid]);
     return 1;
 }

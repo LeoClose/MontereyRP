@@ -194,14 +194,20 @@ CMD:f(playerid, params[])
     if (!gOrg[playerid]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste clan nijedne organizacije."));
     if (!params[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /f [poruka]"));
     RemoveBoje(params);
+    SendChat(playerid, params, CHAT_ORG);
+    return 1;
+}
+
+OrgChatDostavi(playerid, const text[])
+{
+    if (!gOrg[playerid]) return;
     new ime[ORG_RANK_LEN + MAX_PLAYER_NAME + 2], msg[256];
     OrgChatIme(playerid, ime);
     new kratica[ORG_KRATICA_LEN];
     GetOrgKratica(gOrg[playerid], kratica);
-    format(msg, sizeof msg, "[%s] %s: {FFFFFF}%s", kratica, ime, params);
+    format(msg, sizeof msg, "[%s] %s: {FFFFFF}%s", kratica, ime, text);
     new boja = (GetOrgBoja(gOrg[playerid]) & 0xFFFFFF00) | 0xFF;
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && gOrg[i] == gOrg[playerid]) SendLong(i, boja, msg);
-    return 1;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && gOrg[i] == gOrg[playerid] && ChatPrima(i)) SendLong(i, boja, msg);
 }
 
 CMD:r(playerid, params[]) return cmd_f(playerid, params);
@@ -213,25 +219,31 @@ CMD:d(playerid, params[])
     if (!NaDuznosti(playerid)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Radio mozete koristiti samo na duznosti."));
     if (!params[0]) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /d [poruka]"));
     RemoveBoje(params);
+    RadioZvukBlizu(playerid);
+    SendChat(playerid, params, CHAT_RADIO);
+    return 1;
+}
+
+OrgRadioDostavi(playerid, const params[])
+{
+    if (!gOrg[playerid]) return;
     new ime[ORG_RANK_LEN + MAX_PLAYER_NAME + 2], org[MAX_ORG_NAME], msg[256];
     OrgChatIme(playerid, ime);
     GetOrgKratica(gOrg[playerid], org);
     format(msg, sizeof msg, "[D] [%s] %s: %s", org, ime, params);
     new Float:x, Float:y, Float:z, svijet = GetPlayerVirtualWorld(playerid), unutra = GetPlayerInterior(playerid);
     GetPlayerPos(playerid, x, y, z);
-    RadioZvukBlizu(playerid);
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
         if (!gUlogiran[i]) continue;
-        if (gOrg[i] && GetOrgTip(gOrg[i]) >= ORG_LEGALNA && NaDuznosti(i)) SendLong(i, COLOR_ORG_RADIO, msg);
-        else if (GetPlayerVirtualWorld(i) == svijet && GetPlayerInterior(i) == unutra && IsPlayerInRangeOfPoint(i, CHAT_RANGE, x, y, z))
+        if (gOrg[i] && GetOrgTip(gOrg[i]) >= ORG_LEGALNA && NaDuznosti(i)) { if (ChatPrima(i)) SendLong(i, COLOR_ORG_RADIO, msg); }
+        else if (GetPlayerVirtualWorld(i) == svijet && GetPlayerInterior(i) == unutra && IsPlayerInRangeOfPoint(i, CHAT_RANGE, x, y, z) && ChatPrima(i))
         {
             new blizu[256];
             format(blizu, sizeof blizu, T(i, "%s kaze (radio): %s"), GetRPIme(playerid), params);
             SendLong(i, COLOR_CHAT, blizu);
         }
     }
-    return 1;
 }
 
 PosaljiSvima(color, const msg[], const a[] = "", const b[] = "", const c[] = "", const d[] = "")

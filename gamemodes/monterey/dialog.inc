@@ -234,7 +234,7 @@ enum
 {
     DLG_NONE, DLG_SETTINGS, DLG_SETTINGS_SPAWN, DLG_SETTINGS_KUCE, DLG_SETTINGS_STARA, DLG_SETTINGS_NOVA, DLG_RENT_VOZILO, DLG_RENT_VRIJEME, DLG_APANEL_ZGRADA_TIP, DLG_APANEL_ZGRADA_HODNIK, DLG_APANEL_STAN_CIJENA, DLG_APANEL_STAN_INT,
     DLG_REGISTRACIJA, DLG_PRIJAVA,
-    DLG_JEZIK, DLG_SKOLA, DLG_PRIJEVOD,
+    DLG_JEZIK,
     DLG_ORG_POZIV, DLG_ORG_ZADUZENJA, DLG_ORG_PANEL, DLG_ORG_CLAN, DLG_ORG_POZIV_UNOS,
     DLG_ORG_RANK_UNOS, DLG_ORG_IZBACI, DLG_ORG_NAPUSTI,
     DLG_INVENTAR, DLG_INVENTAR_PREDMET, DLG_INVENTAR_DAJ, DLG_INVENTAR_BACI,
@@ -332,8 +332,6 @@ public OnDialogResponse(playerid, dialogid, response, listitem, inputtext[])
         case DLG_REGISTRACIJA:          return Dlg_registracija(playerid, response, inputtext);
         case DLG_PRIJAVA:             return Dlg_prijava(playerid, response, inputtext);
         case DLG_JEZIK:          return Dlg_jezik(playerid, response, listitem);
-        case DLG_SKOLA:            return Dlg_skola(playerid, response, listitem);
-        case DLG_PRIJEVOD:         return Dlg_prijevod(playerid, response, listitem);
         case DLG_ORG_POZIV:        return Dlg_org_poziv(playerid, response);
         case DLG_ORG_ZADUZENJA:         return Dlg_org_zaduzenja(playerid, response, listitem);
         case DLG_ORG_PANEL:         return Dlg_org_panel(playerid, response, listitem);

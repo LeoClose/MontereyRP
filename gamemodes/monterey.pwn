@@ -267,7 +267,6 @@ public OnGameModeInit()
     InitSteta();
     InitDialog();
     InitAdmin();
-    InitJezik();
     if (!InitOrg()) return 0;
     InitInventar();
     InitMobitel();
