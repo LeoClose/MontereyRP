@@ -7,9 +7,9 @@ static STREAMER_TAG_AREA:gInterakcijaZadnja[MAX_PLAYERS], gInterakcijaVrijeme[MA
 enum { SAVJET_ALT, SAVJET_KUCA, SAVJET_GARAZA, SAVJET_IZLAZ, SAVJET_ULAZ, SAVJET_PODIGNI, SAVJET_GEPEK, SAVJET_DIO }
 #define INTERAKCIJA_MS      5000
 #define INTERAKCIJA_PAUZA_MS 5000
-#define SAVJET_X            71.0
+#define SAVJET_X            39.0
 #define SAVJET_DNO          324.0
-#define SAVJET_SIRINA       70.0
+#define SAVJET_DESNO        106.0
 #define SAVJET_BLOK_MS      2000
 
 static bool:gSavjetStvoren[MAX_PLAYERS], Float:gSavjetY[MAX_PLAYERS];
@@ -40,6 +40,7 @@ SavjetPromjena(playerid)
 public OnPlayerInteriorChange(playerid, newinteriorid, oldinteriorid)
 {
     SavjetPromjena(playerid);
+    OruzjeStrelice(playerid);
     VrijemeIgrac(playerid);
     return 1;
 }
@@ -52,10 +53,10 @@ Savjet(playerid, const tekst[], ms = 3000)
     new Float:y = SAVJET_DNO - float(redova) * 9.0;
     if (!gSavjetStvoren[playerid])
     {
-        new PlayerText:td = TdTekst(playerid, SAVJET_X, y, tekst, 0xFFFFFFFF, 0.2, 0.9, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
+        new PlayerText:td = TdTekst(playerid, SAVJET_X, y, tekst, 0xFFFFFFFF, 0.2, 0.9, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_LEFT);
         PlayerTextDrawUseBox(playerid, td, true);
         PlayerTextDrawBoxColour(playerid, td, 0x000000AA);
-        PlayerTextDrawTextSize(playerid, td, 0.0, SAVJET_SIRINA);
+        PlayerTextDrawTextSize(playerid, td, SAVJET_DESNO, 0.0);
         gSavjetTd[playerid] = td;
         gSavjetStvoren[playerid] = true;
         gSavjetY[playerid] = y;
@@ -197,7 +198,7 @@ InterakcijaUsao(playerid, STREAMER_TAG_AREA:areaid)
 {
     new tip = Streamer_GetIntData(STREAMER_TYPE_AREA, areaid, E_STREAMER_EXTRA_ID) - INTERAKCIJA_ZONA;
     if (tip < SAVJET_ALT || tip > SAVJET_DIO) return 0;
-    if (!gUlogiran[playerid] || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return 1;
+    if (!gUlogiran[playerid] || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || MeniPanelOtvoren(playerid) || PdMeniAktivan(playerid)) return 1;
     new sad = GetTickCount();
     if (sad - gSavjetBlok[playerid] < 0) return 1;
     if (areaid == gInterakcijaZadnja[playerid] && sad - gInterakcijaVrijeme[playerid] < INTERAKCIJA_PAUZA_MS) return 1;

@@ -96,19 +96,46 @@ LoadAdmina(playerid)
     DB_FreeResultSet(res);
     AntiCheatAdmin(playerid);
     if (gAdmin[playerid] > 0)
-        SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Prijavljeni ste kao %s (razina %d)."), gRankName[gAdmin[playerid]], gAdmin[playerid]);
+    {
+        new tekst[96];
+        format(tekst, sizeof tekst, T(playerid, "Prijavljeni ste kao %s (razina %d)."), gRankName[gAdmin[playerid]], gAdmin[playerid]);
+        IgraObavijest(playerid, T(playerid, "Admin"), 0x1E5AA8E6, tekst);
+    }
+}
+
+AdminFeed(ubojica, zrtva, razlog)
+{
+    if (zrtva == INVALID_PLAYER_ID || !IsPlayerConnected(zrtva)) return;
+    if (ubojica != INVALID_PLAYER_ID && !IsPlayerConnected(ubojica)) ubojica = INVALID_PLAYER_ID;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+        if (IsPlayerConnected(i) && gUlogiran[i] && gAdmin[i] > 0 && SettingsLogo(i)) SendDeathMessageToPlayer(i, ubojica, zrtva, razlog);
 }
 
 AdminPrijava(playerid)
 {
-    if (gAdmin[playerid] < 1) return;
-
-    new name[MAX_PLAYER_NAME + 1];
-    GetPlayerName(playerid, name, sizeof name);
+    AdminFeed(INVALID_PLAYER_ID, playerid, 200);
+    new red[176], ime[ORG_RANK_LEN + MAX_PLAYER_NAME + 2];
+    if (gAdmin[playerid] > 0)
+    {
+        format(ime, sizeof ime, "%s %s", gRankName[gAdmin[playerid]], GetRPIme(playerid));
+        for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+        {
+            if (i == playerid || !IsPlayerConnected(i) || !gUlogiran[i] || gAdmin[i] < 1) continue;
+            format(red, sizeof red, "{1E5AA8}[A] {FFFFFF}%s{1E5AA8} %s", ime, T(i, "se prijavio na server."));
+            ChatPoruka(i, 0xFFFFFFFF, red);
+        }
+    }
+    new org = gOrg[playerid];
+    if (!org) return;
+    new kratica[ORG_KRATICA_LEN], boja = (GetOrgBoja(org) >>> 8) & 0xFFFFFF;
+    GetOrgKratica(org, kratica);
+    if (gOrgRank[playerid][0]) format(ime, sizeof ime, "%s %s", gOrgRank[playerid], GetRPIme(playerid));
+    else format(ime, sizeof ime, "%s", GetRPIme(playerid));
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
-        if (!IsPlayerConnected(i) || !gUlogiran[i] || gAdmin[i] < 1) continue;
-        SendClientMessage(i, COLOR_ADMIN, T(i, "Igrac: %s se prijavio na server | Pozicija: Admin"), name);
+        if (i == playerid || !IsPlayerConnected(i) || !gUlogiran[i] || gOrg[i] != org) continue;
+        format(red, sizeof red, "{%06x}[%s] {FFFFFF}%s{%06x} %s", boja, kratica, ime, boja, T(i, "se prijavio na server."));
+        ChatPoruka(i, 0xFFFFFFFF, red);
     }
 }
 
@@ -212,16 +239,7 @@ AdminConnect(playerid)
 
 AdminDisconnect(playerid)
 {
-    if (gAdmin[playerid] > 0)
-    {
-        new name[MAX_PLAYER_NAME + 1];
-        GetPlayerName(playerid, name, sizeof name);
-        for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-        {
-            if (!IsPlayerConnected(i) || !gUlogiran[i] || gAdmin[i] < 1) continue;
-            SendClientMessage(i, COLOR_ADMIN, T(i, "Igrac: %s se izlogovao sa servera | Pozicija: Admin"), name);
-        }
-    }
+    if (gUlogiran[playerid]) AdminFeed(INVALID_PLAYER_ID, playerid, 201);
 
     gAdmin[playerid] = 0;
     if (gAdminVeh[playerid] != INVALID_VEHICLE_ID) DestroyVehicle(gAdminVeh[playerid]);
@@ -292,7 +310,7 @@ CMD:a(playerid, params[])
     new msg[200], name[MAX_PLAYER_NAME + 1];
     GetPlayerName(playerid, name, sizeof name);
     format(msg, sizeof msg, "[A] %s %s: {FFFFFF}%s", gRankName[gAdmin[playerid]], name, params);
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (IsPlayerConnected(i) && gAdmin[i] > 0) SendLong(i, COLOR_ADMIN, msg);
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (IsPlayerConnected(i) && gAdmin[i] > 0) SendLong(i, 0x1E5AA8FF, msg);
     return 1;
 }
 

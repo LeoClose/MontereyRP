@@ -328,7 +328,11 @@ static StetaPrimijeni(playerid, Float:dmg, WEAPON:w, napadac = INVALID_PLAYER_ID
     StetaRacun(gZivot[playerid], gOklop[playerid], dmg, w != WEAPON_COLLISION && w != WEAPON_DROWN);
     StetaInfo(playerid, napadac, StetaIzgubljeno(stariHp, gZivot[playerid]), StetaIzgubljeno(stariOklop, gOklop[playerid]), npc);
     SetArmor(playerid, gOklop[playerid]);
-    if (RanjenProvjeri(playerid, gZivot[playerid])) return;
+    if (RanjenProvjeri(playerid, gZivot[playerid]))
+    {
+        AdminFeed(npc ? INVALID_PLAYER_ID : napadac, playerid, _:w);
+        return;
+    }
     SetHP(playerid, gZivot[playerid]);
 }
 
@@ -359,6 +363,7 @@ public StetaNozKraj(playerid, racun, serijal)
     new napadac = gStetaNozNapadac[playerid];
     if (napadac == INVALID_PLAYER_ID || !IsPlayerConnected(napadac) || gConnSerial[napadac] != gStetaNozSerijal[playerid] || gAccountId[napadac] != gStetaNozRacun[playerid]) napadac = INVALID_PLAYER_ID;
     StetaInfo(playerid, napadac, StetaIzgubljeno(gZivot[playerid], 0.0), 0.0, false, true);
+    AdminFeed(napadac, playerid, _:WEAPON_KNIFE);
     gStetaNozNapadac[playerid] = INVALID_PLAYER_ID;
     gZivot[playerid] = 0.0;
     RanjenProvjeri(playerid, 0.0);

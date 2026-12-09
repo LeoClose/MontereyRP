@@ -759,7 +759,7 @@ PrijavaUspjela(playerid, id)
 {
     gAccountId[playerid] = id;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET last_login = %d WHERE id = %d", gettime(), id));
-    SendClientMessage(playerid, 0x33CC33FF, T(playerid, "Uspjesno ste se prijavili. Dobrodosli natrag!"));
+    SendClientMessage(playerid, 0x1E5AA8FF, T(playerid, "Uspjesno ste se prijavili. Dobrodosli natrag!"));
     return ZavrsiLogin(playerid);
 }
 

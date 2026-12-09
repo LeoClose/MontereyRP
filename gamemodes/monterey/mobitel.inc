@@ -43,6 +43,9 @@
 #define MOBITEL_JEZIK       17
 #define MOBITEL_KAMERA      3
 #define MOBITEL_BIRANJE     18
+#define MOBITEL_NOVE_KASNI  6000
+#define MOBITEL_NOVE_MS     5000
+static bool:gMobitelSkupno[MAX_PLAYERS];
 #define MOBITEL_BIRANJE_MS  3000
 #define MOBITEL_FOTO        1
 #define MOBITEL_SELFIE      2
@@ -160,8 +163,9 @@ MobitelPrijava(playerid)
     res = DB_ExecuteQuery(gDB, "SELECT COUNT(*) FROM phone_messages WHERE account = %d AND unread = 1", gAccountId[playerid]);
     new novih = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
     DB_FreeResultSet(res);
-    if (novih) SendClientMessage(playerid, COLOR_SMS, T(playerid, "Imate %d novih poruka. Otvorite mobitel (/phone, Poruke)."), novih);
+    if (novih) SetTimerEx("MobitelNovePoruke", MOBITEL_NOVE_KASNI, false, "iii", playerid, gAccountId[playerid], novih);
 }
+
 
 MobitelPostaviBroj(playerid, const params[])
 {
@@ -320,7 +324,7 @@ static MobitelBrojStavki(playerid)
     if (gMobitelEkran[playerid] == MOBITEL_IZBORNIK) return MOBITEL_REDOVA;
     if (gMobitelEkran[playerid] == MOBITEL_IMENIK) return 1 + gMobitelKontakata[playerid];
     if (gMobitelEkran[playerid] == MOBITEL_KONTAKT) return sizeof gMobitelOpcije;
-    if (gMobitelEkran[playerid] == MOBITEL_PORUKE) return 1 + gMobitelPrimljenih[playerid];
+    if (gMobitelEkran[playerid] == MOBITEL_PORUKE) return 2 + gMobitelPrimljenih[playerid];
     if (gMobitelEkran[playerid] == MOBITEL_POSTAVKE) return 1;
     if (gMobitelEkran[playerid] == MOBITEL_JEZIK) return BROJ_JEZIKA;
     if (gMobitelEkran[playerid] == MOBITEL_KAMERA) return 2;
@@ -473,12 +477,13 @@ static MobitelPrikazi(playerid)
             MehanicarOdvozRed(playerid, s, red, sizeof red);
             TdTekstAko(playerid, td, red[0] ? red : ("-"));
         }
-        else if (ekran == MOBITEL_PORUKE && s == 0) TdTekstAko(playerid, td, T(playerid, "Nova poruka"));
+        else if (ekran == MOBITEL_PORUKE && s == 0) TdTekstAko(playerid, td, T(playerid, "Oznaci sve kao procitano"));
+        else if (ekran == MOBITEL_PORUKE && s == 1) TdTekstAko(playerid, td, T(playerid, "Nova poruka"));
         else if (ekran == MOBITEL_PORUKE)
         {
             new red[MOBITEL_IME + 2];
-            if (gMobitelPorukaNova[playerid][s - 1]) strcat(red, "! ");
-            strcat(red, gMobitelPorukaIme[playerid][s - 1]);
+            if (gMobitelPorukaNova[playerid][s - 2]) strcat(red, "! ");
+            strcat(red, gMobitelPorukaIme[playerid][s - 2]);
             TdTekstAko(playerid, td, red);
         }
         else if (s == 0) TdTekstAko(playerid, td, T(playerid, "Dodaj broj"));
@@ -750,6 +755,7 @@ static MobitelSms(playerid, const posiljatelj[], const tekst[])
         return;
     }
     if (!gMobitelOtvoren[playerid]) MobitelOtvori(playerid, false);
+    gMobitelSkupno[playerid] = false;
     strcopy(gMobitelSugovornik[playerid], posiljatelj);
     strcopy(gMobitelPoruka[playerid], tekst);
     gMobitelEkran[playerid] = MOBITEL_PORUKA;
@@ -854,7 +860,8 @@ MobitelKey(playerid, KEY:newkeys, KEY:oldkeys)
         MobitelUcitajPoruke(playerid);
         gMobitelEkran[playerid] = MOBITEL_PORUKE;
         gMobitelOdabir[playerid] = 0;
-        if (gMobitelPrimljenih[playerid]) MobitelCitaj(playerid, 0);
+        if (gMobitelPrimljenih[playerid] && !gMobitelSkupno[playerid]) MobitelCitaj(playerid, 0);
+        gMobitelSkupno[playerid] = false;
         gMobitelObavijest[playerid]++;
         MobitelPrikazi(playerid);
     }
@@ -947,7 +954,12 @@ static MobitelOdaberi(playerid)
     }
     else if (ekran == MOBITEL_PORUKE)
     {
-        if (odabir) MobitelCitaj(playerid, odabir - 1);
+        if (odabir == 0)
+        {
+            DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE phone_messages SET unread = 0 WHERE account = %d", gAccountId[playerid]));
+            for (new k = 0; k < gMobitelPrimljenih[playerid]; k++) gMobitelPorukaNova[playerid][k] = false;
+        }
+        else if (odabir > 1) MobitelCitaj(playerid, odabir - 2);
         else MobitelUnos(playerid, MOBITEL_SMS_BROJ, "Pomoc: Upisite broj u chat (T), pa pritisnite desnu strelicu (Odaberi).");
     }
     else if (ekran == MOBITEL_SMS_BROJ && gMobitelUnos[playerid][0])
@@ -1329,3 +1341,22 @@ CMD:mobitel(playerid, params[]) return MobitelPrebaci(playerid);
 
 CMD:phone(playerid, params[]) return cmd_mobitel(playerid, params);
 CMD:telefon(playerid, params[]) return cmd_mobitel(playerid, params);
+
+forward MobitelNovePoruke(playerid, racun, novih);
+public MobitelNovePoruke(playerid, racun, novih)
+{
+    if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun || !gInv[playerid][ITEM_MOBITEL]) return;
+    if (!MobitelDostupan(playerid) || MobitelZauzetIgrom(playerid) || gMobitelOtvoren[playerid])
+    {
+        SendClientMessage(playerid, COLOR_SMS, T(playerid, "Imate %d novih poruka. Otvorite mobitel (/phone, Poruke)."), novih);
+        return;
+    }
+    PlayerPlaySound(playerid, MOBITEL_SMS_ZVUK, 0.0, 0.0, 0.0);
+    MobitelOtvori(playerid, false);
+    gMobitelSkupno[playerid] = true;
+    strcopy(gMobitelSugovornik[playerid], T(playerid, "Poruke"));
+    format(gMobitelPoruka[playerid], MOBITEL_PORUKA_LEN, T(playerid, "Imate %d novih poruka."), novih);
+    gMobitelEkran[playerid] = MOBITEL_PORUKA;
+    MobitelPrikazi(playerid);
+    SetTimerEx("MobitelIstek", MOBITEL_NOVE_MS, false, "ii", playerid, ++gMobitelObavijest[playerid]);
+}

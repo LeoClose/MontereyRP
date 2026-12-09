@@ -125,7 +125,7 @@ static DilerOdmor(lik, t, n)
 GetOrgBoja(org)
 {
     if (!org) return 0xFFFFFF40;
-    if (GetOrgTip(org) == ORG_LSPD) return 0x1E5AA880;
+    if (GetOrgTip(org) == ORG_LSPD) return 0x3D7EDC80;
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT color FROM org_colors WHERE org = %d", org);
     new boja = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : (((org * 0x9E3779B1) & 0xFFFFFF00) | 0x80);
     DB_FreeResultSet(res);
@@ -358,6 +358,11 @@ static StartNapad(t, org, const ids[], count)
     new alive = ZiviDileri(t), po = alive && gTer[t][terOruzje] != -1 ? gTer[t][terMunicija] / alive : 0;
     gTer[t][terNapadac] = org;
     gTer[t][terNapadKraj] = GetTickCount() + TER_NAPAD_MS;
+    new branitelj = INVALID_PLAYER_ID;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji && branitelj == INVALID_PLAYER_ID; i++)
+        if (gUlogiran[i] && gTer[t][terOrg] && gOrg[i] == gTer[t][terOrg]) branitelj = i;
+    if (branitelj != INVALID_PLAYER_ID) AdminFeed(ids[0], branitelj, 51);
+    else AdminFeed(INVALID_PLAYER_ID, ids[0], 51);
     new a = random(count), b = random(count - 1);
     if (b >= a) b++;
     gTerOdabrani[t][0] = ids[a];

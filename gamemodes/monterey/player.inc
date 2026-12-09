@@ -236,6 +236,7 @@ public OnPlayerDeath(playerid, killerid, WEAPON:reason)
 
 public OnPlayerStateChange(playerid, PLAYER_STATE:newstate, PLAYER_STATE:oldstate)
 {
+    OruzjeStrelice(playerid);
     if (newstate == PLAYER_STATE_DRIVER && !RentVoziloPristup(playerid, GetPlayerVehicleID(playerid)))
     {
         RemovePlayerFromVehicle(playerid);
