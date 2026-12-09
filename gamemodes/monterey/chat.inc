@@ -243,7 +243,7 @@ CMD:try(playerid, params[])
     if (!params[0]) return ObavijestInfo(playerid, T(playerid, "Pomoc"), T(playerid, "Koristenje: /try [radnja]"));
     RemoveBoje(params);
     new msg[176];
-    format(msg, sizeof msg, random(2) ? ("* %s pokusava %s i uspijeva.") : ("* %s pokusava %s, ali ne uspijeva."), GetRPIme(playerid), params);
+    format(msg, sizeof msg, random(2) ? ("[TRY] %s pokusava %s i uspijeva.") : ("[TRY] %s pokusava %s, ali ne uspijeva."), GetRPIme(playerid), params);
     PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, msg);
     return 1;
 }

@@ -7,6 +7,9 @@
 static gZvukToken[MAX_PLAYERS][17], gZvukSpec[MAX_PLAYERS][64], gZvukPoslano[MAX_PLAYERS], bool:gZvukSpawnan[MAX_PLAYERS];
 static gZvukRed[ZVUK_PAKET + 160], gZvukRedLen, gZvukInstanca[24], gZvukLogoToken[MAX_PLAYERS];
 #define ZVUK_LOGO_MS        1500
+#define ZVUK_PING_TIKOVA    25
+#define ZVUK_PING_RAZLIKA   20
+static gZvukPing[MAX_PLAYERS], gZvukPingTik;
 
 InitZvuk()
 {
@@ -14,7 +17,7 @@ InitZvuk()
     SetTimer("ZvukTick", ZVUK_TICK_MS, true);
 }
 
-static ZvukPosalji()
+ZvukPosalji()
 {
     if (!gZvukRedLen) return;
     HTTP(0, HTTP_POST, ZVUK_CTL, gZvukRed, "ZvukOdgovor");
@@ -43,6 +46,7 @@ public ZvukOdgovor(index, response_code, const data[])
     if (!strcmp(data[3], gZvukInstanca)) return;
     gZvukInstanca[0] = EOS;
     strcat(gZvukInstanca, data[3], sizeof gZvukInstanca);
+    RadioPosaljiStanice();
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
         if (!IsPlayerConnected(i) || IsPlayerNPC(i)) continue;
@@ -55,6 +59,20 @@ public ZvukOdgovor(index, response_code, const data[])
 forward ZvukTick();
 public ZvukTick()
 {
+    if (++gZvukPingTik >= ZVUK_PING_TIKOVA)
+    {
+        gZvukPingTik = 0;
+        new red[24];
+        for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+        {
+            if (!IsPlayerConnected(i) || IsPlayerNPC(i)) continue;
+            new ping = GetPlayerPing(i);
+            if (ping < 0 || (ping > gZvukPing[i] - ZVUK_PING_RAZLIKA && ping < gZvukPing[i] + ZVUK_PING_RAZLIKA)) continue;
+            gZvukPing[i] = ping;
+            format(red, sizeof red, "P %d %d", i, ping);
+            ZvukNaredba(red);
+        }
+    }
     ZvukPosalji();
 }
 
@@ -74,6 +92,7 @@ ZvukConnect(playerid, bool:logo = true)
     gZvukSpec[playerid][0] = EOS;
     gZvukPoslano[playerid] = 0;
     gZvukSpawnan[playerid] = false;
+    gZvukPing[playerid] = -1000;
     new red[48], url[96];
     format(red, sizeof red, "R %d %s", playerid, gZvukToken[playerid]);
     ZvukNaredba(red);

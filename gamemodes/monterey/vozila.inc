@@ -9,7 +9,7 @@ enum { GEPEK_OK, GEPEK_NEMA, GEPEK_PUN }
 static gGepek[MAX_VEHICLES][BROJ_ITEMA];
 static gGepekV[MAX_PLAYERS], gGepekItem[MAX_PLAYERS], gGepekRed[MAX_PLAYERS][BROJ_ITEMA], gGepekBroj[MAX_PLAYERS], bool:gGepekPut[MAX_PLAYERS];
 
-static gGepekPlayer[MAX_VEHICLES], gInGepek[MAX_PLAYERS], gGepekGleda[MAX_VEHICLES], bool:gGepekDrzi[MAX_VEHICLES];
+static gGepekPlayer[MAX_VEHICLES], gInGepek[MAX_PLAYERS], gGepekGleda[MAX_VEHICLES], bool:gGepekDrzi[MAX_VEHICLES], gGepekAkcija[MAX_PLAYERS];
 static STREAMER_TAG_OBJECT:gGepekKamObj[MAX_PLAYERS][2];
 
 static GepekKameraMakni(playerid)
@@ -260,7 +260,11 @@ static ShowGepek(playerid)
     new v = gGepekV[playerid], list[640], row[64], title[96], count = 0;
     gGepekGleda[v] = playerid + 1;
     format(list, sizeof list, "%s\t%s\n{8AB4F8}%s\t\n{8AB4F8}%s\t\n", T(playerid, "Predmet"), T(playerid, "Kolicina"), T(playerid, "Stavi predmet"), T(playerid, gGepekDrzi[v] ? ("Zatvori prtljaznik") : ("Ostavi otvoren")));
-    new len = strlen(list);
+    new len = strlen(list), vuce = GetDragged(playerid);
+    gGepekAkcija[playerid] = gGepekPlayer[v] ? INVALID_PLAYER_ID - 1 : vuce != INVALID_PLAYER_ID ? vuce : playerid;
+    if (gGepekAkcija[playerid] == playerid) format(row, sizeof row, "{8AB4F8}%s\t", T(playerid, "Udji u prtljaznik"));
+    else if (gGepekAkcija[playerid] == vuce) format(row, sizeof row, T(playerid, "{8AB4F8}Stavi %s u prtljaznik\t"), GetRPIme(vuce));
+    if (!gGepekPlayer[v]) DodajStupac(list, len, row);
     for (new i = 0; i < BROJ_ITEMA; i++)
     {
         if (!gGepek[v][i]) continue;
@@ -270,7 +274,7 @@ static ShowGepek(playerid)
     gGepekBroj[playerid] = count;
     if (gGepekPlayer[v])
     {
-        format(row, sizeof row, "{FFD700}%s\t%s", GetRPIme(gGepekPlayer[v] - 1), T(playerid, "Osoba"));
+        format(row, sizeof row, "{FF6347}%s\t%s", GetRPIme(gGepekPlayer[v] - 1), T(playerid, "Osoba"));
         DodajStupac(list, len, row);
     }
     format(title, sizeof title, T(playerid, "Prtljaznik (%d/%d)"), count, GEPEK_MJESTA);
@@ -338,6 +342,18 @@ DLG:gepek(playerid, response, listitem)
         return PrikaziDialog(playerid, DLG_GEPEK_STAVI, DIALOG_STYLE_LIST, T(playerid, "Stavi predmet"), list, T(playerid, "Odaberi"), T(playerid, "Natrag"));
     }
     listitem -= 2;
+    if (gGepekAkcija[playerid] != INVALID_PLAYER_ID - 1)
+    {
+        if (listitem == 0)
+        {
+            new v = gGepekV[playerid], t = gGepekAkcija[playerid];
+            GepekPusti(playerid);
+            if (gGepekPlayer[v]) return ObavijestGreska(playerid, T(playerid, "U prtljazniku je vec netko."));
+            if (t != playerid && GetDragged(playerid) != t) return ShowGepek(playerid);
+            return GepekUbaci(playerid, t, v);
+        }
+        listitem--;
+    }
     if (listitem < 0 || listitem >= gGepekBroj[playerid]) return ShowGepek(playerid);
     return GepekKolicina(playerid, gGepekRed[playerid][listitem], false);
 }
@@ -449,7 +465,9 @@ public GepekPretresEnd(playerid, racun, v, otvorio)
     new list[1024], row[80], len = 0, vlasnik = VoziloVlasnikRacun(v), bool:dozvola = vlasnik <= 0 || DozvolaRacun(vlasnik);
     if (gGepekPlayer[v])
     {
-        format(row, sizeof row, T(playerid, "Osoba u prtljazniku: %s"), GetRPIme(gGepekPlayer[v] - 1));
+        new osoba[80];
+        format(osoba, sizeof osoba, T(playerid, "Osoba u prtljazniku: %s"), GetRPIme(gGepekPlayer[v] - 1));
+        format(row, sizeof row, "{FF6347}%s", osoba);
         DodajStupac(list, len, row);
     }
     for (new i = 0; i < BROJ_ITEMA; i++)
@@ -462,23 +480,17 @@ public GepekPretresEnd(playerid, racun, v, otvorio)
     else PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Pretres prtljaznika"), list, T(playerid, "Zatvori"));
 }
 
-CMD:trunkput(playerid, params[])
+static GepekUbaci(playerid, t, v)
 {
-    if (!PDNaDuznosti(playerid)) return 1;
-    new t = GetDragged(playerid);
-    if (t == INVALID_PLAYER_ID) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nikoga ne vucete."));
-    new v = GetPlayerState(playerid) == PLAYER_STATE_ONFOOT ? GepekVozilo(playerid, -1.0) : 0;
-    if (!v) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste kod vozila."));
-    if (!CanUseGepek(playerid, v)) return 1;
-    if (gGepekPlayer[v]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "U prtljazniku je vec netko."));
     OpenGepek(v);
-    StopDrag(t);
+    if (t != playerid) StopDrag(t);
     SpremiSvoOruzje(t);
     GetPlayerHealth(t, gGepekZdravlje[t][0]);
     GetPlayerArmour(t, gGepekZdravlje[t][1]);
     gGepekPlayer[v] = t + 1;
     gInGepek[t] = v;
-    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s stavlja %s u prtljaznik.", GetRPIme(playerid), GetRPIme(t), 1);
+    if (t == playerid) PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s ulazi u prtljaznik.", GetRPIme(playerid), "", 1);
+    else PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s stavlja %s u prtljaznik.", GetRPIme(playerid), GetRPIme(t), 1);
     BlackScreen(t, !GepekOtvoren(v));
     TogglePlayerSpectating(t, true);
     GepekKameraStvori(t, v);

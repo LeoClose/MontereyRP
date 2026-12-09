@@ -11,7 +11,7 @@
 #define RADIO_STEREO_JACINA 1.0
 static gRadioVani[MAX_VEHICLES], gRadioVaniBroj, bool:gRadioVaniIma[MAX_VEHICLES];
 #define RADIO_IZVORA_MAX    (MAX_VEHICLES + MAX_PLAYERS * 2)
-static Float:gIzvX[RADIO_IZVORA_MAX], Float:gIzvY[RADIO_IZVORA_MAX], Float:gIzvZ[RADIO_IZVORA_MAX], gIzvSvijet[RADIO_IZVORA_MAX], gIzvStanica[RADIO_IZVORA_MAX], Float:gIzvDomet[RADIO_IZVORA_MAX], Float:gIzvJacina[RADIO_IZVORA_MAX], gIzvVlasnik[RADIO_IZVORA_MAX];
+static gIzvBroj, Float:gIzvX[RADIO_IZVORA_MAX], Float:gIzvY[RADIO_IZVORA_MAX], Float:gIzvZ[RADIO_IZVORA_MAX], gIzvSvijet[RADIO_IZVORA_MAX], gIzvStanica[RADIO_IZVORA_MAX], Float:gIzvDomet[RADIO_IZVORA_MAX], Float:gIzvJacina[RADIO_IZVORA_MAX], gIzvVlasnik[RADIO_IZVORA_MAX];
 #define PR_NISTA            0
 #define PR_RAME             1
 #define PR_TLO              2
@@ -43,6 +43,11 @@ InitRadio()
         gRadioBroj++;
     }
     SetTimer("RadioTick", RADIO_TICK_MS, true);
+}
+
+RadioPosaljiStanice()
+{
+    for (new i = 0; i < gRadioBroj; i++) ZvukStanicaUrl(i, gRadioUrl[i]);
 }
 
 static bool:RadioImaVozilo(v)
@@ -114,6 +119,7 @@ public RadioUgodjeno(playerid, token)
     gRadioUgadja[playerid] = false;
     new v = GetPlayerVehicleID(playerid);
     if (v) RadioPokaziStanicu(playerid, gVozRadio[v] < 0 ? RADIO_UGASEN : gVozRadio[v], 0xDFB35BFF);
+    RadioOdmah(playerid);
 }
 
 static bool:RadioCujeVani(v)
@@ -179,9 +185,21 @@ public RadioTick()
         gIzvJacina[nIzvora] = PRADIO_JACINA;
         gIzvVlasnik[nIzvora++] = gPrStanje[i] == PR_RAME ? i : INVALID_PLAYER_ID;
     }
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+    gIzvBroj = nIzvora;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) RadioIgrac(i);
+}
+
+RadioOdmah(playerid)
+{
+    RadioIgrac(playerid);
+    ZvukPosalji();
+}
+
+static RadioIgrac(i)
+{
+    if (!IsPlayerConnected(i) || IsPlayerNPC(i)) return;
+    new nIzvora = gIzvBroj;
     {
-        if (!IsPlayerConnected(i) || IsPlayerNPC(i)) continue;
         if (gRadioTdIma[i] && GetTickCount() > gRadioNatpisDo[i]) RadioNatpisMakni(i);
         new v = GetPlayerVehicleID(i);
         if (v != gRadioVozilo[i])
@@ -243,7 +261,9 @@ static RadioPromijeni(v, s)
         if (!IsPlayerConnected(i) || IsPlayerNPC(i) || GetPlayerVehicleID(i) != v) continue;
         RadioPokaziStanicu(i, s, 0x969696FF);
         RadioUgadjaj(i);
+        RadioIgrac(i);
     }
+    ZvukPosalji();
 }
 
 bool:RadioDostupan(v)

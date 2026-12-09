@@ -237,6 +237,7 @@ public OnPlayerDeath(playerid, killerid, WEAPON:reason)
 public OnPlayerStateChange(playerid, PLAYER_STATE:newstate, PLAYER_STATE:oldstate)
 {
     OruzjeStrelice(playerid);
+    RadioOdmah(playerid);
     if (newstate == PLAYER_STATE_DRIVER && !RentVoziloPristup(playerid, GetPlayerVehicleID(playerid)))
     {
         RemovePlayerFromVehicle(playerid);
@@ -460,7 +461,7 @@ CMD:help(playerid, params[])
     if (tip == ORG_LSPD)
     {
         PomocKat(tekst, len, playerid, "LSPD", "/wanted, /unwanted, /cuff, /uncuff, /drag, /detain, /dragout, /taser, /oprema, /stop, /arrest, /m");
-        PomocKat(tekst, len, playerid, "LSPD", "/kazna, /provjeripojas, /frisktrunk, /trunkput, /zaplijeni, /mdt");
+        PomocKat(tekst, len, playerid, "LSPD", "/kazna, /provjeripojas, /frisktrunk, /zaplijeni, /mdt");
         if (gOrgPerms[playerid] & PERM_LEADER) PomocKat(tekst, len, playerid, "Lider LSPD", "/lockerlog");
     }
     if (gAdmin[playerid]) PomocKat(tekst, len, playerid, "Admin", "/ahelp");

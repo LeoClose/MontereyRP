@@ -2110,6 +2110,8 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Spremi", "Save", "Сохранить", "Guardar", "Kaydet" },
     { "Y - da, N - ne", "Y - yes, N - no", "Y - да, N - нет", "Y - si, N - no", "Y - evet, N - hayir" },
     { "Greska", "Error", "Ошибка", "Error", "Hata" },
+    { "Udji u prtljaznik", "Get in the trunk", "Залезть в багажник", "Meterse en el maletero", "Bagaja gir" },
+    { "{8AB4F8}Stavi %s u prtljaznik\t", "{8AB4F8}Put %s in the trunk\t", "{8AB4F8}Положить %s в багажник\t", "{8AB4F8}Meter a %s en el maletero\t", "{8AB4F8}%s adli kisiyi bagaja koy\t" },
     { "Chat", "Chat", "Чат", "Chat", "Sohbet" },
     { "Sluzba", "Duty", "Служба", "Servicio", "Gorev" },
     { "Lider LSPD", "LSPD leader", "Лидер LSPD", "Lider LSPD", "LSPD lideri" },
