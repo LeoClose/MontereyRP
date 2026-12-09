@@ -265,7 +265,7 @@ static Float:KzPanel(playerid, Float:w, Float:h, boja = 0x0F4D2AEE)
     new Float:x = KZ_SREDINA - w / 2.0, Float:y = 224.0 - h / 2.0;
     KzSprite(playerid, KZI_POZADINA, x, y, w, h, "LD_SPAC:white", boja);
     KzTekst(playerid, KZI_NASLOV, KZ_SREDINA, y + 4.0, gKzIme[gKzTip[playerid]], 0xE8C15AFF, 0.4, 1.6, TEXT_DRAW_ALIGN_CENTER);
-    PlayerTextDrawSetString(playerid, gKzTd[playerid][KZI_NASLOV], T(playerid, gKzIme[gKzTip[playerid]]));
+    TdTekstAko(playerid, gKzTd[playerid][KZI_NASLOV], T(playerid, gKzIme[gKzTip[playerid]]));
     KzTekst(playerid, KZI_STATUS, KZ_SREDINA, y + h - 58.0, "_", 0xFFFFFFFF, 0.18, 0.85, TEXT_DRAW_ALIGN_CENTER);
     KzGumb(playerid, KZI_LIJEVO, x + 38.0, y + h - 38.0, 60.0, 0x1E5AA8FF);
     KzGumb(playerid, KZI_DESNO, x + w - 38.0, y + h - 38.0, 60.0, 0x8B2E2EFF);
@@ -275,9 +275,9 @@ static Float:KzPanel(playerid, Float:w, Float:h, boja = 0x0F4D2AEE)
 
 static KzPostavi(playerid, idx, const tekst[], bool:vidljivo = true)
 {
-    PlayerTextDrawSetString(playerid, gKzTd[playerid][idx], tekst);
-    if (vidljivo) PlayerTextDrawShow(playerid, gKzTd[playerid][idx]);
-    else PlayerTextDrawHide(playerid, gKzTd[playerid][idx]);
+    TdTekstAko(playerid, gKzTd[playerid][idx], tekst);
+    if (vidljivo) TdPokaziAko(playerid, gKzTd[playerid][idx]);
+    else if (TdVidljiv(playerid, gKzTd[playerid][idx])) PlayerTextDrawHide(playerid, gKzTd[playerid][idx]);
 }
 
 static KzUnisti(playerid)
@@ -533,7 +533,7 @@ static KzTablaOsvjezi(playerid, polje)
 static KzTablaPolje(playerid, polje, Float:x, Float:y, Float:w, const tekst[])
 {
     KzGumb(playerid, TTD_POLJE + polje, x, y, w, KzTablaBoja(playerid, polje));
-    PlayerTextDrawSetString(playerid, gKzTd[playerid][TTD_POLJE + polje], tekst);
+    TdTekstAko(playerid, gKzTd[playerid][TTD_POLJE + polje], tekst);
     KzTablaOsvjezi(playerid, polje);
 }
 

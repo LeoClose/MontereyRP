@@ -8,6 +8,7 @@ forward bool:KazinoAktivan(playerid);
 forward bool:PokerAktivan(playerid);
 forward bool:PcOtvoren(playerid);
 
+static gObBoja[MAX_PLAYERS];
 static bool:gObDesno[MAX_PLAYERS], PlayerText:gObTd[MAX_PLAYERS][2], bool:gObVidi[MAX_PLAYERS], gObZadnji[MAX_PLAYERS][256], bool:gObIma[MAX_PLAYERS], gObToken[MAX_PLAYERS], gObOd[MAX_PLAYERS], gObTekst[MAX_PLAYERS][256];
 
 bool:ObavijestStane(playerid, const tekst[])
@@ -128,11 +129,15 @@ static ObPrikazi(playerid, const naslov[], boja, const tekst[])
         PlayerTextDrawSetOutline(playerid, gObTd[playerid][1], 1);
     }
     ObPozicija(playerid);
-    PlayerTextDrawBoxColour(playerid, gObTd[playerid][0], boja);
-    PlayerTextDrawSetString(playerid, gObTd[playerid][0], n);
-    PlayerTextDrawSetString(playerid, gObTd[playerid][1], t);
-    PlayerTextDrawShow(playerid, gObTd[playerid][0]);
-    PlayerTextDrawShow(playerid, gObTd[playerid][1]);
+    TdTekstAko(playerid, gObTd[playerid][0], n);
+    TdTekstAko(playerid, gObTd[playerid][1], t);
+    if (!gObVidi[playerid] || gObBoja[playerid] != boja)
+    {
+        PlayerTextDrawBoxColour(playerid, gObTd[playerid][0], boja);
+        gObBoja[playerid] = boja;
+        PlayerTextDrawShow(playerid, gObTd[playerid][0]);
+        PlayerTextDrawShow(playerid, gObTd[playerid][1]);
+    }
     gObVidi[playerid] = true;
     gObToken[playerid]++;
     return 1;

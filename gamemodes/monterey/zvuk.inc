@@ -46,7 +46,7 @@ public ZvukOdgovor(index, response_code, const data[])
     {
         if (!IsPlayerConnected(i) || IsPlayerNPC(i)) continue;
         new bool:spawnan = gZvukSpawnan[i];
-        ZvukConnect(i);
+        ZvukConnect(i, false);
         if (spawnan) ZvukSpawn(i);
     }
 }
@@ -64,7 +64,7 @@ ZvukStanicaUrl(s, const url[])
     ZvukNaredba(red);
 }
 
-ZvukConnect(playerid)
+ZvukConnect(playerid, bool:logo = true)
 {
     if (IsPlayerNPC(playerid)) return;
     static const hex[] = "0123456789abcdef";
@@ -79,6 +79,33 @@ ZvukConnect(playerid)
     ZvukPosalji();
     format(url, sizeof url, ZVUK_STREAM_URL, gZvukToken[playerid]);
     PlayAudioStreamForPlayer(playerid, url);
+    if (logo) ZvukLogo(playerid);
+}
+
+static ZvukLogo(playerid)
+{
+    static const uzorak[5][] = { "X.....X", "XX...XX", "X.X.X.X", "X..X..X", "X.....X" };
+    for (new i = 0; i < 20; i++) ChatPoruka(playerid, 0xFFFFFFFF, " ");
+    new red[160];
+    for (new r = 0; r < sizeof uzorak; r++)
+    {
+        red[0] = EOS;
+        strcat(red, "    ");
+        new upaljeno = -1;
+        for (new c = 0; uzorak[r][c]; c++)
+        {
+            new bool:x = uzorak[r][c] == 'X';
+            if (x != (upaljeno == 1))
+            {
+                strcat(red, x ? ("{1E5AA8}") : ("{1B2430}"));
+                upaljeno = x ? 1 : 0;
+            }
+            strcat(red, "##");
+        }
+        if (r == 2) strcat(red, "     {1E5AA8}MONTEREY {FFFFFF}ROLEPLAY");
+        ChatPoruka(playerid, 0xFFFFFFFF, red);
+    }
+    ChatPoruka(playerid, 0xFFFFFFFF, " ");
 }
 
 ZvukDisconnect(playerid)

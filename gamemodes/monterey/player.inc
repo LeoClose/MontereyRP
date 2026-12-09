@@ -70,6 +70,7 @@ public OnPlayerConnect(playerid)
     SyncConnect(playerid);
     DrogaConnect(playerid);
     KuglanjeConnect(playerid);
+    TdConnect(playerid);
     IgraObavijestConnect(playerid);
     ZvukConnect(playerid);
     MeniConnect(playerid);

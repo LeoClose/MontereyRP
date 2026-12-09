@@ -229,7 +229,7 @@ static PlayerText:PcRed(playerid, Float:x, Float:y, Float:w)
 
 static PcPostavi(playerid, dio, const tekst[], bool:vidljivo = true)
 {
-    PlayerTextDrawSetString(playerid, gPc[playerid][dio], tekst[0] ? tekst : "_");
+    TdTekstAko(playerid, gPc[playerid][dio], tekst[0] ? tekst : "_");
     if (vidljivo) PlayerTextDrawShow(playerid, gPc[playerid][dio]);
     else PlayerTextDrawHide(playerid, gPc[playerid][dio]);
 }
@@ -437,7 +437,7 @@ static LsRed(playerid, r, acc, podatak, const tekst[])
     if (prvi == -1) PlayerTextDrawHide(playerid, gPc[playerid][PTD_LSEMOJI + r]);
     else
     {
-        PlayerTextDrawSetString(playerid, gPc[playerid][PTD_LSEMOJI + r], gLsEmoji[prvi][1]);
+        TdTekstAko(playerid, gPc[playerid][PTD_LSEMOJI + r], gLsEmoji[prvi][1]);
         PlayerTextDrawShow(playerid, gPc[playerid][PTD_LSEMOJI + r]);
     }
     PlayerTextDrawSetPreviewModel(playerid, gPc[playerid][PTD_LSAVATAR + r], LsSkin(acc));
@@ -1430,7 +1430,7 @@ static PcEkran(playerid, ekran)
                 BankaPovijest(playerid, tekst, sizeof tekst, 9);
                 new broj[24];
                 format(broj, sizeof broj, "**** **** **** %04d", gAccountId[playerid] % 10000);
-                PlayerTextDrawSetString(playerid, gPc[playerid][PTD_KARTICA + 3], broj);
+                TdTekstAko(playerid, gPc[playerid][PTD_KARTICA + 3], broj);
                 for (new k = 0; k < 5; k++) PlayerTextDrawShow(playerid, gPc[playerid][PTD_KARTICA + k]);
                 PcPostavi(playerid, PTD_AKCIJA, T(playerid, "Posalji novac"));
                 PcPostavi(playerid, PTD_AKCIJA + 1, T(playerid, "Otplati kredit"));
@@ -1653,7 +1653,7 @@ static PcOtvori(playerid)
         new PlayerText:red = gPc[playerid][PTD_START_PANEL + 12 + k] = PcRed(playerid, 24.0, 115.5 + 15.0 * float(k), 124.0);
         PlayerTextDrawBoxColour(playerid, red, 0x24344AFF);
         PlayerTextDrawColour(playerid, red, 0xFFFFFFFF);
-        PlayerTextDrawSetString(playerid, red, T(playerid, gPcAplikacije[k + 1]));
+        TdTekstAko(playerid, red, T(playerid, gPcAplikacije[k + 1]));
     }
     gPc[playerid][PTD_START_PANEL + 18] = PcKutija(playerid, 8.0, 206.0, 142.0, 0.6, 0x3A4656FF);
     gPc[playerid][PTD_UGASI] = PcGumb(playerid, 115.0, 211.0, 66.0, 0xC62828FF, T(playerid, "Ugasi"));
@@ -1678,15 +1678,15 @@ RacunaloSat(const vrijeme[], const datum[])
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
         if (!gPcOtvoren[i]) continue;
-        PlayerTextDrawSetString(i, gPc[i][PTD_SAT], vrijeme);
-        PlayerTextDrawSetString(i, gPc[i][PTD_DATUM], datum);
+        TdTekstAko(i, gPc[i][PTD_SAT], vrijeme);
+        TdTekstAko(i, gPc[i][PTD_DATUM], datum);
     }
 }
 
 static PcObavijest(playerid, const tekst[])
 {
     if (!gPcOtvoren[playerid]) return;
-    PlayerTextDrawSetString(playerid, gPc[playerid][PTD_OBAVIJEST_TEKST], tekst);
+    TdTekstAko(playerid, gPc[playerid][PTD_OBAVIJEST_TEKST], tekst);
     PlayerTextDrawShow(playerid, gPc[playerid][PTD_OBAVIJEST]);
     PlayerTextDrawShow(playerid, gPc[playerid][PTD_OBAVIJEST_TEKST]);
     PlayerPlaySound(playerid, 1054, 0.0, 0.0, 0.0);
@@ -2254,7 +2254,7 @@ static KladStvori(playerid)
 
 static KladPokazi(playerid, t, const tekst[] = "")
 {
-    if (tekst[0]) PlayerTextDrawSetString(playerid, gPc[playerid][PTD_KLAD + t], tekst);
+    if (tekst[0]) TdTekstAko(playerid, gPc[playerid][PTD_KLAD + t], tekst);
     PlayerTextDrawShow(playerid, gPc[playerid][PTD_KLAD + t]);
 }
 

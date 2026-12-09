@@ -8,38 +8,36 @@
 #define RADIO_VANI_JACINA   0.85
 #define RADIO_IZVORA        4
 
-static const gRadioSa[][] = { "Playback FM", "K-Rose", "K-DST", "Bounce FM", "SF-UR", "Radio Los Santos", "Radio X", "CSR 103.9", "K-Jah West", "Master Sounds 98.3", "WCTR" };
-
-#define RADIO_SA_URL        "https://audio.gtaradio.net/sa/"
-static const gRadioSaKljuc[][] = { "playback-fm", "k-rose", "k-dst", "bounce-fm", "sfur", "radio-los-santos", "radio-x", "csr", "k-jah", "master-sounds", "wctr" };
+#define RADIO_IZVOR         "https://audio.gtaradio.net/"
+static const gRadioPopis[][2][] = {
+    { "Flash FM", "vc/flash" },
+    { "V-Rock", "vc/vrock" },
+    { "VCPR", "vc/vcpr" },
+    { "Radio Los Santos", "sa/radio-los-santos" },
+    { "K-DST", "sa/k-dst" },
+    { "K-Rose", "sa/k-rose" },
+    { "WCTR", "sa/wctr" },
+    { "Vladivostok FM", "4/vladivostok" },
+    { "WKTT", "4/wktt" },
+    { "Non-Stop-Pop FM", "5/non-stop-pop-fm" },
+    { "Los Santos Rock Radio", "5/los-santos-rock-radio" }
+};
 static gRadioIme[RADIO_MAX][32], gRadioUrl[RADIO_MAX][256], gRadioBroj;
 static gVozRadio[MAX_VEHICLES] = { RADIO_NASUMICNO, ... };
 static gRadioVozilo[MAX_PLAYERS], gRadioToken[MAX_PLAYERS], gRadioNatpisDo[MAX_PLAYERS], bool:gRadioUgadja[MAX_PLAYERS];
-static PlayerText:gRadioTd[MAX_PLAYERS], bool:gRadioTdIma[MAX_PLAYERS];
+static PlayerText:gRadioTd[MAX_PLAYERS], bool:gRadioTdIma[MAX_PLAYERS], bool:gRadioTdStvoren[MAX_PLAYERS], gRadioTdBoja[MAX_PLAYERS];
 
 InitRadio()
 {
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS radio_stations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL DEFAULT '')"));
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT COUNT(*) FROM radio_stations");
-    new n = DB_GetFieldInt(res, 0);
-    DB_FreeResultSet(res);
-    if (!n) for (new i = 0; i < sizeof gRadioSa; i++) DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO radio_stations (id, name) VALUES (%d, '%q')", i + 1, gRadioSa[i]));
-    res = DB_ExecuteQuery(gDB, "SELECT id, name, url FROM radio_stations ORDER BY id LIMIT %d", RADIO_MAX);
     gRadioBroj = 0;
-    for (new i = 0, m = DB_GetRowCount(res); i < m; i++, DB_SelectNextRow(res))
+    for (new i = 0; i < sizeof gRadioPopis && gRadioBroj < RADIO_MAX; i++)
     {
-        new id = DB_GetFieldInt(res, 0);
-        DB_GetFieldString(res, 1, gRadioIme[gRadioBroj], sizeof gRadioIme[]);
-        DB_GetFieldString(res, 2, gRadioUrl[gRadioBroj], sizeof gRadioUrl[]);
-        if (!gRadioUrl[gRadioBroj][0])
-        {
-            if (id < 1 || id > sizeof gRadioSaKljuc) continue;
-            format(gRadioUrl[gRadioBroj], sizeof gRadioUrl[], "%s%s", RADIO_SA_URL, gRadioSaKljuc[id - 1]);
-        }
+        gRadioIme[gRadioBroj][0] = EOS;
+        strcat(gRadioIme[gRadioBroj], gRadioPopis[i][0], sizeof gRadioIme[]);
+        format(gRadioUrl[gRadioBroj], sizeof gRadioUrl[], "%s%s", RADIO_IZVOR, gRadioPopis[i][1]);
         ZvukStanicaUrl(gRadioBroj, gRadioUrl[gRadioBroj]);
         gRadioBroj++;
     }
-    DB_FreeResultSet(res);
     SetTimer("RadioTick", RADIO_TICK_MS, true);
 }
 
@@ -65,9 +63,23 @@ static RadioZeljena(playerid)
 
 static RadioNatpis(playerid, const tekst[], boja)
 {
-    if (gRadioTdIma[playerid]) PlayerTextDrawDestroy(playerid, gRadioTd[playerid]);
-    gRadioTd[playerid] = TdTekst(playerid, 320.0, 22.0, tekst, boja, 0.6, 2.2, TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN_CENTER, 1);
-    PlayerTextDrawShow(playerid, gRadioTd[playerid]);
+    if (!gRadioTdStvoren[playerid])
+    {
+        gRadioTd[playerid] = TdTekst(playerid, 320.0, 22.0, tekst, boja, 0.6, 2.2, TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN_CENTER, 1);
+        gRadioTdStvoren[playerid] = true;
+        gRadioTdBoja[playerid] = boja;
+        PlayerTextDrawShow(playerid, gRadioTd[playerid]);
+    }
+    else
+    {
+        TdTekstAko(playerid, gRadioTd[playerid], tekst);
+        if (gRadioTdBoja[playerid] != boja || !gRadioTdIma[playerid])
+        {
+            PlayerTextDrawColour(playerid, gRadioTd[playerid], boja);
+            gRadioTdBoja[playerid] = boja;
+            PlayerTextDrawShow(playerid, gRadioTd[playerid]);
+        }
+    }
     gRadioTdIma[playerid] = true;
     gRadioNatpisDo[playerid] = GetTickCount() + RADIO_NATPIS_MS;
 }
@@ -75,7 +87,7 @@ static RadioNatpis(playerid, const tekst[], boja)
 static RadioNatpisMakni(playerid)
 {
     if (!gRadioTdIma[playerid]) return;
-    PlayerTextDrawDestroy(playerid, gRadioTd[playerid]);
+    PlayerTextDrawHide(playerid, gRadioTd[playerid]);
     gRadioTdIma[playerid] = false;
 }
 
@@ -234,6 +246,7 @@ RadioDisconnect(playerid)
     gRadioUgadja[playerid] = false;
     gRadioToken[playerid]++;
     gRadioTdIma[playerid] = false;
+    gRadioTdStvoren[playerid] = false;
 }
 
 RadioVoziloNovo(v)

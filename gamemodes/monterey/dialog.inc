@@ -1,4 +1,73 @@
 #define DLG:%0(%1)          Dlg_%0(%1)
+#define TD_MAX              256
+
+native bool:TdNativUnisti(playerid, PlayerText:textid) = PlayerTextDrawDestroy;
+native bool:TdNativPokazi(playerid, PlayerText:textid) = PlayerTextDrawShow;
+native bool:TdNativSakrij(playerid, PlayerText:textid) = PlayerTextDrawHide;
+native bool:TdNativTekst(playerid, PlayerText:textid, const format[], OPEN_MP_TAGS:...) = PlayerTextDrawSetString;
+
+static gTdHash[MAX_PLAYERS][TD_MAX], gTdVidi[MAX_PLAYERS][TD_MAX / 32];
+
+stock TdConnect(playerid)
+{
+    for (new i = 0; i < TD_MAX; i++) gTdHash[playerid][i] = 0;
+    for (new i = 0; i < TD_MAX / 32; i++) gTdVidi[playerid][i] = 0;
+}
+
+stock bool:TdUnisti(playerid, PlayerText:td)
+{
+    new i = _:td;
+    if (playerid >= 0 && playerid < MAX_PLAYERS && i >= 0 && i < TD_MAX)
+    {
+        gTdHash[playerid][i] = 0;
+        gTdVidi[playerid][i >>> 5] &= ~(1 << (i & 31));
+    }
+    return TdNativUnisti(playerid, td);
+}
+
+stock bool:TdPokazi(playerid, PlayerText:td)
+{
+    new i = _:td;
+    if (playerid >= 0 && playerid < MAX_PLAYERS && i >= 0 && i < TD_MAX) gTdVidi[playerid][i >>> 5] |= 1 << (i & 31);
+    return TdNativPokazi(playerid, td);
+}
+
+stock bool:TdSakrij(playerid, PlayerText:td)
+{
+    new i = _:td;
+    if (playerid >= 0 && playerid < MAX_PLAYERS && i >= 0 && i < TD_MAX) gTdVidi[playerid][i >>> 5] &= ~(1 << (i & 31));
+    return TdNativSakrij(playerid, td);
+}
+
+stock bool:TdVidljiv(playerid, PlayerText:td)
+{
+    new i = _:td;
+    if (playerid < 0 || playerid >= MAX_PLAYERS || i < 0 || i >= TD_MAX) return false;
+    return (gTdVidi[playerid][i >>> 5] & (1 << (i & 31))) != 0;
+}
+
+stock bool:TdTekstAko(playerid, PlayerText:td, const tekst[])
+{
+    new i = _:td, h = 0x811C9DC5;
+    for (new k = 0; tekst[k]; k++) h = (h ^ tekst[k]) * 0x01000193;
+    if (!h) h = 1;
+    if (playerid >= 0 && playerid < MAX_PLAYERS && i >= 0 && i < TD_MAX)
+    {
+        if (gTdHash[playerid][i] == h) return false;
+        gTdHash[playerid][i] = h;
+    }
+    TdNativTekst(playerid, td, tekst);
+    return true;
+}
+
+stock TdPokaziAko(playerid, PlayerText:td)
+{
+    if (!TdVidljiv(playerid, td)) TdPokazi(playerid, td);
+}
+
+#define PlayerTextDrawDestroy TdUnisti
+#define PlayerTextDrawShow TdPokazi
+#define PlayerTextDrawHide TdSakrij
 
 enum
 {
@@ -367,7 +436,6 @@ IgraOznakaPomakni(playerid, Float:poz)
 {
     new PlayerText:td = gIgraTd[playerid][IGTD_OZNAKA];
     if (!gIgraTdIma[playerid] || td == PlayerText:INVALID_TEXT_DRAW) return;
-    PlayerTextDrawHide(playerid, td);
     PlayerTextDrawSetPos(playerid, td, IGRA_TRAKA_X + poz / 100.0 * IGRA_TRAKA_W - 1.0, 369.0);
     PlayerTextDrawShow(playerid, td);
 }

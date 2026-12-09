@@ -82,9 +82,9 @@ LoginEkran(playerid, const naslov[], const podnaslov[])
         if (gUlogiran[i] && gAdmin[i] > 0) admina++;
     }
     format(statistika, sizeof statistika, T(playerid, "Online: %d  |  Admina: %d  |  Racuna: %d"), igraca, admina, registrirano);
-    PlayerTextDrawSetString(playerid, gLogin[playerid][LTD_NASLOV], naslov);
-    PlayerTextDrawSetString(playerid, gLogin[playerid][LTD_PODNASLOV], podnaslov);
-    PlayerTextDrawSetString(playerid, gLogin[playerid][LTD_STATISTIKA], statistika);
+    TdTekstAko(playerid, gLogin[playerid][LTD_NASLOV], naslov);
+    TdTekstAko(playerid, gLogin[playerid][LTD_PODNASLOV], podnaslov);
+    TdTekstAko(playerid, gLogin[playerid][LTD_STATISTIKA], statistika);
     for (new i = 0; i < gLoginBroj[playerid]; i++) PlayerTextDrawShow(playerid, gLoginTd[playerid][i]);
 }
 

@@ -122,7 +122,6 @@ static PlayerText:ArkSprite(playerid, Float:x, Float:y, Float:w, Float:h, const 
 static ArkPomakni(playerid, i, Float:x, Float:y, Float:w, Float:h)
 {
     new PlayerText:td = gArkTd[playerid][i];
-    PlayerTextDrawHide(playerid, td);
     PlayerTextDrawSetPos(playerid, td, ARK_PUC_X + x - w / 2.0, ARK_Y + y - h / 2.0);
     PlayerTextDrawShow(playerid, td);
 }
@@ -144,7 +143,7 @@ static ArkBodovi(m)
     if (gArk[m][amIgra] == AI_PUCANJE) format(tekst, sizeof tekst, "~w~%s: ~y~%d   ~w~%s: ~r~%d", T(p, "BODOVI"), gArk[m][amBod], T(p, "ZDRAVLJE"), gArk[m][amZivoti]);
     else if (gArk[m][amIgra] == AI_MEMORIJA) format(tekst, sizeof tekst, "~w~%s: ~y~%d   %s", T(p, "BODOVI"), gArk[m][amBod], gArk[m][amSmjer] ? T(p, "~g~TVOJ RED") : T(p, "~p~GLEDAJ"));
     else format(tekst, sizeof tekst, "~w~%s: ~y~%d", T(p, "BODOVI"), gArk[m][amBod]);
-    PlayerTextDrawSetString(p, gArkBodTd[p], tekst);
+    TdTekstAko(p, gArkBodTd[p], tekst);
 }
 
 bool:ArkadaKey(playerid)

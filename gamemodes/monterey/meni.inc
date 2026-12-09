@@ -2,6 +2,7 @@
 #define MENI_BOJA           0x1E5AA8E6
 #define MENI_SAVJET_MS      600000
 
+static gMpBoja[MAX_PLAYERS];
 static PlayerText:gMpTd[MAX_PLAYERS][2], bool:gMpIma[MAX_PLAYERS], bool:gMpVidi[MAX_PLAYERS];
 static gMeniVratiDo[MAX_PLAYERS], gMeniVratiSjedalo[MAX_PLAYERS];
 static bool:gMdVozilo[MAX_PLAYERS];
@@ -63,9 +64,11 @@ MeniPanelPrikazi(playerid, const naslov[], boja, const tekst[])
         PlayerTextDrawSetShadow(playerid, gMpTd[playerid][1], 0);
         PlayerTextDrawSetOutline(playerid, gMpTd[playerid][1], 1);
     }
+    TdTekstAko(playerid, gMpTd[playerid][0], n);
+    TdTekstAko(playerid, gMpTd[playerid][1], t);
+    if (gMpVidi[playerid] && gMpBoja[playerid] == boja) return;
     PlayerTextDrawBoxColour(playerid, gMpTd[playerid][0], boja);
-    PlayerTextDrawSetString(playerid, gMpTd[playerid][0], n);
-    PlayerTextDrawSetString(playerid, gMpTd[playerid][1], t);
+    gMpBoja[playerid] = boja;
     PlayerTextDrawShow(playerid, gMpTd[playerid][0]);
     PlayerTextDrawShow(playerid, gMpTd[playerid][1]);
     if (gMpVidi[playerid]) return;

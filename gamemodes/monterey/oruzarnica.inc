@@ -163,7 +163,7 @@ static OruzarnicaPrikazi(playerid)
     new s = gOruzarnicaU[playerid], r = gOruzarnicaIdx[playerid], item = gOruzRoba[s][r][0], info[96];
     if (gOruzRoba[s][r][1] > 1) format(info, sizeof info, "%s x%d~n~~g~$%d~n~~w~%d/%d", T(playerid, gItems[item][ITEM_NAME]), gOruzRoba[s][r][1], gOruzRoba[s][r][2], r + 1, gOruzRobaBroj[s]);
     else format(info, sizeof info, "%s~n~~g~$%d~n~~w~%d/%d", T(playerid, gItems[item][ITEM_NAME]), gOruzRoba[s][r][2], r + 1, gOruzRobaBroj[s]);
-    PlayerTextDrawSetString(playerid, gOruzarnicaTd[playerid][ORTD_INFO], info);
+    TdTekstAko(playerid, gOruzarnicaTd[playerid][ORTD_INFO], info);
     if (gOruzarnicaObjekt[playerid] != INVALID_OBJECT_ID) DestroyPlayerObject(playerid, gOruzarnicaObjekt[playerid]);
     new Float:a = gOruz[s][orAa], Float:x = gOruz[s][orAx] + ORUZARNICA_PULT * floatsin(-a, degrees), Float:y = gOruz[s][orAy] + ORUZARNICA_PULT * floatcos(-a, degrees);
     gOruzarnicaObjekt[playerid] = CreatePlayerObject(playerid, gItems[item][ITEM_MODEL], x, y, gOruz[s][orAz] + ORUZARNICA_VISINA, 90.0, 0.0, a + 90.0);

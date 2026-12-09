@@ -1113,10 +1113,10 @@ static TuningPrikazi(playerid)
     new ime[48], cijena, vrijednost, tekst[48];
     if (gTunKat[playerid] == -1) format(ime, sizeof ime, T(playerid, "KATEGORIJE"));
     else TuningKatIme(playerid, gTunKat[playerid], ime);
-    PlayerTextDrawSetString(playerid, gTun[playerid][TTD_PODNASLOV], ime);
-    PlayerTextDrawSetString(playerid, gTun[playerid][TTD_BROJAC], "%d / %d", gTunIdx[playerid] + 1, gTunBroj[playerid]);
+    TdTekstAko(playerid, gTun[playerid][TTD_PODNASLOV], ime);
+    { new tdTekst[256]; format(tdTekst, sizeof tdTekst, "%d / %d", gTunIdx[playerid] + 1, gTunBroj[playerid]); TdTekstAko(playerid, gTun[playerid][TTD_BROJAC], tdTekst); }
     format(tekst, sizeof tekst, T(playerid, "Novac: ~g~$%d"), gNovac[playerid]);
-    PlayerTextDrawSetString(playerid, gTun[playerid][TTD_NOVAC], tekst);
+    TdTekstAko(playerid, gTun[playerid][TTD_NOVAC], tekst);
     for (new r = 0; r < TUNING_REDOVA; r++)
     {
         new i = gTunPoc[playerid] + r, PlayerText:pozadina = gTun[playerid][TTD_RED + r * 3], PlayerText:naziv = gTun[playerid][TTD_RED + r * 3 + 1], PlayerText:iznos = gTun[playerid][TTD_RED + r * 3 + 2];
@@ -1136,8 +1136,8 @@ static TuningPrikazi(playerid)
         PlayerTextDrawColour(playerid, pozadina, odabran ? 0xF0F0F0EE : 0x000000B4);
         PlayerTextDrawColour(playerid, naziv, odabran ? 0x000000FF : 0xFFFFFFFF);
         PlayerTextDrawColour(playerid, iznos, odabran ? 0x000000FF : 0xFFFFFFFF);
-        PlayerTextDrawSetString(playerid, naziv, ime);
-        PlayerTextDrawSetString(playerid, iznos, tekst);
+        TdTekstAko(playerid, naziv, ime);
+        TdTekstAko(playerid, iznos, tekst);
         PlayerTextDrawShow(playerid, pozadina);
         PlayerTextDrawShow(playerid, naziv);
         PlayerTextDrawShow(playerid, iznos);

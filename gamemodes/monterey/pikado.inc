@@ -242,7 +242,6 @@ static PikadoTdStvori(playerid)
 
 static PikadoPomakni(playerid, PlayerText:td, Float:px, Float:py, Float:w, Float:h)
 {
-    PlayerTextDrawHide(playerid, td);
     PlayerTextDrawSetPos(playerid, td, px - w / 2.0, py - h / 2.0);
     PlayerTextDrawShow(playerid, td);
 }
@@ -283,7 +282,7 @@ static PikadoInfo(s, playerid)
         gPikado[s][pkBodovi][n], gPikado[s][pkBacio], PIKADO_STRELICA, gPikado[s][pkUkupno]);
     else format(tekst, sizeof tekst, T(playerid, "~w~%s: ~y~%d~w~  |  %s: ~y~%d~n~~w~Strelica: %d/%d~n~WASD nisan, drzi/pusti LMB baci, RMB izlaz"),
         GetRPIme(gPikado[s][pkIgrac][n]), gPikado[s][pkBodovi][n], GetRPIme(gPikado[s][pkIgrac][1 - n]), gPikado[s][pkBodovi][1 - n], gPikado[s][pkBacio], PIKADO_STRELICA);
-    PlayerTextDrawSetString(playerid, gPkTd[playerid][PTD_INFO], tekst);
+    TdTekstAko(playerid, gPkTd[playerid][PTD_INFO], tekst);
 }
 
 static PikadoNisanKraj(s)
@@ -475,7 +474,7 @@ public PikadoNisanTick(s, token)
     if (kod != gPikado[s][pkPolje])
     {
         gPikado[s][pkPolje] = kod;
-        PlayerTextDrawSetString(p, gPkTd[p][PTD_POLJE], polje);
+        TdTekstAko(p, gPkTd[p][PTD_POLJE], polje);
         PlayerTextDrawHide(p, gPkTd[p][PTD_BROJ]);
         if (kod >= 100)
         {
@@ -483,7 +482,7 @@ public PikadoNisanTick(s, token)
             PikadoBrojPoz(kod % 100, px, py);
             valstr(broj, gPikadoBroj[kod % 100]);
             PlayerTextDrawSetPos(p, gPkTd[p][PTD_BROJ], px, py);
-            PlayerTextDrawSetString(p, gPkTd[p][PTD_BROJ], broj);
+            TdTekstAko(p, gPkTd[p][PTD_BROJ], broj);
             PlayerTextDrawShow(p, gPkTd[p][PTD_BROJ]);
         }
     }

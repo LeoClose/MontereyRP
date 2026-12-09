@@ -577,7 +577,7 @@ static SkladisteHudOsvjezi(playerid)
         PlayerTextDrawShow(playerid, gSkladisteHud[playerid]);
         gSkladisteHudIma[playerid] = true;
     }
-    else PlayerTextDrawSetString(playerid, gSkladisteHud[playerid], tekst);
+    else TdTekstAko(playerid, gSkladisteHud[playerid], tekst);
 }
 
 static SkladisteHudMakni(playerid)

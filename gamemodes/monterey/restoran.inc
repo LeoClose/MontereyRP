@@ -488,7 +488,7 @@ static RestoranShopPrikazi(playerid)
 {
     new s = gRsShop[playerid], v = gRs[s][rsVrsta], r = gRsMeniVrste[v][gRsShopIdx[playerid]], info[128], Float:x, Float:y;
     format(info, sizeof info, "%s~n~~g~$%d~n~~w~+%.0f HP~n~%d/%d", T(playerid, gRsMeni[r]), gRsCijena[r], gRsZdravlje[r], gRsShopIdx[playerid] + 1, RestoranMeniBroj(v));
-    PlayerTextDrawSetString(playerid, gRsShopTd[playerid][PZS_INFO], info);
+    TdTekstAko(playerid, gRsShopTd[playerid][PZS_INFO], info);
     if (gRsShopObj[playerid] != INVALID_OBJECT_ID) DestroyPlayerObject(playerid, gRsShopObj[playerid]);
     RestoranPult(s, x, y);
     gRsShopObj[playerid] = CreatePlayerObject(playerid, gRsModel[r], x, y, RsT(s, PT_KASA)[2] + 0.05, gRsModel[r] == 19580 || gRsModel[r] == 2647 ? 0.0 : 90.0, 0.0, RsT(s, PT_KASA)[3] + 90.0);
@@ -919,7 +919,7 @@ static RestoranSlojevi(playerid, s, n)
         format(red, sizeof red, "%s%s %s [%s]~n~", k < gRsKorak[playerid] ? ("~g~") : k == gRsKorak[playerid] ? ("~y~") : ("~w~"), k == gRsKorak[playerid] ? (">") : ("-"), T(playerid, gRsSastojak[gRsRecept[stavka][k]]), gRsTipkaIme[gRsSlojTipka[playerid][k]]);
         strcat(tekst, red);
     }
-    PlayerTextDrawSetString(playerid, gIgraTd[playerid][IGTD_SLOJEVI], tekst);
+    TdTekstAko(playerid, gIgraTd[playerid][IGTD_SLOJEVI], tekst);
     PlayerTextDrawShow(playerid, gIgraTd[playerid][IGTD_SLOJEVI]);
 }
 
@@ -1254,7 +1254,7 @@ static RestoranListaOsvjezi(playerid, s)
         PlayerTextDrawTextSize(playerid, gRsLista[playerid], 630.0, 0.0);
         gRsListaIma[playerid] = true;
     }
-    else PlayerTextDrawSetString(playerid, gRsLista[playerid], tekst);
+    else TdTekstAko(playerid, gRsLista[playerid], tekst);
     PlayerTextDrawShow(playerid, gRsLista[playerid]);
 }
 

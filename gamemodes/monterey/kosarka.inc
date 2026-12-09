@@ -215,7 +215,7 @@ static PlayerText:KosHudTd(playerid, Float:x, Float:y, Float:vel, TEXT_DRAW_ALIG
 static KosHudStvori(playerid)
 {
     gKosHud[playerid][0] = KosHudTd(playerid, 320.0, 4.0, 0.9, TEXT_DRAW_ALIGN_CENTER, 0xFFFFFFFF);
-    PlayerTextDrawSetString(playerid, gKosHud[playerid][0], "_~n~_~n~_~n~_~n~_~n~_~n~_");
+    TdTekstAko(playerid, gKosHud[playerid][0], "_~n~_~n~_~n~_~n~_~n~_~n~_");
     PlayerTextDrawUseBox(playerid, gKosHud[playerid][0], true);
     PlayerTextDrawBoxColour(playerid, gKosHud[playerid][0], 0x0B1622C8);
     PlayerTextDrawTextSize(playerid, gKosHud[playerid][0], 0.0, 190.0);
@@ -234,7 +234,7 @@ static KosHudStvori(playerid)
 static KosKontrole(playerid)
 {
     if (gKosTeren[playerid] == -1) return;
-    PlayerTextDrawSetString(playerid, gKosHud[playerid][4], T(playerid, gKosDrzi[playerid] != -1 ? ("~y~LMB ~w~sut   ~y~N ~w~dodaj   ~y~ALT ~w~ispusti") : ("~y~ALT ~w~uzmi / ukradi loptu")));
+    TdTekstAko(playerid, gKosHud[playerid][4], T(playerid, gKosDrzi[playerid] != -1 ? ("~y~LMB ~w~sut   ~y~N ~w~dodaj   ~y~ALT ~w~ispusti") : ("~y~ALT ~w~uzmi / ukradi loptu")));
 }
 
 static KosHudOsvjezi(t)
@@ -253,9 +253,9 @@ static KosHudOsvjezi(t)
     {
         if (gKosTeren[p] != t) continue;
         new nas = gKosTim[p];
-        PlayerTextDrawSetString(p, gKosHud[p][1], "%s%s%s%s  ~w~%d : %d  %s%s%s%s", gKosTimBoja[0], nas == 0 ? ("[") : (""), T(p, gKosTimIme[0]), nas == 0 ? ("]") : (""), gKos[t][koBod][0], gKos[t][koBod][1], gKosTimBoja[1], nas == 1 ? ("[") : (""), T(p, gKosTimIme[1]), nas == 1 ? ("]") : (""));
-        PlayerTextDrawSetString(p, gKosHud[p][2], popis[0]);
-        PlayerTextDrawSetString(p, gKosHud[p][3], popis[1]);
+        { new tdTekst[256]; format(tdTekst, sizeof tdTekst, "%s%s%s%s  ~w~%d : %d  %s%s%s%s", gKosTimBoja[0], nas == 0 ? ("[") : (""), T(p, gKosTimIme[0]), nas == 0 ? ("]") : (""), gKos[t][koBod][0], gKos[t][koBod][1], gKosTimBoja[1], nas == 1 ? ("[") : (""), T(p, gKosTimIme[1]), nas == 1 ? ("]") : ("")); TdTekstAko(p, gKosHud[p][1], tdTekst); }
+        TdTekstAko(p, gKosHud[p][2], popis[0]);
+        TdTekstAko(p, gKosHud[p][3], popis[1]);
     }
 }
 

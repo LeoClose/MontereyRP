@@ -143,7 +143,7 @@ static TrgovinaPrikazi(playerid)
     new s = gTrgU[playerid], r = gTrgIdx[playerid], item = gTrgovinaRoba[r][0], info[96], Float:x, Float:y;
     if (gTrgovinaRoba[r][2] > 1) format(info, sizeof info, "%s x%d~n~~g~$%d~n~~w~%d/%d", T(playerid, gItems[item][ITEM_NAME]), gTrgovinaRoba[r][2], gTrgovinaRoba[r][1], r + 1, sizeof gTrgovinaRoba);
     else format(info, sizeof info, "%s~n~~g~$%d~n~~w~%d/%d", T(playerid, gItems[item][ITEM_NAME]), gTrgovinaRoba[r][1], r + 1, sizeof gTrgovinaRoba);
-    PlayerTextDrawSetString(playerid, gTrgTd[playerid][TGTD_INFO], info);
+    TdTekstAko(playerid, gTrgTd[playerid][TGTD_INFO], info);
     if (gTrgObjekt[playerid] != INVALID_OBJECT_ID) DestroyPlayerObject(playerid, gTrgObjekt[playerid]);
     TrgovinaPult(s, x, y);
     gTrgObjekt[playerid] = CreatePlayerObject(playerid, gItems[item][ITEM_MODEL], x, y, gTrg[s][tgAz] + 0.05, 90.0, 0.0, gTrg[s][tgAa] + 90.0);
@@ -463,7 +463,7 @@ SreckaKlik(playerid, PlayerText:td)
         new tekst[16];
         format(tekst, sizeof tekst, "$%d", gSreckaPolje[playerid][i]);
         gSreckaOtvoreno[playerid] |= 1 << i;
-        PlayerTextDrawSetString(playerid, td, tekst);
+        TdTekstAko(playerid, td, tekst);
         PlayerTextDrawBoxColour(playerid, td, 0x333333EE);
         PlayerTextDrawShow(playerid, td);
         PlayerPlaySound(playerid, 1053, 0.0, 0.0, 0.0);

@@ -1715,7 +1715,7 @@ static const gDashDio[][5] = {
     { 3, 4, 0, 2, 2 }, { 3, 3, 3, 3, 4 }, { 3, 3, 7, 5, 2 }, { 3, 7, 9, 2, 1 }, { 3, 1, 2, 1, 7 },
     { 4, 3, 0, 4, 1 }, { 4, 2, 1, 1, 3 }, { 4, 7, 1, 1, 3 }, { 4, 1, 4, 8, 6 }
 };
-static PlayerText:gDash[MAX_PLAYERS][DASH_TD], gDashV[MAX_PLAYERS], gDashStanje[MAX_PLAYERS][DS_BROJ];
+static PlayerText:gDash[MAX_PLAYERS][DASH_TD], gDashV[MAX_PLAYERS], gDashStanje[MAX_PLAYERS][DS_BROJ], bool:gDashIma[MAX_PLAYERS];
 
 static PlayerText:DashTekst(playerid, Float:x, Float:y, const tekst[], boja, Float:sirina, Float:visina, TEXT_DRAW_ALIGN:poravnanje = TEXT_DRAW_ALIGN_CENTER, TEXT_DRAW_FONT:font = TEXT_DRAW_FONT_2, obrub = 0)
 {
@@ -1738,7 +1738,7 @@ static DashTocka(Float:cx, Float:cy, Float:r, Float:kut, &Float:x, &Float:y)
 static DashSakrij(playerid)
 {
     if (!gDashV[playerid]) return;
-    for (new t = 0; t < DASH_TD; t++) PlayerTextDrawDestroy(playerid, gDash[playerid][t]);
+    for (new t = 0; t < DASH_TD; t++) PlayerTextDrawHide(playerid, gDash[playerid][t]);
     gDashV[playerid] = 0;
 }
 
@@ -1778,10 +1778,28 @@ static DashKazaljka(playerid, Float:cx, kaz, kut)
 
 static DashPokazi(playerid, v)
 {
-    DashSakrij(playerid);
+    new skala = DashSkala(v);
+    if (gDashIma[playerid])
+    {
+        gDashV[playerid] = v;
+        for (new k = 0; k < DS_BROJ; k++) gDashStanje[playerid][k] = -1;
+        gDashStanje[playerid][DS_SKALA] = skala;
+        new tekst[8];
+        for (new i = 0; i < DASH_CRTICA; i++)
+        {
+            valstr(tekst, i * (skala / 8));
+            TdTekstAko(playerid, gDash[playerid][DT_S_BROJ + i], tekst);
+        }
+        for (new t = 0; t < DASH_TD; t++)
+        {
+            if (t >= DT_T_KAZ && t < DT_T_GLAVA) continue;
+            PlayerTextDrawShow(playerid, gDash[playerid][t]);
+        }
+        return;
+    }
+    gDashIma[playerid] = true;
     gDashV[playerid] = v;
     for (new k = 0; k < DS_BROJ; k++) gDashStanje[playerid][k] = -1;
-    new skala = DashSkala(v);
     gDashStanje[playerid][DS_SKALA] = skala;
     gDash[playerid][DT_POZADINA] = TdSlika(playerid, DASH_TX, DASH_GY - 20.0, DASH_SX - DASH_TX, 448.0 - DASH_GY + 20.0, DASH_BOJA_POZADINA);
     gDash[playerid][DT_RUB] = TdSlika(playerid, DASH_TX, DASH_GY - 20.0, DASH_SX - DASH_TX, 1.0, DASH_BOJA_PRSTEN);
@@ -1895,13 +1913,13 @@ static DashOsvjezi(playerid, v)
     VoziloKmUcitaj(v);
     if (DashPromjena(playerid, DS_KM, floatround(gVoziloKm[v] / 1000.0, floatround_floor)))
     {
-        PlayerTextDrawSetString(playerid, gDash[playerid][DT_KM], "%06d km", gDashStanje[playerid][DS_KM]);
+        { new tdTekst[256]; format(tdTekst, sizeof tdTekst, "%06d km", gDashStanje[playerid][DS_KM]); TdTekstAko(playerid, gDash[playerid][DT_KM], tdTekst); }
     }
     new g, m, d, sat, minuta;
     VrijemeLokalno(g, m, d, sat, minuta);
     if (DashPromjena(playerid, DS_SAT, sat * 60 + minuta))
     {
-        PlayerTextDrawSetString(playerid, gDash[playerid][DT_SAT], "%02d:%02d", sat, minuta);
+        { new tdTekst[256]; format(tdTekst, sizeof tdTekst, "%02d:%02d", sat, minuta); TdTekstAko(playerid, gDash[playerid][DT_SAT], tdTekst); }
     }
     new boje[4], lamp = 0;
     if (zdravlje < VOZILO_KVAR_ZDRAVLJE) boje[0] = DASH_BOJA_CRVENO;
@@ -1955,6 +1973,7 @@ VoziloTick()
 VoziloDisconnect(playerid)
 {
     gDashV[playerid] = 0;
+    gDashIma[playerid] = false;
     if (gKradja[playerid]) KradjaKraj(playerid, 0);
     gPojas[playerid] = 0;
 }

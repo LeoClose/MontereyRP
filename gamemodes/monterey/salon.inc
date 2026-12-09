@@ -474,7 +474,7 @@ static SalonPrikazi(playerid)
         LinkVehicleToInterior(gSalonVozilo[playerid], SALON_INT);
         SetVehicleVirtualWorld(gSalonVozilo[playerid], SALON_SVIJET + playerid);
     }
-    PlayerTextDrawSetString(playerid, gSalonTd[playerid][STD_INFO], "%s~n~~g~$%d~n~~w~%d/%d", gImenaVozila[model - 400], gSalon[s][slCijena][i], i + 1, gSalon[s][slBroj]);
+    { new tdTekst[256]; format(tdTekst, sizeof tdTekst, "%s~n~~g~$%d~n~~w~%d/%d", gImenaVozila[model - 400], gSalon[s][slCijena][i], i + 1, gSalon[s][slBroj]); TdTekstAko(playerid, gSalonTd[playerid][STD_INFO], tdTekst); }
 }
 
 static SalonZatvori(playerid, bool:vani = true)

@@ -295,8 +295,8 @@ static StetaInfoPrikazi(playerid, smjer, Float:hp, Float:oklop, const izvor[])
     if (gStetaInfoBroj[playerid][smjer] > 1) format(naslov, sizeof naslov, "%s x%d", izvor, gStetaInfoBroj[playerid][smjer]);
     else strcat(naslov, izvor);
     format(poruka, sizeof poruka, T(playerid, smjer == STETA_INFO_PRIMLJENA ? ("%s~n~-%.1f HP / -%.1f pancir") : ("%s~n~%.1f HP / %.1f pancir")), naslov, gStetaInfoHp[playerid][smjer], gStetaInfoOklop[playerid][smjer]);
-    PlayerTextDrawSetString(playerid, gStetaInfoTd[playerid][smjer], "%s", poruka);
-    PlayerTextDrawShow(playerid, gStetaInfoTd[playerid][smjer]);
+    { new tdTekst[256]; format(tdTekst, sizeof tdTekst, "%s", poruka); TdTekstAko(playerid, gStetaInfoTd[playerid][smjer], tdTekst); }
+    if (!gStetaInfoVidljiva[playerid][smjer]) PlayerTextDrawShow(playerid, gStetaInfoTd[playerid][smjer]);
     gStetaInfoVidljiva[playerid][smjer] = true;
     gStetaInfoOd[playerid][smjer] = GetTickCount();
 }
@@ -539,7 +539,7 @@ StetaTick()
         for (new s = 0; s < STETA_INFO_BROJ; s++)
             if (gStetaInfoVidljiva[i][s] && sad - gStetaInfoOd[i][s] >= STETA_INFO_MS)
             {
-                PlayerTextDrawSetString(i, gStetaInfoTd[i][s], "_");
+                TdTekstAko(i, gStetaInfoTd[i][s], "_");
                 PlayerTextDrawHide(i, gStetaInfoTd[i][s]);
                 gStetaInfoVidljiva[i][s] = false;
             }

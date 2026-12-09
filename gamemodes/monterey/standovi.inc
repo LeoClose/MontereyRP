@@ -714,7 +714,7 @@ static StandShopPrikazi(playerid)
 {
     new s = gStandShop[playerid], v = gStand[s][snVrsta], i = gStandShopIdx[playerid], m = gStandHranaModel[v][i], info[128];
     format(info, sizeof info, "%s~n~~g~$%d~n~~w~+%.0f HP~n~%d/3", T(playerid, gStandMeni[v][i]), gStandCijene[v][i], gStandZdravlje[v][i], i + 1);
-    PlayerTextDrawSetString(playerid, gStandShopTd[playerid][2], info);
+    TdTekstAko(playerid, gStandShopTd[playerid][2], info);
     if (gStandShopObj[playerid] != INVALID_OBJECT_ID) DestroyPlayerObject(playerid, gStandShopObj[playerid]);
     gStandShopObj[playerid] = CreatePlayerObject(playerid, m, gStandShopPoz[playerid][0], gStandShopPoz[playerid][1], gStandShopPoz[playerid][2], m == 2703 || m == 19811 ? 90.0 : 0.0, 0.0, 0.0);
 }

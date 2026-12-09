@@ -279,15 +279,15 @@ static MobitelSpusti(playerid, bool:dolje)
 
 static MobitelTipke(playerid, const lijevo[], const desno[])
 {
-    PlayerTextDrawSetString(playerid, gMobitelLijevo[playerid], lijevo);
-    PlayerTextDrawSetString(playerid, gMobitelDesno[playerid], desno);
+    TdTekstAko(playerid, gMobitelLijevo[playerid], lijevo);
+    TdTekstAko(playerid, gMobitelDesno[playerid], desno);
 }
 
 static MobitelEkranPoruke(playerid, const naslov[], const tekst[], const lijevo[], const desno[])
 {
-    PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], naslov);
+    TdTekstAko(playerid, gMobitelNaslov[playerid], naslov);
     PlayerTextDrawHide(playerid, gMobitelOznaka[playerid]);
-    PlayerTextDrawSetString(playerid, gMobitelStavke[playerid][0], tekst);
+    TdTekstAko(playerid, gMobitelStavke[playerid][0], tekst);
     PlayerTextDrawColour(playerid, gMobitelStavke[playerid][0], 0x1A1A1AFF);
     PlayerTextDrawShow(playerid, gMobitelStavke[playerid][0]);
     for (new i = 1; i < MOBITEL_REDOVA; i++) PlayerTextDrawHide(playerid, gMobitelStavke[playerid][i]);
@@ -415,74 +415,74 @@ static MobitelPrikazi(playerid)
         return;
     }
     MobitelTipke(playerid, T(playerid, "Natrag"), T(playerid, "Odaberi"));
-    if (ekran == MOBITEL_IZBORNIK) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "IZBORNIK"));
-    else if (ekran == MOBITEL_NOVI_BROJ) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "Novi broj"));
-    else if (ekran == MOBITEL_NOVO_IME) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "Ime"));
-    else if (ekran == MOBITEL_PREIMENUJ) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "Novo ime"));
-    else if (ekran == MOBITEL_SMS_BROJ) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "Primatelj"));
-    else if (ekran == MOBITEL_SMS_UNOS) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "Nova poruka"));
-    else if (ekran == MOBITEL_KONTAKT) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], gMobitelKontaktIme[playerid][gMobitelKontakt[playerid]]);
-    else if (ekran == MOBITEL_JEZIK) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "Jezik"));
-    else if (ekran == MOBITEL_GRUPE) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "Lokacije"));
-    else if (ekran == MOBITEL_HRANA) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "Dostava hrane"));
-    else if (ekran == MOBITEL_LOKACIJE) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, gMobitelGrupe[gMobitelGrupa[playerid]]));
-    else if (ekran == MOBITEL_UTRKE) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "Utrke"));
-    else if (ekran == MOBITEL_UTRKE_POKRENI) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "Pokreni utrku"));
-    else if (ekran == MOBITEL_UTRKE_OBRISI) PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "Obrisi utrku"));
+    if (ekran == MOBITEL_IZBORNIK) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "IZBORNIK"));
+    else if (ekran == MOBITEL_NOVI_BROJ) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Novi broj"));
+    else if (ekran == MOBITEL_NOVO_IME) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Ime"));
+    else if (ekran == MOBITEL_PREIMENUJ) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Novo ime"));
+    else if (ekran == MOBITEL_SMS_BROJ) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Primatelj"));
+    else if (ekran == MOBITEL_SMS_UNOS) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Nova poruka"));
+    else if (ekran == MOBITEL_KONTAKT) TdTekstAko(playerid, gMobitelNaslov[playerid], gMobitelKontaktIme[playerid][gMobitelKontakt[playerid]]);
+    else if (ekran == MOBITEL_JEZIK) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Jezik"));
+    else if (ekran == MOBITEL_GRUPE) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Lokacije"));
+    else if (ekran == MOBITEL_HRANA) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Dostava hrane"));
+    else if (ekran == MOBITEL_LOKACIJE) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, gMobitelGrupe[gMobitelGrupa[playerid]]));
+    else if (ekran == MOBITEL_UTRKE) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Utrke"));
+    else if (ekran == MOBITEL_UTRKE_POKRENI) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Pokreni utrku"));
+    else if (ekran == MOBITEL_UTRKE_OBRISI) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Obrisi utrku"));
     else if (ekran == MOBITEL_ODVOZ)
     {
-        PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, "Odvoz ($%d)"), MEHANICAR_ODVOZ);
+        { new tdTekst[256]; format(tdTekst, sizeof tdTekst, T(playerid, "Odvoz ($%d)"), MEHANICAR_ODVOZ); TdTekstAko(playerid, gMobitelNaslov[playerid], tdTekst); }
     }
-    else PlayerTextDrawSetString(playerid, gMobitelNaslov[playerid], T(playerid, gMobitelIzbornik[ekran]));
+    else TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, gMobitelIzbornik[ekran]));
     PlayerTextDrawSetPos(playerid, gMobitelOznaka[playerid], MOBITEL_X + 15.0, MOBITEL_Y + MOBITEL_STAVKA_Y + float(odabir - pocetak) * MOBITEL_STAVKA_H);
     if (broj) PlayerTextDrawShow(playerid, gMobitelOznaka[playerid]);
     else PlayerTextDrawHide(playerid, gMobitelOznaka[playerid]);
     for (new i = 0; i < MOBITEL_REDOVA; i++)
     {
         new PlayerText:td = gMobitelStavke[playerid][i], s = pocetak + i;
-        if (MobitelUnosEkran(ekran) && !i) PlayerTextDrawSetString(playerid, td, gMobitelUnos[playerid][0] ? gMobitelUnos[playerid] : "-");
+        if (MobitelUnosEkran(ekran) && !i) TdTekstAko(playerid, td, gMobitelUnos[playerid][0] ? gMobitelUnos[playerid] : "-");
         else if (ekran == MOBITEL_POSTAVKE && i == 1)
         {
-            PlayerTextDrawSetString(playerid, td, T(playerid, "Moj broj: %s"), gMobitelMoj[playerid]);
+            { new tdTekst[256]; format(tdTekst, sizeof tdTekst, T(playerid, "Moj broj: %s"), gMobitelMoj[playerid]); TdTekstAko(playerid, td, tdTekst); }
         }
         else if (s >= broj)
         {
             PlayerTextDrawHide(playerid, td);
             continue;
         }
-        else if (ekran == MOBITEL_IZBORNIK) PlayerTextDrawSetString(playerid, td, T(playerid, gMobitelIzbornik[s]));
-        else if (ekran == MOBITEL_KONTAKT) PlayerTextDrawSetString(playerid, td, T(playerid, gMobitelOpcije[s]));
-        else if (ekran == MOBITEL_POSTAVKE) PlayerTextDrawSetString(playerid, td, T(playerid, "Jezik"));
-        else if (ekran == MOBITEL_JEZIK) PlayerTextDrawSetString(playerid, td, gMobitelJezici[s]);
-        else if (ekran == MOBITEL_KAMERA) PlayerTextDrawSetString(playerid, td, T(playerid, s ? ("Selfie") : ("Fotoaparat")));
-        else if (ekran == MOBITEL_HRANA && HranaAktivna(playerid)) PlayerTextDrawSetString(playerid, td, T(playerid, "Prekini dostavu"));
-        else if (ekran == MOBITEL_HRANA) PlayerTextDrawSetString(playerid, td, T(playerid, "Zapocni dostavu"));
-        else if (ekran == MOBITEL_INTERNET) PlayerTextDrawSetString(playerid, td, T(playerid, gMobitelInternet[s]));
-        else if (ekran == MOBITEL_GRUPE) PlayerTextDrawSetString(playerid, td, T(playerid, gMobitelGrupe[s]));
-        else if (ekran == MOBITEL_LOKACIJE) PlayerTextDrawSetString(playerid, td, T(playerid, gMobitelLokIme[playerid][s]));
-        else if (ekran == MOBITEL_UTRKE) PlayerTextDrawSetString(playerid, td, s < sizeof gMobitelUtrke ? T(playerid, gMobitelUtrke[s]) : T(playerid, "Napusti utrku"));
+        else if (ekran == MOBITEL_IZBORNIK) TdTekstAko(playerid, td, T(playerid, gMobitelIzbornik[s]));
+        else if (ekran == MOBITEL_KONTAKT) TdTekstAko(playerid, td, T(playerid, gMobitelOpcije[s]));
+        else if (ekran == MOBITEL_POSTAVKE) TdTekstAko(playerid, td, T(playerid, "Jezik"));
+        else if (ekran == MOBITEL_JEZIK) TdTekstAko(playerid, td, gMobitelJezici[s]);
+        else if (ekran == MOBITEL_KAMERA) TdTekstAko(playerid, td, T(playerid, s ? ("Selfie") : ("Fotoaparat")));
+        else if (ekran == MOBITEL_HRANA && HranaAktivna(playerid)) TdTekstAko(playerid, td, T(playerid, "Prekini dostavu"));
+        else if (ekran == MOBITEL_HRANA) TdTekstAko(playerid, td, T(playerid, "Zapocni dostavu"));
+        else if (ekran == MOBITEL_INTERNET) TdTekstAko(playerid, td, T(playerid, gMobitelInternet[s]));
+        else if (ekran == MOBITEL_GRUPE) TdTekstAko(playerid, td, T(playerid, gMobitelGrupe[s]));
+        else if (ekran == MOBITEL_LOKACIJE) TdTekstAko(playerid, td, T(playerid, gMobitelLokIme[playerid][s]));
+        else if (ekran == MOBITEL_UTRKE) TdTekstAko(playerid, td, s < sizeof gMobitelUtrke ? T(playerid, gMobitelUtrke[s]) : T(playerid, "Napusti utrku"));
         else if (ekran == MOBITEL_UTRKE_POKRENI || ekran == MOBITEL_UTRKE_OBRISI)
         {
             new ime[32];
             UtrkeIme(playerid, s, ime, sizeof ime);
-            PlayerTextDrawSetString(playerid, td, ime[0] ? ime : ("-"));
+            TdTekstAko(playerid, td, ime[0] ? ime : ("-"));
         }
         else if (ekran == MOBITEL_ODVOZ)
         {
             new red[64];
             MehanicarOdvozRed(playerid, s, red, sizeof red);
-            PlayerTextDrawSetString(playerid, td, red[0] ? red : ("-"));
+            TdTekstAko(playerid, td, red[0] ? red : ("-"));
         }
-        else if (ekran == MOBITEL_PORUKE && s == 0) PlayerTextDrawSetString(playerid, td, T(playerid, "Nova poruka"));
+        else if (ekran == MOBITEL_PORUKE && s == 0) TdTekstAko(playerid, td, T(playerid, "Nova poruka"));
         else if (ekran == MOBITEL_PORUKE)
         {
             new red[MOBITEL_IME + 2];
             if (gMobitelPorukaNova[playerid][s - 1]) strcat(red, "! ");
             strcat(red, gMobitelPorukaIme[playerid][s - 1]);
-            PlayerTextDrawSetString(playerid, td, red);
+            TdTekstAko(playerid, td, red);
         }
-        else if (s == 0) PlayerTextDrawSetString(playerid, td, T(playerid, "Dodaj broj"));
-        else PlayerTextDrawSetString(playerid, td, gMobitelKontaktIme[playerid][s - 1]);
+        else if (s == 0) TdTekstAko(playerid, td, T(playerid, "Dodaj broj"));
+        else TdTekstAko(playerid, td, gMobitelKontaktIme[playerid][s - 1]);
         PlayerTextDrawColour(playerid, td, broj && s == odabir ? 0xFFFFFFFF : 0x1A1A1AFF);
         PlayerTextDrawShow(playerid, td);
     }
@@ -552,7 +552,7 @@ static MobitelOtvori(playerid, bool:stav = true)
 
 MobitelSat(const vrijeme[])
 {
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gMobitelOtvoren[i]) PlayerTextDrawSetString(i, gMobitelSatTd[i], vrijeme);
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gMobitelOtvoren[i]) TdTekstAko(i, gMobitelSatTd[i], vrijeme);
 }
 
 MobitelZatvori(playerid)

@@ -381,7 +381,7 @@ static OdjecaPrikazi(playerid)
     if (!broj) format(info, sizeof info, T(playerid, "Nema artikala"));
     else if (a == -1) format(info, sizeof info, "%s~n~~g~$0~n~~w~%d/%d", vrsta == ODJ_KAPA ? T(playerid, "Bez kape") : T(playerid, "Bez frizure"), gOdjecaIdx[playerid] + 1, broj);
     else format(info, sizeof info, "%s %d~n~~g~$%d~n~~w~%d/%d", T(playerid, gOdjecaVrste[vrsta]), gOdjArtikl[gOdjecaU[playerid] - 1][a][1], gOdjArtikl[gOdjecaU[playerid] - 1][a][2], gOdjecaIdx[playerid] + 1, broj);
-    PlayerTextDrawSetString(playerid, gOdjecaGumb[playerid][OTD_INFO], info);
+    TdTekstAko(playerid, gOdjecaGumb[playerid][OTD_INFO], info);
     OdjecaKamera(playerid);
 }
 

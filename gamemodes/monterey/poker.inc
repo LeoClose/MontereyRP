@@ -258,12 +258,12 @@ static PokerTdStvori(playerid)
     PlayerTextDrawFont(playerid, gPoTd[playerid][PTD_STOL_NASLOV], TEXT_DRAW_FONT_2);
     PlayerTextDrawLetterSize(playerid, gPoTd[playerid][PTD_STOL_NASLOV], 0.4, 1.6);
     PlayerTextDrawColour(playerid, gPoTd[playerid][PTD_STOL_NASLOV], 0xE8C15AFF);
-    PlayerTextDrawSetString(playerid, gPoTd[playerid][PTD_USTANI], T(playerid, "USTANI"));
+    TdTekstAko(playerid, gPoTd[playerid][PTD_USTANI], T(playerid, "USTANI"));
     gPoTd[playerid][PTD_IZNOS] = PokerTdTekst(playerid, 480.0, 300.0, "_", 0.26, TEXT_DRAW_ALIGN_RIGHT);
     gPoTd[playerid][PTD_POTVRDI] = PokerTdGumb(playerid, 255.0, 418.0, 64.0, "_", 0x1E8449FF);
     gPoTd[playerid][PTD_PONISTI] = PokerTdGumb(playerid, 325.0, 418.0, 64.0, "_", 0x555555FF);
     gPoTd[playerid][PTD_NATRAG] = PokerTdGumb(playerid, 390.0, 418.0, 54.0, "_", 0x8B2E2EFF);
-    PlayerTextDrawSetString(playerid, gPoTd[playerid][PTD_PONISTI], T(playerid, "Ponisti"));
+    TdTekstAko(playerid, gPoTd[playerid][PTD_PONISTI], T(playerid, "Ponisti"));
     for (new i = 0; i < sizeof gKzZetoni; i++)
     {
         new Float:cx = 180.0 + float(i) * 40.0, tekst[8];
@@ -319,23 +319,21 @@ static PokerOsvjeziIgraca(s, playerid)
         if (ruka && i < gPo[s][poPlocaN])
         {
             PokerSprite(gPo[s][poPloca][i], sprite, sizeof sprite);
-            PlayerTextDrawSetString(playerid, gPoTd[playerid][PTD_PLOCA + i], sprite);
-            PlayerTextDrawShow(playerid, gPoTd[playerid][PTD_PLOCA + i]);
+            if (TdTekstAko(playerid, gPoTd[playerid][PTD_PLOCA + i], sprite) || !TdVidljiv(playerid, gPoTd[playerid][PTD_PLOCA + i])) PlayerTextDrawShow(playerid, gPoTd[playerid][PTD_PLOCA + i]);
         }
-        else PlayerTextDrawHide(playerid, gPoTd[playerid][PTD_PLOCA + i]);
+        else if (TdVidljiv(playerid, gPoTd[playerid][PTD_PLOCA + i])) PlayerTextDrawHide(playerid, gPoTd[playerid][PTD_PLOCA + i]);
     }
     for (new i = 0; i < 2; i++)
     {
         if (ruka && m != -1 && gPo[s][poU][m] && !gPo[s][poFold][m])
         {
             PokerSprite(gPo[s][poKarte][m * 2 + i], sprite, sizeof sprite);
-            PlayerTextDrawSetString(playerid, gPoTd[playerid][PTD_MOJA + i], sprite);
-            PlayerTextDrawShow(playerid, gPoTd[playerid][PTD_MOJA + i]);
+            if (TdTekstAko(playerid, gPoTd[playerid][PTD_MOJA + i], sprite) || !TdVidljiv(playerid, gPoTd[playerid][PTD_MOJA + i])) PlayerTextDrawShow(playerid, gPoTd[playerid][PTD_MOJA + i]);
         }
-        else PlayerTextDrawHide(playerid, gPoTd[playerid][PTD_MOJA + i]);
+        else if (TdVidljiv(playerid, gPoTd[playerid][PTD_MOJA + i])) PlayerTextDrawHide(playerid, gPoTd[playerid][PTD_MOJA + i]);
     }
     format(tekst, sizeof tekst, T(playerid, "Banka: %d"), ruka ? PokerBanka(s) : 0);
-    PlayerTextDrawSetString(playerid, gPoTd[playerid][PTD_BANKA], tekst);
+    TdTekstAko(playerid, gPoTd[playerid][PTD_BANKA], tekst);
     tekst[0] = EOS;
     for (new i = 0; i < POKER_MJESTA; i++)
     {
@@ -354,7 +352,7 @@ static PokerOsvjeziIgraca(s, playerid)
         }
         strcat(tekst, "~n~");
     }
-    PlayerTextDrawSetString(playerid, gPoTd[playerid][PTD_IGRACI], tekst);
+    TdTekstAko(playerid, gPoTd[playerid][PTD_IGRACI], tekst);
     new bool:moj = ruka && m != -1 && gPo[s][poNaPotezu] == m;
     if (gPoMod[playerid] == PM_DIZI && !moj) gPoMod[playerid] = PM_IGRA;
     new mod = gPoMod[playerid];
@@ -362,7 +360,7 @@ static PokerOsvjeziIgraca(s, playerid)
     else if (!ruka) format(tekst, sizeof tekst, T(playerid, "Ceka se igrace~n~(najmanje 2)"));
     else if (moj) format(tekst, sizeof tekst, T(playerid, "~g~Vi ste na potezu~n~~w~%d s"), gPo[s][poRok]);
     else format(tekst, sizeof tekst, T(playerid, "Na potezu:~n~%s (%d s)"), GetRPIme(gPo[s][poIgrac][gPo[s][poNaPotezu]]), gPo[s][poRok]);
-    PlayerTextDrawSetString(playerid, gPoTd[playerid][PTD_STATUS], tekst);
+    TdTekstAko(playerid, gPoTd[playerid][PTD_STATUS], tekst);
     PokerVidi(playerid, PTD_BANKA, true);
     PokerVidi(playerid, PTD_IGRACI, true);
     PokerVidi(playerid, PTD_STATUS, true);
@@ -371,7 +369,7 @@ static PokerOsvjeziIgraca(s, playerid)
         new za = gPo[s][poNajveci] - gPo[s][poUlog][m];
         if (za > 0) format(tekst, sizeof tekst, "CALL %d", za > gPo[s][poStog][m] ? gPo[s][poStog][m] : za);
         else format(tekst, sizeof tekst, "CHECK");
-        PlayerTextDrawSetString(playerid, gPoTd[playerid][PTD_CALL], tekst);
+        TdTekstAko(playerid, gPoTd[playerid][PTD_CALL], tekst);
     }
     for (new i = PTD_FOLD; i <= PTD_ALLIN; i++) PokerVidi(playerid, i, moj && mod == PM_IGRA);
     PokerVidi(playerid, PTD_USTANI, m != -1 && mod == PM_IGRA);
@@ -379,9 +377,9 @@ static PokerOsvjeziIgraca(s, playerid)
     if (bira)
     {
         PokerRaspon(playerid, s, najmanje, najvise);
-        PlayerTextDrawSetString(playerid, gPoTd[playerid][PTD_IZNOS], T(playerid, mod == PM_ULAZ ? ("Ulaz: %d") : ("Dizanje na: %d")), gPoIznos[playerid]);
-        PlayerTextDrawSetString(playerid, gPoTd[playerid][PTD_POTVRDI], T(playerid, mod == PM_ULAZ ? ("Sjedi") : ("Potvrdi")));
-        PlayerTextDrawSetString(playerid, gPoTd[playerid][PTD_NATRAG], T(playerid, mod == PM_ULAZ ? ("Zatvori") : ("Natrag")));
+        { new tdTekst[256]; format(tdTekst, sizeof tdTekst, T(playerid, mod == PM_ULAZ ? ("Ulaz: %d") : ("Dizanje na: %d")), gPoIznos[playerid]); TdTekstAko(playerid, gPoTd[playerid][PTD_IZNOS], tdTekst); }
+        TdTekstAko(playerid, gPoTd[playerid][PTD_POTVRDI], T(playerid, mod == PM_ULAZ ? ("Sjedi") : ("Potvrdi")));
+        TdTekstAko(playerid, gPoTd[playerid][PTD_NATRAG], T(playerid, mod == PM_ULAZ ? ("Zatvori") : ("Natrag")));
     }
     PokerVidi(playerid, PTD_IZNOS, bira);
     PokerVidi(playerid, PTD_POTVRDI, bira);

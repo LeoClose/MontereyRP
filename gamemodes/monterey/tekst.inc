@@ -2139,6 +2139,8 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Spremi", "Save", "Сохранить", "Guardar", "Kaydet" },
     { "Y - da, N - ne", "Y - yes, N - no", "Y - да, N - нет", "Y - si, N - no", "Y - evet, N - hayir" },
     { "Greska", "Error", "Ошибка", "Error", "Hata" },
+    { "~y~R ~w~izvadi", "~y~R ~w~draw", "~y~R ~w~достать", "~y~R ~w~sacar", "~y~R ~w~cek" },
+    { "~y~R ~w~spremi", "~y~R ~w~holster", "~y~R ~w~убрать", "~y~R ~w~guardar", "~y~R ~w~kilifa koy" },
     { "Radio", "Radio", "Радио", "Radio", "Radyo" },
     { "~y~2~w~ - upali motor~n~~y~ALT~w~ - opcije~n~~y~Q/E~w~ - radio stanica", "~y~2~w~ - engine on~n~~y~ALT~w~ - options~n~~y~Q/E~w~ - radio station", "~y~2~w~ - zapustit dvigatel~n~~y~ALT~w~ - opcii~n~~y~Q/E~w~ - radiostantsiya", "~y~2~w~ - encender motor~n~~y~ALT~w~ - opciones~n~~y~Q/E~w~ - emisora", "~y~2~w~ - motoru calistir~n~~y~ALT~w~ - secenekler~n~~y~Q/E~w~ - radyo istasyonu" },
     { "~y~ALT~w~ - opcije~n~~y~Q/E~w~ - radio stanica", "~y~ALT~w~ - options~n~~y~Q/E~w~ - radio station", "~y~ALT~w~ - opcii~n~~y~Q/E~w~ - radiostantsiya", "~y~ALT~w~ - opciones~n~~y~Q/E~w~ - emisora", "~y~ALT~w~ - secenekler~n~~y~Q/E~w~ - radyo istasyonu" },

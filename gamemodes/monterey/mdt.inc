@@ -63,7 +63,7 @@ static PlayerText:MdtRed(playerid, Float:x, Float:y, Float:w, const tekst[])
 
 static MdtPostavi(playerid, dio, const tekst[])
 {
-    PlayerTextDrawSetString(playerid, gMdt[playerid][dio], tekst[0] ? tekst : "_");
+    TdTekstAko(playerid, gMdt[playerid][dio], tekst[0] ? tekst : "_");
     return 1;
 }
 
@@ -92,7 +92,7 @@ static MdtZnacka(playerid, const tekst[], boja)
         PlayerTextDrawHide(playerid, gMdt[playerid][MTD_ZNACKA]);
         return;
     }
-    PlayerTextDrawSetString(playerid, gMdt[playerid][MTD_ZNACKA], tekst);
+    TdTekstAko(playerid, gMdt[playerid][MTD_ZNACKA], tekst);
     PlayerTextDrawBoxColour(playerid, gMdt[playerid][MTD_ZNACKA], boja);
     PlayerTextDrawShow(playerid, gMdt[playerid][MTD_ZNACKA]);
 }
@@ -123,12 +123,12 @@ static MdtLocirajGumb(playerid)
     if (prati != INVALID_PLAYER_ID && (t == INVALID_PLAYER_ID || t == -1 || t == prati || t == playerid))
     {
         PlayerTextDrawBoxColour(playerid, td, 0x5B8DBFFF);
-        PlayerTextDrawSetString(playerid, td, T(playerid, "PREKINI PRACENJE"));
+        TdTekstAko(playerid, td, T(playerid, "PREKINI PRACENJE"));
     }
     else if (GetWanted(t))
     {
         PlayerTextDrawBoxColour(playerid, td, 0x5B8DBFFF);
-        PlayerTextDrawSetString(playerid, td, T(playerid, "LOCIRAJ"));
+        TdTekstAko(playerid, td, T(playerid, "LOCIRAJ"));
     }
     else
     {
@@ -470,8 +470,8 @@ MdtSat(const vrijeme[], const datum[])
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
         if (!gMdtOtvoren[i]) continue;
-        PlayerTextDrawSetString(i, gMdt[i][MTD_SAT], vrijeme);
-        PlayerTextDrawSetString(i, gMdt[i][MTD_DATUM], datum);
+        TdTekstAko(i, gMdt[i][MTD_SAT], vrijeme);
+        TdTekstAko(i, gMdt[i][MTD_DATUM], datum);
     }
 }
 

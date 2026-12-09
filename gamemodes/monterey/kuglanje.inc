@@ -388,7 +388,7 @@ static KuglanjeNisanPostavi(s)
     SetDynamicObjectPos(gKg[s][kgKugla], wx, wy, z + KUGLANJE_KUGLA_Z);
     SetPlayerCameraPos(p, cx, cy, z + 2.3);
     SetPlayerCameraLookAt(p, tx, ty, z + 0.2);
-    PlayerTextDrawSetString(p, gKgTd[p], "~w~%s %.1f", T(p, "KUT"), gKg[s][kgKut]);
+    { new tdTekst[256]; format(tdTekst, sizeof tdTekst, "~w~%s %.1f", T(p, "KUT"), gKg[s][kgKut]); TdTekstAko(p, gKgTd[p], tdTekst); }
     SnagaBarPostavi(p, gKgBar[p][1], gKg[s][kgSnaga]);
 }
 

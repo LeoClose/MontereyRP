@@ -12,11 +12,13 @@ enum { SAVJET_ALT, SAVJET_KUCA, SAVJET_GARAZA, SAVJET_IZLAZ, SAVJET_ULAZ, SAVJET
 #define SAVJET_SIRINA       70.0
 #define SAVJET_BLOK_MS      2000
 
+static bool:gSavjetStvoren[MAX_PLAYERS], Float:gSavjetY[MAX_PLAYERS];
 static PlayerText:gSavjetTd[MAX_PLAYERS], bool:gSavjetIma[MAX_PLAYERS], gSavjetToken[MAX_PLAYERS], gSavjetBlok[MAX_PLAYERS], STREAMER_TAG_AREA:gSavjetZona[MAX_PLAYERS];
 
 SavjetConnect(playerid)
 {
     gSavjetIma[playerid] = false;
+    gSavjetStvoren[playerid] = false;
     gSavjetToken[playerid]++;
     gSavjetBlok[playerid] = 0;
 }
@@ -25,7 +27,7 @@ SavjetMakni(playerid)
 {
     gSavjetToken[playerid]++;
     if (!gSavjetIma[playerid]) return;
-    PlayerTextDrawDestroy(playerid, gSavjetTd[playerid]);
+    PlayerTextDrawHide(playerid, gSavjetTd[playerid]);
     gSavjetIma[playerid] = false;
 }
 
@@ -47,13 +49,28 @@ Savjet(playerid, const tekst[], ms = 3000)
     if (GetTickCount() - gSavjetBlok[playerid] < 0) return;
     new redova = 1;
     for (new p = strfind(tekst, "~n~"); p != -1; p = strfind(tekst, "~n~", false, p + 3)) redova++;
-    if (gSavjetIma[playerid]) PlayerTextDrawDestroy(playerid, gSavjetTd[playerid]);
-    new PlayerText:td = TdTekst(playerid, SAVJET_X, SAVJET_DNO - float(redova) * 9.0, tekst, 0xFFFFFFFF, 0.2, 0.9, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
-    PlayerTextDrawUseBox(playerid, td, true);
-    PlayerTextDrawBoxColour(playerid, td, 0x000000AA);
-    PlayerTextDrawTextSize(playerid, td, 0.0, SAVJET_SIRINA);
-    PlayerTextDrawShow(playerid, td);
-    gSavjetTd[playerid] = td;
+    new Float:y = SAVJET_DNO - float(redova) * 9.0;
+    if (!gSavjetStvoren[playerid])
+    {
+        new PlayerText:td = TdTekst(playerid, SAVJET_X, y, tekst, 0xFFFFFFFF, 0.2, 0.9, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
+        PlayerTextDrawUseBox(playerid, td, true);
+        PlayerTextDrawBoxColour(playerid, td, 0x000000AA);
+        PlayerTextDrawTextSize(playerid, td, 0.0, SAVJET_SIRINA);
+        gSavjetTd[playerid] = td;
+        gSavjetStvoren[playerid] = true;
+        gSavjetY[playerid] = y;
+        PlayerTextDrawShow(playerid, td);
+    }
+    else
+    {
+        TdTekstAko(playerid, gSavjetTd[playerid], tekst);
+        if (gSavjetY[playerid] != y || !gSavjetIma[playerid])
+        {
+            PlayerTextDrawSetPos(playerid, gSavjetTd[playerid], SAVJET_X, y);
+            gSavjetY[playerid] = y;
+            PlayerTextDrawShow(playerid, gSavjetTd[playerid]);
+        }
+    }
     gSavjetIma[playerid] = true;
     gSavjetZona[playerid] = STREAMER_TAG_AREA:0;
     SetTimerEx("SavjetSkrij", ms, false, "ii", playerid, ++gSavjetToken[playerid]);
@@ -63,7 +80,7 @@ forward SavjetSkrij(playerid, token);
 public SavjetSkrij(playerid, token)
 {
     if (token != gSavjetToken[playerid] || !gSavjetIma[playerid]) return;
-    PlayerTextDrawDestroy(playerid, gSavjetTd[playerid]);
+    PlayerTextDrawHide(playerid, gSavjetTd[playerid]);
     gSavjetIma[playerid] = false;
 }
 

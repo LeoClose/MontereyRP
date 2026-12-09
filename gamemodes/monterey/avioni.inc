@@ -294,7 +294,7 @@ static gAvionNpc[AVION_SLOTOVA], gAvionVozilo[AVION_SLOTOVA], gAvionModel[AVION_
 static bool:gAvionOdobreno[AVION_SLOTOVA], gAvionZahtjev[AVION_SLOTOVA], gAvionZahtjevOd[AVION_SLOTOVA];
 static gInstVlasnik[AVION_INSTANCI], gInstJuzna[AVION_INSTANCI], gInstSjeverna[AVION_INSTANCI], gInstZauzeto[AVION_INSTANCI][AVION_STAJALISTA], gInstOdobreno[AVION_INSTANCI];
 static const Float:gAtcStolice[][4] = { { 2057.99, -2538.67, 48.90, 90.0 }, { 2057.99, -2541.63, 48.90, 90.0 } };
-static bool:gAtcSjedi[MAX_PLAYERS], gAtcInst[MAX_PLAYERS], PlayerText:gAtcTd[MAX_PLAYERS][ATD_RED + AVION_ATC_SLOTOVA * 3];
+static bool:gAtcSjedi[MAX_PLAYERS], gAtcInst[MAX_PLAYERS], PlayerText:gAtcTd[MAX_PLAYERS][ATD_RED + AVION_ATC_SLOTOVA * 3], gAtcRedBoja[MAX_PLAYERS][AVION_ATC_SLOTOVA];
 static const gAvionPrilazOd[3][2] = { { 91900, 56100 }, { 126000, 81500 }, { 49700, 25600 } };
 static gAtcKaznaRacun[ATC_KAZNI], gAtcKaznaDo[ATC_KAZNI];
 static gAvionZnak[AVION_SLOTOVA], bool:gAvionHitno[AVION_SLOTOVA], bool:gAvionDrzi[AVION_SLOTOVA], bool:gAvionSam[AVION_SLOTOVA];
@@ -685,24 +685,33 @@ static AtcTdOsvjezi(playerid)
     new k = gAtcInst[playerid], lijevo[96], desno[32], boja, tekst[128];
     if (!k || !gAtcSjedi[playerid]) return;
     format(tekst, sizeof tekst, T(playerid, "Juzna pista: %s~w~   Sjeverna pista: %s"), gInstJuzna[k] ? T(playerid, "~r~zauzeta") : T(playerid, "~g~slobodna"), gInstSjeverna[k] ? T(playerid, "~r~zauzeta") : T(playerid, "~g~slobodna"));
-    PlayerTextDrawSetString(playerid, gAtcTd[playerid][ATD_PODNASLOV], tekst);
+    TdTekstAko(playerid, gAtcTd[playerid][ATD_PODNASLOV], tekst);
     for (new r = 0; r < AVION_ATC_SLOTOVA; r++)
     {
         new i = AvionPrvi(k) + r, bool:odabran = r == gAtcIdx[playerid];
         AtcRedTekst(playerid, i, lijevo, desno, boja);
-        PlayerTextDrawColour(playerid, gAtcTd[playerid][ATD_RED + r * 3], odabran ? 0xF0F0F0EE : 0x000000B4);
-        PlayerTextDrawColour(playerid, gAtcTd[playerid][ATD_RED + r * 3 + 1], odabran ? 0x000000FF : boja);
-        PlayerTextDrawColour(playerid, gAtcTd[playerid][ATD_RED + r * 3 + 2], odabran ? 0x000000FF : boja);
-        PlayerTextDrawSetString(playerid, gAtcTd[playerid][ATD_RED + r * 3 + 1], lijevo);
-        PlayerTextDrawSetString(playerid, gAtcTd[playerid][ATD_RED + r * 3 + 2], desno[0] ? desno : "_");
-        for (new t = 0; t < 3; t++) PlayerTextDrawShow(playerid, gAtcTd[playerid][ATD_RED + r * 3 + t]);
+        new kljuc = odabran ? 1 : (boja | 2) & ~1;
+        if (gAtcRedBoja[playerid][r] != kljuc)
+        {
+            gAtcRedBoja[playerid][r] = kljuc;
+            PlayerTextDrawColour(playerid, gAtcTd[playerid][ATD_RED + r * 3], odabran ? 0xF0F0F0EE : 0x000000B4);
+            PlayerTextDrawColour(playerid, gAtcTd[playerid][ATD_RED + r * 3 + 1], odabran ? 0x000000FF : boja);
+            PlayerTextDrawColour(playerid, gAtcTd[playerid][ATD_RED + r * 3 + 2], odabran ? 0x000000FF : boja);
+            TdTekstAko(playerid, gAtcTd[playerid][ATD_RED + r * 3 + 1], lijevo);
+            TdTekstAko(playerid, gAtcTd[playerid][ATD_RED + r * 3 + 2], desno[0] ? desno : "_");
+            for (new t = 0; t < 3; t++) PlayerTextDrawShow(playerid, gAtcTd[playerid][ATD_RED + r * 3 + t]);
+            continue;
+        }
+        TdTekstAko(playerid, gAtcTd[playerid][ATD_RED + r * 3 + 1], lijevo);
+        TdTekstAko(playerid, gAtcTd[playerid][ATD_RED + r * 3 + 2], desno[0] ? desno : "_");
     }
     format(tekst, sizeof tekst, T(playerid, "Odobreno: %d   Kasnjenja: %d   Incidenti: %d/%d   Zarada: $%d"), gInstOdobreno[k], gAtcKasni[playerid], gAtcIncidenti[playerid], ATC_INCIDENATA, gAtcZaradaSmjena[playerid]);
-    PlayerTextDrawSetString(playerid, gAtcTd[playerid][ATD_INFO], tekst);
+    TdTekstAko(playerid, gAtcTd[playerid][ATD_INFO], tekst);
 }
 
 static AtcTdPokazi(playerid)
 {
+    for (new r = 0; r < AVION_ATC_SLOTOVA; r++) gAtcRedBoja[playerid][r] = 0;
     gAtcTd[playerid][ATD_POZADINA] = TdSlika(playerid, ATC_TD_X, ATC_TD_Y, ATC_TD_W, 40.0, 0x1E5AA8F0);
     gAtcTd[playerid][ATD_NASLOV] = TdTekst(playerid, ATC_TD_X + ATC_TD_W / 2.0, ATC_TD_Y + 6.0, T(playerid, "Kontrolni toranj"), 0xFFFFFFFF, 0.6, 2.6, TEXT_DRAW_FONT_3, TEXT_DRAW_ALIGN_CENTER);
     gAtcTd[playerid][ATD_TRAKA] = TdSlika(playerid, ATC_TD_X, ATC_TD_Y + 40.0, ATC_TD_W, ATC_TD_RED, 0x000000F0);
