@@ -195,6 +195,21 @@ stock bool:TdPostaviSetPos(playerid, PlayerText:td, Float:x, Float:y)
     return TdNativSetPos(playerid, td, x, y);
 }
 
+#define PRIKACEN_DOMET      100.0
+
+native PrikaciNativ(STREAMER_TAG_OBJECT:objectid, vehicleid, Float:offsetx, Float:offsety, Float:offsetz, Float:rx, Float:ry, Float:rz) = AttachDynamicObjectToVehicle;
+
+stock PrikaciNaVozilo(STREAMER_TAG_OBJECT:objectid, vehicleid, Float:offsetx, Float:offsety, Float:offsetz, Float:rx, Float:ry, Float:rz)
+{
+    new Float:d;
+    Streamer_GetFloatData(STREAMER_TYPE_OBJECT, objectid, E_STREAMER_STREAM_DISTANCE, d);
+    if (d > PRIKACEN_DOMET || d < 0.0) Streamer_SetFloatData(STREAMER_TYPE_OBJECT, objectid, E_STREAMER_STREAM_DISTANCE, PRIKACEN_DOMET);
+    Streamer_GetFloatData(STREAMER_TYPE_OBJECT, objectid, E_STREAMER_DRAW_DISTANCE, d);
+    if (d > PRIKACEN_DOMET || d <= 0.0) Streamer_SetFloatData(STREAMER_TYPE_OBJECT, objectid, E_STREAMER_DRAW_DISTANCE, PRIKACEN_DOMET);
+    return PrikaciNativ(objectid, vehicleid, offsetx, offsety, offsetz, rx, ry, rz);
+}
+
+#define AttachDynamicObjectToVehicle PrikaciNaVozilo
 #define PlayerTextDrawDestroy TdUnisti
 #define PlayerTextDrawShow TdPokazi
 #define PlayerTextDrawHide TdSakrij

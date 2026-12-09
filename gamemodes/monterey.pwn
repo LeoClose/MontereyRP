@@ -242,7 +242,7 @@ public OnGameModeInit()
     SetGameModeText("©M:RP by Leo and Krti");
     ShowPlayerMarkers(PLAYER_MARKERS_MODE_OFF);
     DisableInteriorEnterExits();
-    Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, 960);
+    Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, 600);
     Streamer_ToggleChunkStream(true);
     Streamer_SetChunkSize(STREAMER_TYPE_OBJECT, 25);
     EnableStuntBonusForAll(false);

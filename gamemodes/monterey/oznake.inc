@@ -1,3 +1,4 @@
+#define OZNAKA_FAKTOR       0.75
 #define OZNAKA_MAX          8192
 
 static STREAMER_TAG_3D_TEXT_LABEL:gOznakaKopija[OZNAKA_MAX][BROJ_JEZIKA], bool:gOznakaIma[OZNAKA_MAX], STREAMER_TAG_AREA:gOznakaZona[OZNAKA_MAX];
@@ -118,6 +119,8 @@ static OznakaVidljiva(STREAMER_TAG_3D_TEXT_LABEL:id, l)
 
 STREAMER_TAG_3D_TEXT_LABEL:OznakaStvori(const text[], color, Float:x, Float:y, Float:z, Float:drawdistance, attachedplayer = INVALID_PLAYER_ID, attachedvehicle = INVALID_VEHICLE_ID, testlos = 0, worldid = -1, interiorid = -1, playerid = -1, Float:streamdistance = STREAMER_3D_TEXT_LABEL_SD, STREAMER_TAG_AREA:areaid = STREAMER_TAG_AREA:-1, priority = 0)
 {
+    drawdistance *= OZNAKA_FAKTOR;
+    if (streamdistance > drawdistance + 10.0) streamdistance = drawdistance + 10.0;
     new STREAMER_TAG_3D_TEXT_LABEL:id = CreateDynamic3DTextLabel(text, color, x, y, z, drawdistance, attachedplayer, attachedvehicle, testlos, worldid, interiorid, playerid, streamdistance, areaid, priority);
     if (playerid != -1 || _:id <= 0 || _:id >= OZNAKA_MAX) return id;
     new prijevod[BROJ_JEZIKA][TEKST_LEN], bool:razlika = false;

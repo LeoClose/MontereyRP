@@ -321,7 +321,7 @@ new gPendingPoruka[MAX_PLAYERS][144];
 InitJezik()
 {
     CreatePickup(1239, 1, SKOLA_X, SKOLA_Y, SKOLA_Z);
-    Create3DTextLabel("Skola jezika\n/skola", 0xC2A2DAFF, SKOLA_X, SKOLA_Y, SKOLA_Z + 0.5, 15.0, 0);
+    Create3DTextLabel("Skola jezika\n/skola", 0xC2A2DAFF, SKOLA_X, SKOLA_Y, SKOLA_Z + 0.5, 11.0, 0);
 }
 
 JezikConnect(playerid)

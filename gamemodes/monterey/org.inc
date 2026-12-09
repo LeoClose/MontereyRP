@@ -708,9 +708,9 @@ static KreirajHq(i)
     format(natpis, sizeof natpis, "%s HQ", ime);
     gHq[i][hPickup] = CreatePickup(HQ_PICKUP, 1, gHq[i][hX], gHq[i][hY], gHq[i][hZ], 0);
     gHq[i][hIkona] = GetOrgTip(gHq[i][hOrg]) == ORG_LSPD ? MapaIkona(gHq[i][hX], gHq[i][hY], gHq[i][hZ], 30) : 0;
-    gHq[i][hLabel] = Create3DTextLabel(natpis, COLOR_ORG, gHq[i][hX], gHq[i][hY], gHq[i][hZ] + 0.5, 15.0, 0);
+    gHq[i][hLabel] = Create3DTextLabel(natpis, COLOR_ORG, gHq[i][hX], gHq[i][hY], gHq[i][hZ] + 0.5, 11.0, 0);
     gHq[i][hPickupU] = CreatePickup(HQ_PICKUP, 1, gHq[i][hIx], gHq[i][hIy], gHq[i][hIz], svijet);
-    gHq[i][hLabelU] = Create3DTextLabel("Izlaz", COLOR_ORG, gHq[i][hIx], gHq[i][hIy], gHq[i][hIz] + 0.5, 15.0, svijet);
+    gHq[i][hLabelU] = Create3DTextLabel("Izlaz", COLOR_ORG, gHq[i][hIx], gHq[i][hIy], gHq[i][hIz] + 0.5, 11.0, svijet);
     gHq[i][hZona] = InterakcijaZona(gHq[i][hX], gHq[i][hY], gHq[i][hZ], HQ_DOMET, 0, -1, SAVJET_ULAZ);
     gHq[i][hZonaU] = InterakcijaZona(gHq[i][hIx], gHq[i][hIy], gHq[i][hIz], HQ_DOMET, svijet, -1, SAVJET_IZLAZ);
 }
@@ -770,7 +770,7 @@ static KreirajHqUlaz(u)
     GetOrgIme(gHqUlaz[u][huOrg], ime);
     format(natpis, sizeof natpis, "%s HQ", ime);
     gHqUlaz[u][huPickup] = CreatePickup(HQ_PICKUP, 1, gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], 0);
-    gHqUlaz[u][huLabel] = Create3DTextLabel(natpis, COLOR_ORG, gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ] + 0.5, 15.0, 0);
+    gHqUlaz[u][huLabel] = Create3DTextLabel(natpis, COLOR_ORG, gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ] + 0.5, 11.0, 0);
     gHqUlaz[u][huZona] = InterakcijaZona(gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], HQ_DOMET, 0, -1, SAVJET_ULAZ);
     gHqUlaz[u][huIkona] = GetOrgTip(gHqUlaz[u][huOrg]) == ORG_LSPD ? MapaIkona(gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], 30) : 0;
 }

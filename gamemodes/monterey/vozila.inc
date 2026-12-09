@@ -1,5 +1,5 @@
 #define GEPEK_MJESTA        6
-#define DASH_MS             150
+#define DASH_MS             100
 #define VLASNIK_PIJACA      (-1)
 #define GEPEK_DOMET         2.5
 #define GEPEK_PRETRES_MS    5000
