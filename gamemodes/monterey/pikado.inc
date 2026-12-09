@@ -311,7 +311,7 @@ static PikadoKraj(s)
 
 static PikadoPobjeda(s, pobjednik)
 {
-    ZvukIgraTocka(gPikado[s][pkX], gPikado[s][pkY], gPikado[s][pkZ], gPikado[s][pkSvijet], gPikado[s][pkInt], 1058, 15.0);
+    ZvukTocka(gPikado[s][pkX], gPikado[s][pkY], gPikado[s][pkZ], gPikado[s][pkSvijet], gPikado[s][pkInt], "sa_win", 15.0);
     new p = gPikado[s][pkIgrac][pobjednik], w[1];
     if (gPikado[s][pkSam])
     {

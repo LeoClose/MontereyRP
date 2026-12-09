@@ -262,29 +262,21 @@ static ArkPokreni(playerid, m)
     if (gArk[m][amIgra] == AI_ZMIJA) SetTimerEx("ArkZmijaTick", gArk[m][amMs], false, "ii", m, gArk[m][amToken]);
 }
 
-static ArkZvuk(m, zvuk)
+static ArkZvuk(m, const klip[])
 {
-    ZvukIgraTocka(gArk[m][amX], gArk[m][amY], gArk[m][amZ], gArk[m][amSvijet], gArk[m][amInt], zvuk, 10.0);
+    ZvukTocka(gArk[m][amX], gArk[m][amY], gArk[m][amZ], gArk[m][amSvijet], gArk[m][amInt], klip, 10.0);
 }
 
 static ArkTon(m, c)
 {
-    static const tonovi[9] = { 1045, 1046, 1048, 1049, 1050, 1051, 1064, 1073, 1180 };
+    static const tonovi[9][] = { "sa_dual_select", "sa_dual_deselect", "sa_dual_pickup1", "sa_dual_pickup2", "sa_dual_touch", "sa_temp_highlight", "sa_temp_pickup", "sa_temp_select", "sa_bee_pickup" };
     ArkZvuk(m, tonovi[c]);
-}
-
-static ArkGlazba(m, bool:pali)
-{
-    static const pocni[] = { 1076, 1062, 1068, 1181 }, stani[] = { 1077, 1063, 1069, 1182 };
-    new p = gArk[m][amIgrac];
-    if (p != INVALID_PLAYER_ID) PlayerPlaySound(p, pali ? pocni[gArk[m][amIgra]] : stani[gArk[m][amIgra]], 0.0, 0.0, 0.0);
 }
 
 static ArkPocetakZvuk(m)
 {
-    static const prihvati[] = { 1074, 1065, 1045, 1180 };
+    static const prihvati[][] = { "sa_bee_select", "sa_gogo_accept", "sa_dual_select", "sa_temp_select" };
     ArkZvuk(m, prihvati[gArk[m][amIgra]]);
-    ArkGlazba(m, true);
 }
 
 static ArkHrana(m)
@@ -313,7 +305,7 @@ public ArkZmijaTick(m, token)
     if (n != -1 && n != s && n != (s + 2) % 4)
     {
         s = gArk[m][amSmjer] = n;
-        ArkZvuk(m, 1073);
+        ArkZvuk(m, "sa_dual_select");
     }
     new glava = gArkZmija[m][(gArk[m][amRep] + gArk[m][amDuz] - 1) % ARK_CELIJA], x = glava % ARK_SW + gArkSmjerX[s], y = glava / ARK_SW + gArkSmjerY[s];
     if (x < 0 || x >= ARK_SW || y < 0 || y >= ARK_SH)
@@ -344,7 +336,7 @@ public ArkZmijaTick(m, token)
     {
         gArk[m][amBod] += 10;
         if (gArk[m][amMs] > 75) gArk[m][amMs] -= 5;
-        ArkZvuk(m, 1071);
+        ArkZvuk(m, "sa_bee_pickup");
         ArkBodovi(m);
         if (gArk[m][amDuz] >= ARK_CELIJA)
         {
@@ -386,7 +378,7 @@ static ArkPucNova(m)
 static ArkPucPogodjen(m)
 {
     new p = gArk[m][amIgrac];
-    ArkZvuk(m, 1060);
+    ArkZvuk(m, "sa_gogo_enemy");
     gArk[m][amZivoti] -= ARK_PUC_STETA;
     if (gArk[m][amZivoti] < 0) gArk[m][amZivoti] = 0;
     ArkBodovi(m);
@@ -451,7 +443,7 @@ static ArkPucaj(m)
     if (a > 2.5) a = 2.5;
     ArkPucNisan(m, a, float(sad % 360000) / 1000.0, x, y);
     gArkCod[m] = sad;
-    ArkZvuk(m, 1059);
+    ArkZvuk(m, "sa_gogo_fire");
     if (y < ARK_PUC_FIG_Y + 4.0 || y > ARK_PUC_TLO) return;
     for (new i = 0; i < ARK_METE; i++)
     {
@@ -461,14 +453,14 @@ static ArkPucaj(m)
         gArkMt[m][i] = 2;
         if (t == 1)
         {
-            ArkZvuk(m, 1066);
+            ArkZvuk(m, "sa_bee_zap");
             GameTextForPlayer(p, T(p, "~r~Ubili ste civila!"), 2500, 3);
             ArkKraj(m);
             return;
         }
         gArk[m][amBod] += 10 + (gArkMe[m][i] - sad) / 100;
         gArkMe[m][i] = sad + 450;
-        ArkZvuk(m, 1061);
+        ArkZvuk(m, "sa_gogo_expl");
         ArkBodovi(m);
         return;
     }
@@ -540,7 +532,7 @@ static ArkSimonKlik(m, c)
     SetTimerEx("ArkSimonUgasi", 220, false, "iii", m, c, gArk[m][amToken]);
     if (++gArk[m][amRep] < gArk[m][amDuz]) return;
     gArk[m][amBod] = gArk[m][amDuz];
-    ArkZvuk(m, 1074);
+    ArkZvuk(m, "sa_temp_warp");
     ArkSimonDodaj(m);
 }
 
@@ -575,8 +567,8 @@ static bool:ArkTrakeKorak(m)
     gArk[m][amMs] = 300 - gArk[m][amBod] * 4;
     if (gArk[m][amMs] < 90) gArk[m][amMs] = 90;
     if (gArk[m][amBod] != prije) ArkBodovi(m);
-    if (gArk[m][amBod] / 50 != prije / 50) ArkZvuk(m, 1176);
-    else if (gArk[m][amBod] / 10 != prije / 10) ArkZvuk(m, 1173);
+    if (gArk[m][amBod] / 50 != prije / 50) ArkZvuk(m, "sa_temp_warp");
+    else if (gArk[m][amBod] / 10 != prije / 10) ArkZvuk(m, "sa_temp_pickup");
     return true;
 }
 
@@ -591,7 +583,7 @@ public ArkTrakeTick(m, token)
     {
         ArkCelija(p, ARK_AUTO + gArk[m][amSmjer], ARK_ASFALT);
         gArk[m][amSmjer] = l;
-        ArkZvuk(m, 1179);
+        ArkZvuk(m, "sa_temp_highlight");
         if (gArkPolje[m][ARK_AUTO + l])
         {
             ArkCelija(p, ARK_AUTO + l, 0xFF0000FF);
@@ -633,9 +625,8 @@ static ArkKraj(m)
     if (gArk[m][amKraj]) return;
     gArk[m][amKraj] = true;
     gArk[m][amToken]++;
-    static const kraj[] = { 1078, 1067, 1047, 1178 };
-    ArkGlazba(m, false);
-    if (gArk[m][amIgra] == AI_TRAKE) ArkZvuk(m, 1172);
+    static const kraj[][] = { "sa_bee_over", "sa_bee_fall", "sa_dual_over", "sa_temp_over" };
+    if (gArk[m][amIgra] == AI_TRAKE) ArkZvuk(m, "sa_temp_expl");
     ArkZvuk(m, kraj[gArk[m][amIgra]]);
     new p = gArk[m][amIgrac], tekst[512], red[64];
     if (gArk[m][amBod] > 0) DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO arcade_scores (machine, account, score, created) VALUES (%d, %d, %d, %d)", gArk[m][amDb], gAccountId[p], gArk[m][amBod], gettime()));
@@ -670,7 +661,6 @@ ArkZatvori(playerid)
 {
     new m = gArkAutomat[playerid];
     if (m == -1) return;
-    if (!gArk[m][amKraj]) ArkGlazba(m, false);
     gArkAutomat[playerid] = -1;
     gArk[m][amIgrac] = INVALID_PLAYER_ID;
     gArk[m][amToken]++;

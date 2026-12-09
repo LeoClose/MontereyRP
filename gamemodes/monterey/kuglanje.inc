@@ -256,7 +256,7 @@ static KuglanjeKraj(s)
 
 static KuglanjePobjeda(s, pobjednik)
 {
-    ZvukIgraTocka(gKg[s][kgX], gKg[s][kgY], gKg[s][kgZ], gKg[s][kgSvijet], gKg[s][kgInt], 1058, 25.0);
+    ZvukTocka(gKg[s][kgX], gKg[s][kgY], gKg[s][kgZ], gKg[s][kgSvijet], gKg[s][kgInt], "sa_win", 25.0);
     new w[2], n = 0;
     if (pobjednik == -1)
     {

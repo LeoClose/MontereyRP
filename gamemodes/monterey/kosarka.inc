@@ -311,7 +311,7 @@ KosOkladaTeren(playerid)
 
 static KosPobjeda(t, tim)
 {
-    ZvukIgraTocka(gKos[t][koX], gKos[t][koY], gKos[t][koZ], gKos[t][koSvijet], gKos[t][koInt], 1058, 40.0);
+    ZvukTocka(gKos[t][koX], gKos[t][koY], gKos[t][koZ], gKos[t][koSvijet], gKos[t][koInt], "sa_win", 40.0);
     new pobjednici[KOS_TIM_MAX], n = 0;
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
@@ -409,16 +409,21 @@ public KosKorak(k, token)
     gKos[k][koRot] += d * 160.0;
     MoveDynamicObject(gKos[k][koLopta], gKosPut[k][p][0], gKosPut[k][p][1], gKosPut[k][p][2], d < 0.01 ? 0.1 : d * 1000.0 / KOS_KORAK_MS, gKos[k][koRot], 0.0, 0.0);
     new Float:pod = gKos[k][koZ] + KOS_LOPTA_Z;
-    if (p == gKos[k][koPogodak]) KosZvuk(k, p, 1012);
-    else if (p == gKos[k][koObruc]) KosZvuk(k, p, 1011);
-    else if (gKosPut[k][p][2] <= pod + 0.01 && oz > pod + 0.01) KosZvuk(k, p, 1010);
+    if (p == gKos[k][koPogodak]) KosZvuk(k, p, "sa_bb_score");
+    else if (p == gKos[k][koObruc]) KosZvuk(k, p, "sa_bb_hoop");
+    else if (gKosPut[k][p][2] <= pod + 0.01 && oz > pod + 0.01)
+    {
+        new klip[16];
+        format(klip, sizeof klip, "sa_bb_bounce%d", random(3) + 1);
+        KosZvuk(k, p, klip);
+    }
     if (p == gKos[k][koPogodak]) KosObjavi(k);
     SetTimerEx("KosKorak", KOS_KORAK_MS, false, "ii", k, token);
 }
 
-static KosZvuk(k, p, zvuk)
+static KosZvuk(k, p, const klip[])
 {
-    ZvukIgraTocka(gKosPut[k][p][0], gKosPut[k][p][1], gKosPut[k][p][2], gKos[k][koSvijet], gKos[k][koInt], zvuk, 30.0);
+    ZvukTocka(gKosPut[k][p][0], gKosPut[k][p][1], gKosPut[k][p][2], gKos[k][koSvijet], gKos[k][koInt], klip, 30.0);
 }
 
 static KosObjavi(k)
@@ -675,7 +680,9 @@ public KosHod()
         else if (sad - gKosDribl[p] >= 0)
         {
             gKosDribl[p] = sad + (hod == KH_TRCI ? 330 : hod == KH_HODA ? 450 : 520);
-            ZvukIgraBlizu(p, 1010, 30.0);
+            new klip[16];
+            format(klip, sizeof klip, "sa_bb_bounce%d", random(3) + 1);
+            ZvukBlizu(p, klip, 30.0, 0.8);
         }
         if (hod == gKosHod[p]) continue;
         gKosHod[p] = hod;
