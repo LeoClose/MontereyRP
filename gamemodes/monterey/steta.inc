@@ -1,20 +1,22 @@
 forward Float:DrogaStetaFaktor(playerid);
 forward Float:CigaretaNapad(playerid);
 #define STETA_TRESI_RAZINA  2400
-#define STETA_TRESI_MS      1200
+#define STETA_TRESI_MAX     6000
+#define STETA_TRESI_MS      900
 static gStetaTresiToken[MAX_PLAYERS];
 
-StetaTresi(playerid)
+StetaTresi(playerid, Float:steta = 0.0)
 {
     if (GetPlayerDrunkLevel(playerid) >= 2000) return;
-    SetPlayerDrunkLevel(playerid, STETA_TRESI_RAZINA);
+    new razina = STETA_TRESI_RAZINA + floatround(steta * 120.0);
+    SetPlayerDrunkLevel(playerid, razina > STETA_TRESI_MAX ? STETA_TRESI_MAX : razina);
     SetTimerEx("StetaTresiKraj", STETA_TRESI_MS, false, "ii", playerid, ++gStetaTresiToken[playerid]);
 }
 
 forward StetaTresiKraj(playerid, token);
 public StetaTresiKraj(playerid, token)
 {
-    if (!IsPlayerConnected(playerid) || token != gStetaTresiToken[playerid] || GetPlayerDrunkLevel(playerid) > STETA_TRESI_RAZINA) return;
+    if (!IsPlayerConnected(playerid) || token != gStetaTresiToken[playerid] || GetPlayerDrunkLevel(playerid) > STETA_TRESI_MAX) return;
     SetPlayerDrunkLevel(playerid, 0);
 }
 // HP i armor, serverside, koristi syncfix plugin
@@ -343,7 +345,7 @@ static StetaPrimijeni(playerid, Float:dmg, WEAPON:w, napadac = INVALID_PLAYER_ID
 {
     if (!gUlogiran[playerid] || IsRanjen(playerid) || ZatvorProvjera(playerid) || StetaUNozu(playerid) || Zasticen(playerid) || dmg <= 0.0) return;
     dmg *= DrogaStetaFaktor(playerid);
-    if (w == WEAPON_VEHICLE) StetaTresi(playerid);
+    if (w == WEAPON_VEHICLE) StetaTresi(playerid, dmg);
     if (!npc && napadac >= 0 && napadac < MAX_PLAYERS && IsPlayerConnected(napadac)) dmg *= CigaretaNapad(napadac);
     new Float:stariHp = gZivot[playerid], Float:stariOklop = gOklop[playerid];
     StetaRacun(gZivot[playerid], gOklop[playerid], dmg, w != WEAPON_COLLISION && w != WEAPON_DROWN);

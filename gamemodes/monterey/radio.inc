@@ -191,7 +191,7 @@ public RadioTick()
             {
                 if (gVozRadio[v] == RADIO_NASUMICNO) gVozRadio[v] = random(gRadioBroj);
                 RadioPokaziStanicu(i, gVozRadio[v], 0x969696FF);
-                RadioUgadjaj(i);
+                if (!gRadioVaniIma[v]) RadioUgadjaj(i);
             }
             else RadioNatpisMakni(i);
         }
