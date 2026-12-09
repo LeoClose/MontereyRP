@@ -43,6 +43,14 @@ StanoviTablice()
     if (!ima) DB_FreeResultSet(DB_ExecuteQuery(gDB, "ALTER TABLE apartment_buildings ADD COLUMN hall INTEGER NOT NULL DEFAULT 1"));
 }
 
+static StanoviHodnikKolizija()
+{
+    static bool:ima;
+    if (ima) return;
+    ima = true;
+    for (new b = 0; b < sizeof gHodnikBaza; b++) Kolizija_Dodaj(floatround(gHodnikBaza[b][0]), gHodnikBaza[b][1], gHodnikBaza[b][2], gHodnikBaza[b][3]);
+}
+
 InitStanovi()
 {
     StanoviTablice();
@@ -71,6 +79,7 @@ InitStanovi()
         InterakcijaZona(gHodnik[h][0], gHodnik[h][1], gHodnik[h][2], STAN_DOMET, svijet, HODNIK_INT, SAVJET_IZLAZ);
     }
     DB_FreeResultSet(res);
+    if (br) StanoviHodnikKolizija();
     for (new b = 0; b < sizeof gHodnikBaza && br; b++)
     {
         new STREAMER_TAG_OBJECT:o = CreateDynamicObject(floatround(gHodnikBaza[b][0]), gHodnikBaza[b][1], gHodnikBaza[b][2], gHodnikBaza[b][3], 0.0, 0.0, 0.0, svjetovi[0], HODNIK_INT);
@@ -184,6 +193,7 @@ static StanoviZgradaObjekti(z)
     new svijet = HODNIK_SVIJET + gZgrada[z][zgDb], h = gZgrada[z][zgHodnik];
     if (h == 0)
     {
+        StanoviHodnikKolizija();
         for (new b = 0; b < sizeof gHodnikBaza; b++)
             CreateDynamicObject(floatround(gHodnikBaza[b][0]), gHodnikBaza[b][1], gHodnikBaza[b][2], gHodnikBaza[b][3], 0.0, 0.0, 0.0, svijet, HODNIK_INT);
     }

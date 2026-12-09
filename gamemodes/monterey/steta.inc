@@ -555,7 +555,7 @@ StetaVozilo(playerid, WEAPON:w, BULLET_HIT_TYPE:hittype, v, Float:fx, Float:fy, 
 
 StetaTick()
 {
-    new sad = GetTickCount(), Float:o, Float:h;
+    new sad = GetTickCount(), Float:h;
     for (new n = 0; n < gVozilaCount; n++)
     {
         new v = gVozila[n];
@@ -576,16 +576,9 @@ StetaTick()
         new bool:ziv = st == PLAYER_STATE_ONFOOT || st == PLAYER_STATE_DRIVER || st == PLAYER_STATE_PASSENGER;
         StetaTrakaVidljiva(i, ziv);
         if (ziv && gStetaDrogaVidljiva[i] != (DrogaPostotak(i) > 0 || CigaretaPostotak(i) > 0) || gStetaDrogaVidljiva[i]) StetaOsvjeziTrake(i);
-        if (!ziv || sad - gStetaPostavljeno[i] < STETA_SYNC_MS) continue;
-        GetPlayerArmour(i, o);
-        if (o <= 1.0) continue;
-        SetPlayerArmour(i, 0.0);
-        OnCheatDetected(i, "", 0, 13);
     }
 }
 
-#undef SetPlayerHealth
-#undef SetPlayerArmour
 #define SetPlayerHealth SetHP
 #define SetPlayerArmour SetArmor
 #define GetPlayerHealth GetHP

@@ -15,21 +15,9 @@
 #include <lik>
 
 #include <Pawn.RakNet>
-forward OnCheatDetected(playerid, const ip_address[], type, code);
+#include <anticit>
 forward bool:AcUkljuceno(code);
-#define AC_USE_CONFIG_FILES false
-#define NO_SUSPICION_LOGS
-#define AC_MAX_CONNECTS_FROM_IP 3
-#define NO_SUSPICION_LOGS
-#define AC_USE_STATISTICS false
-#define AC_USE_AMMUNATIONS false
-#define AC_USE_TUNING_GARAGES false
-#define AC_USE_PICKUP_WEAPONS false
-#define AC_USE_RESTAURANTS false
-#define AC_USE_VENDING_MACHINES false
-#define AC_USE_CASINOS false
-#include <nex-ac>
-#pragma unused KICK_MSG, MAX_CONNECTS_MSG, UNKNOWN_CLIENT_MSG
+forward AcPrijavi(playerid, code);
 
 #define PRENOS_MS   100
 #define PRENOS_MIN  8
@@ -127,7 +115,6 @@ stock ZamrzniIgraca(playerid, bool:moze)
     }
     return TogglePlayerControllable(playerid, moze && !gAdminZamrznut[playerid]);
 }
-#undef SetPlayerPos
 #define SetPlayerPos PrenesiIgraca
 
 static PrebaciOdmah(playerid, interijer, svijet, Float:x, Float:y, Float:z, Float:kut, bool:cekaj)
@@ -160,7 +147,6 @@ stock PrebaciIgraca(playerid, interijer, svijet, Float:x, Float:y, Float:z, Floa
     SetTimerEx("PrebaciKraj", PRENOS_FADE_MS, false, "ddddffff", playerid, gPrenosZamrz[playerid], interijer, svijet, x, y, z, kut);
     return 1;
 }
-#undef TogglePlayerControllable
 #define TogglePlayerControllable ZamrzniIgraca
 
 #pragma dynamic 32768
@@ -213,8 +199,6 @@ bool:DestroyVozilo(v)
     return !!DestroyVehicle(v);
 }
 
-#undef CreateVehicle
-#undef DestroyVehicle
 #define CreateVehicle CreateVozilo
 #define DestroyVehicle DestroyVozilo
 
@@ -242,7 +226,6 @@ public OnGameModeInit()
     SetGameModeText("©M:RP by Leo and Krti");
     ShowPlayerMarkers(PLAYER_MARKERS_MODE_OFF);
     DisableInteriorEnterExits();
-    Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, 600);
     Streamer_ToggleChunkStream(true);
     Streamer_SetChunkSize(STREAMER_TYPE_OBJECT, 25);
     EnableStuntBonusForAll(false);
@@ -366,6 +349,8 @@ public OnGameModeInit()
     MapaAlhambra();
     MapaVagosUkloni(INVALID_PLAYER_ID);
     MapaVagos();
+    MapaVidljivo();
+    MapaFlatsIntUkloni(INVALID_PLAYER_ID);
     MapaGlenParkFlatsInt();
     MapaDowntownFlatsInt();
     Lik_OsvjeziMapu();
@@ -664,6 +649,9 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_vagos.inc"
 #include "monterey/mape/mapa_wilshire_pd_int.inc"
 #include "monterey/mape/mapa_crenshaw_bolnica.inc"
+#undef CreateObject
+#undef SetObjectMaterialText
+#undef SetObjectMaterial
 #include "monterey/brod.inc"
 #include "monterey/lab.inc"
 #include "monterey/teritorij.inc"

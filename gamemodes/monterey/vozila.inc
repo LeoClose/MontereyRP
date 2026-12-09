@@ -1089,6 +1089,7 @@ InitVozilo()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS vehicle_km (kljuc TEXT PRIMARY KEY, metara REAL NOT NULL)"));
     assert(JeDizel(431) && !JeDizel(411) && gVoziloBrzina[411 - 400] == 240);
     assert(VoziloSteta(1.0, 1) < VoziloSteta(1.0, 0));
+    for (new m = 400; m <= 611; m++) Ac_BrzinaModela(m, Leti(m) ? 0 : gVoziloBrzina[m - 400]);
     ManualVehicleEngineAndLights();
     SetTimer("VoziloDash", DASH_MS, true);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS gas_pumps (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, dizel INTEGER NOT NULL)"));
@@ -1434,16 +1435,13 @@ VoziloNajvecaBrzina(v)
     return model < 400 || model > 611 ? 0 : gVoziloBrzina[model - 400] * (100 + 8 * TuningMotor(v)) / 100;
 }
 
-static bool:VoziloPrebrzo(playerid, v, Float:vx, Float:vy)
+VoziloAcPrebrzo(playerid)
 {
-    new model = GetVehicleModel(v);
-    if (model < 400 || model > 611 || Leti(model) || !AcUkljuceno(10)) return false;
-    new kmh = floatround(VectorSize(vx, vy, 0.0) * 180.0), najvise = VoziloNajvecaBrzina(v);
-    if (float(kmh) <= float(najvise) * VOZILO_BRZINA_PUTA + VOZILO_BRZINA_VISE) return false;
+    new v = GetPlayerVehicleID(playerid);
+    if (!v || GetPlayerState(playerid) != PLAYER_STATE_DRIVER || !AcUkljuceno(6)) return false;
     VlasnikStetaSpremi(v);
     SetVehicleToRespawn(v);
     SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Vozilo je vraceno: islo je brze nego sto moze."));
-    OnCheatDetected(playerid, "", 0, 10);
     return true;
 }
 
@@ -1452,7 +1450,6 @@ VoziloUpdate(playerid)
     if (!gUlogiran[playerid] || GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return;
     new v = GetPlayerVehicleID(playerid), Float:vx, Float:vy, Float:vz;
     GetVehicleVelocity(v, vx, vy, vz);
-    if (VoziloPrebrzo(playerid, v, vx, vy)) return;
     new razina = TuningMotor(v), model = GetVehicleModel(v);
     TuningVozac(v);
     TuningTrubaSync(playerid);

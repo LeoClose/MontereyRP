@@ -376,7 +376,6 @@ public OnPlayerUpdate(playerid)
         {
             gOruzjeProvjera[playerid] = sad;
             if (puska) gOruzjeBlok[playerid] = IsShootingBlocked(playerid);
-            OruzjeNadzor(playerid, w);
         }
         if (puska && gOruzjeBlok[playerid]) SetPlayerArmedWeapon(playerid, WEAPON_FIST);
     }

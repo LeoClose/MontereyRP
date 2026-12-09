@@ -1,8 +1,10 @@
-new gMapaInt, gMapaSvijet = -1, bool:gMapaBezSitnih;
+new gMapaInt, gMapaSvijet = -1, bool:gMapaBezSitnih, bool:gMapaBezKolizije;
 
 static const gMapaVeliki[] = { 8650, 8661, 14793, 18762, 18763, 18764, 18765, 18766, 18980, 18981, 19325, 19357, 19358, 19376, 19377, 19378, 19379, 19445, 19446, 19447, 19448, 19449, 19450, 19451, 19452, 19453, 19454, 19455, 19456, 19457, 19458, 19459, 19460, 19461, 19462, 19463, 19464, 19466, 19531, 19545, 19548, 19550 };
 
 #define MAPA_DALEKO         1500.0
+#define MAPA_LS             4000.0
+#define MAPA_VIDLJIVO       600
 #define MAPA_MALI           150.0
 #define MAPA_SREDNJI        220.0
 
@@ -134,6 +136,28 @@ static const gMapaDaleko[] = { 620, 694, 716, 729, 732, 1260, 3509, 3636, 3661, 
 
 static const gMapaSitni[] = { 3509, 8661, 8673 };
 
+static const gMapaLSModeli[] = {
+    694, 3483, 3486, 3584, 3603, 4005, 4028, 4101, 4103, 4176, 4182, 4565, 4590, 4681, 4683, 4810, 4811, 4812, 4813, 4823,
+    4853, 4875, 5135, 5137, 5144, 5173, 5182, 5402, 5403, 5425, 5461, 5474, 5490, 5494, 5507, 5628, 5631, 5859, 5875, 6035,
+    6038, 6039, 6057, 6058, 6063, 6113, 6127, 6132, 6138, 6199, 6203, 6322, 6329, 6334, 6428, 6966, 7245, 7533, 7534, 7662,
+    8661, 10376, 11008, 11095, 11556, 13691, 16119, 16335, 17533, 17545, 17552, 17575, 17597, 17612, 17613, 17615, 17616, 17618, 17626, 17632,
+    17640, 17645, 17878, 17886, 17887, 18228, 18268, 18850, 19533, 19536, 19913
+};
+
+new STREAMER_TAG_AREA:gMapaLS = STREAMER_TAG_AREA:-1, gMapaLSBroj;
+
+MapaVidljivo()
+{
+    Streamer_SetVisibleItems(STREAMER_TYPE_OBJECT, MAPA_VIDLJIVO + gMapaLSBroj);
+    printf("[Mapa] %d objekata vidljivo iz cijelog LS-a", gMapaLSBroj);
+}
+
+static STREAMER_TAG_AREA:MapaLSPodrucje()
+{
+    if (gMapaLS == STREAMER_TAG_AREA:-1) gMapaLS = CreateDynamicRectangle(-100.0, -3000.0, 3100.0, -650.0, -1, 0);
+    return gMapaLS;
+}
+
 static bool:MapaDaleko(model)
 {
     if (gMapaBezSitnih) for (new i = 0; i < sizeof gMapaSitni; i++) if (gMapaSitni[i] == model) return false;
@@ -176,7 +200,12 @@ static MapaPrioritet(model)
 
 STREAMER_TAG_OBJECT:MapaObjekt(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:stream = 300.0, Float:draw = 300.0)
 {
-    Kolizija_Dodaj(model, x, y, z, rx, ry, rz);
+    if (!gMapaBezKolizije) Kolizija_Dodaj(model, x, y, z, rx, ry, rz);
+    if (!gMapaInt && MapaUNizu(gMapaLSModeli, sizeof gMapaLSModeli, model))
+    {
+        gMapaLSBroj++;
+        return CreateDynamicObject(model, x, y, z, rx, ry, rz, gMapaSvijet, 0, -1, MAPA_LS, MAPA_LS, MapaLSPodrucje(), 1);
+    }
     if (!gMapaInt && MapaDaleko(model)) return CreateDynamicObject(model, x, y, z, rx, ry, rz, -1, 0, -1, MAPA_DALEKO, MAPA_DALEKO, STREAMER_TAG_AREA:-1, 1);
     new prioritet = MapaPrioritet(model);
     new Float:rekvizit = prioritet ? 0.0 : MapaRekvizit(model);
@@ -195,5 +224,27 @@ MapaUkloni(playerid, model, Float:x, Float:y, Float:z, Float:radius)
     return RemoveBuildingForPlayer(playerid, model, x, y, z, radius);
 }
 
+MapaStatik(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:udaljenost = 0.0)
+{
+    #pragma unused udaljenost
+    new STREAMER_TAG_OBJECT:o = CreateDynamicObject(model, x, y, z, rx, ry, rz, -1, 0, -1, MAPA_LS, MAPA_LS, MapaLSPodrucje(), 1);
+    if (!IsValidDynamicObject(o)) return INVALID_OBJECT_ID;
+    gMapaLSBroj++;
+    return _:o;
+}
+
+MapaStatikMaterijal(objectid, materialindex, modelid, const txd[], const tekstura[], boja = 0)
+{
+    return SetDynamicObjectMaterial(STREAMER_TAG_OBJECT:objectid, materialindex, modelid, txd, tekstura, boja);
+}
+
+MapaStatikTekst(objectid, const tekst[], materialindex = 0, OBJECT_MATERIAL_SIZE:velicina = OBJECT_MATERIAL_SIZE_256x128, const font[] = "Arial", fontsize = 24, bool:bold = true, boja = 0xFFFFFFFF, pozadina = 0, OBJECT_MATERIAL_TEXT_ALIGN:poravnanje = OBJECT_MATERIAL_TEXT_ALIGN_LEFT)
+{
+    return SetDynamicObjectMaterialText(STREAMER_TAG_OBJECT:objectid, materialindex, tekst, _:velicina, font, fontsize, _:bold, boja, pozadina, _:poravnanje);
+}
+
 #define CreateDynamicObjectEx MapaObjekt
+#define CreateObject MapaStatik
+#define SetObjectMaterialText MapaStatikTekst
+#define SetObjectMaterial MapaStatikMaterijal
 #define RemoveBuildingForPlayer MapaUkloni

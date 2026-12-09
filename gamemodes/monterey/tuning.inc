@@ -654,6 +654,12 @@ static TuningStvori(g)
     gTuning[g][tgIkona] = MapaIkona(gTuning[g][tgX], gTuning[g][tgY], gTuning[g][tgZ], 27);
 }
 
+static TuningMotorPostavi(v, razina)
+{
+    gTunMotor[v] = razina;
+    Ac_VoziloMotor(v, razina);
+}
+
 TuningMotor(v)
 {
     return v > 0 && v < MAX_VEHICLES ? gTunMotor[v] : 0;
@@ -846,7 +852,7 @@ TuningPrimijeni(v)
     for (new s = 0; s < 14; s++) gTunMod[v][s] = 0;
     gTunPaint[v] = 3;
     gTunNeon[v] = 0;
-    gTunMotor[v] = 0;
+    TuningMotorPostavi(v, 0);
     gTunOklop[v] = 0;
     gTunRezervoar[v] = 0;
     gTunTruba[v] = 0;
@@ -867,7 +873,7 @@ TuningPrimijeni(v)
     DB_GetFieldString(res, 2, mods, sizeof mods);
     gTunPaint[v] = DB_GetFieldInt(res, 3);
     gTunNeon[v] = clamp(DB_GetFieldInt(res, 4), 0, sizeof gTuningNeon - 1);
-    gTunMotor[v] = clamp(DB_GetFieldInt(res, 5), 0, sizeof gTuningMotorCijena - 1);
+    TuningMotorPostavi(v, clamp(DB_GetFieldInt(res, 5), 0, sizeof gTuningMotorCijena - 1));
     gTunOklop[v] = clamp(DB_GetFieldInt(res, 6), 0, sizeof gTuningOklopCijena - 1);
     gTunRezervoar[v] = clamp(DB_GetFieldInt(res, 7), 0, sizeof gTuningRezervoarCijena - 1);
     gTunTruba[v] = clamp(DB_GetFieldInt(res, 8), 0, sizeof gTuningTruba - 1);
@@ -898,7 +904,7 @@ TuningMakni(v)
     TuningNeon(v, 0);
     gTunNatpis[v][0] = EOS;
     TuningNatpis(v, "", 0, 0);
-    gTunMotor[v] = 0;
+    TuningMotorPostavi(v, 0);
     gTunOklop[v] = 0;
     gTunRezervoar[v] = 0;
     gTunTruba[v] = 0;
@@ -1488,7 +1494,7 @@ static TuningKupi(playerid)
         }
         case TK_BOJA1, TK_BOJA2: gTunBoja[v][kat - TK_BOJA1] = vrijednost;
         case TK_PAINTJOB: gTunPaint[v] = vrijednost;
-        case TK_MOTOR: gTunMotor[v] = vrijednost;
+        case TK_MOTOR: TuningMotorPostavi(v, vrijednost);
         case TK_NEON: gTunNeon[v] = vrijednost;
         case TK_OKLOP: gTunOklop[v] = vrijednost;
         case TK_REZERVOAR: gTunRezervoar[v] = vrijednost;

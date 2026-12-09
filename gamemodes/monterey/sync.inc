@@ -2,8 +2,6 @@ forward bool:TuningTrubaKljuc(playerid, v, bool:pritisnuta);
 
 const SYNC_VOZAC = 200, SYNC_NISAN = 203, SYNC_PJESKE = 207, SYNC_PUTNIK = 211, SYNC_GLEDA = 212;
 
-#define SYNC_PJESKE_BRZINA  5.0
-#define SYNC_VOZILO_BRZINA  3.0
 #define SYNC_TRUBA          2
 #define SYNC_SPACE          8
 
@@ -63,12 +61,6 @@ static bool:SyncPrvoLice(w)
     return (_:WEAPON_SNIPER <= w <= _:WEAPON_HEATSEEKER) || w == _:WEAPON_CAMERA;
 }
 
-static bool:SyncBrzinaOk(Float:x, Float:y, Float:z, Float:najvise)
-{
-    new Float:v = VectorSize(x, y, z);
-    return v == v && v <= najvise;
-}
-
 InitSync()
 {
     new t = MAX_PLAYERS - 1, k = _:KEY_FIRE | _:KEY_HANDBRAKE | _:KEY_ACTION;
@@ -81,7 +73,6 @@ InitSync()
     assert(SyncTipke(t, _:KEY_FIRE, 0, 0, 110) == 0 && gSyncNaocale[t] == 2);
     assert(SyncTipke(t, _:KEY_FIRE, 0, 0, 200) == _:KEY_FIRE && gSyncNaocale[t] == 0);
     assert(SyncPrvoLice(34) && SyncPrvoLice(43) && !SyncPrvoLice(31));
-    assert(SyncBrzinaOk(1.0, 1.0, 1.0, SYNC_VOZILO_BRZINA) && !SyncBrzinaOk(Float:0x7FC00000, 0.0, 0.0, SYNC_VOZILO_BRZINA) && !SyncBrzinaOk(3.0, 0.0, 0.5, SYNC_VOZILO_BRZINA));
     SyncConnect(t);
 }
 
@@ -90,11 +81,6 @@ IPacket:SYNC_PJESKE(playerid, BitStream:bs)
     new d[PR_OnFootSync];
     BS_IgnoreBits(bs, 8);
     BS_ReadOnFootSync(bs, d);
-    if (!SyncBrzinaOk(d[PR_velocity][0], d[PR_velocity][1], d[PR_velocity][2], SYNC_PJESKE_BRZINA))
-    {
-        OnCheatDetected(playerid, "", 0, AC_RVANKA);
-        return 0;
-    }
     d[PR_keys] = SyncTipke(playerid, d[PR_keys], d[PR_weaponId], d[PR_animationId], GetTickCount());
     d[PR_health] = StetaPrikaz(playerid);
     BS_SetWriteOffset(bs, 8);
@@ -108,11 +94,6 @@ IPacket:SYNC_VOZAC(playerid, BitStream:bs)
     BS_IgnoreBits(bs, 8);
     BS_ReadInCarSync(bs, d);
     SkladisteSyncVilice(playerid, d[PR_vehicleId], _:d[PR_trainSpeed]);
-    if (!SyncBrzinaOk(d[PR_velocity][0], d[PR_velocity][1], d[PR_velocity][2], SYNC_VOZILO_BRZINA))
-    {
-        OnCheatDetected(playerid, "", 0, AC_RVANKA);
-        return 0;
-    }
     d[PR_playerHealth] = StetaPrikaz(playerid);
     if (TuningTrubaKljuc(playerid, d[PR_vehicleId], (d[PR_keys] & SYNC_TRUBA) != 0)) d[PR_keys] &= ~SYNC_TRUBA;
     BS_SetWriteOffset(bs, 8);

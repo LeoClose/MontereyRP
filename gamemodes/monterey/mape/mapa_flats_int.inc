@@ -10,6 +10,9 @@ MapaFlatsIntUkloni(playerid)
 
 MapaIdlewoodFlatsInt(svijet)
 {
+    static bool:imaKoliziju;
+    gMapaBezKolizije = imaKoliziju;
+    imaKoliziju = true;
     gMapaInt = 15;
     gMapaSvijet = svijet;
     new STREAMER_TAG_OBJECT:tmpobjid;
@@ -71,6 +74,7 @@ MapaIdlewoodFlatsInt(svijet)
     CreateDynamicObjectEx(11711, 2241.174804, -1153.898193, 1032.171630, 0.000000, 0.000000, 180.000000, 300.00, 300.00);
     gMapaSvijet = -1;
     gMapaInt = 0;
+    gMapaBezKolizije = false;
 }
 
 MapaGlenParkFlatsInt()
