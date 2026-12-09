@@ -6,6 +6,8 @@
 #define VRATA_DOMET         2.0
 
 enum { KT_KLIZI = 1, KT_RAMPA, KT_RAMPA_X, KT_OKRET, KT_DIZI, KT_KLIZI_Y, KT_VRATA, KT_VRATA_KLIZI }
+#define KAPIJA_VIDLJIVO     150.0
+
 static const Float:gKapijaZadano[][7] = {
     { 19870.0, 651.850463, -1435.208618, 14.981561, 4.0, 90.0, 383.0 },
     { 19870.0, 690.340209, -1424.059326, 15.601571, 4.0, 90.0, 383.0 },
@@ -51,6 +53,12 @@ STREAMER_TAG_OBJECT:ObjektBlizu(Float:x, Float:y, Float:z, Float:r, model = -1)
 
 ObjektPomakni(STREAMER_TAG_OBJECT:o, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:sekundi)
 {
+    new kolizija = Streamer_GetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_EXTRA_ID);
+    if (kolizija)
+    {
+        Kolizija_Makni(kolizija);
+        Streamer_SetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_EXTRA_ID, Kolizija_Dodaj(Streamer_GetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_MODEL_ID), x, y, z, rx, ry, rz));
+    }
     new Float:cx, Float:cy, Float:cz;
     GetDynamicObjectPos(o, cx, cy, cz);
     new Float:d = VectorSize(x - cx, y - cy, z - cz);
@@ -103,6 +111,9 @@ InitKapije()
 
 static KapijaPostavi(k, STREAMER_TAG_OBJECT:o)
 {
+    Streamer_SetFloatData(STREAMER_TYPE_OBJECT, o, E_STREAMER_STREAM_DISTANCE, KAPIJA_VIDLJIVO);
+    Streamer_SetFloatData(STREAMER_TYPE_OBJECT, o, E_STREAMER_DRAW_DISTANCE, KAPIJA_VIDLJIVO);
+    Streamer_SetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_PRIORITY, 0);
     gKapija[k][kpObjekt] = o;
     gKapija[k][kpOtvorena] = false;
     GetDynamicObjectPos(o, gKapija[k][kpX], gKapija[k][kpY], gKapija[k][kpZ]);
