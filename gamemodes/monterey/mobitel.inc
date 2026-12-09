@@ -41,6 +41,10 @@
 #define MOBITEL_PORUKA_MAX  10
 #define MOBITEL_SMS_ZVUK    1057
 #define MOBITEL_JEZIK       17
+#define MOBITEL_ZVONA       25
+#define MOBITEL_OBAVIJESTI  26
+#define MOBITEL_ZVONO_DOMET  15.0
+#define MOBITEL_PORUKA_DOMET 10.0
 #define MOBITEL_KAMERA      3
 #define MOBITEL_BIRANJE     18
 #define MOBITEL_NOVE_KASNI  6000
@@ -69,6 +73,23 @@ static bool:gMobitelSkupno[MAX_PLAYERS];
 static const gMobitelIzbornik[MOBITEL_REDOVA][] = { "Nazovi", "Imenik", "Poruke", "Kamera", "Internet", "Postavke" };
 static const gMobitelTipke[][] = { "1", "2", "3", "4", "5", "6" };
 static const gMobitelOpcije[][] = { "Nazovi", "Posalji poruku", "Preimenuj", "Obrisi" };
+static const gMobitelPostavke[][] = { "Jezik", "Melodija zvona", "Zvuk poruke" };
+
+enum E_MOBITEL_ZVUK { mzIme[24], mzKlip[24], mzRazmak }
+static const gMobitelZvona[][E_MOBITEL_ZVUK] = {
+    { "Klasicno zvono", "zvono_klasicno", 2600 },
+    { "Digitalno", "zvono_digitalno", 3000 },
+    { "Marimba", "zvono_marimba", 3000 },
+    { "Jutro", "zvono_jutro", 3600 },
+    { "Ljeto", "zvono_ljeto", 3000 }
+};
+static const gMobitelObavijesti[][E_MOBITEL_ZVUK] = {
+    { "Zvonce", "poruka_zvonce", 0 },
+    { "Kap", "poruka_kap", 0 },
+    { "Ding", "poruka_ding", 0 },
+    { "Dupli ton", "poruka_dupli", 0 }
+};
+static gMobitelZvonoOdabir[MAX_PLAYERS], gMobitelObavijestOdabir[MAX_PLAYERS];
 static const gMobitelInternet[][] = { "Dostava hrane", "Lokacije", "Banka", "Utrke" };
 static const gMobitelUtrke[][] = { "Pokreni utrku", "Napravi utrku", "Obrisi utrku", "Statistika" };
 static const gMobitelGrupe[][] = { "Trgovine", "Odjeca", "Frizeri", "Oruzarnice", "Saloni", "Ostalo" };
@@ -102,6 +123,7 @@ InitMobitel()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS phone_numbers (account INTEGER PRIMARY KEY, number TEXT NOT NULL UNIQUE)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS phone_defaults (account INTEGER PRIMARY KEY)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS phone_given (account INTEGER PRIMARY KEY)"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS phone_sounds (account INTEGER PRIMARY KEY, ringtone INTEGER NOT NULL DEFAULT 0, notification INTEGER NOT NULL DEFAULT 0)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS phone_messages (\
         id INTEGER PRIMARY KEY AUTOINCREMENT, account INTEGER NOT NULL, sender TEXT NOT NULL, text TEXT NOT NULL, sent INTEGER NOT NULL, unread INTEGER NOT NULL DEFAULT 1)"));
     for (new i = 0; i < MAX_PLAYERS; i++) gMobitelDrugi[i] = INVALID_PLAYER_ID;
@@ -137,6 +159,14 @@ MobitelPrijava(playerid)
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT number FROM phone_numbers WHERE account = %d", gAccountId[playerid]);
     new bool:ima = DB_GetRowCount(res) > 0;
     if (ima) DB_GetFieldString(res, 0, gMobitelMoj[playerid], MOBITEL_BROJ);
+    DB_FreeResultSet(res);
+    gMobitelZvonoOdabir[playerid] = gMobitelObavijestOdabir[playerid] = 0;
+    res = DB_ExecuteQuery(gDB, "SELECT ringtone, notification FROM phone_sounds WHERE account = %d", gAccountId[playerid]);
+    if (DB_GetRowCount(res))
+    {
+        gMobitelZvonoOdabir[playerid] = clamp(DB_GetFieldInt(res, 0), 0, sizeof gMobitelZvona - 1);
+        gMobitelObavijestOdabir[playerid] = clamp(DB_GetFieldInt(res, 1), 0, sizeof gMobitelObavijesti - 1);
+    }
     DB_FreeResultSet(res);
     if (!ima)
     {
@@ -298,6 +328,23 @@ static MobitelEkranPoruke(playerid, const naslov[], const tekst[], const lijevo[
     MobitelTipke(playerid, lijevo, desno);
 }
 
+static MobitelZvuk(playerid, const klip[], Float:domet)
+{
+    new Float:x, Float:y, Float:z;
+    GetPlayerPos(playerid, x, y, z);
+    ZvukTocka(x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid), klip, domet);
+}
+
+static MobitelObavijestZvuk(playerid)
+{
+    MobitelZvuk(playerid, gMobitelObavijesti[gMobitelObavijestOdabir[playerid]][mzKlip], MOBITEL_PORUKA_DOMET);
+}
+
+static MobitelZvukSpremi(playerid)
+{
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO phone_sounds (account, ringtone, notification) VALUES (%d, %d, %d)", gAccountId[playerid], gMobitelZvonoOdabir[playerid], gMobitelObavijestOdabir[playerid]));
+}
+
 static bool:MobitelZvoni(playerid)
 {
     return gMobitelOtvoren[playerid] && (gMobitelEkran[playerid] == MOBITEL_DOLAZNI || (gMobitelPoziv[playerid] && !gMobitelSpojen[playerid] && gMobitelDrugi[playerid] != INVALID_PLAYER_ID));
@@ -325,7 +372,9 @@ static MobitelBrojStavki(playerid)
     if (gMobitelEkran[playerid] == MOBITEL_IMENIK) return 1 + gMobitelKontakata[playerid];
     if (gMobitelEkran[playerid] == MOBITEL_KONTAKT) return sizeof gMobitelOpcije;
     if (gMobitelEkran[playerid] == MOBITEL_PORUKE) return 2 + gMobitelPrimljenih[playerid];
-    if (gMobitelEkran[playerid] == MOBITEL_POSTAVKE) return 1;
+    if (gMobitelEkran[playerid] == MOBITEL_POSTAVKE) return sizeof gMobitelPostavke;
+    if (gMobitelEkran[playerid] == MOBITEL_ZVONA) return sizeof gMobitelZvona;
+    if (gMobitelEkran[playerid] == MOBITEL_OBAVIJESTI) return sizeof gMobitelObavijesti;
     if (gMobitelEkran[playerid] == MOBITEL_JEZIK) return BROJ_JEZIKA;
     if (gMobitelEkran[playerid] == MOBITEL_KAMERA) return 2;
     if (gMobitelEkran[playerid] == MOBITEL_INTERNET) return sizeof gMobitelInternet;
@@ -427,6 +476,8 @@ static MobitelPrikazi(playerid)
     else if (ekran == MOBITEL_SMS_UNOS) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Nova poruka"));
     else if (ekran == MOBITEL_KONTAKT) TdTekstAko(playerid, gMobitelNaslov[playerid], gMobitelKontaktIme[playerid][gMobitelKontakt[playerid]]);
     else if (ekran == MOBITEL_JEZIK) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Jezik"));
+    else if (ekran == MOBITEL_ZVONA) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Melodija zvona"));
+    else if (ekran == MOBITEL_OBAVIJESTI) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Zvuk poruke"));
     else if (ekran == MOBITEL_GRUPE) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Lokacije"));
     else if (ekran == MOBITEL_HRANA) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Dostava hrane"));
     else if (ekran == MOBITEL_LOKACIJE) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, gMobitelGrupe[gMobitelGrupa[playerid]]));
@@ -445,7 +496,7 @@ static MobitelPrikazi(playerid)
     {
         new PlayerText:td = gMobitelStavke[playerid][i], s = pocetak + i;
         if (MobitelUnosEkran(ekran) && !i) TdTekstAko(playerid, td, gMobitelUnos[playerid][0] ? gMobitelUnos[playerid] : "-");
-        else if (ekran == MOBITEL_POSTAVKE && i == 1)
+        else if (ekran == MOBITEL_POSTAVKE && i == sizeof gMobitelPostavke)
         {
             { new tdTekst[256]; format(tdTekst, sizeof tdTekst, T(playerid, "Moj broj: %s"), gMobitelMoj[playerid]); TdTekstAko(playerid, td, tdTekst); }
         }
@@ -456,7 +507,14 @@ static MobitelPrikazi(playerid)
         }
         else if (ekran == MOBITEL_IZBORNIK) TdTekstAko(playerid, td, T(playerid, gMobitelIzbornik[s]));
         else if (ekran == MOBITEL_KONTAKT) TdTekstAko(playerid, td, T(playerid, gMobitelOpcije[s]));
-        else if (ekran == MOBITEL_POSTAVKE) TdTekstAko(playerid, td, T(playerid, "Jezik"));
+        else if (ekran == MOBITEL_POSTAVKE) TdTekstAko(playerid, td, T(playerid, gMobitelPostavke[s]));
+        else if (ekran == MOBITEL_ZVONA || ekran == MOBITEL_OBAVIJESTI)
+        {
+            new tdTekst[64];
+            if (ekran == MOBITEL_ZVONA) format(tdTekst, sizeof tdTekst, "%s%s", gMobitelZvonoOdabir[playerid] == s ? ("~g~") : (""), T(playerid, gMobitelZvona[s][mzIme]));
+            else format(tdTekst, sizeof tdTekst, "%s%s", gMobitelObavijestOdabir[playerid] == s ? ("~g~") : (""), T(playerid, gMobitelObavijesti[s][mzIme]));
+            TdTekstAko(playerid, td, tdTekst);
+        }
         else if (ekran == MOBITEL_JEZIK) TdTekstAko(playerid, td, gMobitelJezici[s]);
         else if (ekran == MOBITEL_KAMERA) TdTekstAko(playerid, td, T(playerid, s ? ("Selfie") : ("Fotoaparat")));
         else if (ekran == MOBITEL_HRANA && HranaAktivna(playerid)) TdTekstAko(playerid, td, T(playerid, "Prekini dostavu"));
@@ -616,8 +674,15 @@ forward MobitelZvono(playerid, obavijest);
 public MobitelZvono(playerid, obavijest)
 {
     if (gMobitelObavijest[playerid] != obavijest || !MobitelZvoni(playerid)) return;
-    PlayerPlaySound(playerid, MOBITEL_ZVONO, 0.0, 0.0, 0.0);
-    SetTimerEx("MobitelZvono", MOBITEL_ZVONO_MS, false, "ii", playerid, obavijest);
+    new razmak = MOBITEL_ZVONO_MS;
+    if (gMobitelEkran[playerid] == MOBITEL_DOLAZNI)
+    {
+        new z = gMobitelZvonoOdabir[playerid];
+        MobitelZvuk(playerid, gMobitelZvona[z][mzKlip], MOBITEL_ZVONO_DOMET);
+        razmak = gMobitelZvona[z][mzRazmak];
+    }
+    else PlayerPlaySound(playerid, MOBITEL_ZVONO, 0.0, 0.0, 0.0);
+    SetTimerEx("MobitelZvono", razmak, false, "ii", playerid, obavijest);
 }
 
 static MobitelNazovi(playerid, const broj[])
@@ -639,7 +704,7 @@ static MobitelNazovi(playerid, const broj[])
         new moj[MOBITEL_BROJ], tko[MOBITEL_IME];
         MobitelMojBroj(playerid, moj);
         MobitelImeBroja(drugi, moj, tko);
-        PlayerPlaySound(drugi, MOBITEL_SMS_ZVUK, 0.0, 0.0, 0.0);
+        MobitelObavijestZvuk(drugi);
         SendClientMessage(drugi, COLOR_SMS, T(drugi, "Propusteni poziv od %s."), tko);
         drugi = INVALID_PLAYER_ID;
     }
@@ -748,7 +813,7 @@ public MobitelIstek(playerid, obavijest)
 static MobitelSms(playerid, const posiljatelj[], const tekst[])
 {
     if (!gUlogiran[playerid] || !gInv[playerid][ITEM_MOBITEL]) return;
-    PlayerPlaySound(playerid, MOBITEL_SMS_ZVUK, 0.0, 0.0, 0.0);
+    MobitelObavijestZvuk(playerid);
     if (!MobitelDostupan(playerid) || MobitelZauzetIgrom(playerid) || (gMobitelOtvoren[playerid] && MobitelUnosEkran(gMobitelEkran[playerid])))
     {
         SendClientMessage(playerid, COLOR_SMS, T(playerid, "Imate novu poruku od %s."), posiljatelj);
@@ -1068,8 +1133,33 @@ static MobitelOdaberi(playerid)
     }
     else if (ekran == MOBITEL_POSTAVKE)
     {
-        gMobitelEkran[playerid] = MOBITEL_JEZIK;
-        gMobitelOdabir[playerid] = gJezik[playerid];
+        if (odabir == 1)
+        {
+            gMobitelEkran[playerid] = MOBITEL_ZVONA;
+            gMobitelOdabir[playerid] = gMobitelZvonoOdabir[playerid];
+        }
+        else if (odabir == 2)
+        {
+            gMobitelEkran[playerid] = MOBITEL_OBAVIJESTI;
+            gMobitelOdabir[playerid] = gMobitelObavijestOdabir[playerid];
+        }
+        else
+        {
+            gMobitelEkran[playerid] = MOBITEL_JEZIK;
+            gMobitelOdabir[playerid] = gJezik[playerid];
+        }
+    }
+    else if (ekran == MOBITEL_ZVONA)
+    {
+        gMobitelZvonoOdabir[playerid] = odabir;
+        MobitelZvukSpremi(playerid);
+        ZvukKlip(playerid, gMobitelZvona[odabir][mzKlip], 1.0);
+    }
+    else if (ekran == MOBITEL_OBAVIJESTI)
+    {
+        gMobitelObavijestOdabir[playerid] = odabir;
+        MobitelZvukSpremi(playerid);
+        ZvukKlip(playerid, gMobitelObavijesti[odabir][mzKlip], 1.0);
     }
     else if (ekran == MOBITEL_JEZIK)
     {
@@ -1143,10 +1233,10 @@ static MobitelNatrag(playerid, ekran)
             gMobitelOdabir[playerid] = ekran == MOBITEL_UTRKE_OBRISI ? 2 : ekran == MOBITEL_UTRKE_STAT ? 3 : 0;
             gMobitelEkran[playerid] = MOBITEL_UTRKE;
         }
-        case MOBITEL_JEZIK:
+        case MOBITEL_JEZIK, MOBITEL_ZVONA, MOBITEL_OBAVIJESTI:
         {
+            gMobitelOdabir[playerid] = ekran == MOBITEL_ZVONA ? 1 : ekran == MOBITEL_OBAVIJESTI ? 2 : 0;
             gMobitelEkran[playerid] = MOBITEL_POSTAVKE;
-            gMobitelOdabir[playerid] = 0;
         }
         case MOBITEL_SMS_BROJ, MOBITEL_SMS_UNOS, MOBITEL_CITAJ:
         {
@@ -1351,7 +1441,7 @@ public MobitelNovePoruke(playerid, racun, novih)
         SendClientMessage(playerid, COLOR_SMS, T(playerid, "Imate %d novih poruka. Otvorite mobitel (/phone, Poruke)."), novih);
         return;
     }
-    PlayerPlaySound(playerid, MOBITEL_SMS_ZVUK, 0.0, 0.0, 0.0);
+    MobitelObavijestZvuk(playerid);
     MobitelOtvori(playerid, false);
     gMobitelSkupno[playerid] = true;
     strcopy(gMobitelSugovornik[playerid], T(playerid, "Poruke"));
