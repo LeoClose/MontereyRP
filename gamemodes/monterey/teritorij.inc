@@ -55,19 +55,6 @@ InitTeritorij()
         org INTEGER NOT NULL DEFAULT 0, stock INTEGER NOT NULL DEFAULT 0, price INTEGER NOT NULL DEFAULT 50,\
         profit INTEGER NOT NULL DEFAULT 0, seeds INTEGER NOT NULL DEFAULT 0, weapon INTEGER NOT NULL DEFAULT -1, ammo INTEGER NOT NULL DEFAULT 0)"));
 
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS territory_defaults (version INTEGER NOT NULL)"));
-    new DBResult:ver = DB_ExecuteQuery(gDB, "SELECT MAX(version) FROM territory_defaults"), verzija = DB_GetRowCount(ver) ? DB_GetFieldInt(ver, 0) : 0;
-    DB_FreeResultSet(ver);
-    if (verzija < 1)
-    {
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE territories SET minx = 2355.0, miny = -1725.0, maxx = 2535.0, maxy = -1635.0 WHERE name = 'GSF'"));
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE territories SET minx = 150.0, miny = -1775.0, maxx = 315.0, maxy = -1710.0 WHERE name = 'Wu-Tong Triad'"));
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE territories SET minx = 620.0, miny = -1580.0, maxx = 705.0, maxy = -1400.0 WHERE name = 'Italian Channel'"));
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE territories SET minx = 220.0, miny = -1400.0, maxx = 290.0, maxy = -1320.0 WHERE name = 'Rusi'"));
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE territories SET minx = 2700.0, miny = -2060.0, maxx = 2825.0, maxy = -1895.0 WHERE name = 'Los Surenos'"));
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE territories SET minx = 1940.0, miny = -1615.0, maxx = 2035.0, maxy = -1545.0 WHERE name = 'ballas'"));
-        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO territory_defaults (version) VALUES (1)"));
-    }
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, name, type, minx, miny, maxx, maxy, org, stock, price, profit, seeds, weapon, ammo FROM territories ORDER BY id LIMIT %d", MAX_TER);
     new t = 0;
     if (DB_GetRowCount(res)) do

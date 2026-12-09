@@ -626,8 +626,11 @@ StopDrag(target)
 static SkiniLisice(target)
 {
     StopDrag(target);
+    if (gPritvorV[target]) PritvorStani(target, true);
+    gPritvoren[target] = false;
     gCuffed[target] = false;
     SetPlayerSpecialAction(target, SPECIAL_ACTION_NONE);
+    if (!gTased[target]) TogglePlayerControllable(target, true);
 }
 
 static LockerVrati(playerid)
@@ -806,6 +809,7 @@ bool:TaserPogodak(playerid, WEAPON:weaponid, BULLET_HIT_TYPE:hittype, hitid)
 {
     if (!gTaser[playerid] || weaponid != WEAPON_SILENCED) return false;
     SetTimerEx("TaserNapuni", TASER_NAPUNI_MS, false, "ii", playerid, gAccountId[playerid]);
+    SetTimerEx("TaserNapuni", TASER_NAPUNI_MS * 5, false, "ii", playerid, gAccountId[playerid]);
     new sad = GetTickCount();
     if (gTaserZadnji[playerid] && sad - gTaserZadnji[playerid] < TASER_PUNJENJE_MS)
     {
@@ -852,7 +856,7 @@ forward TaserNapuni(playerid, racun);
 public TaserNapuni(playerid, racun)
 {
     if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun || !gTaser[playerid]) return;
-    if (GetPlayerAmmo(playerid) < TASER_METAK || GetPlayerWeapon(playerid) != WEAPON_SILENCED) GivePlayerWeapon(playerid, WEAPON_SILENCED, TASER_METAK);
+    GivePlayerWeapon(playerid, WEAPON_SILENCED, TASER_METAK);
     SetPlayerAmmo(playerid, WEAPON_SILENCED, TASER_METAK);
 }
 
@@ -1235,6 +1239,11 @@ TaserIzvadi(playerid)
 TaserSpremi(playerid)
 {
     VratiOpremu(playerid, true);
+}
+
+bool:Zaustavljen(playerid)
+{
+    return gTased[playerid] || gCuffed[playerid] || IsRanjen(playerid);
 }
 
 TaserAktivan(playerid)

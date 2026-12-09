@@ -22,7 +22,6 @@ static const Float:gLoginKadar[LOGIN_KADROVA][9] = {
     { 280.0, -1880.0, 45.0, 440.0, -1930.0, 45.0, 370.0, -2050.0, 10.0 }
 };
 
-static const gLoginMuzika[] = "";
 
 static bool:gLoginFade[MAX_PLAYERS], PlayerText:gLoginTd[MAX_PLAYERS][LOGIN_TD], gLoginBroj[MAX_PLAYERS], PlayerText:gLogin[MAX_PLAYERS][3], bool:gLoginIma[MAX_PLAYERS], gLoginToken[MAX_PLAYERS], gLoginKadarBr[MAX_PLAYERS];
 
@@ -69,7 +68,6 @@ LoginEkran(playerid, const naslov[], const podnaslov[])
         gLogin[playerid][LTD_PODNASLOV] = LoginTekst(playerid, LOGIN_Y + 74.0, "_", 0xBBBBBBFF, 0.17, 0.8, TEXT_DRAW_FONT_1);
         gLogin[playerid][LTD_STATISTIKA] = LoginTekst(playerid, LOGIN_Y + 89.0, "_", 0x8899AAFF, 0.16, 0.75, TEXT_DRAW_FONT_1);
         gLoginKadarBr[playerid] = random(LOGIN_KADROVA);
-        if (gLoginMuzika[0]) PlayAudioStreamForPlayer(playerid, gLoginMuzika);
         SetTimerEx("LoginKamera", 300, false, "ii", playerid, ++gLoginToken[playerid]);
     }
     new registrirano, admina = 0, igraca = 0, DBResult:res = DB_ExecuteQuery(gDB, "SELECT COUNT(*) FROM accounts");
@@ -125,7 +123,6 @@ public LoginOrbita(playerid, token, o, korak)
 LoginUlaz(playerid)
 {
     LoginTdSakrij(playerid);
-    if (gLoginMuzika[0]) StopAudioStreamForPlayer(playerid);
     gLoginFade[playerid] = true;
     Fade(playerid, 0);
     SetTimerEx("LoginUlazKraj", FADE_SLOJEVA * FADE_KORAK_MS + 300, false, "ii", playerid, gAccountId[playerid]);

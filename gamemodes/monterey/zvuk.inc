@@ -5,7 +5,8 @@
 #define ZVUK_OSVJEZI_MS     3000
 
 static gZvukToken[MAX_PLAYERS][17], gZvukSpec[MAX_PLAYERS][64], gZvukPoslano[MAX_PLAYERS], bool:gZvukSpawnan[MAX_PLAYERS];
-static gZvukRed[ZVUK_PAKET + 160], gZvukRedLen, gZvukInstanca[24];
+static gZvukRed[ZVUK_PAKET + 160], gZvukRedLen, gZvukInstanca[24], gZvukLogoToken[MAX_PLAYERS];
+#define ZVUK_LOGO_MS        1500
 
 InitZvuk()
 {
@@ -79,7 +80,13 @@ ZvukConnect(playerid, bool:logo = true)
     ZvukPosalji();
     format(url, sizeof url, ZVUK_STREAM_URL, gZvukToken[playerid]);
     PlayAudioStreamForPlayer(playerid, url);
-    if (logo) ZvukLogo(playerid);
+    if (logo) SetTimerEx("ZvukLogoKasnije", ZVUK_LOGO_MS, false, "ii", playerid, ++gZvukLogoToken[playerid]);
+}
+
+forward ZvukLogoKasnije(playerid, token);
+public ZvukLogoKasnije(playerid, token)
+{
+    if (IsPlayerConnected(playerid) && token == gZvukLogoToken[playerid]) ZvukLogo(playerid);
 }
 
 static ZvukLogo(playerid)
@@ -110,6 +117,7 @@ static ZvukLogo(playerid)
 
 ZvukDisconnect(playerid)
 {
+    gZvukLogoToken[playerid]++;
     if (IsPlayerNPC(playerid)) return;
     new red[16];
     format(red, sizeof red, "X %d", playerid);

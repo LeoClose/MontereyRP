@@ -107,7 +107,6 @@ InitBanka()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS bank_log (id INTEGER PRIMARY KEY AUTOINCREMENT, account INTEGER NOT NULL, amount INTEGER NOT NULL, kind TEXT NOT NULL, other INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE INDEX IF NOT EXISTS bank_log_account ON bank_log (account, id)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS bank_accounts (account INTEGER PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, savings INTEGER NOT NULL DEFAULT 0, savings_tick INTEGER NOT NULL DEFAULT 0, loan INTEGER NOT NULL DEFAULT 0, loan_rate INTEGER NOT NULL DEFAULT 0, loan_due INTEGER NOT NULL DEFAULT 0)"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE banks SET ix = 1397.3341, iy = -454.1920, iz = -76.2418 WHERE interior = 0 AND abs(ix - 1411.9) < 1.0 AND abs(iy + 453.0) < 1.0"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, x, y, z, a, interior, ix, iy, iz, Aktor, ax, ay, az, aa FROM banks ORDER BY id LIMIT %d", BANKA_MAX);
     for (new s = 0, n = DB_GetRowCount(res); s < n; s++)
     {
@@ -196,8 +195,6 @@ static bool:SalterCilj(playerid, s)
 static SalteriUcitaj()
 {
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS bank_tellers (bank INTEGER NOT NULL, slot INTEGER NOT NULL, kat INTEGER NOT NULL, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, PRIMARY KEY (bank, slot))"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO bank_tellers (bank, slot, kat, x, y, z, a) SELECT id, 0, %d, ax, ay, az, aa FROM banks WHERE Aktor = 1", SK_SVE));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE banks SET Aktor = 0 WHERE Aktor = 1"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT bank, slot, kat, x, y, z, a FROM bank_tellers");
     if (DB_GetRowCount(res)) do
     {
@@ -661,7 +658,6 @@ static PljUcitaj()
     PljUlaz(false);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS bank_heist (bank INTEGER PRIMARY KEY, mx REAL NOT NULL DEFAULT 0, my REAL NOT NULL DEFAULT 0, mz REAL NOT NULL DEFAULT 0, ma REAL NOT NULL DEFAULT 0, vx REAL NOT NULL DEFAULT 0, vy REAL NOT NULL DEFAULT 0, vz REAL NOT NULL DEFAULT 0, dmodel INTEGER NOT NULL DEFAULT 0, dx REAL NOT NULL DEFAULT 0, dy REAL NOT NULL DEFAULT 0, dz REAL NOT NULL DEFAULT 0, dkut REAL NOT NULL DEFAULT 90)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS bank_heist_spots (id INTEGER PRIMARY KEY AUTOINCREMENT, bank INTEGER NOT NULL, tip INTEGER NOT NULL, model INTEGER NOT NULL DEFAULT 0, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, kut REAL NOT NULL DEFAULT 0)"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE bank_heist SET dmodel = 19799, dy = dy - 1.0, dkut = 90.0 WHERE dmodel = 2634 AND abs(dx - 1411.879) < 0.1 AND abs(dy + 453.306) < 0.1"));
     for (new s = 0; s < BANKA_MAX; s++)
     {
         gPlj[s][pjMenadzer] = INVALID_LIK;

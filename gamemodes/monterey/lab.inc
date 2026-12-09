@@ -44,9 +44,6 @@ InitLab()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS lab_stock (org INTEGER PRIMARY KEY, pasta INTEGER NOT NULL DEFAULT 0, chemicals INTEGER NOT NULL DEFAULT 0, cocaine INTEGER NOT NULL DEFAULT 0, meth INTEGER NOT NULL DEFAULT 0)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS drug_orders (id INTEGER PRIMARY KEY AUTOINCREMENT, org INTEGER NOT NULL, tip INTEGER NOT NULL, crates INTEGER NOT NULL, remaining INTEGER NOT NULL, slot INTEGER NOT NULL, state INTEGER NOT NULL DEFAULT 0)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS drug_dock (id INTEGER PRIMARY KEY, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL)"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO lab_stock (org) SELECT org FROM drug_labs WHERE cocaine > 0"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE lab_stock SET cocaine = cocaine + (SELECT cocaine FROM drug_labs WHERE drug_labs.org = lab_stock.org) WHERE org IN (SELECT org FROM drug_labs WHERE cocaine > 0)"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE drug_labs SET cocaine = 0"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, ter, tip, x, y, z FROM lab_spots ORDER BY id LIMIT %d", LAB_MJESTA_MAX);
     for (new k = 0, n = DB_GetRowCount(res); k < n; k++, DB_SelectNextRow(res))
     {

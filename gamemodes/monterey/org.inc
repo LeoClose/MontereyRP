@@ -730,7 +730,6 @@ static UkloniHq(i)
 InitHq()
 {
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS org_hq (org INTEGER PRIMARY KEY, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, interior INTEGER NOT NULL, ix REAL NOT NULL, iy REAL NOT NULL, iz REAL NOT NULL)"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_hq SET ix = 1418.4297, iy = -36.4214, iz = 1000.9272 WHERE interior = 6 AND abs(ix - 1413.8) < 1.0 AND abs(iy + 43.3) < 1.0"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT org, x, y, z, a, interior, ix, iy, iz FROM org_hq LIMIT %d", MAX_HQ);
     new i = 0;
     for (new n = DB_GetRowCount(res); n > 0; n--)

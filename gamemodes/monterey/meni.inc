@@ -164,7 +164,7 @@ MeniDlgZatvori(playerid)
     gMdDlg[playerid] = 0;
     MeniPanelSkrij(playerid);
     SavjetMakni(playerid);
-    if (!gMdVozilo[playerid]) TogglePlayerControllable(playerid, true);
+    if (!gMdVozilo[playerid] && !Zaustavljen(playerid)) TogglePlayerControllable(playerid, true);
 }
 
 MeniDlgUpdate(playerid)

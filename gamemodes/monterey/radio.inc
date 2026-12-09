@@ -9,19 +9,8 @@
 #define RADIO_IZVORA        4
 
 #define RADIO_IZVOR         "https://audio.gtaradio.net/"
-static const gRadioPopis[][2][] = {
-    { "Flash FM", "vc/flash" },
-    { "V-Rock", "vc/vrock" },
-    { "VCPR", "vc/vcpr" },
-    { "Radio Los Santos", "sa/radio-los-santos" },
-    { "K-DST", "sa/k-dst" },
-    { "K-Rose", "sa/k-rose" },
-    { "WCTR", "sa/wctr" },
-    { "Vladivostok FM", "4/vladivostok" },
-    { "WKTT", "4/wktt" },
-    { "Non-Stop-Pop FM", "5/non-stop-pop-fm" },
-    { "Los Santos Rock Radio", "5/los-santos-rock-radio" }
-};
+static const gRadioPopisIme[][] = { "Flash FM", "V-Rock", "VCPR", "Radio Los Santos", "K-DST", "K-Rose", "WCTR", "Vladivostok FM", "WKTT", "Non-Stop-Pop FM", "Los Santos Rock Radio" };
+static const gRadioPopisPut[sizeof gRadioPopisIme][] = { "vc/flash", "vc/vrock", "vc/vcpr", "sa/radio-los-santos", "sa/k-dst", "sa/k-rose", "sa/wctr", "4/vladivostok", "4/wktt", "5/non-stop-pop-fm", "5/los-santos-rock-radio" };
 static gRadioIme[RADIO_MAX][32], gRadioUrl[RADIO_MAX][256], gRadioBroj;
 static gVozRadio[MAX_VEHICLES] = { RADIO_NASUMICNO, ... };
 static gRadioVozilo[MAX_PLAYERS], gRadioToken[MAX_PLAYERS], gRadioNatpisDo[MAX_PLAYERS], bool:gRadioUgadja[MAX_PLAYERS];
@@ -30,11 +19,11 @@ static PlayerText:gRadioTd[MAX_PLAYERS], bool:gRadioTdIma[MAX_PLAYERS], bool:gRa
 InitRadio()
 {
     gRadioBroj = 0;
-    for (new i = 0; i < sizeof gRadioPopis && gRadioBroj < RADIO_MAX; i++)
+    for (new i = 0; i < sizeof gRadioPopisIme && gRadioBroj < RADIO_MAX; i++)
     {
         gRadioIme[gRadioBroj][0] = EOS;
-        strcat(gRadioIme[gRadioBroj], gRadioPopis[i][0], sizeof gRadioIme[]);
-        format(gRadioUrl[gRadioBroj], sizeof gRadioUrl[], "%s%s", RADIO_IZVOR, gRadioPopis[i][1]);
+        strcat(gRadioIme[gRadioBroj], gRadioPopisIme[i], sizeof gRadioIme[]);
+        format(gRadioUrl[gRadioBroj], sizeof gRadioUrl[], "%s%s", RADIO_IZVOR, gRadioPopisPut[i]);
         ZvukStanicaUrl(gRadioBroj, gRadioUrl[gRadioBroj]);
         gRadioBroj++;
     }

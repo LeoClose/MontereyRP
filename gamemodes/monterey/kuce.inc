@@ -630,7 +630,7 @@ DLG:kuca_najam(playerid, response, const inputtext[])
     if (k < 0 || !gKuca[k][kuIma] || gKuca[k][kuVlasnik] != gAccountId[playerid]) return 1;
     if (!response) return KucaIzlazMeni(playerid, k);
     new najam = strval(inputtext);
-    if (!ProvjeriBroj(inputtext) || najam > KUCA_MAX_NAJAM) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Neispravna cijena."));
+    if (!ProvjeriBroj(inputtext) || strlen(inputtext) > 7 || najam < 0 || najam > KUCA_MAX_NAJAM) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Neispravna cijena."));
     gKuca[k][kuNajam] = najam;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE houses SET rent = %d WHERE id = %d", najam, gKuca[k][kuDb]));
     KucaOsvjezi(k);

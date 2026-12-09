@@ -68,8 +68,6 @@ static KapijeZadane()
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT MAX(version) FROM gate_defaults"), verzija = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
     DB_FreeResultSet(res);
     if (verzija >= 11) return;
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gates WHERE model = 1508 AND abs(y + 1796.11) < 0.5 AND x > 1460.0 AND x < 1520.0"));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gates WHERE model = 19870 AND abs(y + 1745.1) < 0.5 AND (abs(x - 228.4173) < 0.5 OR abs(x - 237.9472) < 0.5)"));
     for (new k = 0; k < sizeof gKapijaZadano; k++)
     {
         new model = floatround(gKapijaZadano[k][0]), org = floatround(gKapijaZadano[k][6]), Float:x = gKapijaZadano[k][1], Float:y = gKapijaZadano[k][2], Float:z = gKapijaZadano[k][3];
