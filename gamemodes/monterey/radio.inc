@@ -6,12 +6,11 @@
 #define RADIO_UGASEN        -1
 #define RADIO_VANI_DOMET    25.0
 #define RADIO_VANI_JACINA   0.85
-#define RADIO_IZVORA        4
 #define RADIO_STEREO_DOMET  45.0
 #define RADIO_STEREO_JACINA 1.0
 static gRadioVani[MAX_VEHICLES], gRadioVaniBroj, bool:gRadioVaniIma[MAX_VEHICLES];
-#define RADIO_IZVORA_MAX    (MAX_VEHICLES + MAX_PLAYERS * 2)
-static gIzvBroj, Float:gIzvX[RADIO_IZVORA_MAX], Float:gIzvY[RADIO_IZVORA_MAX], Float:gIzvZ[RADIO_IZVORA_MAX], gIzvSvijet[RADIO_IZVORA_MAX], gIzvStanica[RADIO_IZVORA_MAX], Float:gIzvDomet[RADIO_IZVORA_MAX], Float:gIzvJacina[RADIO_IZVORA_MAX], gIzvVlasnik[RADIO_IZVORA_MAX];
+static bool:gPrIzvor[MAX_PLAYERS];
+#define PR_IZVOR(%0)        (MAX_VEHICLES + (%0))
 #define PR_NISTA            0
 #define PR_RAME             1
 #define PR_TLO              2
@@ -43,11 +42,6 @@ InitRadio()
         gRadioBroj++;
     }
     SetTimer("RadioTick", RADIO_TICK_MS, true);
-}
-
-RadioPosaljiStanice()
-{
-    for (new i = 0; i < gRadioBroj; i++) ZvukStanicaUrl(i, gRadioUrl[i]);
 }
 
 static bool:RadioImaVozilo(v)
@@ -152,53 +146,42 @@ public RadioTick()
         new v = gRadioVani[k];
         if (GetVehicleModel(v) && RadioCujeVani(v)) continue;
         gRadioVaniIma[v] = false;
+        ZvukIzvorMakni(v);
         gRadioVani[k] = gRadioVani[--gRadioVaniBroj];
     }
-    new nIzvora = 0;
     for (new k = 0; k < gRadioVaniBroj; k++)
     {
         new v = gRadioVani[k], bool:stereo = GetVehicleComponentInSlot(v, CARMODTYPE_STEREO) != 0;
-        GetVehiclePos(v, gIzvX[nIzvora], gIzvY[nIzvora], gIzvZ[nIzvora]);
-        gIzvSvijet[nIzvora] = GetVehicleVirtualWorld(v);
-        gIzvStanica[nIzvora] = gVozRadio[v];
-        gIzvDomet[nIzvora] = stereo ? RADIO_STEREO_DOMET : RADIO_VANI_DOMET;
-        gIzvJacina[nIzvora] = stereo ? RADIO_STEREO_JACINA : RADIO_VANI_JACINA;
-        gIzvVlasnik[nIzvora++] = INVALID_PLAYER_ID;
+        ZvukIzvor(v, 0.0, 0.0, 0.0, 0, gVozRadio[v], stereo ? RADIO_STEREO_DOMET : RADIO_VANI_DOMET, stereo ? RADIO_STEREO_JACINA : RADIO_VANI_JACINA, v, -1);
     }
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
-        if (!IsPlayerConnected(i) || gPrStanje[i] == PR_NISTA) continue;
-        PrRadioOdrzavaj(i);
-        if (gPrStanje[i] == PR_NISTA || gPrStanica[i] < 0 || gPrStanica[i] >= gRadioBroj) continue;
-        if (gPrStanje[i] == PR_RAME)
+        if (!IsPlayerConnected(i)) continue;
+        if (gPrStanje[i] != PR_NISTA) PrRadioOdrzavaj(i);
+        if (gPrStanje[i] == PR_NISTA || gPrStanica[i] < 0 || gPrStanica[i] >= gRadioBroj)
         {
-            GetPlayerPos(i, gIzvX[nIzvora], gIzvY[nIzvora], gIzvZ[nIzvora]);
-            gIzvSvijet[nIzvora] = GetPlayerVirtualWorld(i);
+            if (gPrIzvor[i])
+            {
+                gPrIzvor[i] = false;
+                ZvukIzvorMakni(PR_IZVOR(i));
+            }
+            continue;
         }
-        else
-        {
-            gIzvX[nIzvora] = gPrPos[i][0]; gIzvY[nIzvora] = gPrPos[i][1]; gIzvZ[nIzvora] = gPrPos[i][2];
-            gIzvSvijet[nIzvora] = gPrSvijet[i];
-        }
-        gIzvStanica[nIzvora] = gPrStanica[i];
-        gIzvDomet[nIzvora] = PRADIO_DOMET;
-        gIzvJacina[nIzvora] = PRADIO_JACINA;
-        gIzvVlasnik[nIzvora++] = gPrStanje[i] == PR_RAME ? i : INVALID_PLAYER_ID;
+        gPrIzvor[i] = true;
+        if (gPrStanje[i] == PR_RAME) ZvukIzvor(PR_IZVOR(i), 0.0, 0.0, 0.0, 0, gPrStanica[i], PRADIO_DOMET, PRADIO_JACINA, 0, i);
+        else ZvukIzvor(PR_IZVOR(i), gPrPos[i][0], gPrPos[i][1], gPrPos[i][2], gPrSvijet[i], gPrStanica[i], PRADIO_DOMET, PRADIO_JACINA, 0, -1);
     }
-    gIzvBroj = nIzvora;
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) RadioIgrac(i);
 }
 
 RadioOdmah(playerid)
 {
     RadioIgrac(playerid);
-    ZvukPosalji();
 }
 
 static RadioIgrac(i)
 {
     if (!IsPlayerConnected(i) || IsPlayerNPC(i)) return;
-    new nIzvora = gIzvBroj;
     {
         if (gRadioTdIma[i] && GetTickCount() > gRadioNatpisDo[i]) RadioNatpisMakni(i);
         new v = GetPlayerVehicleID(i);
@@ -213,43 +196,9 @@ static RadioIgrac(i)
             }
             else RadioNatpisMakni(i);
         }
-        new stanice[RADIO_IZVORA], jacine[RADIO_IZVORA], n = 0, s = RadioZeljena(i);
-        if (s != RADIO_UGASEN)
-        {
-            stanice[0] = s;
-            jacine[0] = 20;
-            n = 1;
-        }
-        else if (!v && gPrStanje[i] == PR_RAME && gPrStanica[i] >= 0 && gPrStanica[i] < gRadioBroj)
-        {
-            stanice[0] = gPrStanica[i];
-            jacine[0] = 20;
-            n = 1;
-        }
-        if (!v && s == RADIO_UGASEN && nIzvora)
-        {
-            new vw = GetPlayerVirtualWorld(i);
-            for (new k = 0; k < nIzvora; k++)
-            {
-                if (gIzvSvijet[k] != vw || gIzvVlasnik[k] == i) continue;
-                new Float:domet = gIzvDomet[k], Float:d = GetPlayerDistanceFromPoint(i, gIzvX[k], gIzvY[k], gIzvZ[k]);
-                if (d >= domet) continue;
-                new st = gIzvStanica[k], q = floatround(gIzvJacina[k] * (1.0 - d / domet) * 20.0), m = -1;
-                if (q <= 0) continue;
-                for (new j = 0; j < n; j++) if (stanice[j] == st) m = j;
-                if (m == -1 && n < RADIO_IZVORA) { m = n++; stanice[m] = st; jacine[m] = 0; }
-                else if (m == -1)
-                {
-                    m = 0;
-                    for (new j = 1; j < n; j++) if (jacine[j] < jacine[m]) m = j;
-                    if (jacine[m] >= q) continue;
-                    stanice[m] = st;
-                    jacine[m] = 0;
-                }
-                if (q > jacine[m]) jacine[m] = q;
-            }
-        }
-        ZvukStanice(i, stanice, jacine, n);
+        new s = RadioZeljena(i), slusa = s;
+        if (s == RADIO_UGASEN && !v && gPrStanje[i] == PR_RAME && gPrStanica[i] >= 0 && gPrStanica[i] < gRadioBroj) slusa = gPrStanica[i];
+        ZvukSlusa(i, slusa, !v && s == RADIO_UGASEN);
     }
 }
 
@@ -263,7 +212,6 @@ static RadioPromijeni(v, s)
         RadioUgadjaj(i);
         RadioIgrac(i);
     }
-    ZvukPosalji();
 }
 
 bool:RadioDostupan(v)
