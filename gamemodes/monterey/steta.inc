@@ -1,4 +1,22 @@
 forward Float:DrogaStetaFaktor(playerid);
+forward Float:CigaretaNapad(playerid);
+#define STETA_TRESI_RAZINA  2400
+#define STETA_TRESI_MS      1200
+static gStetaTresiToken[MAX_PLAYERS];
+
+StetaTresi(playerid)
+{
+    if (GetPlayerDrunkLevel(playerid) >= 2000) return;
+    SetPlayerDrunkLevel(playerid, STETA_TRESI_RAZINA);
+    SetTimerEx("StetaTresiKraj", STETA_TRESI_MS, false, "ii", playerid, ++gStetaTresiToken[playerid]);
+}
+
+forward StetaTresiKraj(playerid, token);
+public StetaTresiKraj(playerid, token)
+{
+    if (!IsPlayerConnected(playerid) || token != gStetaTresiToken[playerid] || GetPlayerDrunkLevel(playerid) > STETA_TRESI_RAZINA) return;
+    SetPlayerDrunkLevel(playerid, 0);
+}
 // HP i armor, serverside, koristi syncfix plugin
 #define STETA_BAZA          8000000.0
 #define STETA_SYNC_MS       2000
@@ -141,9 +159,10 @@ static StetaDodatna(playerid, prvi, bool:vidljiva, &bool:stanje, Float:postotak)
 StetaOsvjeziTrake(playerid)
 {
     if (gStetaTd[playerid][0] == PlayerText:INVALID_TEXT_DRAW) return;
-    new droga = DrogaPostotak(playerid), taser = TaserPunjenje(playerid), Float:oklop = gOklop[playerid] > 100.0 ? 100.0 : gOklop[playerid];
+    new droga = DrogaPostotak(playerid), cigareta = droga ? 0 : CigaretaPostotak(playerid), taser = TaserPunjenje(playerid), Float:oklop = gOklop[playerid] > 100.0 ? 100.0 : gOklop[playerid];
     StetaDodatna(playerid, 3, gStetaTdVidljiv[playerid] && oklop > 0.0, gStetaOklopVidljiv[playerid], oklop);
-    new boja = taser >= 0 ? 0x1E5AA8FF : 0x2ECC71FF;
+    new boja = taser >= 0 ? 0x1E5AA8FF : droga ? 0x2ECC71FF : 0xC8A27AFF;
+    if (taser < 0 && !droga) droga = cigareta;
     if (gStetaDrugaBoja[playerid] != boja)
     {
         gStetaDrugaBoja[playerid] = boja;
@@ -324,6 +343,8 @@ static StetaPrimijeni(playerid, Float:dmg, WEAPON:w, napadac = INVALID_PLAYER_ID
 {
     if (!gUlogiran[playerid] || IsRanjen(playerid) || ZatvorProvjera(playerid) || StetaUNozu(playerid) || Zasticen(playerid) || dmg <= 0.0) return;
     dmg *= DrogaStetaFaktor(playerid);
+    if (w == WEAPON_VEHICLE) StetaTresi(playerid);
+    if (!npc && napadac >= 0 && napadac < MAX_PLAYERS && IsPlayerConnected(napadac)) dmg *= CigaretaNapad(napadac);
     new Float:stariHp = gZivot[playerid], Float:stariOklop = gOklop[playerid];
     StetaRacun(gZivot[playerid], gOklop[playerid], dmg, w != WEAPON_COLLISION && w != WEAPON_DROWN);
     StetaInfo(playerid, napadac, StetaIzgubljeno(stariHp, gZivot[playerid]), StetaIzgubljeno(stariOklop, gOklop[playerid]), npc);
@@ -552,7 +573,7 @@ StetaTick()
         new PLAYER_STATE:st = GetPlayerState(i);
         new bool:ziv = st == PLAYER_STATE_ONFOOT || st == PLAYER_STATE_DRIVER || st == PLAYER_STATE_PASSENGER;
         StetaTrakaVidljiva(i, ziv);
-        if (ziv && gStetaDrogaVidljiva[i] != (DrogaPostotak(i) > 0) || gStetaDrogaVidljiva[i]) StetaOsvjeziTrake(i);
+        if (ziv && gStetaDrogaVidljiva[i] != (DrogaPostotak(i) > 0 || CigaretaPostotak(i) > 0) || gStetaDrogaVidljiva[i]) StetaOsvjeziTrake(i);
         if (!ziv || sad - gStetaPostavljeno[i] < STETA_SYNC_MS) continue;
         GetPlayerArmour(i, o);
         if (o <= 1.0) continue;

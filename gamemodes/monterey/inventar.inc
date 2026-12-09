@@ -139,8 +139,19 @@ enum
     ITEM_MOBITEL, ITEM_NAOCALE1, ITEM_NAOCALE2, ITEM_NAOCALE3, ITEM_BANDANA1, ITEM_BANDANA2, ITEM_BANDANA3, ITEM_KAPA1, ITEM_KAPA2, ITEM_KAPA3, ITEM_ZETONI, ITEM_KARTICA,
     ITEM_SAT1, ITEM_SAT2, ITEM_SAT3, ITEM_PRSTEN, ITEM_LANAC, ITEM_OGRLICA, ITEM_UKRADENI_NAKIT, ITEM_ZLATO, ITEM_ZLATNE_NAOCALE, ITEM_SREBRNE_NAOCALE,
     ITEM_METH, ITEM_KOKA, ITEM_KEMIKALIJE, ITEM_CIGARETE, ITEM_SRECKA, ITEM_KUTIJA, ITEM_EKSPLOZIV, ITEM_SANDUK_KOKA, ITEM_SANDUK_KEM,
-    ITEM_SKUSA, ITEM_ORADA, ITEM_BRANCIN, ITEM_ZUBATAC, ITEM_TUNA, ITEM_RADIO
+    ITEM_SKUSA, ITEM_ORADA, ITEM_BRANCIN, ITEM_ZUBATAC, ITEM_TUNA, ITEM_RADIO, ITEM_CIGARETA
 }
+
+#define CIGARETA_TRAJE_MS   900000
+#define CIGARETA_HP         5.0
+#define CIGARETA_STETA      0.95
+#define CIGARETA_NAPAD      1.05
+#define CIGARETA_DIMOVA     5
+#define CIGARETA_UCINAK_DIM 2
+#define CIGARETA_DIM_MS     2500
+#define CIGARETA_SLOT       8
+#define CIGARETA_MODEL      19625
+static gCigaretaDo[MAX_PLAYERS], gCigaretaDim[MAX_PLAYERS], gCigaretaZadnji[MAX_PLAYERS], gCigaretaToken[MAX_PLAYERS];
 
 enum E_ITEM { ITEM_NAME[28], ITEM_UNIT[4], ITEM_MAX, ITEM_WEAPON, ITEM_AMMO, ITEM_MODEL }
 new const gItems[][E_ITEM] = {
@@ -190,7 +201,7 @@ new const gItems[][E_ITEM] = {
     { "Metamfetamin",           "g",   200, 0,  -1, 1579  },
     { "Koka pasta",             "g",   500, 0,  -1, 1577  },
     { "Kemikalije",             "l",   20,  0,  -1, 1576  },
-    { "Cigarete",               "kom", 40,  0,  -1, 19896 },
+    { "Kutija cigareta",        "kom", 40,  0,  -1, 19896 },
     { "Srecka",                 "kom", 10,  0,  -1, 1581  },
     { "Kutija robe",            "kom", 1,   0,  -1, 1220  },
     { "Eksploziv",              "kom", 6,   0,  -1, 1654  },
@@ -201,7 +212,8 @@ new const gItems[][E_ITEM] = {
     { "Brancin",                "kom", 10,  0,  -1, 19630 },
     { "Zubatac",                "kom", 10,  0,  -1, 19630 },
     { "Tuna",                   "kom", 10,  0,  -1, 19630 },
-    { "Prijenosni radio",       "kom", 1,   0,  -1, 2226  }
+    { "Prijenosni radio",       "kom", 1,   0,  -1, 2226  },
+    { "Cigareta",               "kom", 20,  0,  -1, 19625 }
 };
 #define BROJ_ITEMA          sizeof (gItems)
 #define MAX_PUSAKA          7
@@ -292,12 +304,22 @@ static KoristiItem(playerid, item)
     if (item >= ITEM_SKUSA && item <= ITEM_TUNA) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Ribu prodajte otkupljivacu ribe."));
     if (item == ITEM_SRECKA) return SreckaOgrebi(playerid);
     if (item == ITEM_RADIO) return PrRadioRame(playerid);
-    if (item == ITEM_CIGARETE)
+    if (item == ITEM_CIGARETE || item == ITEM_CIGARETA)
     {
         if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Morate biti pjeske."));
+        if (gCigaretaDim[playerid]) return ObavijestGreska(playerid, T(playerid, "Vec drzite cigaretu."));
+        if (IsRanjen(playerid) || ImaLisice(playerid) || PrRadioNaRamenu(playerid) || IsPlayerAttachedObjectSlotUsed(playerid, CIGARETA_SLOT)) return ObavijestGreska(playerid, T(playerid, "Ne mozete sada zapaliti cigaretu."));
         if (!GiveItem(playerid, item, -1)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate tog predmeta."));
-        SetPlayerSpecialAction(playerid, SPECIAL_ACTION_SMOKE_CIGGY);
+        TaserSpremi(playerid);
+        OruzjeSpremiSve(playerid);
+        SetPlayerArmedWeapon(playerid, WEAPON_FIST);
+        SetPlayerAttachedObject(playerid, CIGARETA_SLOT, CIGARETA_MODEL, 6, 0.08, 0.03, 0.0, 0.0, 0.0, 0.0);
+        ApplyAnimation(playerid, "SMOKING", "M_smk_in", 4.1, false, false, false, false, 0, SYNC_ALL);
+        gCigaretaDim[playerid] = CIGARETA_DIMOVA;
+        gCigaretaZadnji[playerid] = GetTickCount();
+        gCigaretaToken[playerid]++;
         PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s pali cigaretu.", GetRPIme(playerid), "", 1);
+        Savjet(playerid, T(playerid, "~y~LMB ~w~povuci dim"), 5000);
         return 1;
     }
     if (item == ITEM_KOKA || item == ITEM_KEMIKALIJE) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koka pasta i kemikalije preraduju se u laboratoriju mafije (/lab)."));
@@ -372,7 +394,7 @@ DLG:inventar_predmet(playerid, response, listitem)
             if (item == ITEM_KANISTER_BENZIN || item == ITEM_KANISTER_DIZEL) return 1;
             return PredmetOpcije(playerid);
         }
-        case 1: return PrikaziDialog(playerid, DLG_INVENTAR_DAJ, DIALOG_STYLE_INPUT, T(playerid, "Daj igracu"), T(playerid, "Unesite: [id/ime] [kolicina]\nIgrac mora biti blizu vas."), T(playerid, "Daj"), T(playerid, "Natrag"));
+        case 1: return PrikaziDialog(playerid, DLG_INVENTAR_DAJ, DIALOG_STYLE_INPUT, T(playerid, "Daj igracu"), gInvItem[playerid] == ITEM_CIGARETE ? T(playerid, "Unesite: [id/ime]\nIgrac mora biti blizu vas. Dajete mu jednu cigaretu.") : T(playerid, "Unesite: [id/ime] [kolicina]\nIgrac mora biti blizu vas."), T(playerid, "Daj"), T(playerid, "Natrag"));
         case 2: return PrikaziDialog(playerid, DLG_INVENTAR_BACI, DIALOG_STYLE_INPUT, T(playerid, "Baci"), T(playerid, "Unesite kolicinu koju bacate:"), T(playerid, "Baci"), T(playerid, "Natrag"));
     }
     return PredmetOpcije(playerid);
@@ -382,6 +404,30 @@ DLG:inventar_daj(playerid, response, const inputtext[])
 {
     new idx = 0, p1[32], p2[16], item = gInvItem[playerid];
     if (!response) return PredmetOpcije(playerid);
+    if (item == ITEM_CIGARETE)
+    {
+        if (!SljedeciParam(inputtext, idx, p1))
+        {
+            SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Unesite: [id/ime]"));
+            return PredmetOpcije(playerid);
+        }
+        new primatelj = ProvjetiBlizinuIgraca(playerid, p1);
+        if (primatelj == INVALID_PLAYER_ID) return PredmetOpcije(playerid);
+        if (!GiveItem(playerid, ITEM_CIGARETE, -1))
+        {
+            SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate toliko."));
+            return PredmetOpcije(playerid);
+        }
+        if (!GiveItem(primatelj, ITEM_CIGARETA, 1))
+        {
+            GiveItem(playerid, ITEM_CIGARETE, 1);
+            SendClientMessage(playerid, COLOR_ERROR, T(playerid, "%s ne moze nositi toliko (najvise %d %s, ukupno %d pusaka)."), GetRPIme(primatelj), gItems[ITEM_CIGARETA][ITEM_MAX], T(playerid, gItems[ITEM_CIGARETA][ITEM_UNIT]), MAX_PUSAKA);
+            return PredmetOpcije(playerid);
+        }
+        SendClientMessage(primatelj, COLOR_INFO, T(primatelj, "%s vam je dao %d %s %s."), GetRPIme(playerid), 1, T(primatelj, gItems[ITEM_CIGARETA][ITEM_UNIT]), T(primatelj, gItems[ITEM_CIGARETA][ITEM_NAME]));
+        PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s nudi cigaretu %s.", GetRPIme(playerid), GetRPIme(primatelj), 1);
+        return PredmetOpcije(playerid);
+    }
     if (!SljedeciParam(inputtext, idx, p1) || !SljedeciParam(inputtext, idx, p2) || !ProvjeriBroj(p2) || strlen(p2) > 9)
     {
         SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Unesite: [id/ime] [kolicina]"));
@@ -991,6 +1037,7 @@ StoreItem(playerid, item)
 
 IzvadiOruzje(playerid, item)
 {
+    CigaretaUgasi(playerid);
     if (PrRadioNaRamenu(playerid)) return ObavijestGreska(playerid, T(playerid, "Ne mozete dok nosite radio."));
     new weapon = gItems[item][ITEM_WEAPON], ammoItem = gItems[item][ITEM_AMMO];
     new slot = _:GetWeaponSlot(WEAPON:weapon);
@@ -1356,8 +1403,77 @@ DrogaUcinak(playerid, item)
     StetaOsvjeziTrake(playerid);
 }
 
+CigaretaPostotak(playerid)
+{
+    if (!gCigaretaDo[playerid]) return 0;
+    new p = (gCigaretaDo[playerid] - GetTickCount()) / (CIGARETA_TRAJE_MS / 100);
+    return p < 1 ? 1 : p > 100 ? 100 : p;
+}
+
+CigaretaUgasi(playerid)
+{
+    if (!gCigaretaDim[playerid]) return;
+    gCigaretaDim[playerid] = 0;
+    gCigaretaToken[playerid]++;
+    RemovePlayerAttachedObject(playerid, CIGARETA_SLOT);
+}
+
+bool:CigaretaKey(playerid, KEY:newkeys, KEY:oldkeys)
+{
+    if (gCigaretaDim[playerid] <= 0 || !(newkeys & KEY_FIRE) || (oldkeys & KEY_FIRE)) return false;
+    if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return false;
+    new sad = GetTickCount();
+    if (sad - gCigaretaZadnji[playerid] < CIGARETA_DIM_MS) return true;
+    gCigaretaZadnji[playerid] = sad;
+    ApplyAnimation(playerid, "SMOKING", "M_smk_drag", 4.1, false, false, false, false, 0, SYNC_ALL);
+    gCigaretaDim[playerid]--;
+    if (CIGARETA_DIMOVA - gCigaretaDim[playerid] == CIGARETA_UCINAK_DIM) CigaretaZapali(playerid);
+    if (!gCigaretaDim[playerid])
+    {
+        gCigaretaDim[playerid] = -1;
+        SetTimerEx("CigaretaOpusak", CIGARETA_DIM_MS, false, "ii", playerid, ++gCigaretaToken[playerid]);
+    }
+    return true;
+}
+
+forward CigaretaOpusak(playerid, token);
+public CigaretaOpusak(playerid, token)
+{
+    if (!IsPlayerConnected(playerid) || token != gCigaretaToken[playerid]) return;
+    CigaretaUgasi(playerid);
+    if (GetPlayerState(playerid) == PLAYER_STATE_ONFOOT) ApplyAnimation(playerid, "SMOKING", "M_smk_out", 4.1, false, false, false, false, 0, SYNC_ALL);
+    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s baca opusak.", GetRPIme(playerid), "", 1);
+}
+
+static CigaretaZapali(playerid)
+{
+    new Float:z;
+    GetHP(playerid, z);
+    z += CIGARETA_HP;
+    SetHP(playerid, z > 100.0 ? 100.0 : z);
+    gCigaretaDo[playerid] = GetTickCount() + CIGARETA_TRAJE_MS;
+    if (!gCigaretaDo[playerid]) gCigaretaDo[playerid] = 1;
+    ObavijestInfo(playerid, T(playerid, "Cigareta"), T(playerid, "Zapalili ste cigaretu: +5 HP, 15 minuta primate 5% manje i nanosite 5% vise stete."));
+    StetaOsvjeziTrake(playerid);
+}
+
+Float:CigaretaNapad(playerid)
+{
+    return gCigaretaDo[playerid] ? CIGARETA_NAPAD : 1.0;
+}
+
+CMD:smoke(playerid, params[])
+{
+    #pragma unused params
+    if (!gUlogiran[playerid]) return 1;
+    return KoristiItem(playerid, gInv[playerid][ITEM_CIGARETA] ? ITEM_CIGARETA : ITEM_CIGARETE);
+}
+
+CMD:cigarette(playerid, params[]) return cmd_smoke(playerid, params);
+
 DrogaUcinakReset(playerid)
 {
+    gCigaretaDo[playerid] = 0;
     DrogaKraj(playerid);
     StetaOsvjeziTrake(playerid);
 }
@@ -1365,6 +1481,13 @@ DrogaUcinakReset(playerid)
 DrogaUcinakTick(playerid)
 {
     OvisnostTick(playerid);
+    if (gCigaretaDim[playerid] && (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || IsRanjen(playerid) || ImaLisice(playerid))) CigaretaUgasi(playerid);
+    if (gCigaretaDo[playerid] && GetTickCount() - gCigaretaDo[playerid] >= 0)
+    {
+        gCigaretaDo[playerid] = 0;
+        ObavijestInfo(playerid, T(playerid, "Cigareta"), T(playerid, "Ucinak cigarete je prosao."));
+        StetaOsvjeziTrake(playerid);
+    }
     if (gDrogaTip[playerid] != -1)
     {
         if (!DrogaAktivna(playerid))
@@ -1391,6 +1514,9 @@ DrogaUcinakTick(playerid)
 
 DrogaUcinakConnect(playerid)
 {
+    gCigaretaDo[playerid] = 0;
+    gCigaretaDim[playerid] = 0;
+    gCigaretaToken[playerid]++;
     gDrogaTip[playerid] = -1;
     gDrogaDo[playerid] = 0;
     gMethSkill[playerid] = false;
@@ -1402,5 +1528,5 @@ DrogaUcinakConnect(playerid)
 
 Float:DrogaStetaFaktor(playerid)
 {
-    return gDrogaTip[playerid] == ITEM_KOKAIN && DrogaAktivna(playerid) ? DROGA_KOKAIN_STETA : 1.0;
+    return (gDrogaTip[playerid] == ITEM_KOKAIN && DrogaAktivna(playerid) ? DROGA_KOKAIN_STETA : 1.0) * (gCigaretaDo[playerid] ? CIGARETA_STETA : 1.0);
 }

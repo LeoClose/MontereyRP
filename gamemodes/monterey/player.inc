@@ -279,6 +279,7 @@ public OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys)
     if (RadioKey(playerid, newkeys, oldkeys)) return 1;
     if (KapijaKey(playerid, newkeys, oldkeys)) return 1;
     if (PdAltKey(playerid, newkeys, oldkeys)) return 1;
+    if (CigaretaKey(playerid, newkeys, oldkeys)) return 1;
     if (OruzjeHudKey(playerid, newkeys, oldkeys)) return 1;
     if (UtrkaKey(playerid, newkeys, oldkeys)) return 1;
     TaksiKey(playerid, newkeys, oldkeys);

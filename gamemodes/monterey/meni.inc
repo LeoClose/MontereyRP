@@ -113,7 +113,7 @@ MeniDlgAktivan(playerid)
     return gMdDlg[playerid];
 }
 
-MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info[])
+MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info[], const gumb[] = "")
 {
     new i = 0, k = 0, r = 0;
     if (style == DIALOG_STYLE_TABLIST_HEADERS)
@@ -173,7 +173,9 @@ MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info
     gMdVozilo[playerid] = GetPlayerState(playerid) != PLAYER_STATE_ONFOOT;
     if (!gMdVozilo[playerid]) TogglePlayerControllable(playerid, false);
     MeniDlgCrtaj(playerid);
-    Savjet(playerid, T(playerid, "~y~~u~/~d~ ~w~odabir~n~~y~ENTER ~w~potvrdi~n~~y~ALT ~w~zatvori"), MENI_SAVJET_MS);
+    new savjet[160];
+    format(savjet, sizeof savjet, "%s~n~~y~%s ~w~%s", T(playerid, "~y~~u~/~d~ ~w~odabir~n~~y~ENTER ~w~potvrdi"), gMdVozilo[playerid] ? ("N") : ("ALT"), gumb[0] ? gumb : T(playerid, "Zatvori"));
+    Savjet(playerid, savjet, MENI_SAVJET_MS);
     return 1;
 }
 

@@ -1468,6 +1468,7 @@ VoziloUpdate(playerid)
         GetPlayerHealth(i, zivot);
         new Float:stariZivot = zivot;
         zivot -= VoziloSteta(pad, gPojas[i]);
+        StetaTresi(i);
         if (zivot <= RANJEN_PRAG)
         {
             RanjenOdmah(i);
