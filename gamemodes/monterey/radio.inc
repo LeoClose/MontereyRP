@@ -15,7 +15,7 @@ static Float:gIzvX[RADIO_IZVORA_MAX], Float:gIzvY[RADIO_IZVORA_MAX], Float:gIzvZ
 #define PR_NISTA            0
 #define PR_RAME             1
 #define PR_TLO              2
-#define PRADIO_SLOT         8
+#define PRADIO_SLOT         3
 #define PRADIO_MODEL        2226
 #define PRADIO_DOMET        20.0
 #define PRADIO_JACINA       0.9
@@ -359,6 +359,7 @@ PrRadioRame(playerid)
     if (gPrStanje[playerid] == PR_RAME || !PrRadioMoze(playerid)) return 1;
     if (gPrStanje[playerid] == PR_TLO) return ObavijestGreska(playerid, T(playerid, "Radio vec stoji na tlu."));
     if (IsPlayerAttachedObjectSlotUsed(playerid, PRADIO_SLOT)) return ObavijestGreska(playerid, T(playerid, "Ne mozete sada koristiti radio."));
+    CigaretaUgasi(playerid);
     TaserSpremi(playerid);
     OruzjeSpremiSve(playerid);
     SetPlayerArmedWeapon(playerid, WEAPON_FIST);

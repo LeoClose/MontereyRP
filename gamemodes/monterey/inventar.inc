@@ -149,7 +149,7 @@ enum
 #define CIGARETA_DIMOVA     5
 #define CIGARETA_UCINAK_DIM 2
 #define CIGARETA_DIM_MS     2500
-#define CIGARETA_SLOT       8
+#define CIGARETA_SLOT       4
 #define CIGARETA_MODEL      19625
 static gCigaretaDo[MAX_PLAYERS], gCigaretaDim[MAX_PLAYERS], gCigaretaZadnji[MAX_PLAYERS], gCigaretaToken[MAX_PLAYERS];
 
