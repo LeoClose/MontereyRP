@@ -5,13 +5,35 @@ native bool:TdNativUnisti(playerid, PlayerText:textid) = PlayerTextDrawDestroy;
 native bool:TdNativPokazi(playerid, PlayerText:textid) = PlayerTextDrawShow;
 native bool:TdNativSakrij(playerid, PlayerText:textid) = PlayerTextDrawHide;
 native bool:TdNativTekst(playerid, PlayerText:textid, const format[], OPEN_MP_TAGS:...) = PlayerTextDrawSetString;
+native bool:TdNativLetterSize(playerid, PlayerText:textid, Float:width, Float:height) = PlayerTextDrawLetterSize;
+native bool:TdNativTextSize(playerid, PlayerText:textid, Float:width, Float:height) = PlayerTextDrawTextSize;
+native bool:TdNativAlignment(playerid, PlayerText:textid, TEXT_DRAW_ALIGN:alignment) = PlayerTextDrawAlignment;
+native bool:TdNativColour(playerid, PlayerText:textid, textColour) = PlayerTextDrawColor;
+native bool:TdNativUseBox(playerid, PlayerText:textid, bool:boxEnabled) = PlayerTextDrawUseBox;
+native bool:TdNativBoxColour(playerid, PlayerText:textid, boxColour) = PlayerTextDrawBoxColor;
+native bool:TdNativSetShadow(playerid, PlayerText:textid, shadowSize) = PlayerTextDrawSetShadow;
+native bool:TdNativSetOutline(playerid, PlayerText:textid, outlineSize) = PlayerTextDrawSetOutline;
+native bool:TdNativBackgroundColour(playerid, PlayerText:textid, backgroundColour) = PlayerTextDrawBackgroundColor;
+native bool:TdNativFont(playerid, PlayerText:textid, TEXT_DRAW_FONT:font) = PlayerTextDrawFont;
+native bool:TdNativSetProportional(playerid, PlayerText:textid, bool:proportional) = PlayerTextDrawSetProportional;
+native bool:TdNativSetSelectable(playerid, PlayerText:textid, bool:selectable) = PlayerTextDrawSetSelectable;
+native bool:TdNativSetPreviewModel(playerid, PlayerText:textid, model) = PlayerTextDrawSetPreviewModel;
+native bool:TdNativSetPreviewRot(playerid, PlayerText:textid, Float:rotX, Float:rotY, Float:rotZ, Float:zoom = 1.0) = PlayerTextDrawSetPreviewRot;
+native bool:TdNativSetPreviewVehCol(playerid, PlayerText:textid, colour1, colour2) = PlayerTextDrawSetPreviewVehCol;
+native bool:TdNativSetPos(playerid, PlayerText:textid, Float:x, Float:y) = PlayerTextDrawSetPos;
 
-static gTdHash[MAX_PLAYERS][TD_MAX], gTdVidi[MAX_PLAYERS][TD_MAX / 32];
+static gTdHash[MAX_PLAYERS][TD_MAX], gTdVidi[MAX_PLAYERS][TD_MAX / 32], gTdPrljav[MAX_PLAYERS][TD_MAX / 32];
 
 stock TdConnect(playerid)
 {
     for (new i = 0; i < TD_MAX; i++) gTdHash[playerid][i] = 0;
-    for (new i = 0; i < TD_MAX / 32; i++) gTdVidi[playerid][i] = 0;
+    for (new i = 0; i < TD_MAX / 32; i++) gTdVidi[playerid][i] = gTdPrljav[playerid][i] = 0;
+}
+
+static TdOznaci(playerid, PlayerText:td)
+{
+    new i = _:td;
+    if (playerid >= 0 && playerid < MAX_PLAYERS && i >= 0 && i < TD_MAX) gTdPrljav[playerid][i >>> 5] |= 1 << (i & 31);
 }
 
 stock bool:TdUnisti(playerid, PlayerText:td)
@@ -21,6 +43,7 @@ stock bool:TdUnisti(playerid, PlayerText:td)
     {
         gTdHash[playerid][i] = 0;
         gTdVidi[playerid][i >>> 5] &= ~(1 << (i & 31));
+        gTdPrljav[playerid][i >>> 5] &= ~(1 << (i & 31));
     }
     return TdNativUnisti(playerid, td);
 }
@@ -28,14 +51,25 @@ stock bool:TdUnisti(playerid, PlayerText:td)
 stock bool:TdPokazi(playerid, PlayerText:td)
 {
     new i = _:td;
-    if (playerid >= 0 && playerid < MAX_PLAYERS && i >= 0 && i < TD_MAX) gTdVidi[playerid][i >>> 5] |= 1 << (i & 31);
+    if (playerid >= 0 && playerid < MAX_PLAYERS && i >= 0 && i < TD_MAX)
+    {
+        new bit = 1 << (i & 31);
+        if ((gTdVidi[playerid][i >>> 5] & bit) && !(gTdPrljav[playerid][i >>> 5] & bit)) return true;
+        gTdVidi[playerid][i >>> 5] |= bit;
+        gTdPrljav[playerid][i >>> 5] &= ~bit;
+    }
     return TdNativPokazi(playerid, td);
 }
 
 stock bool:TdSakrij(playerid, PlayerText:td)
 {
     new i = _:td;
-    if (playerid >= 0 && playerid < MAX_PLAYERS && i >= 0 && i < TD_MAX) gTdVidi[playerid][i >>> 5] &= ~(1 << (i & 31));
+    if (playerid >= 0 && playerid < MAX_PLAYERS && i >= 0 && i < TD_MAX)
+    {
+        new bit = 1 << (i & 31);
+        if (!(gTdVidi[playerid][i >>> 5] & bit)) return true;
+        gTdVidi[playerid][i >>> 5] &= ~bit;
+    }
     return TdNativSakrij(playerid, td);
 }
 
@@ -65,9 +99,121 @@ stock TdPokaziAko(playerid, PlayerText:td)
     if (!TdVidljiv(playerid, td)) TdPokazi(playerid, td);
 }
 
+stock bool:TdPostaviLetterSize(playerid, PlayerText:td, Float:width, Float:height)
+{
+    TdOznaci(playerid, td);
+    return TdNativLetterSize(playerid, td, width, height);
+}
+
+stock bool:TdPostaviTextSize(playerid, PlayerText:td, Float:width, Float:height)
+{
+    TdOznaci(playerid, td);
+    return TdNativTextSize(playerid, td, width, height);
+}
+
+stock bool:TdPostaviAlignment(playerid, PlayerText:td, TEXT_DRAW_ALIGN:alignment)
+{
+    TdOznaci(playerid, td);
+    return TdNativAlignment(playerid, td, alignment);
+}
+
+stock bool:TdPostaviColour(playerid, PlayerText:td, textColour)
+{
+    TdOznaci(playerid, td);
+    return TdNativColour(playerid, td, textColour);
+}
+
+stock bool:TdPostaviUseBox(playerid, PlayerText:td, bool:boxEnabled)
+{
+    TdOznaci(playerid, td);
+    return TdNativUseBox(playerid, td, boxEnabled);
+}
+
+stock bool:TdPostaviBoxColour(playerid, PlayerText:td, boxColour)
+{
+    TdOznaci(playerid, td);
+    return TdNativBoxColour(playerid, td, boxColour);
+}
+
+stock bool:TdPostaviSetShadow(playerid, PlayerText:td, shadowSize)
+{
+    TdOznaci(playerid, td);
+    return TdNativSetShadow(playerid, td, shadowSize);
+}
+
+stock bool:TdPostaviSetOutline(playerid, PlayerText:td, outlineSize)
+{
+    TdOznaci(playerid, td);
+    return TdNativSetOutline(playerid, td, outlineSize);
+}
+
+stock bool:TdPostaviBackgroundColour(playerid, PlayerText:td, backgroundColour)
+{
+    TdOznaci(playerid, td);
+    return TdNativBackgroundColour(playerid, td, backgroundColour);
+}
+
+stock bool:TdPostaviFont(playerid, PlayerText:td, TEXT_DRAW_FONT:font)
+{
+    TdOznaci(playerid, td);
+    return TdNativFont(playerid, td, font);
+}
+
+stock bool:TdPostaviSetProportional(playerid, PlayerText:td, bool:proportional)
+{
+    TdOznaci(playerid, td);
+    return TdNativSetProportional(playerid, td, proportional);
+}
+
+stock bool:TdPostaviSetSelectable(playerid, PlayerText:td, bool:selectable)
+{
+    TdOznaci(playerid, td);
+    return TdNativSetSelectable(playerid, td, selectable);
+}
+
+stock bool:TdPostaviSetPreviewModel(playerid, PlayerText:td, model)
+{
+    TdOznaci(playerid, td);
+    return TdNativSetPreviewModel(playerid, td, model);
+}
+
+stock bool:TdPostaviSetPreviewRot(playerid, PlayerText:td, Float:rotX, Float:rotY, Float:rotZ, Float:zoom = 1.0)
+{
+    TdOznaci(playerid, td);
+    return TdNativSetPreviewRot(playerid, td, rotX, rotY, rotZ, zoom);
+}
+
+stock bool:TdPostaviSetPreviewVehCol(playerid, PlayerText:td, colour1, colour2)
+{
+    TdOznaci(playerid, td);
+    return TdNativSetPreviewVehCol(playerid, td, colour1, colour2);
+}
+
+stock bool:TdPostaviSetPos(playerid, PlayerText:td, Float:x, Float:y)
+{
+    TdOznaci(playerid, td);
+    return TdNativSetPos(playerid, td, x, y);
+}
+
 #define PlayerTextDrawDestroy TdUnisti
 #define PlayerTextDrawShow TdPokazi
 #define PlayerTextDrawHide TdSakrij
+#define PlayerTextDrawLetterSize TdPostaviLetterSize
+#define PlayerTextDrawTextSize TdPostaviTextSize
+#define PlayerTextDrawAlignment TdPostaviAlignment
+#define PlayerTextDrawColour TdPostaviColour
+#define PlayerTextDrawUseBox TdPostaviUseBox
+#define PlayerTextDrawBoxColour TdPostaviBoxColour
+#define PlayerTextDrawSetShadow TdPostaviSetShadow
+#define PlayerTextDrawSetOutline TdPostaviSetOutline
+#define PlayerTextDrawBackgroundColour TdPostaviBackgroundColour
+#define PlayerTextDrawFont TdPostaviFont
+#define PlayerTextDrawSetProportional TdPostaviSetProportional
+#define PlayerTextDrawSetSelectable TdPostaviSetSelectable
+#define PlayerTextDrawSetPreviewModel TdPostaviSetPreviewModel
+#define PlayerTextDrawSetPreviewRot TdPostaviSetPreviewRot
+#define PlayerTextDrawSetPreviewVehCol TdPostaviSetPreviewVehCol
+#define PlayerTextDrawSetPos TdPostaviSetPos
 
 enum
 {

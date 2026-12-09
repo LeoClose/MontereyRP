@@ -445,11 +445,11 @@ static LsRed(playerid, r, acc, podatak, const tekst[])
     gLsAvatara[playerid] = r + 1;
 }
 
-static LsObjave(playerid, const uvjet[], acc, od)
+static LsObjave(playerid, const uvjet[], od)
 {
     new red[320], tekst[OBJAVA_LEN + 1], prikaz[OBJAVA_LEN + 40], ime[MAX_PLAYER_NAME + 1], izvor[MAX_PLAYER_NAME + 1], vrijeme[24], upit[640];
     format(upit, sizeof upit, "SELECT p.id, p.account, IFNULL(o.text, p.text), replace(a.name, '_', ' '), p.created, (SELECT COUNT(*) FROM social_likes WHERE post = p.id), (SELECT COUNT(*) FROM social_comments WHERE post = p.id), IFNULL(replace(oa.name, '_', ' '), '') FROM social_posts p JOIN accounts a ON a.id = p.account LEFT JOIN social_posts o ON o.id = p.shared LEFT JOIN accounts oa ON oa.id = o.account %s ORDER BY p.id DESC LIMIT %d", uvjet, OBJAVA_REDOVA - od);
-    new DBResult:res = DB_ExecuteQuery(gDB, upit, acc), n = DB_GetRowCount(res);
+    new DBResult:res = DB_ExecuteQuery(gDB, upit), n = DB_GetRowCount(res);
     for (new r = 0; r < n; r++, DB_SelectNextRow(res))
     {
         DB_GetFieldString(res, 2, tekst, sizeof tekst);
@@ -546,7 +546,7 @@ static LsFeed(playerid)
     new me = gAccountId[playerid], uvjet[512];
     format(uvjet, sizeof uvjet, "WHERE p.account NOT IN (SELECT b FROM social_blocks WHERE a = %d UNION SELECT a FROM social_blocks WHERE b = %d)", me, me);
     if (gLsSamoPrijatelji[playerid]) format(uvjet, sizeof uvjet, "%s AND (p.account = %d OR p.account IN (SELECT CASE WHEN a = %d THEN b ELSE a END FROM social_friends WHERE (a = %d OR b = %d) AND accepted = 1))", uvjet, me, me, me, me);
-    new n = LsObjave(playerid, uvjet, 0, 0);
+    new n = LsObjave(playerid, uvjet, 0);
     if (n) PcPostavi(playerid, PTD_SADRZAJ, "_");
     else PcPostavi(playerid, PTD_SADRZAJ, T(playerid, "Jos nema objava. Budite prvi!"));
     LsAkcije(playerid, T(playerid, "Objavi"), gLsSamoPrijatelji[playerid] ? T(playerid, "Prikaz: prijatelji") : T(playerid, "Prikaz: svi"));
@@ -711,7 +711,9 @@ static LsProfil(playerid)
     PlayerTextDrawSetPreviewModel(playerid, gPc[playerid][PTD_LSPROFIL], LsSkin(acc));
     PlayerTextDrawShow(playerid, gPc[playerid][PTD_LSPROFIL]);
     for (new k = 4; k <= 6; k++) PlayerTextDrawShow(playerid, gPc[playerid][PTD_LSPOKRIV + k]);
-    LsObjave(playerid, "WHERE p.account = %d", acc, OBJAVA_REDOVA - 4);
+    new uvjet[32];
+    format(uvjet, sizeof uvjet, "WHERE p.account = %d", acc);
+    LsObjave(playerid, uvjet, OBJAVA_REDOVA - 4);
     for (new k = OBJAVA_REDOVA - 4; k < OBJAVA_REDOVA; k++) PlayerTextDrawHide(playerid, gPc[playerid][PTD_LSAVATAR + k]);
     gLsAvatara[playerid] = OBJAVA_REDOVA;
     if (acc == me)
