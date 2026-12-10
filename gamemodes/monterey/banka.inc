@@ -1,5 +1,6 @@
 #define BANKA_MAX           16
 #define BANKA_SVIJET        9600
+#define BANKA_MAPA_INT      20
 #define BANKA_DOMET         2.0
 #define BANKA_KASA_DOMET    4.0
 #define BANKA_SALTERI       4
@@ -39,8 +40,7 @@ static const gBankaInt[][E_BANKA_INT] = {
     { "Palomino Creek banka", 0, 2306.380, -15.240, 26.750 },
     { "Gradski ured", 3, 384.808, 173.804, 1008.382 },
     { "Atrium", 18, 1727.285, -1642.945, 20.225 },
-    { "Fleeca banka", 0, 2050.0, 2042.5, 1000.05 },
-    { "Gradska banka", 0, 1397.334, -454.192, -76.242 }
+    { "Gradska banka", BANKA_MAPA_INT, 1397.334, -454.192, -76.242 }
 };
 
 enum { BA_OTVORI, BA_INFO, BA_UPLATI, BA_ISPLATI, BA_NA_STEDNJU, BA_SA_STEDNJE, BA_POSALJI, BA_KREDIT, BA_OTPLATI, BA_KARTICA }
@@ -103,6 +103,7 @@ InitBanka()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TEMP TABLE IF NOT EXISTS bank_online (account INTEGER PRIMARY KEY)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM bank_online"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS banks (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, interior INTEGER NOT NULL, ix REAL NOT NULL, iy REAL NOT NULL, iz REAL NOT NULL, Aktor INTEGER NOT NULL DEFAULT 0, ax REAL NOT NULL DEFAULT 0, ay REAL NOT NULL DEFAULT 0, az REAL NOT NULL DEFAULT 0, aa REAL NOT NULL DEFAULT 0)"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE banks SET interior = %d WHERE interior = 0 AND iz < -50.0", BANKA_MAPA_INT));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS bank_guards (id INTEGER PRIMARY KEY AUTOINCREMENT, bank INTEGER NOT NULL, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS bank_log (id INTEGER PRIMARY KEY AUTOINCREMENT, account INTEGER NOT NULL, amount INTEGER NOT NULL, kind TEXT NOT NULL, other INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE INDEX IF NOT EXISTS bank_log_account ON bank_log (account, id)"));

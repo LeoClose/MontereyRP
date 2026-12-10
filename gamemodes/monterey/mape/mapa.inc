@@ -3,7 +3,7 @@ new gMapaInt, gMapaSvijet = -1, bool:gMapaBezSitnih, bool:gMapaBezKolizije;
 static const gMapaVeliki[] = { 8650, 8661, 14793, 18762, 18763, 18764, 18765, 18766, 18980, 18981, 19325, 19357, 19358, 19376, 19377, 19378, 19379, 19445, 19446, 19447, 19448, 19449, 19450, 19451, 19452, 19453, 19454, 19455, 19456, 19457, 19458, 19459, 19460, 19461, 19462, 19463, 19464, 19466, 19531, 19545, 19548, 19550 };
 
 #define MAPA_DALEKO         1500.0
-#define MAPA_VIDLJIVO       600
+#define MAPA_VIDLJIVO       750
 
 static const gMapaDaleko[] = { 620, 694, 716, 729, 732, 1260, 3509, 3636, 3661, 3783, 3997, 4005, 4028, 4182, 4199, 4565, 4590, 4681, 4810, 4811, 4812, 4813, 4823, 4851, 4852, 4875, 5474, 5859, 6035, 6038, 6039, 6057, 6058, 6113, 6127, 6199, 6203, 6966, 7245, 7315, 7533, 7534, 7586, 8408, 8409, 8578, 8640, 8652, 8661, 8673, 9070, 9132, 10975, 11008, 11095, 11504, 16335, 17533, 17549, 18268, 18850, 18980, 18981, 19129, 19536, 19913 };
 
@@ -30,11 +30,9 @@ static const gMapaDomet[][3] = {
     { 18268, 384, 1 }, { 18850, 276, 1 }, { 19533, 681, 1 }, { 19536, 718, 1 }, { 19913, 374, 1 }
 };
 
-new gMapaStatikBroj;
-
 MapaVidljivo()
 {
-    Objekt_Maksimum(MAPA_VIDLJIVO + gMapaStatikBroj);
+    Objekt_Maksimum(MAPA_VIDLJIVO);
 }
 
 static MapaDomet(model)
@@ -93,29 +91,7 @@ MapaUkloni(playerid, model, Float:x, Float:y, Float:z, Float:radius)
     return RemoveBuildingForPlayer(playerid, model, x, y, z, radius);
 }
 
-MapaStatik(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:udaljenost = 0.0)
-{
-    #pragma unused udaljenost
-    new o = MapaStvori(model, x, y, z, rx, ry, rz);
-    if (!Objekt_Postoji(o)) return INVALID_OBJECT_ID;
-    gMapaStatikBroj++;
-    return _:o;
-}
-
-MapaStatikMaterijal(objectid, materialindex, modelid, const txd[], const tekstura[], boja = 0)
-{
-    return Objekt_Materijal(objectid, materialindex, modelid, txd, tekstura, boja);
-}
-
-MapaStatikTekst(objectid, const tekst[], materialindex = 0, OBJECT_MATERIAL_SIZE:velicina = OBJECT_MATERIAL_SIZE_256x128, const font[] = "Arial", fontsize = 24, bool:bold = true, boja = 0xFFFFFFFF, pozadina = 0, OBJECT_MATERIAL_TEXT_ALIGN:poravnanje = OBJECT_MATERIAL_TEXT_ALIGN_LEFT)
-{
-    return Objekt_MaterijalTekst(objectid, materialindex, tekst, _:velicina, font, fontsize, _:bold, boja, pozadina, _:poravnanje);
-}
-
 #define CreateDynamicObjectEx MapaObjekt
 #define SetDynamicObjectMaterialText Objekt_MaterijalTekst
 #define SetDynamicObjectMaterial Objekt_Materijal
-#define CreateObject MapaStatik
-#define SetObjectMaterialText MapaStatikTekst
-#define SetObjectMaterial MapaStatikMaterijal
 #define RemoveBuildingForPlayer MapaUkloni

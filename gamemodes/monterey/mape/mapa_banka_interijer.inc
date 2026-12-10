@@ -1,6 +1,6 @@
 MapaBankaInterijer()
 {
-    gMapaInt = 0;
+    gMapaInt = BANKA_MAPA_INT;
     new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(8661, 1414.664184, -449.287902, -77.241844, 0.000000, 0.000007, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 15055, "svlamid", "AH_flroortile3", 0x00000000);

@@ -3093,7 +3093,6 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Ne mozete slati novac dok ne otplatite kredit.", "You cannot send money until you repay your loan.", "Нельзя переводить деньги, пока не погашен кредит.", "No puedes enviar dinero hasta pagar tu prestamo.", "Krediyi odeyene kadar para gonderemezsiniz.", "Ne mozete da saljete novac dok ne otplatite kredit." },
     { "Mozete imati najvise %d kuce.", "You can own at most %d houses.", "Можно владеть не более чем %d домами.", "Puedes tener como maximo %d casas.", "En fazla %d eviniz olabilir.", "Mozete da imate najvise %d kuce." },
     { "Mozete imati najvise %d garaze.", "You can own at most %d garages.", "Можно владеть не более чем %d гаражами.", "Puedes tener como maximo %d garajes.", "En fazla %d garajiniz olabilir.", "Mozete da imate najvise %d garaze." },
-    { "Fleeca banka", "Fleeca bank", "Банк Fleeca", "Banco Fleeca", "Fleeca bankasi", "Fleeca banka" },
     { "Trgovina 24/7", "24/7 store", "Магазин 24/7", "Tienda 24/7", "24/7 market", "Prodavnica 24/7" },
     { "Frizerski salon", "Barber shop", "Парикмахерская", "Peluqueria", "Berber dukkani", "Frizerski salon" },
     { "Kupiti ovu firmu (%s) za $%d?", "Buy this business (%s) for $%d?", "Купить этот бизнес (%s) за $%d?", "Comprar este negocio (%s) por $%d?", "Bu isletmeyi (%s) $%d karsiliginda satin al?", "Kupiti ovu firmu (%s) za $%d?" },

@@ -289,7 +289,6 @@ public OnGameModeInit()
     MapaInternetKafic();
     MapaInternetKaficExtUkloni(INVALID_PLAYER_ID);
     MapaInternetKaficExt();
-    MapaFleeca();
     MapaBankaInterijer();
     MapaOruzarnicaInt();
     MapaCartierExtUkloni(INVALID_PLAYER_ID);
@@ -616,7 +615,6 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_cartier_zlatara.inc"
 #include "monterey/mape/mapa_internet_kafic.inc"
 #include "monterey/mape/mapa_internet_kafic_ext.inc"
-#include "monterey/mape/mapa_fleeca.inc"
 #include "monterey/mape/mapa_banka_interijer.inc"
 #include "monterey/mape/mapa_oruzarnica_int.inc"
 #include "monterey/mape/mapa_cartier_ext.inc"
@@ -646,9 +644,6 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_vagos.inc"
 #include "monterey/mape/mapa_wilshire_pd_int.inc"
 #include "monterey/mape/mapa_crenshaw_bolnica.inc"
-#undef CreateObject
-#undef SetObjectMaterialText
-#undef SetObjectMaterial
 #include "monterey/brod.inc"
 #include "monterey/lab.inc"
 #include "monterey/teritorij.inc"

@@ -204,7 +204,7 @@ static SkladisteTeretIzgled(o)
 
 static SkladisteTeretSakrij(b)
 {
-    AttachObjectToVehicle(gSkladisteVilj[b][svTeret], gSkladisteVilj[b][svVozilo], 0.0, 0.0, -30.0, 0.0, 0.0, 0.0);
+    Objekt_NaVozilo(gSkladisteVilj[b][svTeret], gSkladisteVilj[b][svVozilo], 0.0, 0.0, -30.0, 0.0, 0.0, 0.0);
 }
 
 static SkladisteViljStvori(b, db, Float:x, Float:y, Float:z, Float:a)
@@ -217,8 +217,8 @@ static SkladisteViljStvori(b, db, Float:x, Float:y, Float:z, Float:a)
     gSkladisteVilj[b][svIgrac] = INVALID_PLAYER_ID;
     gSkladisteVilj[b][svLik] = INVALID_LIK;
     gSkladisteVilj[b][svVozilo] = CreateVehicle(SK_MODEL, x, y, z, a, 1, 1, -1);
-    gSkladisteVilj[b][svTeret] = CreateObject(SK_TERET_MODEL, x, y, z - 30.0, 0.0, 0.0, 0.0);
-    SetObjectMaterial(gSkladisteVilj[b][svTeret], 0, SK_TERET_IZGLED, "kmb_cratex", "cheerybox03", 0);
+    gSkladisteVilj[b][svTeret] = Objekt_Stvori(SK_TERET_MODEL, x, y, z - 30.0, 0.0, 0.0, 0.0);
+    Objekt_Materijal(gSkladisteVilj[b][svTeret], 0, SK_TERET_IZGLED, "kmb_cratex", "cheerybox03", 0);
     SkladisteTeretSakrij(b);
     VoziloSet(gSkladisteVilj[b][svVozilo], VP_MOTOR, 1);
     SetTimerEx("SkladisteViljNpc", 2000, false, "i", b);
@@ -857,7 +857,7 @@ SkladisteSyncVilice(playerid, vozilo, sirovo)
 static SkladisteTeretNaVilj(playerid)
 {
     new b = SkladisteViljIgraca(playerid);
-    if (b != -1) AttachObjectToVehicle(gSkladisteVilj[b][svTeret], gSkladisteVilj[b][svVozilo], 0.0, SK_TERET_Y, SK_TERET_Z + gSkladisteVisina[playerid], 0.0, 0.0, 0.0);
+    if (b != -1) Objekt_NaVozilo(gSkladisteVilj[b][svTeret], gSkladisteVilj[b][svVozilo], 0.0, SK_TERET_Y, SK_TERET_Z + gSkladisteVisina[playerid], 0.0, 0.0, 0.0);
 }
 
 static SkladistePodigni(playerid)
@@ -1127,7 +1127,7 @@ public SkladisteUtovarPonovi(token, Float:brzina, bool:unatrag, tocnost)
 static SkladisteTeretNaVilicama()
 {
     new b = gSkladisteUtovarB;
-    if (gSkladisteUtovarNosi) AttachObjectToVehicle(gSkladisteVilj[b][svTeret], gSkladisteVilj[b][svVozilo], 0.0, SK_TERET_Y, SK_TERET_Z + gSkladisteUtovarVilice, 0.0, 0.0, 0.0);
+    if (gSkladisteUtovarNosi) Objekt_NaVozilo(gSkladisteVilj[b][svTeret], gSkladisteVilj[b][svVozilo], 0.0, SK_TERET_Y, SK_TERET_Z + gSkladisteUtovarVilice, 0.0, 0.0, 0.0);
     else SkladisteTeretSakrij(b);
 }
 
@@ -1681,7 +1681,7 @@ DLG:apanel_skladiste(playerid, response, listitem)
     }
     if (gSkladisteVilj[k][svIgrac] != INVALID_PLAYER_ID) SkladisteViljOslobodi(k);
     SkladisteViljNpcMakni(k);
-    DestroyObject(gSkladisteVilj[k][svTeret]);
+    Objekt_Unisti(gSkladisteVilj[k][svTeret]);
     DestroyVehicle(gSkladisteVilj[k][svVozilo]);
     gSkladisteVilj[k][svIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM warehouse_forklifts WHERE id = %d", gSkladisteVilj[k][svDb]));
