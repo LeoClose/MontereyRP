@@ -655,7 +655,7 @@ OrgUkloniVozilo(playerid)
 #define ORG_TAKSI           6
 #define ORG_MEHANICAR       7
 
-enum E_HQ { hOrg, hPickup, hPickupU, Text3D:hLabel, Text3D:hLabelU, hZona, hZonaU, hInt, Float:hX, Float:hY, Float:hZ, Float:hA, Float:hIx, Float:hIy, Float:hIz, hIkona }
+enum E_HQ { hOrg, hPickup, hPickupU, hLabel, hLabelU, hZona, hZonaU, hInt, Float:hX, Float:hY, Float:hZ, Float:hA, Float:hIx, Float:hIy, Float:hIz, hIkona }
 static gHq[MAX_HQ][E_HQ];
 static gHqOrg[MAX_PLAYERS];
 
@@ -665,7 +665,7 @@ static gHqOrg[MAX_PLAYERS];
 #define PD_SPAWN            PD_SPAWN_X, PD_SPAWN_Y, 1000.9260
 #define PD_SPAWN_INT        6
 #define PD_SPAWN_A          88.8722
-enum E_HQU { huOrg, huDb, huPickup, Text3D:huLabel, huZona, huIkona, Float:huX, Float:huY, Float:huZ, Float:huA }
+enum E_HQU { huOrg, huDb, huPickup, huLabel, huZona, huIkona, Float:huX, Float:huY, Float:huZ, Float:huA }
 static gHqUlaz[MAX_HQ_ULAZA][E_HQU];
 static gHqDosao[MAX_PLAYERS], gHqDosaoDb[MAX_PLAYERS];
 
@@ -718,22 +718,22 @@ static KreirajHq(i)
     new ime[MAX_ORG_NAME], natpis[MAX_ORG_NAME + 16], svijet = HQ_SVIJET + gHq[i][hOrg];
     GetOrgIme(gHq[i][hOrg], ime);
     format(natpis, sizeof natpis, "%s HQ", ime);
-    gHq[i][hPickup] = CreatePickup(HQ_PICKUP, 1, gHq[i][hX], gHq[i][hY], gHq[i][hZ], 0);
+    gHq[i][hPickup] = Pickup_Stvori(HQ_PICKUP, 1, gHq[i][hX], gHq[i][hY], gHq[i][hZ], 0);
     gHq[i][hIkona] = GetOrgTip(gHq[i][hOrg]) == ORG_LSPD ? MapaIkona(gHq[i][hX], gHq[i][hY], gHq[i][hZ], 30) : 0;
-    gHq[i][hLabel] = Create3DTextLabel(natpis, COLOR_ORG, gHq[i][hX], gHq[i][hY], gHq[i][hZ] + 0.5, 11.0, 0);
-    gHq[i][hPickupU] = CreatePickup(HQ_PICKUP, 1, gHq[i][hIx], gHq[i][hIy], gHq[i][hIz], svijet);
-    gHq[i][hLabelU] = Create3DTextLabel("Izlaz", COLOR_ORG, gHq[i][hIx], gHq[i][hIy], gHq[i][hIz] + 0.5, 11.0, svijet);
+    gHq[i][hLabel] = OznakaStvori(natpis, COLOR_ORG, gHq[i][hX], gHq[i][hY], gHq[i][hZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0);
+    gHq[i][hPickupU] = Pickup_Stvori(HQ_PICKUP, 1, gHq[i][hIx], gHq[i][hIy], gHq[i][hIz], svijet);
+    gHq[i][hLabelU] = OznakaStvori("Izlaz", COLOR_ORG, gHq[i][hIx], gHq[i][hIy], gHq[i][hIz] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet);
     gHq[i][hZona] = InterakcijaZona(gHq[i][hX], gHq[i][hY], gHq[i][hZ], HQ_DOMET, 0, -1, SAVJET_ULAZ);
     gHq[i][hZonaU] = InterakcijaZona(gHq[i][hIx], gHq[i][hIy], gHq[i][hIz], HQ_DOMET, svijet, -1, SAVJET_IZLAZ);
 }
 
 static UkloniHq(i)
 {
-    DestroyPickup(gHq[i][hPickup]);
+    Pickup_Unisti(gHq[i][hPickup]);
     if (gHq[i][hIkona]) MapaIkonaMakni(gHq[i][hIkona]);
-    DestroyPickup(gHq[i][hPickupU]);
-    Delete3DTextLabel(gHq[i][hLabel]);
-    Delete3DTextLabel(gHq[i][hLabelU]);
+    Pickup_Unisti(gHq[i][hPickupU]);
+    OznakaUnisti(gHq[i][hLabel]);
+    OznakaUnisti(gHq[i][hLabelU]);
     Zona_Unisti(gHq[i][hZona]);
     Zona_Unisti(gHq[i][hZonaU]);
     gHq[i][hOrg] = 0;
@@ -781,8 +781,8 @@ static KreirajHqUlaz(u)
     new ime[MAX_ORG_NAME], natpis[MAX_ORG_NAME + 16];
     GetOrgIme(gHqUlaz[u][huOrg], ime);
     format(natpis, sizeof natpis, "%s HQ", ime);
-    gHqUlaz[u][huPickup] = CreatePickup(HQ_PICKUP, 1, gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], 0);
-    gHqUlaz[u][huLabel] = Create3DTextLabel(natpis, COLOR_ORG, gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ] + 0.5, 11.0, 0);
+    gHqUlaz[u][huPickup] = Pickup_Stvori(HQ_PICKUP, 1, gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], 0);
+    gHqUlaz[u][huLabel] = OznakaStvori(natpis, COLOR_ORG, gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0);
     gHqUlaz[u][huZona] = InterakcijaZona(gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], HQ_DOMET, 0, -1, SAVJET_ULAZ);
     gHqUlaz[u][huIkona] = GetOrgTip(gHqUlaz[u][huOrg]) == ORG_LSPD ? MapaIkona(gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], 30) : 0;
 }
@@ -793,8 +793,8 @@ static ObrisiHqUlaze(org)
     for (new u = 0; u < MAX_HQ_ULAZA; u++)
     {
         if (!gHqUlaz[u][huOrg] || gHqUlaz[u][huOrg] != org) continue;
-        DestroyPickup(gHqUlaz[u][huPickup]);
-        Delete3DTextLabel(gHqUlaz[u][huLabel]);
+        Pickup_Unisti(gHqUlaz[u][huPickup]);
+        OznakaUnisti(gHqUlaz[u][huLabel]);
         Zona_Unisti(gHqUlaz[u][huZona]);
         if (gHqUlaz[u][huIkona]) MapaIkonaMakni(gHqUlaz[u][huIkona]);
         gHqUlaz[u][huOrg] = 0;
