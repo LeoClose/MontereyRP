@@ -58,7 +58,7 @@ static gTaksi[TAKSI_SLOTOVA][E_TAKSI];
 static Float:gTaksiTocke[TAKSI_SLOTOVA][TAKSI_MAX_TOCAKA][3], Float:gTaksiBuf[TAKSI_MAX_TOCAKA * 3], Float:gTaksiKuca[TAKSI_SLOTOVA][3];
 static gTaksiOd[MAX_PLAYERS], gTaksiCeka[MAX_PLAYERS], gTaksiPonuda[MAX_PLAYERS], bool:gTaksiVozac[MAX_PLAYERS];
 static bool:gTaksiMetar[MAX_PLAYERS];
-static Text:gFade[FADE_SLOJEVA];
+static PlayerText:gFade[MAX_PLAYERS][FADE_SLOJEVA];
 
 static const Float:gTaksiStajaliste[][2] = {
     { 2380.0, -1660.0 }, { 2070.0, -1760.0 }, { 2330.0, -1370.0 }, { 2400.0, -1960.0 },
@@ -296,14 +296,6 @@ InitTaksi()
         if (s < TAKSI_FLOTA) gTaksi[s][tStanje] = TX_NEMA;
     }
     TaksiUcitajStanice();
-    for (new i = 0; i < FADE_SLOJEVA; i++)
-    {
-        gFade[i] = TextDrawCreate(-20.0, -20.0, "_");
-        TextDrawLetterSize(gFade[i], 0.0, 60.0);
-        TextDrawTextSize(gFade[i], 660.0, 0.0);
-        TextDrawUseBox(gFade[i], true);
-        TextDrawBoxColour(gFade[i], i == FADE_SLOJEVA - 1 ? 0x000000FF : 0x00000040);
-    }
     SetTimer("TaksiPrepreke", 250, true);
 }
 
@@ -413,10 +405,37 @@ static TaksiSms(p, const tekst[])
     MobitelTaksiSms(p, T(p, tekst));
 }
 
+FadeConnect(playerid)
+{
+    if (IsPlayerNPC(playerid)) return;
+    new PlayerText:punilo[_:MAX_PLAYER_TEXT_DRAWS], n = 0, k = 0;
+    while (k < FADE_SLOJEVA)
+    {
+        new PlayerText:t = CreatePlayerTextDraw(playerid, -20.0, -20.0, "_");
+        if (t == INVALID_PLAYER_TEXT_DRAW) break;
+        if (_:t < _:MAX_PLAYER_TEXT_DRAWS - FADE_SLOJEVA)
+        {
+            punilo[n++] = t;
+            continue;
+        }
+        PlayerTextDrawLetterSize(playerid, t, 0.0, 60.0);
+        PlayerTextDrawTextSize(playerid, t, 660.0, 0.0);
+        PlayerTextDrawUseBox(playerid, t, true);
+        PlayerTextDrawBoxColour(playerid, t, k == FADE_SLOJEVA - 1 ? 0x000000FF : 0x00000040);
+        gFade[playerid][k++] = t;
+    }
+    while (n) PlayerTextDrawDestroy(playerid, punilo[--n]);
+}
+
+static FadeSakrijSve(playerid)
+{
+    for (new i = 0; i < FADE_SLOJEVA; i++) PlayerTextDrawHide(playerid, gFade[playerid][i]);
+}
+
 BlackScreen(playerid, bool:crn)
 {
-    if (crn) TextDrawShowForPlayer(playerid, gFade[FADE_SLOJEVA - 1]);
-    else TextDrawHideForPlayer(playerid, gFade[FADE_SLOJEVA - 1]);
+    if (crn) PlayerTextDrawShow(playerid, gFade[playerid][FADE_SLOJEVA - 1]);
+    else PlayerTextDrawHide(playerid, gFade[playerid][FADE_SLOJEVA - 1]);
 }
 
 forward Fade(playerid, korak);
@@ -447,8 +466,8 @@ public FadeKorak(playerid, korak, token)
     if (korak == FADE_SLOJEVA - 1) gFadeCrno[playerid] = true;
     else if (korak == FADE_SLOJEVA + 1) gFadeCrno[playerid] = false;
     if (korak == FADE_SLOJEVA) return;
-    if (korak < FADE_SLOJEVA) TextDrawShowForPlayer(playerid, gFade[korak]);
-    else TextDrawHideForPlayer(playerid, gFade[2 * FADE_SLOJEVA - korak]);
+    if (korak < FADE_SLOJEVA) PlayerTextDrawShow(playerid, gFade[playerid][korak]);
+    else PlayerTextDrawHide(playerid, gFade[playerid][2 * FADE_SLOJEVA - korak]);
     if (korak < 2 * FADE_SLOJEVA) SetTimerEx("FadeKorak", FADE_KORAK_MS, false, "iii", playerid, korak + 1, token);
 }
 
@@ -1115,7 +1134,7 @@ public TaksiSjedi(s, playerid, sjedalo, pokusaj)
 {
     if (gTaksi[s][tStanje] != TX_TELEPORT || gTaksi[s][tMusterija] != playerid)
     {
-        for (new i = 0; i < FADE_SLOJEVA; i++) TextDrawHideForPlayer(playerid, gFade[i]);
+        FadeSakrijSve(playerid);
         return;
     }
     if (IsPlayerInVehicle(playerid, gTaksi[s][tVozilo]) || pokusaj >= 8)
@@ -1140,7 +1159,7 @@ public TaksiFade(s, playerid, korak)
     }
     if (gTaksi[s][tStanje] != TX_TELEPORT)
     {
-        for (new i = 0; i < FADE_SLOJEVA; i++) TextDrawHideForPlayer(playerid, gFade[i]);
+        FadeSakrijSve(playerid);
         return;
     }
     if (korak == FADE_SLOJEVA)
@@ -1148,7 +1167,7 @@ public TaksiFade(s, playerid, korak)
         if (playerid == gTaksi[s][tMusterija]) TaksiPreskoci(s, playerid);
         return;
     }
-    TextDrawShowForPlayer(playerid, gFade[korak]);
+    PlayerTextDrawShow(playerid, gFade[playerid][korak]);
     SetTimerEx("TaksiFade", FADE_KORAK_MS, false, "iii", s, playerid, korak + 1);
 }
 

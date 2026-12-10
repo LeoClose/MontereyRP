@@ -5,6 +5,7 @@ static gOruzjeProvjera[MAX_PLAYERS], bool:gOruzjeBlok[MAX_PLAYERS];
 
 public OnPlayerConnect(playerid)
 {
+    FadeConnect(playerid);
     if (playerid > gIgracZadnji) gIgracZadnji = playerid;
     PrenosConnect(playerid);
     KosConnect(playerid);

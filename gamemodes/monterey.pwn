@@ -66,7 +66,7 @@ public PrenosOdmrzni(playerid, token, Float:x, Float:y, Float:z, zadnji, korak)
 {
     if (gPrenosZamrz[playerid] != token) return;
     new n = Objekt_Vidljivih(playerid);
-    if (korak < PRENOS_MAX && (korak < PRENOS_MIN || n != zadnji))
+    if (korak < PRENOS_MAX && (korak < PRENOS_MIN + n / 100 || n != zadnji))
     {
         SetTimerEx("PrenosOdmrzni", PRENOS_MS, false, "ddfffdd", playerid, token, x, y, z, n, korak + 1);
         return;
