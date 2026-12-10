@@ -106,7 +106,7 @@ static RepoStrana(v, s, &Float:ox, &Float:oy)
 
 static RepoStranaMakni(playerid, s)
 {
-    if (_:gRepoOznaka[playerid][s]) DestroyDynamicObject(gRepoOznaka[playerid][s]);
+    if (_:gRepoOznaka[playerid][s]) Objekt_Unisti(gRepoOznaka[playerid][s]);
     if (IsValidDynamicArea(gRepoZona[playerid][s])) DestroyDynamicArea(gRepoZona[playerid][s]);
     gRepoOznaka[playerid][s] = STREAMER_TAG_OBJECT:0;
     gRepoZona[playerid][s] = STREAMER_TAG_AREA:0;
@@ -357,8 +357,8 @@ static RepoIstovari(playerid)
     {
         if ((gRepoDijelovi[playerid] >> (s * 2) & 3) == 3) continue;
         RepoStrana(v, s, ox, oy);
-        gRepoOznaka[playerid][s] = CreateDynamicObject(RP_OZNAKA_MODEL, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0, 0, playerid);
-        AttachDynamicObjectToVehicle(gRepoOznaka[playerid][s], v, ox, oy, 1.0, 0.0, 0.0, 0.0);
+        gRepoOznaka[playerid][s] = Objekt_Stvori(RP_OZNAKA_MODEL, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0, 0, playerid);
+        Objekt_NaVozilo(gRepoOznaka[playerid][s], v, ox, oy, 1.0, 0.0, 0.0, 0.0);
         gRepoZona[playerid][s] = InterakcijaZona(0.0, 0.0, 0.0, RP_STRANA_DOMET, 0, 0, SAVJET_DIO);
         AttachDynamicAreaToVehicle(gRepoZona[playerid][s], v, ox, oy, 0.0);
     }

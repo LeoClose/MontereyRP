@@ -494,14 +494,14 @@ static BaciNaPod(playerid, item, amount)
     gBaceno[b][bnY] = py;
     gBaceno[b][bnZ] = z;
     gBaceno[b][bnSvijet] = GetPlayerVirtualWorld(playerid);
-    gBaceno[b][bnObjekt] = CreateDynamicObject(gItems[item][ITEM_MODEL], px, py, z, gItems[item][ITEM_WEAPON] ? 90.0 : 0.0, 0.0, a, gBaceno[b][bnSvijet], GetPlayerInterior(playerid), -1, BACENO_STREAM, BACENO_STREAM);
+    gBaceno[b][bnObjekt] = Objekt_Stvori(gItems[item][ITEM_MODEL], px, py, z, gItems[item][ITEM_WEAPON] ? 90.0 : 0.0, 0.0, a, gBaceno[b][bnSvijet], GetPlayerInterior(playerid), -1, BACENO_STREAM);
     gBaceno[b][bnZona] = InterakcijaZona(px, py, z + 0.95, BACENO_DOMET, gBaceno[b][bnSvijet], GetPlayerInterior(playerid), SAVJET_PODIGNI);
 }
 
 static BacenoMakni(b)
 {
     if (!gBaceno[b][bnKolicina]) return;
-    DestroyDynamicObject(gBaceno[b][bnObjekt]);
+    Objekt_Unisti(gBaceno[b][bnObjekt]);
     if (gBaceno[b][bnZona]) DestroyDynamicArea(gBaceno[b][bnZona]);
     gBaceno[b][bnZona] = STREAMER_TAG_AREA:0;
     gBaceno[b][bnKolicina] = 0;
@@ -520,7 +520,7 @@ BaciNovac(Float:x, Float:y, Float:z, svijet, unutra, iznos)
     gBaceno[b][bnY] = y;
     gBaceno[b][bnZ] = z;
     gBaceno[b][bnSvijet] = svijet;
-    gBaceno[b][bnObjekt] = CreateDynamicObject(BACENO_NOVAC_MODEL, x, y, z + 0.1, 0.0, 0.0, float(random(360)), svijet, unutra, -1, BACENO_STREAM, BACENO_STREAM);
+    gBaceno[b][bnObjekt] = Objekt_Stvori(BACENO_NOVAC_MODEL, x, y, z + 0.1, 0.0, 0.0, float(random(360)), svijet, unutra, -1, BACENO_STREAM);
     gBaceno[b][bnZona] = InterakcijaZona(x, y, z + 0.95, BACENO_DOMET, svijet, unutra, SAVJET_PODIGNI);
 }
 

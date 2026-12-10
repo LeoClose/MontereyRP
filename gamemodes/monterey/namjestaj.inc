@@ -100,7 +100,7 @@ static NamjestajPostaviObjekt(db, model, kuca, interijer, Float:x, Float:y, Floa
         gNamObjDb[i] = db;
         gNamObjModel[i] = model;
         gNamObjSvijet[i] = kuca > 0 ? KUCA_SVIJET + kuca : PrikolicaSvijet(VlasnikPoDb(-kuca));
-        gNamObj[i] = CreateDynamicObject(model, x, y, z, rx, ry, rz, gNamObjSvijet[i], interijer);
+        gNamObj[i] = Objekt_Stvori(model, x, y, z, rx, ry, rz, gNamObjSvijet[i], interijer);
         return i;
     }
     return -1;
@@ -112,7 +112,7 @@ NamjestajModelBlizu(playerid, model, Float:domet)
     for (new i = 0; i < NAMJESTAJ_OBJEKATA; i++)
     {
         if (!gNamObjDb[i] || gNamObjModel[i] != model || gNamObjSvijet[i] != svijet) continue;
-        GetDynamicObjectPos(gNamObj[i], x, y, z);
+        Objekt_Poz(gNamObj[i], x, y, z);
         if (IsPlayerInRangeOfPoint(playerid, domet, x, y, z)) return 1;
     }
     return 0;
@@ -128,7 +128,7 @@ static NamjestajMakniObjekt(db)
 {
     new i = NamjestajSlot(db);
     if (i == -1) return;
-    DestroyDynamicObject(gNamObj[i]);
+    Objekt_Unisti(gNamObj[i]);
     gNamObjDb[i] = 0;
 }
 
@@ -347,7 +347,7 @@ NamjestajPrikolica(db, v)
         new o = NamjestajPostaviObjekt(DB_GetFieldInt(res, 0), DB_GetFieldInt(res, 1), 0, PRIKOLICA_INT, DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), DB_GetFieldFloat(res, 5), DB_GetFieldFloat(res, 6), DB_GetFieldFloat(res, 7));
         if (o == -1) continue;
         gNamObjSvijet[o] = PrikolicaSvijet(v);
-        Streamer_SetIntData(STREAMER_TYPE_OBJECT, gNamObj[o], E_STREAMER_WORLD_ID, gNamObjSvijet[o]);
+        Objekt_PostaviSvijet(gNamObj[o], gNamObjSvijet[o]);
     }
     DB_FreeResultSet(res);
 }
@@ -413,9 +413,8 @@ DLG:namjestaj_opcije(playerid, response, listitem)
         new i = NamjestajPostaviObjekt(db, model, kuca, GetPlayerInterior(playerid), x, y, z, 0.0, 0.0, a);
         if (i == -1) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nije moguce postaviti vise namjestaja na serveru."));
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE furniture SET house = %d, x = %f, y = %f, z = %f, rx = 0, ry = 0, rz = %f WHERE id = %d", kuca, x, y, z, a, db));
-        Streamer_Update(playerid, STREAMER_TYPE_OBJECT);
         gNamUredi[playerid] = db;
-        EditDynamicObject(playerid, gNamObj[i]);
+        Objekt_Uredi(playerid, gNamObj[i]);
         return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Pomaknite namjestaj i kliknite na disketu za spremanje."));
     }
     if (listitem == 0)
@@ -423,7 +422,7 @@ DLG:namjestaj_opcije(playerid, response, listitem)
         new i = NamjestajSlot(db);
         if (i == -1) return 1;
         gNamUredi[playerid] = db;
-        EditDynamicObject(playerid, gNamObj[i]);
+        Objekt_Uredi(playerid, gNamObj[i]);
         return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Pomaknite namjestaj i kliknite na disketu za spremanje."));
     }
     NamjestajMakniObjekt(db);
@@ -454,7 +453,7 @@ DLG:namjestaj_prodaj(playerid, response)
     return NamjestajMeni(playerid, kuca);
 }
 
-public OnPlayerEditDynamicObject(playerid, STREAMER_TAG_OBJECT:objectid, response, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz)
+public OnObjektUredjen(playerid, STREAMER_TAG_OBJECT:objectid, response, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz)
 {
     if (StandUredi(playerid, objectid, response, x, y, z, rz)) return 1;
     new db = gNamUredi[playerid];
@@ -469,16 +468,16 @@ public OnPlayerEditDynamicObject(playerid, STREAMER_TAG_OBJECT:objectid, respons
     gNamUredi[playerid] = -1;
     if (response == _:EDIT_RESPONSE_FINAL && NamjestajUKuci(playerid))
     {
-        SetDynamicObjectPos(objectid, x, y, z);
-        SetDynamicObjectRot(objectid, rx, ry, rz);
+        Objekt_PostaviPoz(objectid, x, y, z);
+        Objekt_PostaviRot(objectid, rx, ry, rz);
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE furniture SET x = %f, y = %f, z = %f, rx = %f, ry = %f, rz = %f WHERE id = %d", x, y, z, rx, ry, rz, db));
         return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Pozicija namjestaja je spremljena."));
     }
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT x, y, z, rx, ry, rz FROM furniture WHERE id = %d", db);
     if (DB_GetRowCount(res))
     {
-        SetDynamicObjectPos(objectid, DB_GetFieldFloat(res, 0), DB_GetFieldFloat(res, 1), DB_GetFieldFloat(res, 2));
-        SetDynamicObjectRot(objectid, DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), DB_GetFieldFloat(res, 5));
+        Objekt_PostaviPoz(objectid, DB_GetFieldFloat(res, 0), DB_GetFieldFloat(res, 1), DB_GetFieldFloat(res, 2));
+        Objekt_PostaviRot(objectid, DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), DB_GetFieldFloat(res, 5));
     }
     DB_FreeResultSet(res);
     return 1;

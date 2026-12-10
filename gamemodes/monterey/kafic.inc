@@ -109,7 +109,7 @@ static KaficStvori(k)
 static KaficPcStvori(p)
 {
     gKaficPc[p][kpIma] = true;
-    gKaficPc[p][kpObjekt] = CreateDynamicObject(RACUNALO_MODEL, gKaficPc[p][kpX], gKaficPc[p][kpY], gKaficPc[p][kpZ], 0.0, 0.0, gKaficPc[p][kpA], gKaficPc[p][kpSvijet], gKaficPc[p][kpInt]);
+    gKaficPc[p][kpObjekt] = Objekt_Stvori(RACUNALO_MODEL, gKaficPc[p][kpX], gKaficPc[p][kpY], gKaficPc[p][kpZ], 0.0, 0.0, gKaficPc[p][kpA], gKaficPc[p][kpSvijet], gKaficPc[p][kpInt]);
 }
 
 static KaficBlizu(playerid, Float:domet)
@@ -188,8 +188,8 @@ KaficUredi(playerid, STREAMER_TAG_OBJECT:objectid, response, Float:x, Float:y, F
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE cafe_pcs SET x = %f, y = %f, z = %f, a = %f WHERE id = %d", x, y, z, rz, gKaficPc[p][kpDb]));
         SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Pozicija racunala je spremljena."));
     }
-    SetDynamicObjectPos(objectid, gKaficPc[p][kpX], gKaficPc[p][kpY], gKaficPc[p][kpZ]);
-    SetDynamicObjectRot(objectid, 0.0, 0.0, gKaficPc[p][kpA]);
+    Objekt_PostaviPoz(objectid, gKaficPc[p][kpX], gKaficPc[p][kpY], gKaficPc[p][kpZ]);
+    Objekt_PostaviRot(objectid, 0.0, 0.0, gKaficPc[p][kpA]);
     return 1;
 }
 
@@ -287,9 +287,8 @@ DLG:apanel_kafic(playerid, response, listitem)
         gKaficPc[p][kpInt] = unutra;
         gKaficPc[p][kpSvijet] = svijet;
         KaficPcStvori(p);
-        Streamer_Update(playerid, STREAMER_TYPE_OBJECT);
         gKaficUredi[playerid] = p;
-        EditDynamicObject(playerid, gKaficPc[p][kpObjekt]);
+        Objekt_Uredi(playerid, gKaficPc[p][kpObjekt]);
         return SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Racunalo je postavljeno. Pomaknite ga i kliknite na disketu za spremanje."));
     }
     if (listitem == 2)
@@ -334,7 +333,7 @@ DLG:apanel_kafic(playerid, response, listitem)
     s -= KAFIC_MAX;
     if (!gKaficPc[s][kpIma]) return ShowKafici(playerid);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM cafe_pcs WHERE id = %d", gKaficPc[s][kpDb]));
-    DestroyDynamicObject(gKaficPc[s][kpObjekt]);
+    Objekt_Unisti(gKaficPc[s][kpObjekt]);
     gKaficPc[s][kpIma] = false;
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Racunalo je obrisano."));
     return ShowKafici(playerid);

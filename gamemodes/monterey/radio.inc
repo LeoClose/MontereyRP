@@ -298,7 +298,7 @@ PrRadioMakni(playerid)
     }
     else if (gPrStanje[playerid] == PR_TLO)
     {
-        if (IsValidDynamicObject(gPrObjekt[playerid])) DestroyDynamicObject(gPrObjekt[playerid]);
+        if (Objekt_Postoji(gPrObjekt[playerid])) Objekt_Unisti(gPrObjekt[playerid]);
         if (IsValidDynamicMapIcon(gPrIkona[playerid])) DestroyDynamicMapIcon(gPrIkona[playerid]);
         gPrObjekt[playerid] = STREAMER_TAG_OBJECT:0;
         gPrIkona[playerid] = STREAMER_TAG_MAP_ICON:0;
@@ -354,7 +354,7 @@ static PrRadioTlo(playerid)
     gPrPos[playerid][0] = x; gPrPos[playerid][1] = y; gPrPos[playerid][2] = z;
     gPrSvijet[playerid] = GetPlayerVirtualWorld(playerid);
     new interijer = GetPlayerInterior(playerid);
-    gPrObjekt[playerid] = CreateDynamicObject(PRADIO_MODEL, x, y, z, 0.0, 0.0, a, gPrSvijet[playerid], interijer);
+    gPrObjekt[playerid] = Objekt_Stvori(PRADIO_MODEL, x, y, z, 0.0, 0.0, a, gPrSvijet[playerid], interijer);
     gPrIkona[playerid] = CreateDynamicMapIcon(x, y, z, PRADIO_IKONA, 0, gPrSvijet[playerid], interijer, playerid, 6000.0, MAPICON_GLOBAL);
     gPrStanje[playerid] = PR_TLO;
     PrRadioStanica(playerid);

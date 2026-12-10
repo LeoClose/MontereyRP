@@ -183,7 +183,7 @@ static ProvalaUnutraMakni(playerid)
 {
     for (new p = 0; p < PV_PLIJENA; p++)
     {
-        if (_:gProvalaObjekt[playerid][p]) DestroyDynamicObject(gProvalaObjekt[playerid][p]);
+        if (_:gProvalaObjekt[playerid][p]) Objekt_Unisti(gProvalaObjekt[playerid][p]);
         if (IsValidDynamicArea(gProvalaZona[playerid][p])) DestroyDynamicArea(gProvalaZona[playerid][p]);
         gProvalaObjekt[playerid][p] = STREAMER_TAG_OBJECT:0;
         gProvalaZona[playerid][p] = STREAMER_TAG_AREA:0;
@@ -307,7 +307,7 @@ static ProvalaUdji(playerid)
     for (new p = 0; p < gProvalaMjestaBroj[tpl]; p++)
     {
         if (gProvalaUzeto[playerid] >> p & 1) continue;
-        gProvalaObjekt[playerid][p] = CreateDynamicObject(gProvalaStvar[ProvalaStvarMjesta(tpl, p)][psModel], gProvalaMjesto[tpl][p][0], gProvalaMjesto[tpl][p][1], gProvalaMjesto[tpl][p][2], 0.0, 0.0, gProvalaMjesto[tpl][p][3], PV_SVIJET + playerid, interijer);
+        gProvalaObjekt[playerid][p] = Objekt_Stvori(gProvalaStvar[ProvalaStvarMjesta(tpl, p)][psModel], gProvalaMjesto[tpl][p][0], gProvalaMjesto[tpl][p][1], gProvalaMjesto[tpl][p][2], 0.0, 0.0, gProvalaMjesto[tpl][p][3], PV_SVIJET + playerid, interijer);
         gProvalaZona[playerid][p] = InterakcijaZona(gProvalaMjesto[tpl][p][0], gProvalaMjesto[tpl][p][1], gProvalaMjesto[tpl][p][2], PV_KUTIJA_DOMET, PV_SVIJET + playerid, interijer, SAVJET_PODIGNI);
     }
     gProvalaIzlaz[playerid] = InterakcijaZona(ix, iy, iz, PV_DOMET, PV_SVIJET + playerid, interijer, SAVJET_IZLAZ);
@@ -463,7 +463,7 @@ ProvalaAlt(playerid)
         new p = ProvalaPlijenBlizu(playerid);
         if (p == -1) return 0;
         gProvalaUzeto[playerid] |= 1 << p;
-        DestroyDynamicObject(gProvalaObjekt[playerid][p]);
+        Objekt_Unisti(gProvalaObjekt[playerid][p]);
         gProvalaObjekt[playerid][p] = STREAMER_TAG_OBJECT:0;
         if (IsValidDynamicArea(gProvalaZona[playerid][p])) DestroyDynamicArea(gProvalaZona[playerid][p]);
         gProvalaZona[playerid][p] = STREAMER_TAG_AREA:0;

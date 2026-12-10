@@ -253,7 +253,7 @@ static GarazaPrebaci(v, Float:x, Float:y, Float:z, Float:a, db, vozac = INVALID_
     }
     for (new i = 0; i < n; i++)
     {
-        Streamer_UpdateEx(putnici[i], x, y, z, svijet, interijer, STREAMER_TYPE_OBJECT, 1000);
+        Objekt_Ucitaj(putnici[i], x, y, z, svijet, interijer);
         TogglePlayerControllable(putnici[i], false);
     }
     SetVehiclePos(v, x, y, z);

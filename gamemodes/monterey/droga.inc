@@ -125,17 +125,17 @@ static bool:BiljkaPristup(playerid, b)
 static BiljkaStvori(b)
 {
     new faza = BiljkaFaza(b), Float:z = gBiljka[b][biZ] - (faza == 0 ? 0.75 : faza == 1 ? 0.45 : faza == 2 ? 0.2 : faza == 4 ? 0.5 : 0.0);
-    if (gBiljka[b][biIma]) DestroyDynamicObject(gBiljka[b][biObj]);
+    if (gBiljka[b][biIma]) Objekt_Unisti(gBiljka[b][biObj]);
     gBiljka[b][biIma] = true;
     gBiljka[b][biFaza] = faza;
-    gBiljka[b][biObj] = CreateDynamicObject(BILJKA_MODEL, gBiljka[b][biX], gBiljka[b][biY], z, faza == 4 ? 25.0 : 0.0, 0.0, 0.0, gBiljka[b][biKuca] < 0 ? 0 : KUCA_SVIJET + gBiljka[b][biKuca], gBiljka[b][biKuca] < 0 ? 0 : KucaInterijerDb(gBiljka[b][biKuca]), -1, gBiljka[b][biKuca] < 0 ? 80.0 : 30.0);
-    if (faza == 4) SetDynamicObjectMaterial(gBiljka[b][biObj], 0, 3922, "bistro", "Marble2", 0xFF6E5A2A);
+    gBiljka[b][biObj] = Objekt_Stvori(BILJKA_MODEL, gBiljka[b][biX], gBiljka[b][biY], z, faza == 4 ? 25.0 : 0.0, 0.0, 0.0, gBiljka[b][biKuca] < 0 ? 0 : KUCA_SVIJET + gBiljka[b][biKuca], gBiljka[b][biKuca] < 0 ? 0 : KucaInterijerDb(gBiljka[b][biKuca]), -1, gBiljka[b][biKuca] < 0 ? 80.0 : 30.0);
+    if (faza == 4) Objekt_Materijal(gBiljka[b][biObj], 0, 3922, "bistro", "Marble2", 0xFF6E5A2A);
 }
 
 static BiljkaUkloni(b)
 {
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM weed_plants WHERE id = %d", gBiljka[b][biDb]));
-    DestroyDynamicObject(gBiljka[b][biObj]);
+    Objekt_Unisti(gBiljka[b][biObj]);
     gBiljka[b][biIma] = false;
 }
 

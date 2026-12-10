@@ -152,7 +152,7 @@ InitSkladiste()
             SkladisteUHangar(1, gSkladistePolicaA[q][0] - gSkladisteHangar[0][0], gSkladistePolicaA[q][1] - gSkladisteHangar[0][1], gSkladistePolica[p][0], gSkladistePolica[p][1]);
             gSkladistePolica[p][2] = gSkladistePolicaA[q][2];
             gSkladistePolica[p][3] = SK_KUT_B;
-            CreateDynamicObject(SK_POLICA_MODEL, gSkladistePolica[p][0], gSkladistePolica[p][1], gSkladistePolica[p][2], 0.0, 0.0, SK_KUT_B, 0, 0);
+            Objekt_Stvori(SK_POLICA_MODEL, gSkladistePolica[p][0], gSkladistePolica[p][1], gSkladistePolica[p][2], 0.0, 0.0, SK_KUT_B, 0, 0);
         }
         new oznaka[8];
         format(oznaka, sizeof oznaka, "%c%d", p < SK_POLICA_A ? 'A' : 'B', SkladisteBroj(p));
@@ -198,7 +198,7 @@ static SkladisteMjestoStvori()
 
 static STREAMER_TAG_OBJECT:SkladisteTeretIzgled(STREAMER_TAG_OBJECT:o)
 {
-    SetDynamicObjectMaterial(o, 0, SK_TERET_IZGLED, "kmb_cratex", "cheerybox03", 0);
+    Objekt_Materijal(o, 0, SK_TERET_IZGLED, "kmb_cratex", "cheerybox03", 0);
     return o;
 }
 
@@ -321,9 +321,9 @@ static SkladistePaletaStvori(k, db, Float:x, Float:y, Float:z, Float:a)
     gSkladistePaleta[k][spRezerva] = 0;
     gSkladistePaleta[k][spTeret] = STREAMER_TAG_OBJECT:0;
     new Float:c = floatcos(a, degrees), Float:s = floatsin(a, degrees);
-    gSkladistePaleta[k][spObjekt] = CreateDynamicObject(SK_PALETA_MODEL, x - (SK_PALETA_X * c - SK_PALETA_Y * s), y - (SK_PALETA_X * s + SK_PALETA_Y * c), z - 1.0 - SK_PALETA_SPUSTI, 0.0, 0.0, a, 0, 0);
-    SetDynamicObjectMaterial(gSkladistePaleta[k][spObjekt], 0, 19279, "matlights", "invisible", 0);
-    SetDynamicObjectMaterial(gSkladistePaleta[k][spObjekt], 2, 19279, "matlights", "invisible", 0);
+    gSkladistePaleta[k][spObjekt] = Objekt_Stvori(SK_PALETA_MODEL, x - (SK_PALETA_X * c - SK_PALETA_Y * s), y - (SK_PALETA_X * s + SK_PALETA_Y * c), z - 1.0 - SK_PALETA_SPUSTI, 0.0, 0.0, a, 0, 0);
+    Objekt_Materijal(gSkladistePaleta[k][spObjekt], 0, 19279, "matlights", "invisible", 0);
+    Objekt_Materijal(gSkladistePaleta[k][spObjekt], 2, 19279, "matlights", "invisible", 0);
     format(oznaka, sizeof oznaka, "Paleta P%d", k + 1);
     gSkladistePaleta[k][spTekst] = CreateDynamic3DTextLabel(oznaka, SK_BOJA, x, y, z + 0.8, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
 }
@@ -430,12 +430,12 @@ static STREAMER_TAG_OBJECT:SkladisteTeretStvori(cilj)
 {
     new Float:x, Float:y, Float:z, Float:a;
     SkladisteTeretPoz(cilj, x, y, z, a);
-    return SkladisteTeretIzgled(CreateDynamicObject(SK_TERET_MODEL, x, y, z, 0.0, 0.0, a, 0, 0));
+    return SkladisteTeretIzgled(Objekt_Stvori(SK_TERET_MODEL, x, y, z, 0.0, 0.0, a, 0, 0));
 }
 
 static SkladisteObjektMakni(&STREAMER_TAG_OBJECT:o)
 {
-    if (_:o) DestroyDynamicObject(o);
+    if (_:o) Objekt_Unisti(o);
     o = STREAMER_TAG_OBJECT:0;
 }
 
@@ -516,7 +516,7 @@ static SkladisteCiljPostavi(playerid, cilj)
     new Float:x, Float:y, Float:z, Float:a;
     SkladisteTeretPoz(cilj, x, y, z, a);
     SkladisteObjektMakni(gSkladisteStrelica[playerid]);
-    gSkladisteStrelica[playerid] = CreateDynamicObject(SK_STRELICA_MODEL, x, y, z + 1.4, 0.0, 0.0, 0.0, 0, 0, playerid);
+    gSkladisteStrelica[playerid] = Objekt_Stvori(SK_STRELICA_MODEL, x, y, z + 1.4, 0.0, 0.0, 0.0, 0, 0, playerid);
     switch (SkladisteVrsta(cilj))
     {
         case SKC_PALETA:
@@ -527,7 +527,7 @@ static SkladisteCiljPostavi(playerid, cilj)
         }
         case SKC_RAMPA:
         {
-            AttachDynamicObjectToVehicle(gSkladisteStrelica[playerid], gSkladisteRampa[cilj - SK_CILJ_RAMPA][srVozilo], 0.0, SK_KAMION_STRAG, 1.4, 0.0, 0.0, 0.0);
+            Objekt_NaVozilo(gSkladisteStrelica[playerid], gSkladisteRampa[cilj - SK_CILJ_RAMPA][srVozilo], 0.0, SK_KAMION_STRAG, 1.4, 0.0, 0.0, 0.0);
             SkladisteRampaPrilaz(cilj, gSkladisteCilj[playerid][0], gSkladisteCilj[playerid][1], gSkladisteCilj[playerid][2]);
         }
         default:
@@ -933,8 +933,8 @@ static SkladisteUtovari(r)
 {
     new n = gSkladisteRampa[r][srUtovareno];
     if (n >= SK_KAMION_MJESTA) return;
-    new STREAMER_TAG_OBJECT:o = SkladisteTeretIzgled(CreateDynamicObject(SK_TERET_MODEL, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0, 0));
-    AttachDynamicObjectToVehicle(o, gSkladisteRampa[r][srVozilo], gSkladisteKamionTeret[n][0], gSkladisteKamionTeret[n][1], SK_KAMION_POD, 0.0, 0.0, 0.0);
+    new STREAMER_TAG_OBJECT:o = SkladisteTeretIzgled(Objekt_Stvori(SK_TERET_MODEL, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0, 0));
+    Objekt_NaVozilo(o, gSkladisteRampa[r][srVozilo], gSkladisteKamionTeret[n][0], gSkladisteKamionTeret[n][1], SK_KAMION_POD, 0.0, 0.0, 0.0);
     gSkladisteRampaTeret[r][n] = o;
     if (++gSkladisteRampa[r][srUtovareno] >= SK_KAMION_MJESTA) SkladisteDolazakOdlazi(r);
 }
@@ -1080,8 +1080,8 @@ static SkladisteRezervni()
 
 STREAMER_TAG_OBJECT:SkladisteTeretNaVozilo(v, Float:x, Float:y, Float:z)
 {
-    new STREAMER_TAG_OBJECT:o = SkladisteTeretIzgled(CreateDynamicObject(SK_TERET_MODEL, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0, 0));
-    AttachDynamicObjectToVehicle(o, v, x, y, z, 0.0, 0.0, 0.0);
+    new STREAMER_TAG_OBJECT:o = SkladisteTeretIzgled(Objekt_Stvori(SK_TERET_MODEL, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0, 0));
+    Objekt_NaVozilo(o, v, x, y, z, 0.0, 0.0, 0.0);
     return o;
 }
 
@@ -1653,7 +1653,7 @@ DLG:apanel_skladiste(playerid, response, listitem)
     {
         k -= SK_VILJUSKARA + SK_RAMPI;
         if (!gSkladistePaleta[k][spIma]) return ShowSkladisteAdmin(playerid);
-        DestroyDynamicObject(gSkladistePaleta[k][spObjekt]);
+        Objekt_Unisti(gSkladistePaleta[k][spObjekt]);
         SkladisteObjektMakni(gSkladistePaleta[k][spTeret]);
         DestroyDynamic3DTextLabel(gSkladistePaleta[k][spTekst]);
         gSkladistePaleta[k][spIma] = false;

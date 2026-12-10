@@ -82,8 +82,8 @@ InitStanovi()
     if (br) StanoviHodnikKolizija();
     for (new b = 0; b < sizeof gHodnikBaza && br; b++)
     {
-        new STREAMER_TAG_OBJECT:o = CreateDynamicObject(floatround(gHodnikBaza[b][0]), gHodnikBaza[b][1], gHodnikBaza[b][2], gHodnikBaza[b][3], 0.0, 0.0, 0.0, svjetovi[0], HODNIK_INT);
-        Streamer_SetArrayData(STREAMER_TYPE_OBJECT, o, E_STREAMER_WORLD_ID, svjetovi, br);
+        new STREAMER_TAG_OBJECT:o = Objekt_Stvori(floatround(gHodnikBaza[b][0]), gHodnikBaza[b][1], gHodnikBaza[b][2], gHodnikBaza[b][3], 0.0, 0.0, 0.0, svjetovi[0], HODNIK_INT);
+        Objekt_Svjetovi(o, svjetovi, br);
     }
     res = DB_ExecuteQuery(gDB, "SELECT u.id, u.building, u.x, u.y, u.z, u.a, u.inside, u.interior, u.price, u.owner, IFNULL(a.name, ''), u.paid, u.locked FROM apartment_units u LEFT JOIN accounts a ON a.id = u.owner ORDER BY u.id LIMIT %d", JEDINICA_MAX);
     for (new j = 0, n = DB_GetRowCount(res); j < n; j++, DB_SelectNextRow(res))
@@ -195,7 +195,7 @@ static StanoviZgradaObjekti(z)
     {
         StanoviHodnikKolizija();
         for (new b = 0; b < sizeof gHodnikBaza; b++)
-            CreateDynamicObject(floatround(gHodnikBaza[b][0]), gHodnikBaza[b][1], gHodnikBaza[b][2], gHodnikBaza[b][3], 0.0, 0.0, 0.0, svijet, HODNIK_INT);
+            Objekt_Stvori(floatround(gHodnikBaza[b][0]), gHodnikBaza[b][1], gHodnikBaza[b][2], gHodnikBaza[b][3], 0.0, 0.0, 0.0, svijet, HODNIK_INT);
     }
     else if (h == 1) MapaIdlewoodFlatsInt(svijet);
 

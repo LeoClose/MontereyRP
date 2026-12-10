@@ -87,25 +87,25 @@ MapaKamionDepo()
     {
         new m = floatround(gMapaKamionHangar[i][0]), Float:z = gMapaKamionHangar[i][3] + MAPA_KAMION_SPUST;
         Kolizija_Ukloni(m, gMapaKamionHangar[i][1], gMapaKamionHangar[i][2], gMapaKamionHangar[i][3], 0.25);
-        CreateDynamicObject(m, gMapaKamionHangar[i][1], gMapaKamionHangar[i][2], z, 0.0, 0.0, gMapaKamionHangar[i][4], 0, 0, -1, 300.0, 300.0);
+        Objekt_Stvori(m, gMapaKamionHangar[i][1], gMapaKamionHangar[i][2], z, 0.0, 0.0, gMapaKamionHangar[i][4], 0, 0, -1, 300.0);
         Kolizija_Dodaj(m, gMapaKamionHangar[i][1], gMapaKamionHangar[i][2], z, 0.0, 0.0, gMapaKamionHangar[i][4]);
     }
     for (new i = 0; i < sizeof gMapaKamionDepoRampa; i++)
     {
-        new STREAMER_TAG_OBJECT:o = CreateDynamicObject(19741, gMapaKamionDepoRampa[i][0], gMapaKamionDepoRampa[i][1], gMapaKamionDepoRampa[i][2], gMapaKamionDepoRampa[i][3], 0.0, gMapaKamionDepoRampa[i][4], 0, 0);
+        new STREAMER_TAG_OBJECT:o = Objekt_Stvori(19741, gMapaKamionDepoRampa[i][0], gMapaKamionDepoRampa[i][1], gMapaKamionDepoRampa[i][2], gMapaKamionDepoRampa[i][3], 0.0, gMapaKamionDepoRampa[i][4], 0, 0);
         SetDynamicObjectMaterial(o, 0, 5131, "imrancomp_las2", "ws_carpark2", 0);
         Kolizija_Dodaj(19741, gMapaKamionDepoRampa[i][0], gMapaKamionDepoRampa[i][1], gMapaKamionDepoRampa[i][2], gMapaKamionDepoRampa[i][3], 0.0, gMapaKamionDepoRampa[i][4]);
     }
-    gMapaKamionVrata = CreateDynamicObject(8957, gMapaKamionVrataPoz[0], gMapaKamionVrataPoz[1], gMapaKamionVrataPoz[2], 0.0, 0.0, 315.0, 0, 0);
+    gMapaKamionVrata = Objekt_Stvori(8957, gMapaKamionVrataPoz[0], gMapaKamionVrataPoz[1], gMapaKamionVrataPoz[2], 0.0, 0.0, 315.0, 0, 0);
     SetDynamicObjectMaterial(gMapaKamionVrata, 0, 5131, "imrancomp_las2", "alleydoor8", 0);
     Lik_Zona(MAPA_KAMION_LIK_ZONA, 2110.0, -2300.0, 2245.0, -2195.0, 0.0);
     Lik_Zona(MAPA_KAMION_LIK_ZONA + 1, 2100.0, -2105.0, 2150.0, -2060.0, 0.0);
-    CreateDynamicObject(1498, gMapaKamionUredPoz[0], gMapaKamionUredPoz[1], gMapaKamionUredPoz[2], 0.0, 0.0, gMapaKamionUredPoz[3], 0, 0);
+    Objekt_Stvori(1498, gMapaKamionUredPoz[0], gMapaKamionUredPoz[1], gMapaKamionUredPoz[2], 0.0, 0.0, gMapaKamionUredPoz[3], 0, 0);
 }
 
 MapaKamionDepoVrata(bool:otvori, bool:brzo = false)
 {
-    MoveDynamicObject(gMapaKamionVrata, gMapaKamionVrataPoz[0], gMapaKamionVrataPoz[1], gMapaKamionVrataPoz[2] + (otvori ? MAPA_KAMION_VRATA_DIZANJE : 0.0), otvori ? 1.6 : (brzo ? 6.0 : 2.5));
+    Objekt_Pomakni(gMapaKamionVrata, gMapaKamionVrataPoz[0], gMapaKamionVrataPoz[1], gMapaKamionVrataPoz[2] + (otvori ? MAPA_KAMION_VRATA_DIZANJE : 0.0), otvori ? 1.6 : (brzo ? 6.0 : 2.5));
 }
 
 MapaKamionDepoSpawn(v)

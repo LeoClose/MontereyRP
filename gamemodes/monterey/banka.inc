@@ -335,7 +335,7 @@ static PljSefovi(s, bool:otvori)
     for (new k = 0; k < gPljSefBroj[s]; k++)
     {
         if (!otvori) gPljSef[s][k][psUzet] = false;
-        if (gPljSef[s][k][psObjekt] && (!otvori || gPlj[s][pjOtvoreniModel])) Streamer_SetIntData(STREAMER_TYPE_OBJECT, gPljSef[s][k][psObjekt], E_STREAMER_MODEL_ID, otvori ? gPlj[s][pjOtvoreniModel] : gPljSef[s][k][psModel]);
+        if (gPljSef[s][k][psObjekt] && (!otvori || gPlj[s][pjOtvoreniModel])) Objekt_PostaviModel(gPljSef[s][k][psObjekt], otvori ? gPlj[s][pjOtvoreniModel] : gPljSef[s][k][psModel]);
     }
 }
 
@@ -352,8 +352,8 @@ static PljSefDodaj(s, STREAMER_TAG_OBJECT:o, model)
     gPljSef[s][k][psModel] = model;
     gPljSef[s][k][psObjekt] = o;
     gPljSef[s][k][psUzet] = false;
-    GetDynamicObjectPos(o, gPljSef[s][k][psX], gPljSef[s][k][psY], gPljSef[s][k][psZ]);
-    Streamer_SetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_MODEL_ID, model);
+    Objekt_Poz(o, gPljSef[s][k][psX], gPljSef[s][k][psY], gPljSef[s][k][psZ]);
+    Objekt_PostaviModel(o, model);
     return k;
 }
 
@@ -362,8 +362,8 @@ static PljPodiznaDodaj(s, STREAMER_TAG_OBJECT:o, Float:vis)
     new k = gPljPodBroj[s]++;
     gPljPod[s][k][ppObjekt] = o;
     gPljPod[s][k][ppVis] = vis;
-    GetDynamicObjectPos(o, gPljPod[s][k][ppX], gPljPod[s][k][ppY], gPljPod[s][k][ppZ]);
-    GetDynamicObjectRot(o, gPljPod[s][k][ppRx], gPljPod[s][k][ppRy], gPljPod[s][k][ppRz]);
+    Objekt_Poz(o, gPljPod[s][k][ppX], gPljPod[s][k][ppY], gPljPod[s][k][ppZ]);
+    Objekt_Rot(o, gPljPod[s][k][ppRx], gPljPod[s][k][ppRy], gPljPod[s][k][ppRz]);
 }
 
 static PljUlaz(bool:otvori)
@@ -448,14 +448,14 @@ static VrecaBaci(playerid)
     if (k == VRECA_POD_MAX) k = 0;
     if (gVrecaPod[k][vpIma])
     {
-        DestroyDynamicObject(gVrecaPod[k][vpObjekt]);
+        Objekt_Unisti(gVrecaPod[k][vpObjekt]);
         if (gVrecaPod[k][vpIkona]) MapaIkonaMakni(gVrecaPod[k][vpIkona]);
     }
     GetPlayerPos(playerid, gVrecaPod[k][vpX], gVrecaPod[k][vpY], gVrecaPod[k][vpZ]);
     gVrecaPod[k][vpSvijet] = GetPlayerVirtualWorld(playerid);
     gVrecaPod[k][vpInt] = GetPlayerInterior(playerid);
     gVrecaPod[k][vpIznos] = gPljVreca[playerid];
-    gVrecaPod[k][vpObjekt] = CreateDynamicObject(1550, gVrecaPod[k][vpX], gVrecaPod[k][vpY], gVrecaPod[k][vpZ] - 0.65, 0.0, 0.0, float(random(360)), gVrecaPod[k][vpSvijet], gVrecaPod[k][vpInt]);
+    gVrecaPod[k][vpObjekt] = Objekt_Stvori(1550, gVrecaPod[k][vpX], gVrecaPod[k][vpY], gVrecaPod[k][vpZ] - 0.65, 0.0, 0.0, float(random(360)), gVrecaPod[k][vpSvijet], gVrecaPod[k][vpInt]);
     gVrecaPod[k][vpIkona] = !gVrecaPod[k][vpSvijet] && !gVrecaPod[k][vpInt] ? MapaIkona(gVrecaPod[k][vpX], gVrecaPod[k][vpY], gVrecaPod[k][vpZ], 52) : 0;
     gVrecaPod[k][vpIma] = true;
     VrecaSkini(playerid);
@@ -523,7 +523,7 @@ VrecaAlt(playerid)
     if (k != -1)
     {
         new iznos = gVrecaPod[k][vpIznos];
-        DestroyDynamicObject(gVrecaPod[k][vpObjekt]);
+        Objekt_Unisti(gVrecaPod[k][vpObjekt]);
         if (gVrecaPod[k][vpIkona]) MapaIkonaMakni(gVrecaPod[k][vpIkona]);
         gVrecaPod[k][vpIma] = false;
         ApplyAnimation(playerid, "CARRY", "liftup", 4.1, false, false, false, false, 0);
@@ -582,8 +582,8 @@ static PljResetiraj(s)
     PljTrezor(s, false);
     for (new k = 0; k < gPljEksBroj[s]; k++)
     {
-        if (gPljEks[s][k][peObjekt]) DestroyDynamicObject(gPljEks[s][k][peObjekt]);
-        if (gPljEks[s][k][peVreca]) DestroyDynamicObject(gPljEks[s][k][peVreca]);
+        if (gPljEks[s][k][peObjekt]) Objekt_Unisti(gPljEks[s][k][peObjekt]);
+        if (gPljEks[s][k][peVreca]) Objekt_Unisti(gPljEks[s][k][peVreca]);
         gPljEks[s][k][peObjekt] = STREAMER_TAG_OBJECT:0;
         gPljEks[s][k][peVreca] = STREAMER_TAG_OBJECT:0;
     }
@@ -678,8 +678,8 @@ static PljUcitaj()
             if (o && gPlj[s][pjMx] != 0.0)
             {
                 gPlj[s][pjVrata] = o;
-                GetDynamicObjectPos(o, gPlj[s][pjDx], gPlj[s][pjDy], gPlj[s][pjDz]);
-                GetDynamicObjectRot(o, gPlj[s][pjDrx], gPlj[s][pjDry], gPlj[s][pjDrz]);
+                Objekt_Poz(o, gPlj[s][pjDx], gPlj[s][pjDy], gPlj[s][pjDz]);
+                Objekt_Rot(o, gPlj[s][pjDrx], gPlj[s][pjDry], gPlj[s][pjDrz]);
                 gPlj[s][pjIma] = true;
                 PljMenadzer(s);
             }
@@ -846,7 +846,7 @@ BankaPljackaAlt(playerid)
             if (gPljEks[s][k][peObjekt] || !IsPlayerInRangeOfPoint(playerid, PLJ_DOMET, gPljEks[s][k][peX], gPljEks[s][k][peY], gPljEks[s][k][peZ])) continue;
             if (!GiveItem(playerid, ITEM_EKSPLOZIV, -1)) return ObavijestGreska(playerid, T(playerid, "Nemate eksploziv.")), 1;
             ApplyAnimation(playerid, "BOMBER", "BOM_Plant", 4.1, false, false, false, false, 0);
-            gPljEks[s][k][peObjekt] = CreateDynamicObject(1654, gPljEks[s][k][peX], gPljEks[s][k][peY], gPljEks[s][k][peZ] - 0.85, 0.0, 0.0, 0.0, BANKA_SVIJET + s, gBanka[s][bkInt]);
+            gPljEks[s][k][peObjekt] = Objekt_Stvori(1654, gPljEks[s][k][peX], gPljEks[s][k][peY], gPljEks[s][k][peZ] - 0.85, 0.0, 0.0, 0.0, BANKA_SVIJET + s, gBanka[s][bkInt]);
             new tekst[96];
             format(tekst, sizeof tekst, T(playerid, "Eksploziv postavljen (%d/%d)."), PljPostavljeno(s), gPljEksBroj[s]);
             ObavijestInfo(playerid, T(playerid, "Pljacka banke"), tekst);
@@ -865,9 +865,9 @@ BankaPljackaAlt(playerid)
         for (new k = 0; k < gPljEksBroj[s]; k++)
         {
             for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && BankaIgraca(i) == s) CreateExplosionForPlayer(i, gPljEks[s][k][peX], gPljEks[s][k][peY], gPljEks[s][k][peZ], 12, 3.0);
-            DestroyDynamicObject(gPljEks[s][k][peObjekt]);
+            Objekt_Unisti(gPljEks[s][k][peObjekt]);
             gPljEks[s][k][peObjekt] = STREAMER_TAG_OBJECT:0;
-            gPljEks[s][k][peVreca] = CreateDynamicObject(1550, gPljEks[s][k][peX], gPljEks[s][k][peY], gPljEks[s][k][peZ] - 0.65, 0.0, 0.0, float(random(360)), BANKA_SVIJET + s, gBanka[s][bkInt]);
+            gPljEks[s][k][peVreca] = Objekt_Stvori(1550, gPljEks[s][k][peX], gPljEks[s][k][peY], gPljEks[s][k][peZ] - 0.65, 0.0, 0.0, float(random(360)), BANKA_SVIJET + s, gBanka[s][bkInt]);
         }
         PljSefovi(s, true);
         gPlj[s][pjStanje] = PS_RAZNESENO;
@@ -878,7 +878,7 @@ BankaPljackaAlt(playerid)
     for (new k = 0; k < gPljEksBroj[s]; k++)
     {
         if (!gPljEks[s][k][peVreca] || !IsPlayerInRangeOfPoint(playerid, PLJ_DOMET, gPljEks[s][k][peX], gPljEks[s][k][peY], gPljEks[s][k][peZ])) continue;
-        DestroyDynamicObject(gPljEks[s][k][peVreca]);
+        Objekt_Unisti(gPljEks[s][k][peVreca]);
         gPljEks[s][k][peVreca] = STREAMER_TAG_OBJECT:0;
         new od = gPljCfg[PP_VRECA_MIN], do_ = gPljCfg[PP_VRECA_MAX] > od ? gPljCfg[PP_VRECA_MAX] : od, iznos = od + random(do_ - od + 1), tekst[96];
         ApplyAnimation(playerid, "CARRY", "liftup", 4.1, false, false, false, false, 0);
@@ -1046,9 +1046,9 @@ CMD:pljacka(playerid, params[])
     {
         new STREAMER_TAG_OBJECT:o = ObjektBlizu(x - floatsin(a, degrees) * 1.2, y + floatcos(a, degrees) * 1.2, z, 2.5);
         if (!o) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ispred vas nema objekta."));
-        new model = Streamer_GetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_MODEL_ID), Float:ox, Float:oy, Float:oz, Float:rx, Float:ry, Float:rz;
-        GetDynamicObjectPos(o, ox, oy, oz);
-        GetDynamicObjectRot(o, rx, ry, rz);
+        new model = Objekt_Model(o), Float:ox, Float:oy, Float:oz, Float:rx, Float:ry, Float:rz;
+        Objekt_Poz(o, ox, oy, oz);
+        Objekt_Rot(o, rx, ry, rz);
         if (opcija[0] == 'v' || opcija[0] == 'V')
         {
             if (gPlj[s][pjMx] == 0.0) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Najprije postavite mjesto menadzera."));
@@ -1139,7 +1139,7 @@ CMD:pljacka(playerid, params[])
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO bank_heist_spots (bank, tip, x, y, z) VALUES (%d, 0, %f, %f, %f)", gBanka[s][bkDb], x, y, z));
         new STREAMER_TAG_OBJECT:o = ObjektBlizu(x - floatsin(a, degrees) * 1.2, y + floatcos(a, degrees) * 1.2, z, 2.0);
         if (!o) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Mjesto za eksploziv dodano (%d)."), gPljEksBroj[s]);
-        new model = Streamer_GetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_MODEL_ID), j = PljSefDodaj(s, o, model);
+        new model = Objekt_Model(o), j = PljSefDodaj(s, o, model);
         if (j == -1) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Dosegnut je maksimalan broj."));
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO bank_heist_spots (bank, tip, model, x, y, z) VALUES (%d, 1, %d, %f, %f, %f)", gBanka[s][bkDb], model, gPljSef[s][j][psX], gPljSef[s][j][psY], gPljSef[s][j][psZ]));
         return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Eksploziv (%d) i sef ispred vas (objekt %d) dodani."), gPljEksBroj[s], model);

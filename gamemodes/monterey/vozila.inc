@@ -16,7 +16,7 @@ static GepekKameraMakni(playerid)
 {
     for (new k = 0; k < 2; k++)
     {
-        if (gGepekKamObj[playerid][k]) DestroyDynamicObject(gGepekKamObj[playerid][k]);
+        if (gGepekKamObj[playerid][k]) Objekt_Unisti(gGepekKamObj[playerid][k]);
         gGepekKamObj[playerid][k] = STREAMER_TAG_OBJECT:0;
     }
 }
@@ -28,11 +28,11 @@ static GepekKameraStvori(playerid, v)
     GetVehicleModelInfo(GetVehicleModel(v), VEHICLE_MODEL_INFO_SIZE, sx, sy, sz);
     GetVehiclePos(v, x, y, z);
     straga = -sy * 0.5;
-    gGepekKamObj[playerid][0] = CreateDynamicObject(1098, x, y, z, 0.0, 0.0, 0.0, GetVehicleVirtualWorld(v), -1, playerid, 300.0, 300.0);
-    AttachDynamicObjectToVehicle(gGepekKamObj[playerid][0], v, 0.15, straga + 0.55, -sz * 0.12, 90.0, 0.0, 0.0);
-    gGepekKamObj[playerid][1] = CreateDynamicObject(19300, x, y, z, 0.0, 0.0, 0.0, GetVehicleVirtualWorld(v), -1, playerid, 300.0, 300.0);
-    AttachDynamicObjectToVehicle(gGepekKamObj[playerid][1], v, 0.0, straga + 1.05, sz * 0.18, -6.0, 0.0, 180.0);
-    Streamer_UpdateEx(playerid, x, y, z, GetVehicleVirtualWorld(v), -1, STREAMER_TYPE_OBJECT);
+    gGepekKamObj[playerid][0] = Objekt_Stvori(1098, x, y, z, 0.0, 0.0, 0.0, GetVehicleVirtualWorld(v), -1, playerid, 300.0);
+    Objekt_NaVozilo(gGepekKamObj[playerid][0], v, 0.15, straga + 0.55, -sz * 0.12, 90.0, 0.0, 0.0);
+    gGepekKamObj[playerid][1] = Objekt_Stvori(19300, x, y, z, 0.0, 0.0, 0.0, GetVehicleVirtualWorld(v), -1, playerid, 300.0);
+    Objekt_NaVozilo(gGepekKamObj[playerid][1], v, 0.0, straga + 1.05, sz * 0.18, -6.0, 0.0, 180.0);
+    Objekt_Ucitaj(playerid, x, y, z, GetVehicleVirtualWorld(v), -1);
     SetTimerEx("GepekKameraPrikaci", 400, false, "ii", playerid, v);
 }
 
@@ -40,7 +40,7 @@ forward GepekKameraPrikaci(playerid, v);
 public GepekKameraPrikaci(playerid, v)
 {
     if (gInGepek[playerid] != v || !gGepekKamObj[playerid][1]) return;
-    AttachCameraToDynamicObject(playerid, gGepekKamObj[playerid][1]);
+    Objekt_Kamera(playerid, gGepekKamObj[playerid][1]);
 }
 static bool:gGepekLeaving[MAX_PLAYERS], Float:gGepekIzlaz[MAX_PLAYERS][3], Float:gGepekZdravlje[MAX_PLAYERS][2];
 
@@ -568,8 +568,8 @@ static gMaricaU[MAX_PLAYERS], Float:gMaricaIzlaz[MAX_PLAYERS][3];
 
 InitMarica()
 {
-    CreateDynamicObject(19321, 225.77921, 1778.15930, 300.00000, 0.00000, 0.00000, 0.00000, -1, 3);
-    CreateDynamicObject(19321, 225.77921, 1771.00867, 300.00000, 0.00000, 0.00000, 0.00000, -1, 3);
+    Objekt_Stvori(19321, 225.77921, 1778.15930, 300.00000, 0.00000, 0.00000, 0.00000, -1, 3);
+    Objekt_Stvori(19321, 225.77921, 1771.00867, 300.00000, 0.00000, 0.00000, 0.00000, -1, 3);
 
     CreateVehicle(MARICA_MODEL, -1712.4635, 13.0354, 3.7423, 0.0000, -1, -1, 100);
     CreateVehicle(HITNA_MODEL, -1708.0593, 11.0412, 3.7423, 0.0000, -1, -1, 100);
@@ -650,7 +650,7 @@ static UdjiUMaricu(playerid, v)
     PrebaciIgraca(playerid, unutra, svijet, x, y, z, 180.0);
     SetPlayerTime(playerid, 0, 0);
     SetCameraBehindPlayer(playerid);
-    Streamer_UpdateEx(playerid, x, y, z, svijet, unutra, STREAMER_TYPE_OBJECT, 1000);
+    Objekt_Ucitaj(playerid, x, y, z, svijet, unutra);
     if (unutra == PRIKOLICA_INT) Savjet(playerid, T(playerid, "~y~F~w~ - vrata"), 4000);
     else SendClientMessage(playerid, COLOR_INFO, T(playerid, "Stisni Enter da izadjes iz vozila."));
 }
@@ -712,8 +712,8 @@ PrikolicaKodVrata(playerid)
 PrikolicaDodaj(v)
 {
     if (!JePrikolica(GetVehicleModel(v))) return;
-    gPrikolicaObj[v] = CreateDynamicObject(GetVehicleModel(v) == PRIKOLICA_VELIKA ? PRIKOLICA_OBJEKT_VELIKA : PRIKOLICA_OBJEKT, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-    AttachDynamicObjectToVehicle(gPrikolicaObj[v], v, 0.0, GetVehicleModel(v) == PRIKOLICA_VELIKA ? PRIKOLICA_OBJ_Y_VELIKA : PRIKOLICA_OBJ_Y, GetVehicleModel(v) == PRIKOLICA_VELIKA ? PRIKOLICA_OBJ_Z_VELIKA : PRIKOLICA_OBJ_Z, 0.0, 0.0, 0.0);
+    gPrikolicaObj[v] = Objekt_Stvori(GetVehicleModel(v) == PRIKOLICA_VELIKA ? PRIKOLICA_OBJEKT_VELIKA : PRIKOLICA_OBJEKT, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    Objekt_NaVozilo(gPrikolicaObj[v], v, 0.0, GetVehicleModel(v) == PRIKOLICA_VELIKA ? PRIKOLICA_OBJ_Y_VELIKA : PRIKOLICA_OBJ_Y, GetVehicleModel(v) == PRIKOLICA_VELIKA ? PRIKOLICA_OBJ_Z_VELIKA : PRIKOLICA_OBJ_Z, 0.0, 0.0, 0.0);
     new Float:oy = GetVehicleModel(v) == PRIKOLICA_VELIKA ? PRIKOLICA_OBJ_Y_VELIKA : PRIKOLICA_OBJ_Y;
 
     gPrikolicaZona[v] = InterakcijaZona(
@@ -741,7 +741,7 @@ PrikolicaMakni(v)
 {
     PrikolicaOtkaci(v);
     if (!JePrikolica(GetVehicleModel(v))) return;
-    DestroyDynamicObject(gPrikolicaObj[v]);
+    Objekt_Unisti(gPrikolicaObj[v]);
     if (VlasnikDb(v)) NamjestajKucaIsprazni(-VlasnikDb(v));
     if (IsValidDynamicArea(gPrikolicaZona[v])) DestroyDynamicArea(gPrikolicaZona[v]);
     gPrikolicaZona[v] = STREAMER_TAG_AREA:0;

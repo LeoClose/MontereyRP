@@ -95,7 +95,7 @@ static UtrkaUrediPanel(playerid)
 
 static UtrkaUrediKraj(playerid)
 {
-    for (new i = 0; i < gUrBroj[playerid]; i++) DestroyDynamicObject(gUrObjekt[playerid][i]);
+    for (new i = 0; i < gUrBroj[playerid]; i++) Objekt_Unisti(gUrObjekt[playerid][i]);
     if (gUrIma[playerid]) IgraObavijestUkloni(playerid);
     gUrIma[playerid] = false;
     gUrIme[playerid] = false;
@@ -120,7 +120,7 @@ static UtrkaDodajTocku(playerid, Float:x, Float:y, Float:z)
     gUrTocke[playerid][i][0] = x;
     gUrTocke[playerid][i][1] = y;
     gUrTocke[playerid][i][2] = z;
-    gUrObjekt[playerid][i] = CreateDynamicObject(UTRKA_MARKER, x, y, z + 1.0, 0.0, 0.0, 0.0, -1, -1, playerid);
+    gUrObjekt[playerid][i] = Objekt_Stvori(UTRKA_MARKER, x, y, z + 1.0, 0.0, 0.0, 0.0, -1, -1, playerid);
 }
 
 static UtrkaUrediAlt(playerid)
@@ -130,7 +130,7 @@ static UtrkaUrediAlt(playerid)
     for (new i = 0; i < gUrBroj[playerid]; i++)
     {
         if (VectorSize(x - gUrTocke[playerid][i][0], y - gUrTocke[playerid][i][1], z - gUrTocke[playerid][i][2]) > UTRKA_UKLONI_DOMET) continue;
-        DestroyDynamicObject(gUrObjekt[playerid][i]);
+        Objekt_Unisti(gUrObjekt[playerid][i]);
         for (new j = i + 1; j < gUrBroj[playerid]; j++)
         {
             gUrObjekt[playerid][j - 1] = gUrObjekt[playerid][j];

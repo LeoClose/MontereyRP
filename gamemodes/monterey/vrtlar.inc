@@ -437,7 +437,7 @@ InitVrtlar()
         for (new b = 0; b < gVrtKuca[k][vkBiljkeBr]; b++)
         {
             new p = gVrtKuca[k][vkBiljkeOd] + b;
-            CreateDynamicObject(gVrtModelBiljke[(k + b) % sizeof gVrtModelBiljke], gVrtBiljka[p][0], gVrtBiljka[p][1], gVrtBiljka[p][2], 0.0, 0.0, float((k * 37 + b * 71) % 360), 0, 0);
+            Objekt_Stvori(gVrtModelBiljke[(k + b) % sizeof gVrtModelBiljke], gVrtBiljka[p][0], gVrtBiljka[p][1], gVrtBiljka[p][2], 0.0, 0.0, float((k * 37 + b * 71) % 360), 0, 0);
         }
     }
     res = DB_ExecuteQuery(gDB, "SELECT house_id FROM lawn_fence_houses");
@@ -476,15 +476,15 @@ static VrtMjestoStvori()
 static VrtSegmentStvori(k, s)
 {
     new p = gVrtKuca[k][vkOgradaOd] + s;
-    if (_:gVrtOgradaObj[k][s]) DestroyDynamicObject(gVrtOgradaObj[k][s]);
-    gVrtOgradaObj[k][s] = CreateDynamicObject(VRT_OGRADA_MODEL, gVrtOgrada[p][0], gVrtOgrada[p][1], gVrtOgrada[p][2], 0.0, 0.0, gVrtOgrada[p][3], 0, 0);
+    if (_:gVrtOgradaObj[k][s]) Objekt_Unisti(gVrtOgradaObj[k][s]);
+    gVrtOgradaObj[k][s] = Objekt_Stvori(VRT_OGRADA_MODEL, gVrtOgrada[p][0], gVrtOgrada[p][1], gVrtOgrada[p][2], 0.0, 0.0, gVrtOgrada[p][3], 0, 0);
 }
 
 static VrtOgradaMakni(k)
 {
     for (new s = 0; s < 4; s++)
     {
-        if (_:gVrtOgradaObj[k][s]) DestroyDynamicObject(gVrtOgradaObj[k][s]);
+        if (_:gVrtOgradaObj[k][s]) Objekt_Unisti(gVrtOgradaObj[k][s]);
         gVrtOgradaObj[k][s] = STREAMER_TAG_OBJECT:0;
     }
     if (gVrtImaOgradu[k]) DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM lawn_fence_houses WHERE house_id = %d", gVrtKuca[k][vkId]));
@@ -523,7 +523,7 @@ static VrtObjMakni(playerid)
 {
     for (new o = 0; o < 8; o++)
     {
-        if (_:gVrtObj[playerid][o]) DestroyDynamicObject(gVrtObj[playerid][o]);
+        if (_:gVrtObj[playerid][o]) Objekt_Unisti(gVrtObj[playerid][o]);
         gVrtObj[playerid][o] = STREAMER_TAG_OBJECT:0;
     }
 }
@@ -663,7 +663,7 @@ static VrtNoviPosao(playerid)
             for (new t = 0; t < gVrtKuca[k][vkTravaBr]; t++)
             {
                 new p = gVrtKuca[k][vkTravaOd] + t;
-                gVrtObj[playerid][t] = CreateDynamicObject(VRT_GRANA_MODEL, gVrtTrava[p][0], gVrtTrava[p][1], gVrtTrava[p][2], 0.0, 0.0, float(random(360)), 0, 0, playerid);
+                gVrtObj[playerid][t] = Objekt_Stvori(VRT_GRANA_MODEL, gVrtTrava[p][0], gVrtTrava[p][1], gVrtTrava[p][2], 0.0, 0.0, float(random(360)), 0, 0, playerid);
             }
             new p = gVrtKuca[k][vkTravaOd];
             cx = gVrtTrava[p][0], cy = gVrtTrava[p][1], cz = gVrtTrava[p][2];
@@ -673,7 +673,7 @@ static VrtNoviPosao(playerid)
             for (new b = 0; b < gVrtKuca[k][vkBiljkeBr]; b++)
             {
                 new p = gVrtKuca[k][vkBiljkeOd] + b;
-                gVrtObj[playerid][b] = CreateDynamicObject(VRT_OZNAKA_MODEL, gVrtBiljka[p][0], gVrtBiljka[p][1], gVrtBiljka[p][2] + 2.2, 0.0, 0.0, 0.0, 0, 0, playerid);
+                gVrtObj[playerid][b] = Objekt_Stvori(VRT_OZNAKA_MODEL, gVrtBiljka[p][0], gVrtBiljka[p][1], gVrtBiljka[p][2] + 2.2, 0.0, 0.0, 0.0, 0, 0, playerid);
             }
             new p = gVrtKuca[k][vkBiljkeOd];
             cx = gVrtBiljka[p][0], cy = gVrtBiljka[p][1], cz = gVrtBiljka[p][2];
@@ -684,7 +684,7 @@ static VrtNoviPosao(playerid)
             for (new s = 0; s < gVrtKuca[k][vkOgradaBr]; s++)
             {
                 new p = gVrtKuca[k][vkOgradaOd] + s;
-                gVrtObj[playerid][s] = CreateDynamicObject(VRT_OZNAKA_MODEL, gVrtOgrada[p][0], gVrtOgrada[p][1], gVrtOgrada[p][2] + 1.4, 0.0, 0.0, 0.0, 0, 0, playerid);
+                gVrtObj[playerid][s] = Objekt_Stvori(VRT_OZNAKA_MODEL, gVrtOgrada[p][0], gVrtOgrada[p][1], gVrtOgrada[p][2] + 1.4, 0.0, 0.0, 0.0, 0, 0, playerid);
             }
             new p = gVrtKuca[k][vkOgradaOd];
             cx = gVrtOgrada[p][0], cy = gVrtOgrada[p][1], cz = gVrtOgrada[p][2];
@@ -726,7 +726,7 @@ static VrtDovrsi(playerid)
 static VrtOznaci(playerid, b)
 {
     gVrtGotovo[playerid] |= 1 << b;
-    if (_:gVrtObj[playerid][b]) DestroyDynamicObject(gVrtObj[playerid][b]);
+    if (_:gVrtObj[playerid][b]) Objekt_Unisti(gVrtObj[playerid][b]);
     gVrtObj[playerid][b] = STREAMER_TAG_OBJECT:0;
     if (VrtGotovoBroj(playerid) >= VrtBroj(playerid)) VrtDovrsi(playerid);
     else VrtPanel(playerid);

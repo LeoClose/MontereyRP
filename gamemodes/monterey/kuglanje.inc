@@ -136,15 +136,15 @@ static KuglanjePostavi(s)
         gKg[s][kgPao][k] = false;
         if (gKg[s][kgCunj][k])
         {
-            StopDynamicObject(gKg[s][kgCunj][k]);
-            SetDynamicObjectPos(gKg[s][kgCunj][k], wx, wy, gKg[s][kgZ] + KUGLANJE_CUNJ_Z);
-            SetDynamicObjectRot(gKg[s][kgCunj][k], 0.0, 0.0, 0.0);
+            Objekt_Zaustavi(gKg[s][kgCunj][k]);
+            Objekt_PostaviPoz(gKg[s][kgCunj][k], wx, wy, gKg[s][kgZ] + KUGLANJE_CUNJ_Z);
+            Objekt_PostaviRot(gKg[s][kgCunj][k], 0.0, 0.0, 0.0);
         }
         else
         {
-            gKg[s][kgCunj][k] = CreateDynamicObject(KUGLANJE_CUNJ, wx, wy, gKg[s][kgZ] + KUGLANJE_CUNJ_Z, 0.0, 0.0, 0.0, gKg[s][kgSvijet], gKg[s][kgInt], -1, 60.0);
-            SetDynamicObjectMaterial(gKg[s][kgCunj][k], 0, 3922, "bistro", "Marble2", 0xFFFFFFFF);
-            SetDynamicObjectMaterial(gKg[s][kgCunj][k], 1, 3922, "bistro", "Marble2", 0xFFC0392B);
+            gKg[s][kgCunj][k] = Objekt_Stvori(KUGLANJE_CUNJ, wx, wy, gKg[s][kgZ] + KUGLANJE_CUNJ_Z, 0.0, 0.0, 0.0, gKg[s][kgSvijet], gKg[s][kgInt], -1, 60.0);
+            Objekt_Materijal(gKg[s][kgCunj][k], 0, 3922, "bistro", "Marble2", 0xFFFFFFFF);
+            Objekt_Materijal(gKg[s][kgCunj][k], 1, 3922, "bistro", "Marble2", 0xFFC0392B);
         }
     }
 }
@@ -155,8 +155,8 @@ static KuglanjeMakniPale(s)
     {
         if (!gKg[s][kgPao][k]) continue;
         gKg[s][kgPao][k] = false;
-        StopDynamicObject(gKg[s][kgCunj][k]);
-        SetDynamicObjectPos(gKg[s][kgCunj][k], gKg[s][kgX], gKg[s][kgY], gKg[s][kgZ] - 3.0);
+        Objekt_Zaustavi(gKg[s][kgCunj][k]);
+        Objekt_PostaviPoz(gKg[s][kgCunj][k], gKg[s][kgX], gKg[s][kgY], gKg[s][kgZ] - 3.0);
     }
 }
 
@@ -166,13 +166,13 @@ static KuglanjeKuglaNazad(s)
     KuglanjeSvijet(s, 0.7, -0.6, wx, wy);
     if (gKg[s][kgKugla])
     {
-        StopDynamicObject(gKg[s][kgKugla]);
-        SetDynamicObjectPos(gKg[s][kgKugla], wx, wy, gKg[s][kgZ] + KUGLANJE_KUGLA_Z);
+        Objekt_Zaustavi(gKg[s][kgKugla]);
+        Objekt_PostaviPoz(gKg[s][kgKugla], wx, wy, gKg[s][kgZ] + KUGLANJE_KUGLA_Z);
     }
     else
     {
-        gKg[s][kgKugla] = CreateDynamicObject(KUGLANJE_KUGLA, wx, wy, gKg[s][kgZ] + KUGLANJE_KUGLA_Z, 0.0, 0.0, 0.0, gKg[s][kgSvijet], gKg[s][kgInt], -1, 80.0);
-        SetDynamicObjectMaterial(gKg[s][kgKugla], 0, 3922, "bistro", "Marble2", 0xFF1E5AA8);
+        gKg[s][kgKugla] = Objekt_Stvori(KUGLANJE_KUGLA, wx, wy, gKg[s][kgZ] + KUGLANJE_KUGLA_Z, 0.0, 0.0, 0.0, gKg[s][kgSvijet], gKg[s][kgInt], -1, 80.0);
+        Objekt_Materijal(gKg[s][kgKugla], 0, 3922, "bistro", "Marble2", 0xFF1E5AA8);
     }
 }
 
@@ -386,7 +386,7 @@ static KuglanjeNisanPostavi(s)
     KuglanjeSvijet(s, gKg[s][kgBx], 0.0, wx, wy);
     KuglanjeSvijet(s, gKg[s][kgBx], -1.0, cx, cy);
     KuglanjeSvijet(s, gKg[s][kgBx] + KUGLANJE_DUZINA * floatsin(gKg[s][kgKut], degrees), KUGLANJE_DUZINA * floatcos(gKg[s][kgKut], degrees), tx, ty);
-    SetDynamicObjectPos(gKg[s][kgKugla], wx, wy, z + KUGLANJE_KUGLA_Z);
+    Objekt_PostaviPoz(gKg[s][kgKugla], wx, wy, z + KUGLANJE_KUGLA_Z);
     SetPlayerCameraPos(p, cx, cy, z + 2.3);
     SetPlayerCameraLookAt(p, tx, ty, z + 0.2);
     { new tdTekst[256]; format(tdTekst, sizeof tdTekst, "~w~%s %.1f", T(p, "KUT"), gKg[s][kgKut]); TdTekstAko(p, gKgTd[p], tdTekst); }
@@ -503,7 +503,7 @@ static KuglanjeBaci(playerid, s)
     ZvukTocka(gKg[s][kgX], gKg[s][kgY], gKg[s][kgZ], gKg[s][kgSvijet], gKg[s][kgInt], "kugla_baci", 25.0);
     new pali = KuglanjeSimuliraj(s, bx, kut, snaga, kraj), Float:wx, Float:wy, Float:brzina = 5.0 + snaga * 0.07;
     KuglanjeSvijet(s, bx + floattan(kut, degrees) * kraj, kraj, wx, wy);
-    MoveDynamicObject(gKg[s][kgKugla], wx, wy, gKg[s][kgZ] + KUGLANJE_KUGLA_Z, brzina, float(random(360)), 90.0, 0.0);
+    Objekt_Pomakni(gKg[s][kgKugla], wx, wy, gKg[s][kgZ] + KUGLANJE_KUGLA_Z, brzina, float(random(360)), 90.0, 0.0);
     new Float:ax, Float:ay, Float:bx2, Float:by2, Float:lx, Float:ly, Float:cx, Float:cy, Float:z = gKg[s][kgZ], vrijeme = floatround(kraj / brzina * 1000.0);
     KuglanjeSvijet(s, bx, -1.0, ax, ay);
     KuglanjeSvijet(s, bx + floattan(kut, degrees) * (kraj - 4.0) * 0.5, kraj - 4.0, bx2, by2);
@@ -530,8 +530,8 @@ public KuglanjeUdarac(s, token)
     {
         if (!gKg[s][kgPao][k]) continue;
         new Float:x, Float:y, Float:z;
-        GetDynamicObjectPos(gKg[s][kgCunj][k], x, y, z);
-        MoveDynamicObject(gKg[s][kgCunj][k], x + float(random(61) - 30) / 100.0, y + float(random(61) - 30) / 100.0, gKg[s][kgZ] + KUGLANJE_CUNJ_Z, 3.0, 90.0, 0.0, float(random(360)));
+        Objekt_Poz(gKg[s][kgCunj][k], x, y, z);
+        Objekt_Pomakni(gKg[s][kgCunj][k], x + float(random(61) - 30) / 100.0, y + float(random(61) - 30) / 100.0, gKg[s][kgZ] + KUGLANJE_CUNJ_Z, 3.0, 90.0, 0.0, float(random(360)));
     }
     new n = gKg[s][kgNaPotezu], p = gKg[s][kgIgrac][n], pali = gKgRoll[s][n][gKgN[s][n] - 1];
     if (pali) ZvukTocka(gKg[s][kgX], gKg[s][kgY], gKg[s][kgZ], gKg[s][kgSvijet], gKg[s][kgInt], "cunjevi", 25.0, pali >= 10 ? 1.0 : 0.45 + float(pali) * 0.05);
@@ -688,10 +688,10 @@ DLG:apanel_kuglanje(playerid, response, listitem)
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM bowling_lanes WHERE id = %d", gKg[s][kgDb]));
     for (new k = 0; k < 10; k++)
     {
-        DestroyDynamicObject(gKg[s][kgCunj][k]);
+        Objekt_Unisti(gKg[s][kgCunj][k]);
         gKg[s][kgCunj][k] = STREAMER_TAG_OBJECT:0;
     }
-    DestroyDynamicObject(gKg[s][kgKugla]);
+    Objekt_Unisti(gKg[s][kgKugla]);
     gKg[s][kgKugla] = STREAMER_TAG_OBJECT:0;
     DestroyDynamic3DTextLabel(gKg[s][kgTekst]);
     gKg[s][kgIma] = false;

@@ -174,7 +174,7 @@ static SmecVreca(playerid, bool:nosi)
 
 static SmecOznakaMakni(playerid)
 {
-    if (_:gSmecObj[playerid]) DestroyDynamicObject(gSmecObj[playerid]);
+    if (_:gSmecObj[playerid]) Objekt_Unisti(gSmecObj[playerid]);
     gSmecObj[playerid] = STREAMER_TAG_OBJECT:0;
 }
 
@@ -196,23 +196,23 @@ static SmecPanel(playerid)
 
 static SmecKantaMakni(playerid)
 {
-    if (_:gSmecKantaObj[playerid]) DestroyDynamicObject(gSmecKantaObj[playerid]);
+    if (_:gSmecKantaObj[playerid]) Objekt_Unisti(gSmecKantaObj[playerid]);
     gSmecKantaObj[playerid] = STREAMER_TAG_OBJECT:0;
 }
 
 forward SmecKantaIstekla(STREAMER_TAG_OBJECT:o);
 public SmecKantaIstekla(STREAMER_TAG_OBJECT:o)
 {
-    if (IsValidDynamicObject(o) && Streamer_GetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_MODEL_ID) == SMEC_KANTA_MODEL) DestroyDynamicObject(o);
+    if (Objekt_Postoji(o) && Objekt_Model(o) == SMEC_KANTA_MODEL) Objekt_Unisti(o);
 }
 
 static SmecPokaziKantu(playerid)
 {
     SmecOznakaMakni(playerid);
     new b = gSmecRuta[playerid][gSmecIdx[playerid]];
-    if (gSmecKanta[b][4] > 0.5 && !_:gSmecKantaObj[playerid]) gSmecKantaObj[playerid] = CreateDynamicObject(SMEC_KANTA_MODEL, gSmecKanta[b][0], gSmecKanta[b][1], gSmecKanta[b][2] + 0.65, 0.0, 0.0, gSmecKanta[b][3], 0, 0);
+    if (gSmecKanta[b][4] > 0.5 && !_:gSmecKantaObj[playerid]) gSmecKantaObj[playerid] = Objekt_Stvori(SMEC_KANTA_MODEL, gSmecKanta[b][0], gSmecKanta[b][1], gSmecKanta[b][2] + 0.65, 0.0, 0.0, gSmecKanta[b][3], 0, 0);
     SetPlayerCheckpoint(playerid, gSmecKanta[b][0], gSmecKanta[b][1], gSmecKanta[b][2], 4.0);
-    gSmecObj[playerid] = CreateDynamicObject(SMEC_OZNAKA_MODEL, gSmecKanta[b][0], gSmecKanta[b][1], gSmecKanta[b][2] + 2.6, 0.0, 0.0, 0.0, 0, 0, playerid);
+    gSmecObj[playerid] = Objekt_Stvori(SMEC_OZNAKA_MODEL, gSmecKanta[b][0], gSmecKanta[b][1], gSmecKanta[b][2] + 2.6, 0.0, 0.0, 0.0, 0, 0, playerid);
     SmecPanel(playerid);
 }
 

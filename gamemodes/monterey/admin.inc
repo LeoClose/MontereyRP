@@ -355,6 +355,7 @@ AdminPrebaci(playerid, interijer, svijet, Float:x, Float:y, Float:z)
         SetPlayerInterior(putnici[i], interijer);
         SetPlayerVirtualWorld(putnici[i], svijet);
         Streamer_UpdateEx(putnici[i], x, y, z, svijet, interijer);
+        Objekt_Ucitaj(putnici[i], x, y, z, svijet, interijer);
         PutPlayerInVehicle(putnici[i], v, sjedala[i]);
     }
     return 1;

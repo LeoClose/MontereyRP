@@ -768,24 +768,24 @@ static PlakatiOsvjezi()
     }
     for (new b = 0; b < sizeof gPlakat; b++)
     {
-        if (!IsValidDynamicObject(gPlakatObj[b])) gPlakatObj[b] = CreateDynamicObject(gPlakat[b][plModel], gPlakat[b][plX], gPlakat[b][plY], gPlakat[b][plZ], 0.0, 0.0, gPlakat[b][plRz], -1, 0, -1, PLAKAT_DOMET, PLAKAT_DOMET);
+        if (!Objekt_Postoji(gPlakatObj[b])) gPlakatObj[b] = Objekt_Stvori(gPlakat[b][plModel], gPlakat[b][plX], gPlakat[b][plY], gPlakat[b][plZ], 0.0, 0.0, gPlakat[b][plRz], -1, 0, -1, PLAKAT_DOMET);
         if (!gReklamaBr) continue;
         new r = (b + gPlakatPomak) % gReklamaBr, boja = gReklamaBoja[gReklamaId[r] % sizeof gReklamaBoja];
         for (new m = 0; m < 16; m++)
-            if (gPlakat[b][plMaska] & (1 << m)) SetDynamicObjectMaterialText(gPlakatObj[b], m, " ", OBJECT_MATERIAL_SIZE_32x32, "Arial", 8, 0, 0, boja, _:OBJECT_MATERIAL_TEXT_ALIGN_CENTRE);
+            if (gPlakat[b][plMaska] & (1 << m)) Objekt_MaterijalTekst(gPlakatObj[b], m, " ", OBJECT_MATERIAL_SIZE_32x32, "Arial", 8, 0, 0, boja, _:OBJECT_MATERIAL_TEXT_ALIGN_CENTRE);
     }
     for (new p = 0; p < sizeof gPloca; p++)
     {
         if (!gReklamaBr)
         {
-            if (IsValidDynamicObject(gPlocaObj[p])) DestroyDynamicObject(gPlocaObj[p]);
+            if (Objekt_Postoji(gPlocaObj[p])) Objekt_Unisti(gPlocaObj[p]);
             gPlocaObj[p] = STREAMER_TAG_OBJECT:0;
             continue;
         }
-        if (!IsValidDynamicObject(gPlocaObj[p])) gPlocaObj[p] = CreateDynamicObject(gPloca[p][ppModel], gPloca[p][ppX], gPloca[p][ppY], gPloca[p][ppZ], 0.0, 0.0, gPloca[p][ppRz], -1, 0, -1, PLAKAT_DOMET, PLAKAT_DOMET);
+        if (!Objekt_Postoji(gPlocaObj[p])) gPlocaObj[p] = Objekt_Stvori(gPloca[p][ppModel], gPloca[p][ppX], gPloca[p][ppY], gPloca[p][ppZ], 0.0, 0.0, gPloca[p][ppRz], -1, 0, -1, PLAKAT_DOMET);
         new r = (gPloca[p][ppPlakat] + gPlakatPomak) % gReklamaBr, model = gPloca[p][ppModel], bool:siroka = model == 19480 || model == 19481 || model == 19476;
         PlakatTekst(r, tekst, sizeof tekst);
-        SetDynamicObjectMaterialText(gPlocaObj[p], 0, tekst, siroka ? OBJECT_MATERIAL_SIZE_512x128 : OBJECT_MATERIAL_SIZE_512x256, "Arial", PlakatVelicina(najduzi[r], redova[r], siroka ? 128 : 256), 1, 0xFFFFFFFF, 0, _:OBJECT_MATERIAL_TEXT_ALIGN_CENTRE);
+        Objekt_MaterijalTekst(gPlocaObj[p], 0, tekst, siroka ? OBJECT_MATERIAL_SIZE_512x128 : OBJECT_MATERIAL_SIZE_512x256, "Arial", PlakatVelicina(najduzi[r], redova[r], siroka ? 128 : 256), 1, 0xFFFFFFFF, 0, _:OBJECT_MATERIAL_TEXT_ALIGN_CENTRE);
     }
 }
 

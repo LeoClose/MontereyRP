@@ -38,11 +38,11 @@ static gKapija[KAPIJA_MAX][E_KAPIJA], gKapijaBroj;
 
 STREAMER_TAG_OBJECT:ObjektBlizu(Float:x, Float:y, Float:z, Float:r, model = -1)
 {
-    new STREAMER_TAG_OBJECT:objekti[128], n = Streamer_GetNearbyItems(x, y, z, STREAMER_TYPE_OBJECT, objekti, sizeof objekti, r), STREAMER_TAG_OBJECT:naj = STREAMER_TAG_OBJECT:0, Float:nd = r, Float:ox, Float:oy, Float:oz;
+    new STREAMER_TAG_OBJECT:objekti[128], n = Objekt_UBlizini(x, y, z, objekti, sizeof objekti, r), STREAMER_TAG_OBJECT:naj = STREAMER_TAG_OBJECT:0, Float:nd = r, Float:ox, Float:oy, Float:oz;
     for (new i = 0; i < n; i++)
     {
-        if (model != -1 && Streamer_GetIntData(STREAMER_TYPE_OBJECT, objekti[i], E_STREAMER_MODEL_ID) != model) continue;
-        GetDynamicObjectPos(objekti[i], ox, oy, oz);
+        if (model != -1 && Objekt_Model(objekti[i]) != model) continue;
+        Objekt_Poz(objekti[i], ox, oy, oz);
         new Float:d = VectorSize(ox - x, oy - y, oz - z);
         if (d >= nd) continue;
         nd = d;
@@ -53,21 +53,21 @@ STREAMER_TAG_OBJECT:ObjektBlizu(Float:x, Float:y, Float:z, Float:r, model = -1)
 
 ObjektPomakni(STREAMER_TAG_OBJECT:o, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:sekundi)
 {
-    new kolizija = Streamer_GetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_EXTRA_ID);
+    new kolizija = Objekt_Dodatak(o);
     if (kolizija)
     {
         Kolizija_Makni(kolizija);
-        Streamer_SetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_EXTRA_ID, Kolizija_Dodaj(Streamer_GetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_MODEL_ID), x, y, z, rx, ry, rz));
+        Objekt_PostaviDodatak(o, Kolizija_Dodaj(Objekt_Model(o), x, y, z, rx, ry, rz));
     }
     new Float:cx, Float:cy, Float:cz;
-    GetDynamicObjectPos(o, cx, cy, cz);
+    Objekt_Poz(o, cx, cy, cz);
     new Float:d = VectorSize(x - cx, y - cy, z - cz);
     if (d < 0.001)
     {
         z += cz > z ? -0.01 : 0.01;
         d = 0.01;
     }
-    MoveDynamicObject(o, x, y, z, d / sekundi, rx, ry, rz);
+    Objekt_Pomakni(o, x, y, z, d / sekundi, rx, ry, rz);
 }
 
 static KapijeZadane()
@@ -111,13 +111,12 @@ InitKapije()
 
 static KapijaPostavi(k, STREAMER_TAG_OBJECT:o)
 {
-    Streamer_SetFloatData(STREAMER_TYPE_OBJECT, o, E_STREAMER_STREAM_DISTANCE, KAPIJA_VIDLJIVO);
-    Streamer_SetFloatData(STREAMER_TYPE_OBJECT, o, E_STREAMER_DRAW_DISTANCE, KAPIJA_VIDLJIVO);
-    Streamer_SetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_PRIORITY, 1);
+    Objekt_PostaviDomet(o, KAPIJA_VIDLJIVO);
+    Objekt_PostaviPrioritet(o, 1);
     gKapija[k][kpObjekt] = o;
     gKapija[k][kpOtvorena] = false;
-    GetDynamicObjectPos(o, gKapija[k][kpX], gKapija[k][kpY], gKapija[k][kpZ]);
-    GetDynamicObjectRot(o, gKapija[k][kpRx], gKapija[k][kpRy], gKapija[k][kpRz]);
+    Objekt_Poz(o, gKapija[k][kpX], gKapija[k][kpY], gKapija[k][kpZ]);
+    Objekt_Rot(o, gKapija[k][kpRx], gKapija[k][kpRy], gKapija[k][kpRz]);
 }
 
 static bool:KapijaVrata(k)
@@ -233,7 +232,7 @@ CMD:kapija(playerid, params[])
     if (!o) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ispred vas nema objekta."));
     new k = gKapijaBroj++;
     gKapija[k][kpOrg] = strval(p1);
-    gKapija[k][kpModel] = Streamer_GetIntData(STREAMER_TYPE_OBJECT, o, E_STREAMER_MODEL_ID);
+    gKapija[k][kpModel] = Objekt_Model(o);
     gKapija[k][kpTip] = strval(p2);
     gKapija[k][kpVrijednost] = floatstr(p3);
     KapijaPostavi(k, o);

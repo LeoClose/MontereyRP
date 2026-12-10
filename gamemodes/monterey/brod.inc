@@ -38,7 +38,7 @@ BrodUkloni(playerid)
 
 static BrodPomakni(Float:odmak, Float:brzina)
 {
-    for (new d = 0; d < sizeof gBrodDio; d++) MoveDynamicObject(gBrod[d], gBrodDio[d][1], gBrodDio[d][2] - odmak, gBrodDio[d][3], brzina);
+    for (new d = 0; d < sizeof gBrodDio; d++) Objekt_Pomakni(gBrod[d], gBrodDio[d][1], gBrodDio[d][2] - odmak, gBrodDio[d][3], brzina);
 }
 
 #define BROD_CIKLUS_S       900
@@ -60,7 +60,7 @@ static BrodDolazi(slot)
     gBrodPristao = false;
     gBrodFaza = 0;
     for (new d = 0; d < sizeof gBrodDio; d++)
-        gBrod[d] = CreateDynamicObject(floatround(gBrodDio[d][0]), gBrodDio[d][1], gBrodDio[d][2] - BROD_ODMAK, gBrodDio[d][3], 0.0, 0.0, gBrodDio[d][4], 0, 0, -1, BROD_DALEKO, BROD_DALEKO, STREAMER_TAG_AREA:-1, 1);
+        gBrod[d] = Objekt_Stvori(floatround(gBrodDio[d][0]), gBrodDio[d][1], gBrodDio[d][2] - BROD_ODMAK, gBrodDio[d][3], 0.0, 0.0, gBrodDio[d][4], 0, 0, -1, BROD_DALEKO, 1);
     BrodPomakni(gBrodFaze[0][0], gBrodFaze[0][1]);
 }
 
@@ -77,13 +77,13 @@ BrodTick()
     }
 }
 
-public OnDynamicObjectMoved(STREAMER_TAG_OBJECT:objectid)
+public OnObjektPomaknut(STREAMER_TAG_OBJECT:objectid)
 {
     if (RadarOkreni(objectid)) return 1;
     if (gBrodFaza < 0 || objectid != gBrod[0]) return 0;
     if (gBrodOdlazi)
     {
-        for (new d = 0; d < sizeof gBrodDio; d++) DestroyDynamicObject(gBrod[d]);
+        for (new d = 0; d < sizeof gBrodDio; d++) Objekt_Unisti(gBrod[d]);
         gBrodFaza = -1;
         return 1;
     }

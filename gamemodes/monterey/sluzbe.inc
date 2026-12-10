@@ -610,7 +610,7 @@ static SlucajKraj(s, bool:ok, ko = INVALID_PLAYER_ID)
         SlucajZatvori(s);
         return;
     }
-    if (tip == ORG_VATROGASCI) DestroyDynamicObject(gSlucaj[s][slObjekt]);
+    if (tip == ORG_VATROGASCI) Objekt_Unisti(gSlucaj[s][slObjekt]);
     else if (NpcJeRanjen(p)) NpcOzivi(p, ok);
     else RanjenPrimijeni(p, ok);
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id FROM orgs WHERE type = %d", tip);
@@ -749,7 +749,7 @@ static SlucajNovi(tip, Float:x, Float:y, Float:z, pacijent = INVALID_PLAYER_ID)
     {
         new Float:hx, Float:hy, Float:tlo = z - 0.8;
         Kolizija_Zraka(x, y, z, x, y, z - 20.0, hx, hy, tlo);
-        gSlucaj[s][slObjekt] = CreateDynamicObject(SLUCAJ_OBJEKT, x, y, tlo - SLUCAJ_VATRA_DUBINA, 0.0, 0.0, 0.0, 0);
+        gSlucaj[s][slObjekt] = Objekt_Stvori(SLUCAJ_OBJEKT, x, y, tlo - SLUCAJ_VATRA_DUBINA, 0.0, 0.0, 0.0, 0);
     }
     gSlucaj[s][slRok] = vatra ? SLUCAJ_TRAJANJE_S : RANJEN_TRAJANJE_S;
     gSlucaj[s][slGasenje] = 0;

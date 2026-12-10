@@ -286,7 +286,7 @@ static StandStvori(s)
     }
     else
     {
-        gStand[s][snObjekt] = CreateDynamicObject(gStandModeli[gStand[s][snVrsta]], gStand[s][snX], gStand[s][snY], gStand[s][snZ], 0.0, 0.0, gStand[s][snRz]);
+        gStand[s][snObjekt] = Objekt_Stvori(gStandModeli[gStand[s][snVrsta]], gStand[s][snX], gStand[s][snY], gStand[s][snZ], 0.0, 0.0, gStand[s][snRz]);
         gStand[s][snTekst] = CreateDynamic3DTextLabel(" ", STAND_BOJA, gStand[s][snX], gStand[s][snY], gStand[s][snZ] + 1.6, 12.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
         InterakcijaOznaka(gStand[s][snTekst], 3.0);
     }
@@ -299,7 +299,7 @@ static StandMakni(s)
     for (new k = 0; k < KUPAC_MAX; k++) if (gKupac[k][kuStanje] != KU_NEMA && gKupac[k][kuCilj] == s) KupacMakni(k);
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gStandRadi[i] == s + 1) gStandRadi[i] = 0;
     if (gStand[s][snVrsta] == STAND_KOMBI) DestroyVehicle(gStand[s][snVozilo]);
-    else DestroyDynamicObject(gStand[s][snObjekt]);
+    else Objekt_Unisti(gStand[s][snObjekt]);
     DestroyDynamic3DTextLabel(gStand[s][snTekst]);
     if (gStand[s][snAktor] != INVALID_ACTOR_ID) DestroyActor(gStand[s][snAktor]);
     gStand[s][snIma] = false;
@@ -1333,7 +1333,7 @@ DLG:apanel_stand_model(playerid, response, listitem)
     }
     gStandUredi[playerid][0] = 1;
     gStandUredi[playerid][1] = s;
-    EditDynamicObject(playerid, gStand[s][snObjekt]);
+    Objekt_Uredi(playerid, gStand[s][snObjekt]);
     return SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Stand je postavljen. Namjestite ga i spremite (disketa)."));
 }
 
@@ -1362,7 +1362,7 @@ DLG:apanel_stand_meni(playerid, response, listitem)
             }
             gStandUredi[playerid][0] = 1;
             gStandUredi[playerid][1] = s;
-            EditDynamicObject(playerid, gStand[s][snObjekt]);
+            Objekt_Uredi(playerid, gStand[s][snObjekt]);
             return 1;
         }
         case 1:
@@ -1392,8 +1392,8 @@ StandUredi(playerid, STREAMER_TAG_OBJECT:objectid, response, Float:x, Float:y, F
             gStand[i][snRz] = rz;
             StandSpremi(i);
         }
-        SetDynamicObjectPos(objectid, gStand[i][snX], gStand[i][snY], gStand[i][snZ]);
-        SetDynamicObjectRot(objectid, 0.0, 0.0, gStand[i][snRz]);
+        Objekt_PostaviPoz(objectid, gStand[i][snX], gStand[i][snY], gStand[i][snZ]);
+        Objekt_PostaviRot(objectid, 0.0, 0.0, gStand[i][snRz]);
         Streamer_SetFloatData(STREAMER_TYPE_3D_TEXT_LABEL, gStand[i][snTekst], E_STREAMER_X, gStand[i][snX]);
         Streamer_SetFloatData(STREAMER_TYPE_3D_TEXT_LABEL, gStand[i][snTekst], E_STREAMER_Y, gStand[i][snY]);
         Streamer_SetFloatData(STREAMER_TYPE_3D_TEXT_LABEL, gStand[i][snTekst], E_STREAMER_Z, gStand[i][snZ] + 1.6);

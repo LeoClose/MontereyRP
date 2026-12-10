@@ -71,7 +71,7 @@ static LabMjestoStvori(k)
     gLabMjesto[k][lmIma] = true;
     gLabMjesto[k][lmTekst] = CreateDynamic3DTextLabel(gLabMjestoIme[gLabMjesto[k][lmTip]], LAB_BOJA, gLabMjesto[k][lmX], gLabMjesto[k][lmY], gLabMjesto[k][lmZ] + 0.6, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gLabMjesto[k][lmTekst], LAB_DOMET);
-    gLabMjesto[k][lmObjekt] = gLabMjesto[k][lmTip] == LM_SANDUCI ? CreateDynamicObject(1318, gLabMjesto[k][lmX], gLabMjesto[k][lmY], gLabMjesto[k][lmZ] + 0.2, 0.0, 0.0, 0.0, 0, 0) : STREAMER_TAG_OBJECT:0;
+    gLabMjesto[k][lmObjekt] = gLabMjesto[k][lmTip] == LM_SANDUCI ? Objekt_Stvori(1318, gLabMjesto[k][lmX], gLabMjesto[k][lmY], gLabMjesto[k][lmZ] + 0.2, 0.0, 0.0, 0.0, 0, 0) : STREAMER_TAG_OBJECT:0;
 }
 
 static LukaStvori()
@@ -148,7 +148,7 @@ static LabSandukBaci(playerid)
     if (k == LAB_POD_MAX)
     {
         k = 0;
-        DestroyDynamicObject(gLabPod[k][lpObjekt]);
+        Objekt_Unisti(gLabPod[k][lpObjekt]);
     }
     new Float:a;
     GetPlayerPos(playerid, gLabPod[k][lpX], gLabPod[k][lpY], gLabPod[k][lpZ]);
@@ -158,7 +158,7 @@ static LabSandukBaci(playerid)
     gLabPod[k][lpSvijet] = GetPlayerVirtualWorld(playerid);
     gLabPod[k][lpInt] = GetPlayerInterior(playerid);
     gLabPod[k][lpItem] = item;
-    gLabPod[k][lpObjekt] = CreateDynamicObject(LAB_SANDUK_MODEL, gLabPod[k][lpX], gLabPod[k][lpY], gLabPod[k][lpZ] - 0.65, 0.0, 0.0, a, gLabPod[k][lpSvijet], gLabPod[k][lpInt]);
+    gLabPod[k][lpObjekt] = Objekt_Stvori(LAB_SANDUK_MODEL, gLabPod[k][lpX], gLabPod[k][lpY], gLabPod[k][lpZ] - 0.65, 0.0, 0.0, a, gLabPod[k][lpSvijet], gLabPod[k][lpInt]);
     gLabPod[k][lpIma] = true;
     GiveItem(playerid, item, -1);
     LabSandukPrikazi(playerid, false);
@@ -176,7 +176,7 @@ static LabPodBlizu(playerid)
 static LabPodUzmi(playerid, k)
 {
     if (!GiveItem(playerid, gLabPod[k][lpItem], 1)) return 0;
-    DestroyDynamicObject(gLabPod[k][lpObjekt]);
+    Objekt_Unisti(gLabPod[k][lpObjekt]);
     gLabPod[k][lpIma] = false;
     ApplyAnimation(playerid, "CARRY", "liftup", 4.1, false, false, false, false, 0);
     LabSandukPrikazi(playerid, true);
@@ -218,11 +218,11 @@ static LabHqCilj(playerid)
 
 static LukaSanduci()
 {
-    for (new k = 0; k < LUKA_NARUDZBI; k++) if (gLukaSanduci[k]) DestroyDynamicObject(gLukaSanduci[k]), gLukaSanduci[k] = STREAMER_TAG_OBJECT:0;
+    for (new k = 0; k < LUKA_NARUDZBI; k++) if (gLukaSanduci[k]) Objekt_Unisti(gLukaSanduci[k]), gLukaSanduci[k] = STREAMER_TAG_OBJECT:0;
     if (!gLukaIma) return;
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT remaining FROM drug_orders WHERE state = 1 AND remaining > 0 LIMIT %d", LUKA_NARUDZBI);
     for (new k = 0, n = DB_GetRowCount(res); k < n; k++, DB_SelectNextRow(res))
-        gLukaSanduci[k] = CreateDynamicObject(LAB_SANDUK_MODEL, gLuka[0] + float(k % 4) * 0.9 - 1.35, gLuka[1] + float(k / 4) * 0.9, gLuka[2] - 0.65, 0.0, 0.0, 0.0, 0, 0);
+        gLukaSanduci[k] = Objekt_Stvori(LAB_SANDUK_MODEL, gLuka[0] + float(k % 4) * 0.9 - 1.35, gLuka[1] + float(k / 4) * 0.9, gLuka[2] - 0.65, 0.0, 0.0, 0.0, 0, 0);
     DB_FreeResultSet(res);
 }
 
@@ -636,7 +636,7 @@ LabMjestoObrisi(k)
 {
     if (!LabMjestoIma(k)) return;
     DestroyDynamic3DTextLabel(gLabMjesto[k][lmTekst]);
-    if (gLabMjesto[k][lmObjekt]) DestroyDynamicObject(gLabMjesto[k][lmObjekt]);
+    if (gLabMjesto[k][lmObjekt]) Objekt_Unisti(gLabMjesto[k][lmObjekt]);
     gLabMjesto[k][lmIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM lab_spots WHERE id = %d", gLabMjesto[k][lmDb]));
 }

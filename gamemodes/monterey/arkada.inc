@@ -77,7 +77,7 @@ static ArkStvori(m)
     format(tekst, sizeof tekst, "{F39C12}%s\n{FFFFFF}$%d", gArkIme[gArk[m][amIgra]], ARK_CIJENA);
     gArk[m][amIma] = true;
     gArk[m][amIgrac] = INVALID_PLAYER_ID;
-    gArk[m][amObj] = CreateDynamicObject(gArkModel[gArk[m][amIgra]], gArk[m][amX], gArk[m][amY], gArk[m][amZ], 0.0, 0.0, gArk[m][amA], gArk[m][amSvijet], gArk[m][amInt]);
+    gArk[m][amObj] = Objekt_Stvori(gArkModel[gArk[m][amIgra]], gArk[m][amX], gArk[m][amY], gArk[m][amZ], 0.0, 0.0, gArk[m][amA], gArk[m][amSvijet], gArk[m][amInt]);
     gArk[m][amTekst] = CreateDynamic3DTextLabel(tekst, 0xFFFFFFFF, gArk[m][amX], gArk[m][amY], gArk[m][amZ] + 2.1, 6.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gArk[m][amSvijet], gArk[m][amInt]);
     InterakcijaOznaka(gArk[m][amTekst]);
 }
@@ -760,7 +760,7 @@ DLG:apanel_arkada(playerid, response, listitem)
     if (gArk[m][amIgrac] != INVALID_PLAYER_ID) ArkZatvori(gArk[m][amIgrac]);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM arcade_machines WHERE id = %d", gArk[m][amDb]));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM arcade_scores WHERE machine = %d", gArk[m][amDb]));
-    DestroyDynamicObject(gArk[m][amObj]);
+    Objekt_Unisti(gArk[m][amObj]);
     DestroyDynamic3DTextLabel(gArk[m][amTekst]);
     gArk[m][amIma] = false;
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Automat je obrisan."));

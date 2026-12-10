@@ -94,11 +94,11 @@ public LoginKamera(playerid, token)
     gLoginKadarBr[playerid] = (k + 1) % LOGIN_KADROVA;
     if (k < sizeof gLoginOrbita)
     {
-        Streamer_UpdateEx(playerid, gLoginOrbita[k][0], gLoginOrbita[k][1], gLoginOrbita[k][2], 0, 0, STREAMER_TYPE_OBJECT, 1000);
+        Objekt_Ucitaj(playerid, gLoginOrbita[k][0], gLoginOrbita[k][1], gLoginOrbita[k][2], 0, 0);
         LoginOrbita(playerid, token, k, 0);
         return;
     }
-    Streamer_UpdateEx(playerid, gLoginKadar[k][6], gLoginKadar[k][7], gLoginKadar[k][8], 0, 0, STREAMER_TYPE_OBJECT, 1000);
+    Objekt_Ucitaj(playerid, gLoginKadar[k][6], gLoginKadar[k][7], gLoginKadar[k][8], 0, 0);
     InterpolateCameraPos(playerid, gLoginKadar[k][0], gLoginKadar[k][1], gLoginKadar[k][2], gLoginKadar[k][3], gLoginKadar[k][4], gLoginKadar[k][5], LOGIN_KADAR_MS, CAMERA_CUT);
     InterpolateCameraLookAt(playerid, gLoginKadar[k][6], gLoginKadar[k][7], gLoginKadar[k][8], gLoginKadar[k][6], gLoginKadar[k][7], gLoginKadar[k][8], LOGIN_KADAR_MS, CAMERA_CUT);
     SetTimerEx("LoginKamera", LOGIN_KADAR_MS, false, "ii", playerid, token);

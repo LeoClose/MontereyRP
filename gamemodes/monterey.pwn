@@ -10,6 +10,7 @@
 #include <open.mp>
 #include <fastcmd>
 #include <streamer>
+#include <objekt>
 #include <kolizija>
 #include <mikser>
 #include <lik>
@@ -65,7 +66,7 @@ forward PrenosOdmrzni(playerid, token, Float:x, Float:y, Float:z, zadnji, korak)
 public PrenosOdmrzni(playerid, token, Float:x, Float:y, Float:z, zadnji, korak)
 {
     if (gPrenosZamrz[playerid] != token) return;
-    new n = Streamer_CountVisibleItems(playerid, STREAMER_TYPE_OBJECT);
+    new n = Objekt_Vidljivih(playerid);
     if (korak < PRENOS_MAX && (korak < PRENOS_MIN || n != zadnji))
     {
         SetTimerEx("PrenosOdmrzni", PRENOS_MS, false, "ddfffdd", playerid, token, x, y, z, n, korak + 1);
@@ -76,7 +77,7 @@ public PrenosOdmrzni(playerid, token, Float:x, Float:y, Float:z, zadnji, korak)
     if (gPrenosSvijet[playerid] != -1)
     {
         PrenosVratiSvijet(playerid);
-        Streamer_UpdateEx(playerid, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid), STREAMER_TYPE_OBJECT);
+        Objekt_Ucitaj(playerid, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
     }
     SetPlayerPos(playerid, x, y, z);
     TogglePlayerControllable(playerid, !gAdminZamrznut[playerid]);
@@ -89,7 +90,7 @@ stock PrenesiIgraca(playerid, Float:x, Float:y, Float:z)
     gPrenosCekaj[playerid] = false;
     GetPlayerPos(playerid, px, py, pz);
     if (!cekaj && !gPrenosZamrz[playerid] && VectorSize(x - px, y - py, z - pz) <= 50.0) return SetPlayerPos(playerid, x, y, z);
-    Streamer_UpdateEx(playerid, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid), STREAMER_TYPE_OBJECT);
+    Objekt_Ucitaj(playerid, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
     if (gPrenosZamrz[playerid] || IsPlayerControllable(playerid))
     {
         gPrenosZamrz[playerid] = ++gPrenosToken ? gPrenosToken : ++gPrenosToken;
@@ -227,7 +228,6 @@ public OnGameModeInit()
     ShowPlayerMarkers(PLAYER_MARKERS_MODE_OFF);
     DisableInteriorEnterExits();
     Streamer_ToggleChunkStream(true);
-    Streamer_SetChunkSize(STREAMER_TYPE_OBJECT, 25);
     EnableStuntBonusForAll(false);
     gDB = DB_Open("monterey.db");
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "PRAGMA journal_mode = WAL"));

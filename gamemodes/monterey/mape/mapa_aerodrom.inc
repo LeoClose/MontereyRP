@@ -5,15 +5,15 @@ static STREAMER_TAG_OBJECT:gRadar, Float:gRadarKut, bool:gRadarGore;
 static RadarPomakni()
 {
     new Float:x, Float:y, Float:z;
-    GetDynamicObjectPos(gRadar, x, y, z);
+    Objekt_Poz(gRadar, x, y, z);
     gRadarGore = !gRadarGore;
     gRadarKut += 180.0;
     if (gRadarKut >= 3600.0)
     {
         gRadarKut -= 3600.0;
-        SetDynamicObjectRot(gRadar, 0.0, 0.0, gRadarKut - 180.0);
+        Objekt_PostaviRot(gRadar, 0.0, 0.0, gRadarKut - 180.0);
     }
-    MoveDynamicObject(gRadar, x, y, z + (gRadarGore ? 0.001 : -0.001), 0.001 / RADAR_POLA_KRUGA_S, 0.0, 0.0, gRadarKut);
+    Objekt_Pomakni(gRadar, x, y, z + (gRadarGore ? 0.001 : -0.001), 0.001 / RADAR_POLA_KRUGA_S, 0.0, 0.0, gRadarKut);
 }
 
 bool:RadarOkreni(STREAMER_TAG_OBJECT:objectid)

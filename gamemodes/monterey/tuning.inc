@@ -711,7 +711,7 @@ TuningRezervoar(v)
 forward TuningIskreKraj(objekt);
 public TuningIskreKraj(objekt)
 {
-    DestroyDynamicObject(STREAMER_TAG_OBJECT:objekt);
+    Objekt_Unisti(STREAMER_TAG_OBJECT:objekt);
 }
 
 static TuningIskre(v)
@@ -721,8 +721,8 @@ static TuningIskre(v)
     new broj = floatround(gTuningAuspuh[m][3]);
     for (new i = 0; i < broj; i++)
     {
-        new STREAMER_TAG_OBJECT:objekt = CreateDynamicObject(TUNING_ISKRE_OBJEKT, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-        AttachDynamicObjectToVehicle(objekt, v, i ? -gTuningAuspuh[m][0] : gTuningAuspuh[m][0], gTuningAuspuh[m][1], gTuningAuspuh[m][2] - TUNING_ISKRE_FX_Z, 0.0, 0.0, 0.0);
+        new STREAMER_TAG_OBJECT:objekt = Objekt_Stvori(TUNING_ISKRE_OBJEKT, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        Objekt_NaVozilo(objekt, v, i ? -gTuningAuspuh[m][0] : gTuningAuspuh[m][0], gTuningAuspuh[m][1], gTuningAuspuh[m][2] - TUNING_ISKRE_FX_Z, 0.0, 0.0, 0.0);
         SetTimerEx("TuningIskreKraj", TUNING_ISKRE_TRAJE, false, "i", _:objekt);
     }
 }
@@ -806,11 +806,11 @@ static TuningNeon(v, boja)
 {
     for (new i = 0; i < 2; i++)
     {
-        if (gTunNeonObj[v][i]) DestroyDynamicObject(gTunNeonObj[v][i]);
+        if (gTunNeonObj[v][i]) Objekt_Unisti(gTunNeonObj[v][i]);
         gTunNeonObj[v][i] = STREAMER_TAG_OBJECT:0;
         if (!boja) continue;
-        gTunNeonObj[v][i] = CreateDynamicObject(18646 + boja, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-        AttachDynamicObjectToVehicle(gTunNeonObj[v][i], v, i ? 0.9 : -0.9, 0.0, -0.55, 0.0, 0.0, 0.0);
+        gTunNeonObj[v][i] = Objekt_Stvori(18646 + boja, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        Objekt_NaVozilo(gTunNeonObj[v][i], v, i ? 0.9 : -0.9, 0.0, -0.55, 0.0, 0.0, 0.0);
     }
 }
 
@@ -821,13 +821,13 @@ static bool:TuningNatpisMoze(model)
 
 static TuningNatpis(v, const tekst[], font, boja)
 {
-    if (gTunNatpisObj[v]) DestroyDynamicObject(gTunNatpisObj[v]);
+    if (gTunNatpisObj[v]) Objekt_Unisti(gTunNatpisObj[v]);
     gTunNatpisObj[v] = STREAMER_TAG_OBJECT:0;
     new model = GetVehicleModel(v), duz = strlen(tekst);
     if (!duz || !TuningNatpisMoze(model)) return;
-    gTunNatpisObj[v] = CreateDynamicObject(TUNING_NATPIS_OBJEKT, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-    SetDynamicObjectMaterialText(gTunNatpisObj[v], 0, tekst, OBJECT_MATERIAL_SIZE_512x256, gTuningFont[font], min(TUNING_NATPIS_MAX, TUNING_NATPIS_FONT / duz), 1, gTuningNatpisArgb[boja], 0, _:OBJECT_MATERIAL_TEXT_ALIGN_CENTRE);
-    AttachDynamicObjectToVehicle(gTunNatpisObj[v], v, 0.0, gTuningKrov[model - 400][0], gTuningKrov[model - 400][1], 0.0, -90.0, 0.0);
+    gTunNatpisObj[v] = Objekt_Stvori(TUNING_NATPIS_OBJEKT, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    Objekt_MaterijalTekst(gTunNatpisObj[v], 0, tekst, OBJECT_MATERIAL_SIZE_512x256, gTuningFont[font], min(TUNING_NATPIS_MAX, TUNING_NATPIS_FONT / duz), 1, gTuningNatpisArgb[boja], 0, _:OBJECT_MATERIAL_TEXT_ALIGN_CENTRE);
+    Objekt_NaVozilo(gTunNatpisObj[v], v, 0.0, gTuningKrov[model - 400][0], gTuningKrov[model - 400][1], 0.0, -90.0, 0.0);
 }
 
 static TuningVrati(v)

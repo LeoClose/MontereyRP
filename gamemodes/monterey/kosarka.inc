@@ -101,7 +101,7 @@ static KosTereni()
     for (new k = 0; k < KOS_MAX; k++)
     {
         if (gKos[k][koFaza] == KF_NOSI) KosPusti(gKos[k][koNosi]);
-        if (gKos[k][koLopta]) DestroyDynamicObject(gKos[k][koLopta]);
+        if (gKos[k][koLopta]) Objekt_Unisti(gKos[k][koLopta]);
         gKos[k][koLopta] = STREAMER_TAG_OBJECT:0;
         gKos[k][koToken]++;
         gKos[k][koFaza] = KF_NEMA;
@@ -167,7 +167,7 @@ KosConnect(playerid)
 static KosStvori(k)
 {
     gKos[k][koIma] = true;
-    gKos[k][koObj] = CreateDynamicObject(KOS_MODEL, gKos[k][koX], gKos[k][koY], gKos[k][koZ] + KOS_STUP_Z, 0.0, 0.0, gKos[k][koA], gKos[k][koSvijet], gKos[k][koInt]);
+    gKos[k][koObj] = Objekt_Stvori(KOS_MODEL, gKos[k][koX], gKos[k][koY], gKos[k][koZ] + KOS_STUP_Z, 0.0, 0.0, gKos[k][koA], gKos[k][koSvijet], gKos[k][koInt]);
     gKos[k][koTekst] = CreateDynamic3DTextLabel("{F39C12}Kosarka", 0xFFFFFFFF, gKos[k][koX], gKos[k][koY], gKos[k][koZ] + 1.2, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gKos[k][koSvijet], gKos[k][koInt]);
 }
 
@@ -184,11 +184,11 @@ static KosLoptaReset(k)
     gKos[k][koRot] = 0.0;
     if (gKos[k][koLopta])
     {
-        StopDynamicObject(gKos[k][koLopta]);
-        SetDynamicObjectPos(gKos[k][koLopta], gKos[k][koLx], gKos[k][koLy], gKos[k][koLz]);
-        SetDynamicObjectRot(gKos[k][koLopta], 0.0, 0.0, 0.0);
+        Objekt_Zaustavi(gKos[k][koLopta]);
+        Objekt_PostaviPoz(gKos[k][koLopta], gKos[k][koLx], gKos[k][koLy], gKos[k][koLz]);
+        Objekt_PostaviRot(gKos[k][koLopta], 0.0, 0.0, 0.0);
     }
-    else gKos[k][koLopta] = CreateDynamicObject(KOS_LOPTA, gKos[k][koLx], gKos[k][koLy], gKos[k][koLz], 0.0, 0.0, 0.0, gKos[k][koSvijet], gKos[k][koInt], -1, 80.0);
+    else gKos[k][koLopta] = Objekt_Stvori(KOS_LOPTA, gKos[k][koLx], gKos[k][koLy], gKos[k][koLz], 0.0, 0.0, 0.0, gKos[k][koSvijet], gKos[k][koInt], -1, 80.0);
 }
 
 static KosBroj(t, tim)
@@ -383,7 +383,7 @@ static KosPusti(playerid)
     gKos[k][koPrima] = INVALID_PLAYER_ID;
     gKos[k][koStrijelac] = playerid;
     gKos[k][koMetaTeren] = -1;
-    SetDynamicObjectPos(gKos[k][koLopta], gKos[k][koLx], gKos[k][koLy], gKos[k][koLz]);
+    Objekt_PostaviPoz(gKos[k][koLopta], gKos[k][koLx], gKos[k][koLy], gKos[k][koLz]);
     return k;
 }
 
@@ -407,7 +407,7 @@ public KosKorak(k, token)
     new Float:ox = p ? gKosPut[k][p - 1][0] : gKos[k][koLx], Float:oy = p ? gKosPut[k][p - 1][1] : gKos[k][koLy], Float:oz = p ? gKosPut[k][p - 1][2] : gKos[k][koLz];
     new Float:d = VectorSize(gKosPut[k][p][0] - ox, gKosPut[k][p][1] - oy, gKosPut[k][p][2] - oz);
     gKos[k][koRot] += d * 160.0;
-    MoveDynamicObject(gKos[k][koLopta], gKosPut[k][p][0], gKosPut[k][p][1], gKosPut[k][p][2], d < 0.01 ? 0.1 : d * 1000.0 / KOS_KORAK_MS, gKos[k][koRot], 0.0, 0.0);
+    Objekt_Pomakni(gKos[k][koLopta], gKosPut[k][p][0], gKosPut[k][p][1], gKosPut[k][p][2], d < 0.01 ? 0.1 : d * 1000.0 / KOS_KORAK_MS, gKos[k][koRot], 0.0, 0.0);
     new Float:pod = gKos[k][koZ] + KOS_LOPTA_Z;
     if (p == gKos[k][koPogodak]) KosZvuk(k, p, "sa_bb_score");
     else if (p == gKos[k][koObruc]) KosZvuk(k, p, "sa_bb_hoop");
@@ -465,7 +465,7 @@ static KosSlijetanje(k)
     if (gKos[k][koRot] > 3600.0)
     {
         gKos[k][koRot] = 0.0;
-        SetDynamicObjectRot(gKos[k][koLopta], 0.0, 0.0, 0.0);
+        Objekt_PostaviRot(gKos[k][koLopta], 0.0, 0.0, 0.0);
     }
     new q = gKos[k][koPrima];
     gKos[k][koPrima] = INVALID_PLAYER_ID;
@@ -479,8 +479,8 @@ static KosUhvati(playerid, k, bool:sagni)
     gKos[k][koFaza] = KF_NOSI;
     gKos[k][koNosi] = playerid;
     gKosDrzi[playerid] = k;
-    StopDynamicObject(gKos[k][koLopta]);
-    SetDynamicObjectPos(gKos[k][koLopta], gKos[k][koX], gKos[k][koY], gKos[k][koZ] - 20.0);
+    Objekt_Zaustavi(gKos[k][koLopta]);
+    Objekt_PostaviPoz(gKos[k][koLopta], gKos[k][koX], gKos[k][koY], gKos[k][koZ] - 20.0);
     SetPlayerAttachedObject(playerid, KOS_SLOT, KOS_LOPTA, 6, 0.35, 0.0, 0.0);
     KosKontrole(playerid);
     if (sagni) KosAnim(playerid, "BSKTBALL", "BBALL_pickup", false, false, false, 700);
@@ -827,8 +827,8 @@ DLG:apanel_kos(playerid, response, listitem)
     if (gKos[k][koFaza] == KF_NOSI) KosPusti(gKos[k][koNosi]);
     gKos[k][koToken]++;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM bb_hoops WHERE id = %d", gKos[k][koDb]));
-    DestroyDynamicObject(gKos[k][koObj]);
-    DestroyDynamicObject(gKos[k][koLopta]);
+    Objekt_Unisti(gKos[k][koObj]);
+    Objekt_Unisti(gKos[k][koLopta]);
     DestroyDynamic3DTextLabel(gKos[k][koTekst]);
     gKos[k][koLopta] = STREAMER_TAG_OBJECT:0;
     gKos[k][koIma] = false;

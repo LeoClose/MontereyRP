@@ -1051,7 +1051,7 @@ static PrijevozUzmiSanduk(playerid)
     new n = --gPrijevozPreostalo[playerid];
     if (n < PZ_TURA && _:gPrijevozTeretObj[playerid][n])
     {
-        DestroyDynamicObject(gPrijevozTeretObj[playerid][n]);
+        Objekt_Unisti(gPrijevozTeretObj[playerid][n]);
         gPrijevozTeretObj[playerid][n] = STREAMER_TAG_OBJECT:0;
     }
 }
@@ -1257,7 +1257,7 @@ static PrijevozTeretMakni(playerid)
 {
     for (new n = 0; n < PZ_TURA; n++)
     {
-        if (_:gPrijevozTeretObj[playerid][n]) DestroyDynamicObject(gPrijevozTeretObj[playerid][n]);
+        if (_:gPrijevozTeretObj[playerid][n]) Objekt_Unisti(gPrijevozTeretObj[playerid][n]);
         gPrijevozTeretObj[playerid][n] = STREAMER_TAG_OBJECT:0;
     }
     gPrijevozUtovareno[playerid] = 0;

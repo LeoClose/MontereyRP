@@ -87,7 +87,7 @@ static BilijarStvori(s)
     gBilijar[s][bsIma] = true;
     gBilijar[s][bsIgrac][0] = gBilijar[s][bsIgrac][1] = INVALID_PLAYER_ID;
     gBilijar[s][bsNisani] = INVALID_PLAYER_ID;
-    gBilijar[s][bsStol] = CreateDynamicObject(BILIJAR_STOL, gBilijar[s][bsX], gBilijar[s][bsY], gBilijar[s][bsZ], 0.0, 0.0, gBilijar[s][bsA], gBilijar[s][bsSvijet], gBilijar[s][bsInt]);
+    gBilijar[s][bsStol] = Objekt_Stvori(BILIJAR_STOL, gBilijar[s][bsX], gBilijar[s][bsY], gBilijar[s][bsZ], 0.0, 0.0, gBilijar[s][bsA], gBilijar[s][bsSvijet], gBilijar[s][bsInt]);
     gBilijar[s][bsTekst] = CreateDynamic3DTextLabel(BilijarOznaka(), 0xF39C12FF, gBilijar[s][bsX], gBilijar[s][bsY], gBilijar[s][bsZ] + 1.3, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gBilijar[s][bsSvijet], gBilijar[s][bsInt]);
     InterakcijaOznaka(gBilijar[s][bsTekst]);
     BilijarSlozi(s);
@@ -97,8 +97,8 @@ static BilijarKuglaPostavi(s, k)
 {
     new Float:wx, Float:wy;
     BilijarSvijet(s, gBilijar[s][bsKx][k], gBilijar[s][bsKy][k], wx, wy);
-    if (gBilijar[s][bsKugla][k]) SetDynamicObjectPos(gBilijar[s][bsKugla][k], wx, wy, gBilijar[s][bsZ] + BILIJAR_VISINA);
-    else gBilijar[s][bsKugla][k] = CreateDynamicObject(gBilijarModel[k], wx, wy, gBilijar[s][bsZ] + BILIJAR_VISINA, 0.0, 0.0, 0.0, gBilijar[s][bsSvijet], gBilijar[s][bsInt], -1, 60.0);
+    if (gBilijar[s][bsKugla][k]) Objekt_PostaviPoz(gBilijar[s][bsKugla][k], wx, wy, gBilijar[s][bsZ] + BILIJAR_VISINA);
+    else gBilijar[s][bsKugla][k] = Objekt_Stvori(gBilijarModel[k], wx, wy, gBilijar[s][bsZ] + BILIJAR_VISINA, 0.0, 0.0, 0.0, gBilijar[s][bsSvijet], gBilijar[s][bsInt], -1, 60.0);
 }
 
 static BilijarSlozi(s)
@@ -115,11 +115,11 @@ static BilijarSlozi(s)
 
 static BilijarObjekteMakni(s)
 {
-    DestroyDynamicObject(gBilijar[s][bsStol]);
+    Objekt_Unisti(gBilijar[s][bsStol]);
     DestroyDynamic3DTextLabel(gBilijar[s][bsTekst]);
     for (new k = 0; k < BILIJAR_KUGLI; k++)
     {
-        if (gBilijar[s][bsKugla][k]) DestroyDynamicObject(gBilijar[s][bsKugla][k]);
+        if (gBilijar[s][bsKugla][k]) Objekt_Unisti(gBilijar[s][bsKugla][k]);
         gBilijar[s][bsKugla][k] = STREAMER_TAG_OBJECT:0;
     }
 }
@@ -180,7 +180,7 @@ static BilijarNisanKraj(s)
     gBilijar[s][bsNisani] = INVALID_PLAYER_ID;
     if (gBilijar[s][bsStap])
     {
-        DestroyDynamicObject(gBilijar[s][bsStap]);
+        Objekt_Unisti(gBilijar[s][bsStap]);
         gBilijar[s][bsStap] = STREAMER_TAG_OBJECT:0;
     }
     if (gBilijar[s][bsKlon])
@@ -319,9 +319,9 @@ static BilijarNisanPostavi(s)
 {
     new p = gBilijar[s][bsNisani], Float:bx, Float:by, Float:z = gBilijar[s][bsZ] + BILIJAR_VISINA, Float:h = gBilijar[s][bsKut], Float:dx = -floatsin(h, degrees), Float:dy = floatcos(h, degrees);
     BilijarSvijet(s, gBilijar[s][bsKx][0], gBilijar[s][bsKy][0], bx, by);
-    if (gBilijar[s][bsStap]) SetDynamicObjectPos(gBilijar[s][bsStap], bx - dx * 0.085, by - dy * 0.085, z);
-    else gBilijar[s][bsStap] = CreateDynamicObject(BILIJAR_STAP, bx - dx * 0.085, by - dy * 0.085, z, 7.0, 0.0, h + 180.0, gBilijar[s][bsSvijet], gBilijar[s][bsInt]);
-    SetDynamicObjectRot(gBilijar[s][bsStap], 7.0, 0.0, h + 180.0);
+    if (gBilijar[s][bsStap]) Objekt_PostaviPoz(gBilijar[s][bsStap], bx - dx * 0.085, by - dy * 0.085, z);
+    else gBilijar[s][bsStap] = Objekt_Stvori(BILIJAR_STAP, bx - dx * 0.085, by - dy * 0.085, z, 7.0, 0.0, h + 180.0, gBilijar[s][bsSvijet], gBilijar[s][bsInt]);
+    Objekt_PostaviRot(gBilijar[s][bsStap], 7.0, 0.0, h + 180.0);
     BilijarKlon(s);
     SetPlayerCameraPos(p, bx - dx * 0.55, by - dy * 0.55, z + 0.22);
     SetPlayerCameraLookAt(p, bx + dx * 2.0, by + dy * 2.0, z - 0.05);
@@ -527,7 +527,7 @@ public BilijarAnim(s, token)
         if (put < 0.001) continue;
         new Float:wx, Float:wy;
         BilijarSvijet(s, lx, ly, wx, wy);
-        MoveDynamicObject(gBilijar[s][bsKugla][k], wx, wy, z, put * 1000.0 / BILIJAR_ANIM_MS);
+        Objekt_Pomakni(gBilijar[s][bsKugla][k], wx, wy, z, put * 1000.0 / BILIJAR_ANIM_MS);
     }
     SetTimerEx("BilijarAnim", BILIJAR_ANIM_MS, false, "ii", s, token);
 }
@@ -551,7 +551,7 @@ static BilijarPravila(s)
     for (new i = 0; i < nu; i++)
     {
         new k = ubacene[i];
-        SetDynamicObjectPos(gBilijar[s][bsKugla][k], gBilijar[s][bsX], gBilijar[s][bsY], gBilijar[s][bsZ] - 2.0);
+        Objekt_PostaviPoz(gBilijar[s][bsKugla][k], gBilijar[s][bsX], gBilijar[s][bsY], gBilijar[s][bsZ] - 2.0);
         if (k == 0) bijela = true;
         else if (k == 8) osma = true;
         else if (moja == BG_OTVORENO || BilijarGrupa(k) == moja) svoja = true;

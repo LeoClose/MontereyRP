@@ -488,7 +488,7 @@ static VitrinaStakla(k)
 {
     new bool:razbijena = false;
     for (new s = 0; s < ZLATARA_MAX && !razbijena; s++) if (gZl[s][zlIma] && gZl[s][zlPljacka] && gZlVitrina[s][k] != VT_CIJELA) razbijena = true;
-    if (gVitrina[k]) SetDynamicObjectPos(gVitrina[k], gVitrinaPoz[k][0], gVitrinaPoz[k][1], gVitrinaPoz[k][2] - (razbijena ? 30.0 : 0.0));
+    if (gVitrina[k]) Objekt_PostaviPoz(gVitrina[k], gVitrinaPoz[k][0], gVitrinaPoz[k][1], gVitrinaPoz[k][2] - (razbijena ? 30.0 : 0.0));
 }
 
 static ZlataraVitrineReset(s)
