@@ -7,7 +7,7 @@ MapaInternetKaficExtUkloni(playerid)
 MapaInternetKaficExt()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(4683, 1613.260009, -1185.449951, 29.875000, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
     SetDynamicObjectMaterial(tmpobjid, 9, 18868, "mobilephone4", "mobilephone4-3", 0x00000000);

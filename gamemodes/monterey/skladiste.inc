@@ -97,18 +97,18 @@ static const gSkladisteRadnikAnim[][2][24] = { { "COP_AMBIENT", "Coplook_loop" }
 
 enum E_SK_VILJ { bool:svIma, svDb, svVozilo, svIgrac, svZadnje, svLik, svCvor, Float:svX, Float:svY, Float:svZ, svTeret }
 static gSkladisteVilj[SK_VILJUSKARA][E_SK_VILJ];
-enum E_SK_RAMPA { bool:srIma, srDb, Float:srX, Float:srY, Float:srZ, Float:srA, STREAMER_TAG_3D_TEXT_LABEL:srTekst, srStanje, srVozilo, srLik, srUtovareno, srRezerva, srVrijeme }
+enum E_SK_RAMPA { bool:srIma, srDb, Float:srX, Float:srY, Float:srZ, Float:srA, srTekst, srStanje, srVozilo, srLik, srUtovareno, srRezerva, srVrijeme }
 static gSkladisteRampa[SK_RAMPI][E_SK_RAMPA];
-static STREAMER_TAG_OBJECT:gSkladisteRampaTeret[SK_RAMPI][4];
-enum E_SK_PALETA { bool:spIma, spDb, Float:spX, Float:spY, Float:spZ, Float:spA, STREAMER_TAG_OBJECT:spObjekt, STREAMER_TAG_OBJECT:spTeret, spRezerva, STREAMER_TAG_3D_TEXT_LABEL:spTekst }
+static gSkladisteRampaTeret[SK_RAMPI][4];
+enum E_SK_PALETA { bool:spIma, spDb, Float:spX, Float:spY, Float:spZ, Float:spA, spObjekt, spTeret, spRezerva, spTekst }
 static gSkladistePaleta[SK_PALETA][E_SK_PALETA];
 static Float:gSkladistePolica[SK_POLICA][4];
-static STREAMER_TAG_OBJECT:gSkladisteZaliha[SK_SLOTOVA], gSkladisteRezerva[SK_SLOTOVA], gSkladisteSljedeci;
-static Float:gSkladisteMjestoPosla[3], gSkladisteIkona, STREAMER_TAG_3D_TEXT_LABEL:gSkladisteTekst, bool:gSkladisteImaMjesto;
+static gSkladisteZaliha[SK_SLOTOVA], gSkladisteRezerva[SK_SLOTOVA], gSkladisteSljedeci;
+static Float:gSkladisteMjestoPosla[3], gSkladisteIkona, gSkladisteTekst, bool:gSkladisteImaMjesto;
 static gSkladisteFaza[MAX_PLAYERS], gSkladisteOd[MAX_PLAYERS], gSkladisteDo[MAX_PLAYERS], gSkladisteTip[MAX_PLAYERS], gSkladisteRok[MAX_PLAYERS], gSkladisteNiz[MAX_PLAYERS], bool:gSkladisteCeka[MAX_PLAYERS];
 static gSkladisteSync[MAX_PLAYERS];
 static Float:gSkladisteCilj[MAX_PLAYERS][3], Float:gSkladisteZdravlje[MAX_PLAYERS], Float:gSkladisteVisina[MAX_PLAYERS];
-static STREAMER_TAG_OBJECT:gSkladisteStrelica[MAX_PLAYERS];
+static gSkladisteStrelica[MAX_PLAYERS];
 static PlayerText:gSkladisteHud[MAX_PLAYERS], bool:gSkladisteHudIma[MAX_PLAYERS], gSkladisteKontrola[MAX_PLAYERS];
 static gSkladisteApPopis[MAX_PLAYERS][SK_VILJUSKARA + SK_RAMPI + SK_PALETA];
 static gSkladisteUtovarVozilo = INVALID_VEHICLE_ID, gSkladisteUtovarKamion = INVALID_VEHICLE_ID, gSkladisteUtovarB = -1, gSkladisteUtovarFaza, gSkladisteUtovarTura, gSkladisteUtovarSlot = -1, gSkladisteUtovarToken;
@@ -156,7 +156,7 @@ InitSkladiste()
         }
         new oznaka[8];
         format(oznaka, sizeof oznaka, "%c%d", p < SK_POLICA_A ? 'A' : 'B', SkladisteBroj(p));
-        CreateDynamic3DTextLabel(oznaka, SK_BOJA, gSkladistePolica[p][0], gSkladistePolica[p][1], gSkladistePolica[p][2] + 2.4, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+        OznakaStvori(oznaka, SK_BOJA, gSkladistePolica[p][0], gSkladistePolica[p][1], gSkladistePolica[p][2] + 2.4, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     }
     for (new k = 0; k < SK_SLOTOVA; k++) if (random(100) < SK_ZALIHA_POSTO) SkladisteZalihaStvori(k);
     for (new k = 0; k < sizeof gSkladisteRadnik; k++)
@@ -188,15 +188,15 @@ static SkladisteMjestoStvori()
     if (gSkladisteImaMjesto)
     {
         MapaIkonaMakni(gSkladisteIkona);
-        DestroyDynamic3DTextLabel(gSkladisteTekst);
+        OznakaUnisti(gSkladisteTekst);
     }
     gSkladisteImaMjesto = true;
     gSkladisteIkona = MapaIkona(gSkladisteMjestoPosla[0], gSkladisteMjestoPosla[1], gSkladisteMjestoPosla[2], 51);
-    gSkladisteTekst = CreateDynamic3DTextLabel("Skladistar\n/posao", SK_BOJA, gSkladisteMjestoPosla[0], gSkladisteMjestoPosla[1], gSkladisteMjestoPosla[2] + 0.5, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gSkladisteTekst = OznakaStvori("Skladistar\n/posao", SK_BOJA, gSkladisteMjestoPosla[0], gSkladisteMjestoPosla[1], gSkladisteMjestoPosla[2] + 0.5, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gSkladisteTekst, SK_DOMET);
 }
 
-static STREAMER_TAG_OBJECT:SkladisteTeretIzgled(STREAMER_TAG_OBJECT:o)
+static SkladisteTeretIzgled(o)
 {
     Objekt_Materijal(o, 0, SK_TERET_IZGLED, "kmb_cratex", "cheerybox03", 0);
     return o;
@@ -306,7 +306,7 @@ static SkladisteRampaStvori(r, db, Float:x, Float:y, Float:z, Float:a)
     gSkladisteRampa[r][srA] = a;
     gSkladisteRampa[r][srStanje] = SKD_NEMA;
     format(oznaka, sizeof oznaka, "Utovarna rampa\nR%d", r + 1);
-    gSkladisteRampa[r][srTekst] = CreateDynamic3DTextLabel(oznaka, SK_BOJA, x, y, z + 1.0, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gSkladisteRampa[r][srTekst] = OznakaStvori(oznaka, SK_BOJA, x, y, z + 1.0, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
 }
 
 static SkladistePaletaStvori(k, db, Float:x, Float:y, Float:z, Float:a)
@@ -319,13 +319,13 @@ static SkladistePaletaStvori(k, db, Float:x, Float:y, Float:z, Float:a)
     gSkladistePaleta[k][spZ] = z - 1.0;
     gSkladistePaleta[k][spA] = a;
     gSkladistePaleta[k][spRezerva] = 0;
-    gSkladistePaleta[k][spTeret] = STREAMER_TAG_OBJECT:0;
+    gSkladistePaleta[k][spTeret] = 0;
     new Float:c = floatcos(a, degrees), Float:s = floatsin(a, degrees);
     gSkladistePaleta[k][spObjekt] = Objekt_Stvori(SK_PALETA_MODEL, x - (SK_PALETA_X * c - SK_PALETA_Y * s), y - (SK_PALETA_X * s + SK_PALETA_Y * c), z - 1.0 - SK_PALETA_SPUSTI, 0.0, 0.0, a, 0, 0);
     Objekt_Materijal(gSkladistePaleta[k][spObjekt], 0, 19279, "matlights", "invisible", 0);
     Objekt_Materijal(gSkladistePaleta[k][spObjekt], 2, 19279, "matlights", "invisible", 0);
     format(oznaka, sizeof oznaka, "Paleta P%d", k + 1);
-    gSkladistePaleta[k][spTekst] = CreateDynamic3DTextLabel(oznaka, SK_BOJA, x, y, z + 0.8, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gSkladistePaleta[k][spTekst] = OznakaStvori(oznaka, SK_BOJA, x, y, z + 0.8, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
 }
 
 static SkladisteViljIgraca(playerid)
@@ -426,17 +426,17 @@ static SkladisteTeretPoz(cilj, &Float:x, &Float:y, &Float:z, &Float:a)
     a = gSkladistePolica[p][3];
 }
 
-static STREAMER_TAG_OBJECT:SkladisteTeretStvori(cilj)
+static SkladisteTeretStvori(cilj)
 {
     new Float:x, Float:y, Float:z, Float:a;
     SkladisteTeretPoz(cilj, x, y, z, a);
     return SkladisteTeretIzgled(Objekt_Stvori(SK_TERET_MODEL, x, y, z, 0.0, 0.0, a, 0, 0));
 }
 
-static SkladisteObjektMakni(&STREAMER_TAG_OBJECT:o)
+static SkladisteObjektMakni(&o)
 {
     if (_:o) Objekt_Unisti(o);
-    o = STREAMER_TAG_OBJECT:0;
+    o = 0;
 }
 
 static SkladisteZalihaStvori(k)
@@ -933,7 +933,7 @@ static SkladisteUtovari(r)
 {
     new n = gSkladisteRampa[r][srUtovareno];
     if (n >= SK_KAMION_MJESTA) return;
-    new STREAMER_TAG_OBJECT:o = SkladisteTeretIzgled(Objekt_Stvori(SK_TERET_MODEL, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0, 0));
+    new o = SkladisteTeretIzgled(Objekt_Stvori(SK_TERET_MODEL, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0, 0));
     Objekt_NaVozilo(o, gSkladisteRampa[r][srVozilo], gSkladisteKamionTeret[n][0], gSkladisteKamionTeret[n][1], SK_KAMION_POD, 0.0, 0.0, 0.0);
     gSkladisteRampaTeret[r][n] = o;
     if (++gSkladisteRampa[r][srUtovareno] >= SK_KAMION_MJESTA) SkladisteDolazakOdlazi(r);
@@ -1078,9 +1078,9 @@ static SkladisteRezervni()
     return -1;
 }
 
-STREAMER_TAG_OBJECT:SkladisteTeretNaVozilo(v, Float:x, Float:y, Float:z)
+SkladisteTeretNaVozilo(v, Float:x, Float:y, Float:z)
 {
-    new STREAMER_TAG_OBJECT:o = SkladisteTeretIzgled(Objekt_Stvori(SK_TERET_MODEL, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0, 0));
+    new o = SkladisteTeretIzgled(Objekt_Stvori(SK_TERET_MODEL, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0, 0));
     Objekt_NaVozilo(o, v, x, y, z, 0.0, 0.0, 0.0);
     return o;
 }
@@ -1655,7 +1655,7 @@ DLG:apanel_skladiste(playerid, response, listitem)
         if (!gSkladistePaleta[k][spIma]) return ShowSkladisteAdmin(playerid);
         Objekt_Unisti(gSkladistePaleta[k][spObjekt]);
         SkladisteObjektMakni(gSkladistePaleta[k][spTeret]);
-        DestroyDynamic3DTextLabel(gSkladistePaleta[k][spTekst]);
+        OznakaUnisti(gSkladistePaleta[k][spTekst]);
         gSkladistePaleta[k][spIma] = false;
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM warehouse_pallets WHERE id = %d", gSkladistePaleta[k][spDb]));
         SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Paleta obrisana."));
@@ -1666,7 +1666,7 @@ DLG:apanel_skladiste(playerid, response, listitem)
         k -= SK_VILJUSKARA;
         if (!gSkladisteRampa[k][srIma]) return ShowSkladisteAdmin(playerid);
         SkladisteDolazakMakni(k);
-        DestroyDynamic3DTextLabel(gSkladisteRampa[k][srTekst]);
+        OznakaUnisti(gSkladisteRampa[k][srTekst]);
         gSkladisteRampa[k][srIma] = false;
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM warehouse_ramps WHERE id = %d", gSkladisteRampa[k][srDb]));
         SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Utovarna rampa obrisana."));

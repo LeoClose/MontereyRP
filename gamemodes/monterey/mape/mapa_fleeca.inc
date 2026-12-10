@@ -1,7 +1,7 @@
 MapaFleeca()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(8661, 2050.000000, 2050.000000, 999.923000, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 15055, "svlamid", "AH_flroortile3", 0xFFFFFFFF);
     tmpobjid = CreateDynamicObjectEx(8661, 2050.000000, 2050.000000, 1004.450000, 180.000000, 0.000000, 0.000000, 300.00, 300.00);

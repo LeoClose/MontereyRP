@@ -19,7 +19,7 @@ MapaGantonOkolicaUkloni(playerid)
 MapaGantonOkolica()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(17597, 2314.949951, -1741.329956, 12.484395, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 5, 17595, "lae2roadshub", "sidewgrass2", 0x00000000);
     CreateDynamicObjectEx(645, 2395.916992, -1742.536621, 12.237251, 0.000000, 0.000000, 0.000000, 300.00, 300.00);

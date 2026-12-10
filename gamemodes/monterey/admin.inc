@@ -1,5 +1,5 @@
 static const gAdminBoje[MAX_ADMIN_LEVEL + 1][] = { "FFFFFF", "41D89C", "C084FC", "FFA34F", "C04468", "FF314D" };
-static STREAMER_TAG_3D_TEXT_LABEL:gAdminBadge[MAX_PLAYERS];
+static gAdminBadge[MAX_PLAYERS];
 static gAdminOznakaSvijet[MAX_PLAYERS], gAdminOznakaInt[MAX_PLAYERS], gAdminOznakaRank[MAX_PLAYERS], bool:gAdminOznakaPremium[MAX_PLAYERS];
 
 InitAdmin()
@@ -31,8 +31,8 @@ AdminOznakaUkloni(playerid)
 {
     if (_:gAdminBadge[playerid])
     {
-        DestroyDynamic3DTextLabel(gAdminBadge[playerid]);
-        gAdminBadge[playerid] = STREAMER_TAG_3D_TEXT_LABEL:0;
+        OznakaUnisti(gAdminBadge[playerid]);
+        gAdminBadge[playerid] = 0;
     }
 }
 
@@ -65,7 +65,7 @@ public AdminOznakeTick()
         new tekst[128];
         if (razina) format(tekst, sizeof tekst, "{%s}(( %s ))", gAdminBoje[razina], gRankName[razina]);
         if (gPremium[i] && !razina) strcat(tekst, "{FFFFFF}(( PREMIUM ))");
-        gAdminBadge[i] = CreateDynamic3DTextLabel(tekst, 0xFFFFFFFF, 0.0, 0.0, 0.5, 40.0, i, INVALID_VEHICLE_ID, 1, svijet, unutra);
+        gAdminBadge[i] = OznakaStvori(tekst, 0xFFFFFFFF, 0.0, 0.0, 0.5, 40.0, i, INVALID_VEHICLE_ID, 1, svijet, unutra);
         if (!_:gAdminBadge[i]) printf("[Admin] Nije moguce stvoriti oznaku igraca %d.", i);
         gAdminOznakaSvijet[i] = svijet;
         gAdminOznakaInt[i] = unutra;
@@ -354,7 +354,6 @@ AdminPrebaci(playerid, interijer, svijet, Float:x, Float:y, Float:z)
     {
         SetPlayerInterior(putnici[i], interijer);
         SetPlayerVirtualWorld(putnici[i], svijet);
-        Streamer_UpdateEx(putnici[i], x, y, z, svijet, interijer);
         Objekt_Ucitaj(putnici[i], x, y, z, svijet, interijer);
         PutPlayerInVehicle(putnici[i], v, sjedala[i]);
     }

@@ -49,7 +49,7 @@ enum { TK_POPRAVAK, TK_BOJA1, TK_BOJA2, TK_PAINTJOB, TK_MOTOR, TK_NEON, TK_OKLOP
 #define TK_JAMCEVINA        (TK_DIO + 21)
 #define TUNING_JAM          -3
 enum { TTD_PODNASLOV, TTD_BROJAC, TTD_KUPI, TTD_NATRAG, TTD_NOVAC, TTD_POMOC, TTD_RED }
-enum E_TUNING { bool:tgIma, tgDb, Float:tgX, Float:tgY, Float:tgZ, Float:tgA, STREAMER_TAG_3D_TEXT_LABEL:tgTekst, tgIkona }
+enum E_TUNING { bool:tgIma, tgDb, Float:tgX, Float:tgY, Float:tgZ, Float:tgA, tgTekst, tgIkona }
 
 static const gTuningDio[][] = { "Spojler", "Hauba", "Krov", "Pragovi", "Svjetla", "Nitro", "Auspuh", "Felge", "Stereo", "Hidraulika", "Prednji branik", "Straznji branik", "Desni ventil", "Lijevi ventil" };
 static const gTuningDioCijena[] = { 1500, 1200, 1000, 1200, 400, 0, 800, 2000, 500, 3000, 1500, 1500, 600, 600 };
@@ -504,12 +504,12 @@ static const Float:gPs[][8] = {
     { 715.806, -462.403, 724.293, -462.403, 715.806, -447.29, 14.9635, 21.4398 },
     { 1843.91, -1858.8, 1857.1, -1858.8, 1843.91, -1853.79, 12.3645, 16.1118 }
 };
-static STREAMER_TAG_AREA:gPsZona[sizeof gPs], gPsU[MAX_PLAYERS], Float:gPsUlaz[MAX_PLAYERS][4], Float:gPsZdravlje[MAX_PLAYERS], gPsStete[MAX_PLAYERS][4], gPsBoja[MAX_PLAYERS][2], Float:gTunPovratak[MAX_PLAYERS][4];
+static gPsZona[sizeof gPs], gPsU[MAX_PLAYERS], Float:gPsUlaz[MAX_PLAYERS][4], Float:gPsZdravlje[MAX_PLAYERS], gPsStete[MAX_PLAYERS][4], gPsBoja[MAX_PLAYERS][2], Float:gTunPovratak[MAX_PLAYERS][4];
 static const Float:gTunUnutra[4] = { 617.536, -1.99, 1000.6, 90.0 };
-static gTunNitro[MAX_VEHICLES], gTunNitroDo[MAX_VEHICLES], bool:gTunSamo[MAX_PLAYERS], gPsPauza[MAX_PLAYERS], gTunMod[MAX_VEHICLES][14], gTunPaint[MAX_VEHICLES], gTunNeon[MAX_VEHICLES], gTunMotor[MAX_VEHICLES], gTunBoja[MAX_VEHICLES][2], STREAMER_TAG_OBJECT:gTunNeonObj[MAX_VEHICLES][2];
+static gTunNitro[MAX_VEHICLES], gTunNitroDo[MAX_VEHICLES], bool:gTunSamo[MAX_PLAYERS], gPsPauza[MAX_PLAYERS], gTunMod[MAX_VEHICLES][14], gTunPaint[MAX_VEHICLES], gTunNeon[MAX_VEHICLES], gTunMotor[MAX_VEHICLES], gTunBoja[MAX_VEHICLES][2], gTunNeonObj[MAX_VEHICLES][2];
 static gTunOklop[MAX_VEHICLES], gTunRezervoar[MAX_VEHICLES], gTunTruba[MAX_VEHICLES], gTunIskre[MAX_VEHICLES], Float:gTunZdravlje[MAX_VEHICLES], gTunIskreMs[MAX_VEHICLES], gTunTrubaMs[MAX_VEHICLES], gTunZatamnjeno[MAX_VEHICLES];
 static gTunSkriven[MAX_PLAYERS], gTunTrubaStaro[MAX_PLAYERS], gTunTrubaSlusa[MAX_PLAYERS], bool:gTunTrubaTipka[MAX_PLAYERS];
-static gTunNatpis[MAX_VEHICLES][TUNING_NATPIS_DUZ + 1], gTunNatpisFont[MAX_VEHICLES], gTunNatpisBoja[MAX_VEHICLES], STREAMER_TAG_OBJECT:gTunNatpisObj[MAX_VEHICLES];
+static gTunNatpis[MAX_VEHICLES][TUNING_NATPIS_DUZ + 1], gTunNatpisFont[MAX_VEHICLES], gTunNatpisBoja[MAX_VEHICLES], gTunNatpisObj[MAX_VEHICLES];
 static gTunNTekst[MAX_PLAYERS][TUNING_NATPIS_DUZ + 1], gTunNFont[MAX_PLAYERS], gTunNBoja[MAX_PLAYERS], bool:gTunUnos[MAX_PLAYERS];
 static gTunU[MAX_PLAYERS], gTunV[MAX_PLAYERS], gTunKat[MAX_PLAYERS], gTunIdx[MAX_PLAYERS], gTunPoc[MAX_PLAYERS], gTunBroj[MAX_PLAYERS];
 static gTunDijelovi[MAX_PLAYERS][TUNING_DIJELOVA], gTunKategorije[MAX_PLAYERS][TK_DIO + 14], gTunKatBroj[MAX_PLAYERS];
@@ -544,7 +544,7 @@ InitTuning()
         t[5] = gPs[k][3] + gPs[k][5] - gPs[k][1];
         t[6] = gPs[k][4];
         t[7] = gPs[k][5];
-        gPsZona[k] = CreateDynamicPolygon(t, gPs[k][6] - 1.0, gPs[k][7], sizeof t, 0, 0);
+        gPsZona[k] = Zona_Poligon(t, gPs[k][6] - 1.0, gPs[k][7], sizeof t, 0, 0);
         MapaIkona((t[0] + t[4]) / 2.0, (t[1] + t[5]) / 2.0, gPs[k][6], 27);
     }
 }
@@ -609,7 +609,7 @@ public TuningNitroPrazno(v, c)
     if (GetVehicleModel(v) && !gTunNitro[v] && GetVehicleComponentInSlot(v, CARMODTYPE_NITRO) == c) RemoveVehicleComponent(v, c);
 }
 
-public OnPlayerEnterDynamicArea(playerid, STREAMER_TAG_AREA:areaid)
+public OnZonaUsao(playerid, areaid)
 {
     if (InterakcijaUsao(playerid, areaid)) return 1;
     if (GetPlayerState(playerid) != PLAYER_STATE_DRIVER || gTunU[playerid] != -1 || gPsU[playerid]) return 1;
@@ -638,7 +638,7 @@ public OnPlayerEnterDynamicArea(playerid, STREAMER_TAG_AREA:areaid)
     return 1;
 }
 
-public OnPlayerLeaveDynamicArea(playerid, STREAMER_TAG_AREA:areaid)
+public OnZonaIzasao(playerid, areaid)
 {
     if (InterakcijaIzasao(playerid, areaid)) return 1;
     new k = gPsU[playerid] - 1;
@@ -650,7 +650,7 @@ public OnPlayerLeaveDynamicArea(playerid, STREAMER_TAG_AREA:areaid)
 static TuningStvori(g)
 {
     gTuning[g][tgIma] = true;
-    gTuning[g][tgTekst] = CreateDynamic3DTextLabel("Tuning\n[Y]", COLOR_ORG, gTuning[g][tgX], gTuning[g][tgY], gTuning[g][tgZ] + 0.8, 25.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gTuning[g][tgTekst] = OznakaStvori("Tuning\n[Y]", COLOR_ORG, gTuning[g][tgX], gTuning[g][tgY], gTuning[g][tgZ] + 0.8, 25.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     gTuning[g][tgIkona] = MapaIkona(gTuning[g][tgX], gTuning[g][tgY], gTuning[g][tgZ], 27);
 }
 
@@ -711,7 +711,7 @@ TuningRezervoar(v)
 forward TuningIskreKraj(objekt);
 public TuningIskreKraj(objekt)
 {
-    Objekt_Unisti(STREAMER_TAG_OBJECT:objekt);
+    Objekt_Unisti(objekt);
 }
 
 static TuningIskre(v)
@@ -721,7 +721,7 @@ static TuningIskre(v)
     new broj = floatround(gTuningAuspuh[m][3]);
     for (new i = 0; i < broj; i++)
     {
-        new STREAMER_TAG_OBJECT:objekt = Objekt_Stvori(TUNING_ISKRE_OBJEKT, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        new objekt = Objekt_Stvori(TUNING_ISKRE_OBJEKT, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
         Objekt_NaVozilo(objekt, v, i ? -gTuningAuspuh[m][0] : gTuningAuspuh[m][0], gTuningAuspuh[m][1], gTuningAuspuh[m][2] - TUNING_ISKRE_FX_Z, 0.0, 0.0, 0.0);
         SetTimerEx("TuningIskreKraj", TUNING_ISKRE_TRAJE, false, "i", _:objekt);
     }
@@ -807,7 +807,7 @@ static TuningNeon(v, boja)
     for (new i = 0; i < 2; i++)
     {
         if (gTunNeonObj[v][i]) Objekt_Unisti(gTunNeonObj[v][i]);
-        gTunNeonObj[v][i] = STREAMER_TAG_OBJECT:0;
+        gTunNeonObj[v][i] = 0;
         if (!boja) continue;
         gTunNeonObj[v][i] = Objekt_Stvori(18646 + boja, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
         Objekt_NaVozilo(gTunNeonObj[v][i], v, i ? 0.9 : -0.9, 0.0, -0.55, 0.0, 0.0, 0.0);
@@ -822,7 +822,7 @@ static bool:TuningNatpisMoze(model)
 static TuningNatpis(v, const tekst[], font, boja)
 {
     if (gTunNatpisObj[v]) Objekt_Unisti(gTunNatpisObj[v]);
-    gTunNatpisObj[v] = STREAMER_TAG_OBJECT:0;
+    gTunNatpisObj[v] = 0;
     new model = GetVehicleModel(v), duz = strlen(tekst);
     if (!duz || !TuningNatpisMoze(model)) return;
     gTunNatpisObj[v] = Objekt_Stvori(TUNING_NATPIS_OBJEKT, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
@@ -1788,7 +1788,7 @@ DLG:apanel_tuning_brisi(playerid, response)
     if (response && ProvjeriOvlasti(playerid, ALVL_ORG) && g >= 0 && g < TUNING_MAX && gTuning[g][tgIma])
     {
         for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gTunU[i] == g) TuningZatvori(i);
-        DestroyDynamic3DTextLabel(gTuning[g][tgTekst]);
+        OznakaUnisti(gTuning[g][tgTekst]);
         MapaIkonaMakni(gTuning[g][tgIkona]);
         gTuning[g][tgIma] = false;
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM tuning_garages WHERE id = %d", gTuning[g][tgDb]));

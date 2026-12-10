@@ -31,7 +31,7 @@ MapaVagosUkloni(playerid)
 MapaVagos()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(3783, 2482.597900, -1363.497192, 30.103376, 0.000000, 0.000000, 360.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 2, 3588, "sanpedhse_1x", "lasmulap4", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 3, 14584, "ab_abbatoir01", "ab_wall1b", 0x00000000);

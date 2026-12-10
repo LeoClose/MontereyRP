@@ -17,7 +17,7 @@
 #assert TRGOVINA_MAX <= FIRMA_MAX
 
 enum E_TRGOVINA { bool:tgIma, tgDb, Float:tgX, Float:tgY, Float:tgZ, Float:tgA, bool:tgImaAktor, Float:tgAx, Float:tgAy, Float:tgAz, Float:tgAa, tgAktor, tgPljackano,
-    STREAMER_TAG_PICKUP:tgPickup, STREAMER_TAG_PICKUP:tgPickupU, STREAMER_TAG_3D_TEXT_LABEL:tgTekst, STREAMER_TAG_3D_TEXT_LABEL:tgTekstU, STREAMER_TAG_3D_TEXT_LABEL:tgTekstA }
+    tgPickup, tgPickupU, tgTekst, tgTekstU, tgTekstA }
 
 static gTrg[TRGOVINA_MAX][E_TRGOVINA];
 static gApTrgovina[MAX_PLAYERS], gTrgPoruka[MAX_PLAYERS];
@@ -62,11 +62,11 @@ static TrgovinaStvori(s)
     new svijet = TRGOVINA_SVIJET + s;
     gTrg[s][tgIma] = true;
     gTrg[s][tgPljackano] = 0;
-    gTrg[s][tgPickup] = CreateDynamicPickup(HQ_PICKUP, 1, gTrg[s][tgX], gTrg[s][tgY], gTrg[s][tgZ], 0, 0);
-    gTrg[s][tgTekst] = CreateDynamic3DTextLabel("24/7", COLOR_ORG, gTrg[s][tgX], gTrg[s][tgY], gTrg[s][tgZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gTrg[s][tgPickup] = Pickup_Stvori(HQ_PICKUP, 1, gTrg[s][tgX], gTrg[s][tgY], gTrg[s][tgZ], 0, 0);
+    gTrg[s][tgTekst] = OznakaStvori("24/7", COLOR_ORG, gTrg[s][tgX], gTrg[s][tgY], gTrg[s][tgZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gTrg[s][tgTekst], TRGOVINA_DOMET, SAVJET_ULAZ);
-    gTrg[s][tgPickupU] = CreateDynamicPickup(HQ_PICKUP, 1, gTrgovinaUlaz[0], gTrgovinaUlaz[1], gTrgovinaUlaz[2], svijet, TRGOVINA_INT);
-    gTrg[s][tgTekstU] = CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gTrgovinaUlaz[0], gTrgovinaUlaz[1], gTrgovinaUlaz[2] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, TRGOVINA_INT);
+    gTrg[s][tgPickupU] = Pickup_Stvori(HQ_PICKUP, 1, gTrgovinaUlaz[0], gTrgovinaUlaz[1], gTrgovinaUlaz[2], svijet, TRGOVINA_INT);
+    gTrg[s][tgTekstU] = OznakaStvori("Izlaz", COLOR_ORG, gTrgovinaUlaz[0], gTrgovinaUlaz[1], gTrgovinaUlaz[2] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, TRGOVINA_INT);
     InterakcijaOznaka(gTrg[s][tgTekstU], TRGOVINA_DOMET, SAVJET_IZLAZ);
     FirmaUcitaj(FIRMA_TRGOVINA, s, gTrg[s][tgDb]);
 }
@@ -77,7 +77,7 @@ static TrgovinaAktor(s)
     gTrg[s][tgImaAktor] = true;
     gTrg[s][tgAktor] = CreateActor(TRGOVINA_SKIN, gTrg[s][tgAx], gTrg[s][tgAy], gTrg[s][tgAz], gTrg[s][tgAa]);
     SetActorVirtualWorld(gTrg[s][tgAktor], svijet);
-    gTrg[s][tgTekstA] = CreateDynamic3DTextLabel(" ", COLOR_ORG, gTrg[s][tgAx], gTrg[s][tgAy], gTrg[s][tgAz] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, TRGOVINA_INT);
+    gTrg[s][tgTekstA] = OznakaStvori(" ", COLOR_ORG, gTrg[s][tgAx], gTrg[s][tgAy], gTrg[s][tgAz] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, TRGOVINA_INT);
     InterakcijaOznaka(gTrg[s][tgTekstA]);
 }
 
@@ -85,7 +85,7 @@ static TrgovinaMakniAktor(s)
 {
     if (!gTrg[s][tgImaAktor]) return;
     DestroyActor(gTrg[s][tgAktor]);
-    DestroyDynamic3DTextLabel(gTrg[s][tgTekstA]);
+    OznakaUnisti(gTrg[s][tgTekstA]);
     gTrg[s][tgImaAktor] = false;
 }
 
@@ -309,10 +309,10 @@ static TrgovinaObrisi(s)
     PumpeOdspoji(gTrg[s][tgDb]);
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && TrgovinaIgraca(i) == s) TrgovinaVani(i, s);
     TrgovinaMakniAktor(s);
-    DestroyDynamicPickup(gTrg[s][tgPickup]);
-    DestroyDynamicPickup(gTrg[s][tgPickupU]);
-    DestroyDynamic3DTextLabel(gTrg[s][tgTekst]);
-    DestroyDynamic3DTextLabel(gTrg[s][tgTekstU]);
+    Pickup_Unisti(gTrg[s][tgPickup]);
+    Pickup_Unisti(gTrg[s][tgPickupU]);
+    OznakaUnisti(gTrg[s][tgTekst]);
+    OznakaUnisti(gTrg[s][tgTekstU]);
     gTrg[s][tgIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM shops WHERE id = %d", gTrg[s][tgDb]));
 }

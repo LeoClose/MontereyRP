@@ -11,7 +11,7 @@
 
 enum { STD_LIJEVO, STD_DESNO, STD_INFO, STD_KUPI, STD_IZLAZ }
 enum E_SALON { bool:slIma, slDb, Float:slX, Float:slY, Float:slZ, Float:slA, Float:slSx, Float:slSy, Float:slSz, Float:slSa,
-    slBroj, slModel[SALON_PONUDA], slCijena[SALON_PONUDA], STREAMER_TAG_PICKUP:slAktor, STREAMER_TAG_3D_TEXT_LABEL:slTekst }
+    slBroj, slModel[SALON_PONUDA], slCijena[SALON_PONUDA], slAktor, slTekst }
 
 static gSalon[SALON_MAX][E_SALON];
 static gApSalon[MAX_PLAYERS];
@@ -90,7 +90,7 @@ static SalonStvori(s)
     gSalon[s][slIma] = true;
     gSalon[s][slAktor] = CreateActor(SALON_SKIN, gSalon[s][slX], gSalon[s][slY], gSalon[s][slZ], gSalon[s][slA]);
     SetActorInvulnerable(gSalon[s][slAktor], true);
-    gSalon[s][slTekst] = CreateDynamic3DTextLabel("Salon automobila", COLOR_ORG, gSalon[s][slX], gSalon[s][slY], gSalon[s][slZ] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gSalon[s][slTekst] = OznakaStvori("Salon automobila", COLOR_ORG, gSalon[s][slX], gSalon[s][slY], gSalon[s][slZ] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gSalon[s][slTekst], 3.0);
     SalonPonuda(s);
 }
@@ -615,7 +615,7 @@ static SalonObrisi(s)
 {
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUSalonu[i] == s) SalonZatvori(i);
     DestroyActor(gSalon[s][slAktor]);
-    DestroyDynamic3DTextLabel(gSalon[s][slTekst]);
+    OznakaUnisti(gSalon[s][slTekst]);
     gSalon[s][slIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM dealership_cars WHERE dealer = %d", gSalon[s][slDb]));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM dealerships WHERE id = %d", gSalon[s][slDb]));

@@ -34,7 +34,7 @@
 #define ARK_PUC_PAUZA       280
 
 enum { AI_ZMIJA, AI_PUCANJE, AI_MEMORIJA, AI_TRAKE }
-enum E_ARK { bool:amIma, amDb, Float:amX, Float:amY, Float:amZ, Float:amA, amInt, amSvijet, amIgra, STREAMER_TAG_OBJECT:amObj, STREAMER_TAG_3D_TEXT_LABEL:amTekst,
+enum E_ARK { bool:amIma, amDb, Float:amX, Float:amY, Float:amZ, Float:amA, amInt, amSvijet, amIgra, amObj, amTekst,
     amIgrac, amToken, amBod, amZivoti, amSmjer, amRep, amDuz, amHrana, amMeta, amMs, bool:amKraj }
 
 static const gArkModel[] = { 2681, 2779, 2778, 2872 };
@@ -78,7 +78,7 @@ static ArkStvori(m)
     gArk[m][amIma] = true;
     gArk[m][amIgrac] = INVALID_PLAYER_ID;
     gArk[m][amObj] = Objekt_Stvori(gArkModel[gArk[m][amIgra]], gArk[m][amX], gArk[m][amY], gArk[m][amZ], 0.0, 0.0, gArk[m][amA], gArk[m][amSvijet], gArk[m][amInt]);
-    gArk[m][amTekst] = CreateDynamic3DTextLabel(tekst, 0xFFFFFFFF, gArk[m][amX], gArk[m][amY], gArk[m][amZ] + 2.1, 6.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gArk[m][amSvijet], gArk[m][amInt]);
+    gArk[m][amTekst] = OznakaStvori(tekst, 0xFFFFFFFF, gArk[m][amX], gArk[m][amY], gArk[m][amZ] + 2.1, 6.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gArk[m][amSvijet], gArk[m][amInt]);
     InterakcijaOznaka(gArk[m][amTekst]);
 }
 
@@ -761,7 +761,7 @@ DLG:apanel_arkada(playerid, response, listitem)
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM arcade_machines WHERE id = %d", gArk[m][amDb]));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM arcade_scores WHERE machine = %d", gArk[m][amDb]));
     Objekt_Unisti(gArk[m][amObj]);
-    DestroyDynamic3DTextLabel(gArk[m][amTekst]);
+    OznakaUnisti(gArk[m][amTekst]);
     gArk[m][amIma] = false;
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Automat je obrisan."));
     return ShowArkade(playerid);

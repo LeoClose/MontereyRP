@@ -413,12 +413,12 @@ static const Float:gVrtFlota[][4] = {
     { 1808.129, -2043.472, 13.490, 225.0 }, { 1811.240, -2040.361, 13.490, 225.0 }, { 1814.351, -2037.249, 13.490, 225.0 },
     { 1817.462, -2034.138, 13.490, 225.0 }, { 1820.574, -2031.027, 13.490, 225.0 }, { 1823.685, -2027.915, 13.490, 225.0 }
 };
-static Float:gVrtMjesto[4] = { 1819.796, -2039.583, 13.490, 225.0 }, bool:gVrtImaMjesto = true, STREAMER_TAG_3D_TEXT_LABEL:gVrtTekst;
+static Float:gVrtMjesto[4] = { 1819.796, -2039.583, 13.490, 225.0 }, bool:gVrtImaMjesto = true, gVrtTekst;
 static gVrtFlotaV[sizeof gVrtFlota], gVrtFlotaIgrac[sizeof gVrtFlota] = { -1, ... };
-static gVrtZauzeta[sizeof gVrtKuca], bool:gVrtImaOgradu[sizeof gVrtKuca], STREAMER_TAG_OBJECT:gVrtOgradaObj[sizeof gVrtKuca][4];
+static gVrtZauzeta[sizeof gVrtKuca], bool:gVrtImaOgradu[sizeof gVrtKuca], gVrtOgradaObj[sizeof gVrtKuca][4];
 static bool:gVrtSmjena[MAX_PLAYERS], gVrtKombi[MAX_PLAYERS], gVrtPosao[MAX_PLAYERS], gVrtKucaIgraca[MAX_PLAYERS] = { -1, ... }, gVrtGotovo[MAX_PLAYERS], gVrtSljedeci[MAX_PLAYERS];
 static gVrtAlat[MAX_PLAYERS], gVrtKosilica[MAX_PLAYERS], gVrtZalij[MAX_PLAYERS][4], gVrtZadnjiTick[MAX_PLAYERS], gVrtSavjet[MAX_PLAYERS], gVrtZarada[MAX_PLAYERS];
-static STREAMER_TAG_OBJECT:gVrtObj[MAX_PLAYERS][8], bool:gVrtStigao[MAX_PLAYERS];
+static gVrtObj[MAX_PLAYERS][8], bool:gVrtStigao[MAX_PLAYERS];
 static bool:gVrtIgra[MAX_PLAYERS], gVrtIgraSeg[MAX_PLAYERS], gVrtIgraPogodaka[MAX_PLAYERS], gVrtIgraTimer[MAX_PLAYERS], Float:gVrtTraka[MAX_PLAYERS], Float:gVrtSmjer[MAX_PLAYERS], Float:gVrtZel[MAX_PLAYERS];
 
 InitVrtlar()
@@ -467,9 +467,9 @@ static VrtFlota(v)
 
 static VrtMjestoStvori()
 {
-    if (IsValidDynamic3DTextLabel(gVrtTekst)) DestroyDynamic3DTextLabel(gVrtTekst);
+    if (Oznaka_Postoji(gVrtTekst)) OznakaUnisti(gVrtTekst);
     gVrtImaMjesto = true;
-    gVrtTekst = CreateDynamic3DTextLabel("Vrtlar\nALT", VRT_BOJA, gVrtMjesto[0], gVrtMjesto[1], gVrtMjesto[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gVrtTekst = OznakaStvori("Vrtlar\nALT", VRT_BOJA, gVrtMjesto[0], gVrtMjesto[1], gVrtMjesto[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gVrtTekst, VRT_DOMET);
 }
 
@@ -485,7 +485,7 @@ static VrtOgradaMakni(k)
     for (new s = 0; s < 4; s++)
     {
         if (_:gVrtOgradaObj[k][s]) Objekt_Unisti(gVrtOgradaObj[k][s]);
-        gVrtOgradaObj[k][s] = STREAMER_TAG_OBJECT:0;
+        gVrtOgradaObj[k][s] = 0;
     }
     if (gVrtImaOgradu[k]) DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM lawn_fence_houses WHERE house_id = %d", gVrtKuca[k][vkId]));
     gVrtImaOgradu[k] = false;
@@ -524,7 +524,7 @@ static VrtObjMakni(playerid)
     for (new o = 0; o < 8; o++)
     {
         if (_:gVrtObj[playerid][o]) Objekt_Unisti(gVrtObj[playerid][o]);
-        gVrtObj[playerid][o] = STREAMER_TAG_OBJECT:0;
+        gVrtObj[playerid][o] = 0;
     }
 }
 
@@ -727,7 +727,7 @@ static VrtOznaci(playerid, b)
 {
     gVrtGotovo[playerid] |= 1 << b;
     if (_:gVrtObj[playerid][b]) Objekt_Unisti(gVrtObj[playerid][b]);
-    gVrtObj[playerid][b] = STREAMER_TAG_OBJECT:0;
+    gVrtObj[playerid][b] = 0;
     if (VrtGotovoBroj(playerid) >= VrtBroj(playerid)) VrtDovrsi(playerid);
     else VrtPanel(playerid);
 }

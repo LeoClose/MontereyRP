@@ -20,7 +20,7 @@
 #define KUGLANJE_BACANJA    21
 
 enum { KG_CEKA, KG_IGRA, KG_KOTRLJA, KG_PAUZA }
-enum E_KUGLANA { bool:kgIma, kgDb, Float:kgX, Float:kgY, Float:kgZ, Float:kgA, kgInt, kgSvijet, STREAMER_TAG_OBJECT:kgCunj[10], STREAMER_TAG_OBJECT:kgKugla, STREAMER_TAG_3D_TEXT_LABEL:kgTekst,
+enum E_KUGLANA { bool:kgIma, kgDb, Float:kgX, Float:kgY, Float:kgZ, Float:kgA, kgInt, kgSvijet, kgCunj[10], kgKugla, kgTekst,
     kgFaza, kgIgrac[2], kgNaPotezu, bool:kgStoji[10], bool:kgPao[10], kgNisani, Float:kgKut, Float:kgSnaga, bool:kgGore, Float:kgBx, kgToken, bool:kgSam }
 
 static const Float:gKgCunj[10][2] = {
@@ -189,7 +189,7 @@ static KuglanjeStvori(s)
     gKg[s][kgIgrac][0] = gKg[s][kgIgrac][1] = INVALID_PLAYER_ID;
     gKg[s][kgNisani] = INVALID_PLAYER_ID;
     gKg[s][kgFaza] = KG_CEKA;
-    gKg[s][kgTekst] = CreateDynamic3DTextLabel(KuglanjeOznaka(), 0xF39C12FF, gKg[s][kgX], gKg[s][kgY], gKg[s][kgZ] + 1.2, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gKg[s][kgSvijet], gKg[s][kgInt]);
+    gKg[s][kgTekst] = OznakaStvori(KuglanjeOznaka(), 0xF39C12FF, gKg[s][kgX], gKg[s][kgY], gKg[s][kgZ] + 1.2, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gKg[s][kgSvijet], gKg[s][kgInt]);
     InterakcijaOznaka(gKg[s][kgTekst]);
     KuglanjePostavi(s);
     KuglanjeKuglaNazad(s);
@@ -689,11 +689,11 @@ DLG:apanel_kuglanje(playerid, response, listitem)
     for (new k = 0; k < 10; k++)
     {
         Objekt_Unisti(gKg[s][kgCunj][k]);
-        gKg[s][kgCunj][k] = STREAMER_TAG_OBJECT:0;
+        gKg[s][kgCunj][k] = 0;
     }
     Objekt_Unisti(gKg[s][kgKugla]);
-    gKg[s][kgKugla] = STREAMER_TAG_OBJECT:0;
-    DestroyDynamic3DTextLabel(gKg[s][kgTekst]);
+    gKg[s][kgKugla] = 0;
+    OznakaUnisti(gKg[s][kgTekst]);
     gKg[s][kgIma] = false;
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Staza za kuglanje je obrisana."));
     return ShowKuglane(playerid);

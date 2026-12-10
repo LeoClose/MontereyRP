@@ -17,7 +17,7 @@
 #define GARAZA_PRODANA      19607
 
 enum E_GARAZA { bool:gaIma, gaDb, Float:gaX, Float:gaY, Float:gaZ, Float:gaA, gaCijena, gaVlasnik, gaVlasnikIme[MAX_PLAYER_NAME + 1], bool:gaZakljucano, gaKuca,
-    STREAMER_TAG_PICKUP:gaPickup, STREAMER_TAG_3D_TEXT_LABEL:gaTekst, STREAMER_TAG_PICKUP:gaPickupU, STREAMER_TAG_3D_TEXT_LABEL:gaTekstU, STREAMER_TAG_AREA:gaZona }
+    gaPickup, gaTekst, gaPickupU, gaTekstU, gaZona }
 
 static const Float:gGarazaUlaz[4] = { 612.2191, -123.9028, 997.9922, 270.0 };
 static const Float:gGarazaMjesta[GARAZA_VOZILA][4] = { { 615.3, -122.9, 997.6, 90.0 }, { 615.3, -125.6, 997.6, 90.0 } };
@@ -91,21 +91,21 @@ static GarazaStvori(g)
         format(natpis, sizeof natpis, "Garaza\nVlasnik: %s", ime);
     }
     gGaraza[g][gaIma] = true;
-    gGaraza[g][gaPickup] = CreateDynamicPickup(gGaraza[g][gaVlasnik] || gGaraza[g][gaKuca] ? GARAZA_PRODANA : GARAZA_PRODAJA, 1, gGaraza[g][gaX], gGaraza[g][gaY], gGaraza[g][gaZ], 0, 0);
-    gGaraza[g][gaTekst] = CreateDynamic3DTextLabel(natpis, COLOR_ORG, gGaraza[g][gaX], gGaraza[g][gaY], gGaraza[g][gaZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
+    gGaraza[g][gaPickup] = Pickup_Stvori(gGaraza[g][gaVlasnik] || gGaraza[g][gaKuca] ? GARAZA_PRODANA : GARAZA_PRODAJA, 1, gGaraza[g][gaX], gGaraza[g][gaY], gGaraza[g][gaZ], 0, 0);
+    gGaraza[g][gaTekst] = OznakaStvori(natpis, COLOR_ORG, gGaraza[g][gaX], gGaraza[g][gaY], gGaraza[g][gaZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
     gGaraza[g][gaZona] = InterakcijaZona(gGaraza[g][gaX], gGaraza[g][gaY], gGaraza[g][gaZ], GARAZA_PJESKE_DOMET, 0, 0, SAVJET_GARAZA);
     new svijet = GarazaSvijet(gGaraza[g][gaDb]);
-    gGaraza[g][gaPickupU] = CreateDynamicPickup(HQ_PICKUP, 1, gGarazaUlaz[0], gGarazaUlaz[1], gGarazaUlaz[2], svijet, GARAZA_INT);
-    gGaraza[g][gaTekstU] = CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gGarazaUlaz[0], gGarazaUlaz[1], gGarazaUlaz[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, GARAZA_INT);
+    gGaraza[g][gaPickupU] = Pickup_Stvori(HQ_PICKUP, 1, gGarazaUlaz[0], gGarazaUlaz[1], gGarazaUlaz[2], svijet, GARAZA_INT);
+    gGaraza[g][gaTekstU] = OznakaStvori("Izlaz", COLOR_ORG, gGarazaUlaz[0], gGarazaUlaz[1], gGarazaUlaz[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, GARAZA_INT);
 }
 
 static GarazaMakni(g)
 {
-    DestroyDynamicPickup(gGaraza[g][gaPickup]);
-    DestroyDynamic3DTextLabel(gGaraza[g][gaTekst]);
-    DestroyDynamicPickup(gGaraza[g][gaPickupU]);
-    DestroyDynamic3DTextLabel(gGaraza[g][gaTekstU]);
-    DestroyDynamicArea(gGaraza[g][gaZona]);
+    Pickup_Unisti(gGaraza[g][gaPickup]);
+    OznakaUnisti(gGaraza[g][gaTekst]);
+    Pickup_Unisti(gGaraza[g][gaPickupU]);
+    OznakaUnisti(gGaraza[g][gaTekstU]);
+    Zona_Unisti(gGaraza[g][gaZona]);
     gGaraza[g][gaIma] = false;
 }
 

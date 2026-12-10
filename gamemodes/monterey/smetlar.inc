@@ -97,12 +97,12 @@ static const Float:gSmecFlota[][4] = {
     { 2434.500, -2105.000, 13.600, 90.0 }, { 2434.500, -2100.000, 13.600, 90.0 }
 };
 static const Float:gSmecIstovar[3] = { 2433.000, -2092.000, 13.550 };
-static Float:gSmecMjesto[4] = { 2427.500, -2104.000, 13.550, 270.0 }, STREAMER_TAG_3D_TEXT_LABEL:gSmecTekst;
+static Float:gSmecMjesto[4] = { 2427.500, -2104.000, 13.550, 270.0 }, gSmecTekst;
 static gSmecFlotaV[sizeof gSmecFlota], gSmecFlotaIgrac[sizeof gSmecFlota] = { -1, ... };
 static gSmecKantaDo[sizeof gSmecKanta];
 static bool:gSmecSmjena[MAX_PLAYERS], gSmecKamion[MAX_PLAYERS], gSmecRuta[MAX_PLAYERS][SMEC_RUTA], gSmecBr[MAX_PLAYERS], gSmecIdx[MAX_PLAYERS], bool:gSmecNosi[MAX_PLAYERS];
 static gSmecUtovareno[MAX_PLAYERS], gSmecFaza[MAX_PLAYERS], gSmecIstovarDo[MAX_PLAYERS], gSmecSljedeca[MAX_PLAYERS], gSmecZarada[MAX_PLAYERS], gSmecSavjet[MAX_PLAYERS];
-static STREAMER_TAG_OBJECT:gSmecObj[MAX_PLAYERS], STREAMER_TAG_OBJECT:gSmecKantaObj[MAX_PLAYERS];
+static gSmecObj[MAX_PLAYERS], gSmecKantaObj[MAX_PLAYERS];
 
 InitSmetlar()
 {
@@ -117,8 +117,8 @@ InitSmetlar()
 
 static SmecMjestoStvori()
 {
-    if (IsValidDynamic3DTextLabel(gSmecTekst)) DestroyDynamic3DTextLabel(gSmecTekst);
-    gSmecTekst = CreateDynamic3DTextLabel("Smetlar\nALT", SMEC_BOJA, gSmecMjesto[0], gSmecMjesto[1], gSmecMjesto[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    if (Oznaka_Postoji(gSmecTekst)) OznakaUnisti(gSmecTekst);
+    gSmecTekst = OznakaStvori("Smetlar\nALT", SMEC_BOJA, gSmecMjesto[0], gSmecMjesto[1], gSmecMjesto[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gSmecTekst, SMEC_DOMET);
 }
 
@@ -175,7 +175,7 @@ static SmecVreca(playerid, bool:nosi)
 static SmecOznakaMakni(playerid)
 {
     if (_:gSmecObj[playerid]) Objekt_Unisti(gSmecObj[playerid]);
-    gSmecObj[playerid] = STREAMER_TAG_OBJECT:0;
+    gSmecObj[playerid] = 0;
 }
 
 static SmecPanel(playerid)
@@ -197,11 +197,11 @@ static SmecPanel(playerid)
 static SmecKantaMakni(playerid)
 {
     if (_:gSmecKantaObj[playerid]) Objekt_Unisti(gSmecKantaObj[playerid]);
-    gSmecKantaObj[playerid] = STREAMER_TAG_OBJECT:0;
+    gSmecKantaObj[playerid] = 0;
 }
 
-forward SmecKantaIstekla(STREAMER_TAG_OBJECT:o);
-public SmecKantaIstekla(STREAMER_TAG_OBJECT:o)
+forward SmecKantaIstekla(o);
+public SmecKantaIstekla(o)
 {
     if (Objekt_Postoji(o) && Objekt_Model(o) == SMEC_KANTA_MODEL) Objekt_Unisti(o);
 }
@@ -360,7 +360,7 @@ SmetlarAlt(playerid)
             DisablePlayerCheckpoint(playerid);
             SmecOznakaMakni(playerid);
             if (_:gSmecKantaObj[playerid]) SetTimerEx("SmecKantaIstekla", SMEC_KANTA_MAKNI_MS, false, "i", _:gSmecKantaObj[playerid]);
-            gSmecKantaObj[playerid] = STREAMER_TAG_OBJECT:0;
+            gSmecKantaObj[playerid] = 0;
             return 1;
         }
     }

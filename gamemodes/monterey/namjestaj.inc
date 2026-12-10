@@ -14,7 +14,7 @@
 
 enum E_NAMJESTAJ { bool:nmIma, nmDb, nmInt, Float:nmX, Float:nmY, Float:nmZ, Float:nmA, bool:nmImaAktor, Float:nmAx, Float:nmAy, Float:nmAz, Float:nmAa, nmAktor,
     bool:nmImaIzlog, Float:nmIx, Float:nmIy, Float:nmIz, Float:nmIa,
-    STREAMER_TAG_PICKUP:nmPickup, STREAMER_TAG_PICKUP:nmPickupU, STREAMER_TAG_3D_TEXT_LABEL:nmTekst, STREAMER_TAG_3D_TEXT_LABEL:nmTekstU, STREAMER_TAG_3D_TEXT_LABEL:nmTekstA }
+    nmPickup, nmPickupU, nmTekst, nmTekstU, nmTekstA }
 
 enum E_NAM_INT { niIme[16], niInt, Float:niX, Float:niY, Float:niZ }
 static const gNamjestajInt[][E_NAM_INT] = {
@@ -43,7 +43,7 @@ static gNamRobaModel[NAMJESTAJ_MAX][NAMJESTAJ_ROBA], gNamRobaCijena[NAMJESTAJ_MA
 enum { NMTD_LIJEVO, NMTD_DESNO, NMTD_INFO, NMTD_KUPI, NMTD_IZADI }
 static PlayerText:gNamTd[MAX_PLAYERS][NAMJESTAJ_TD], bool:gNamKatalog[MAX_PLAYERS], gNamU[MAX_PLAYERS] = { -1, ... }, gNamIdx[MAX_PLAYERS];
 static gNamPregled[MAX_PLAYERS] = { INVALID_OBJECT_ID, ... }, gNamKupac[NAMJESTAJ_MAX] = { INVALID_PLAYER_ID, ... };
-static gNamObjDb[NAMJESTAJ_OBJEKATA], STREAMER_TAG_OBJECT:gNamObj[NAMJESTAJ_OBJEKATA], gNamObjModel[NAMJESTAJ_OBJEKATA], gNamObjSvijet[NAMJESTAJ_OBJEKATA];
+static gNamObjDb[NAMJESTAJ_OBJEKATA], gNamObj[NAMJESTAJ_OBJEKATA], gNamObjModel[NAMJESTAJ_OBJEKATA], gNamObjSvijet[NAMJESTAJ_OBJEKATA];
 static gNamPopis[MAX_PLAYERS][NAMJESTAJ_SKLADISTE], gNamPopisBroj[MAX_PLAYERS], gNamOdabran[MAX_PLAYERS], gNamKuca[MAX_PLAYERS], gNamUredi[MAX_PLAYERS] = { -1, ... };
 
 InitNamjestaj()
@@ -163,11 +163,11 @@ static NamjestajStvori(s)
 {
     new svijet = NAMJESTAJ_SVIJET + s, i = gNam[s][nmInt];
     gNam[s][nmIma] = true;
-    gNam[s][nmPickup] = CreateDynamicPickup(HQ_PICKUP, 1, gNam[s][nmX], gNam[s][nmY], gNam[s][nmZ], 0, 0);
-    gNam[s][nmTekst] = CreateDynamic3DTextLabel("Namjestaj", COLOR_ORG, gNam[s][nmX], gNam[s][nmY], gNam[s][nmZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gNam[s][nmPickup] = Pickup_Stvori(HQ_PICKUP, 1, gNam[s][nmX], gNam[s][nmY], gNam[s][nmZ], 0, 0);
+    gNam[s][nmTekst] = OznakaStvori("Namjestaj", COLOR_ORG, gNam[s][nmX], gNam[s][nmY], gNam[s][nmZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gNam[s][nmTekst], NAMJESTAJ_DOMET, SAVJET_ULAZ);
-    gNam[s][nmPickupU] = CreateDynamicPickup(HQ_PICKUP, 1, gNamjestajInt[i][niX], gNamjestajInt[i][niY], gNamjestajInt[i][niZ], svijet, gNamjestajInt[i][niInt]);
-    gNam[s][nmTekstU] = CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gNamjestajInt[i][niX], gNamjestajInt[i][niY], gNamjestajInt[i][niZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gNamjestajInt[i][niInt]);
+    gNam[s][nmPickupU] = Pickup_Stvori(HQ_PICKUP, 1, gNamjestajInt[i][niX], gNamjestajInt[i][niY], gNamjestajInt[i][niZ], svijet, gNamjestajInt[i][niInt]);
+    gNam[s][nmTekstU] = OznakaStvori("Izlaz", COLOR_ORG, gNamjestajInt[i][niX], gNamjestajInt[i][niY], gNamjestajInt[i][niZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gNamjestajInt[i][niInt]);
     InterakcijaOznaka(gNam[s][nmTekstU], NAMJESTAJ_DOMET, SAVJET_IZLAZ);
 }
 
@@ -177,7 +177,7 @@ static NamjestajAktor(s)
     gNam[s][nmImaAktor] = true;
     gNam[s][nmAktor] = CreateActor(NAMJESTAJ_SKIN, gNam[s][nmAx], gNam[s][nmAy], gNam[s][nmAz], gNam[s][nmAa]);
     SetActorVirtualWorld(gNam[s][nmAktor], svijet);
-    gNam[s][nmTekstA] = CreateDynamic3DTextLabel(" ", COLOR_ORG, gNam[s][nmAx], gNam[s][nmAy], gNam[s][nmAz] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gNamjestajInt[gNam[s][nmInt]][niInt]);
+    gNam[s][nmTekstA] = OznakaStvori(" ", COLOR_ORG, gNam[s][nmAx], gNam[s][nmAy], gNam[s][nmAz] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gNamjestajInt[gNam[s][nmInt]][niInt]);
     InterakcijaOznaka(gNam[s][nmTekstA]);
 }
 
@@ -185,7 +185,7 @@ static NamjestajMakniAktor(s)
 {
     if (!gNam[s][nmImaAktor]) return;
     DestroyActor(gNam[s][nmAktor]);
-    DestroyDynamic3DTextLabel(gNam[s][nmTekstA]);
+    OznakaUnisti(gNam[s][nmTekstA]);
     gNam[s][nmImaAktor] = false;
 }
 
@@ -453,7 +453,7 @@ DLG:namjestaj_prodaj(playerid, response)
     return NamjestajMeni(playerid, kuca);
 }
 
-public OnObjektUredjen(playerid, STREAMER_TAG_OBJECT:objectid, response, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz)
+public OnObjektUredjen(playerid, objectid, response, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz)
 {
     if (StandUredi(playerid, objectid, response, x, y, z, rz)) return 1;
     new db = gNamUredi[playerid];
@@ -537,10 +537,10 @@ static NamjestajObrisi(s)
 {
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && NamjestajIgraca(i) == s) NamjestajVani(i, s);
     NamjestajMakniAktor(s);
-    DestroyDynamicPickup(gNam[s][nmPickup]);
-    DestroyDynamicPickup(gNam[s][nmPickupU]);
-    DestroyDynamic3DTextLabel(gNam[s][nmTekst]);
-    DestroyDynamic3DTextLabel(gNam[s][nmTekstU]);
+    Pickup_Unisti(gNam[s][nmPickup]);
+    Pickup_Unisti(gNam[s][nmPickupU]);
+    OznakaUnisti(gNam[s][nmTekst]);
+    OznakaUnisti(gNam[s][nmTekstU]);
     gNam[s][nmIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM furniture_shops WHERE id = %d", gNam[s][nmDb]));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM furniture_catalog WHERE shop = %d", gNam[s][nmDb]));

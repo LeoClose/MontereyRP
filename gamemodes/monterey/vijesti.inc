@@ -720,7 +720,7 @@ static const gPloca[][E_PLOCA] = {
 };
 
 static const gReklamaBoja[] = { 0xFFC62828, 0xFF1565C0, 0xFF2E7D32, 0xFF6A1B9A, 0xFFEF6C00, 0xFF212121 };
-static STREAMER_TAG_OBJECT:gPlocaObj[sizeof gPloca], STREAMER_TAG_OBJECT:gPlakatObj[sizeof gPlakat], gReklama[REKLAMA_MAX][REKLAMA_LEN + 1], gReklamaId[REKLAMA_MAX], gReklamaBr, gPlakatPomak, gPlakatSekunde, gVijestiOrg;
+static gPlocaObj[sizeof gPloca], gPlakatObj[sizeof gPlakat], gReklama[REKLAMA_MAX][REKLAMA_LEN + 1], gReklamaId[REKLAMA_MAX], gReklamaBr, gPlakatPomak, gPlakatSekunde, gVijestiOrg;
 
 InitVijesti()
 {
@@ -779,7 +779,7 @@ static PlakatiOsvjezi()
         if (!gReklamaBr)
         {
             if (Objekt_Postoji(gPlocaObj[p])) Objekt_Unisti(gPlocaObj[p]);
-            gPlocaObj[p] = STREAMER_TAG_OBJECT:0;
+            gPlocaObj[p] = 0;
             continue;
         }
         if (!Objekt_Postoji(gPlocaObj[p])) gPlocaObj[p] = Objekt_Stvori(gPloca[p][ppModel], gPloca[p][ppX], gPloca[p][ppY], gPloca[p][ppZ], 0.0, 0.0, gPloca[p][ppRz], -1, 0, -1, PLAKAT_DOMET);

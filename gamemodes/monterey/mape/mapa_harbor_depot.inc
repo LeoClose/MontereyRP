@@ -9,7 +9,7 @@ MapaHarborDepotUkloni(playerid)
 MapaHarborDepot()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(5137, 2005.250000, -2137.459960, 16.515600, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 16093, "a51_ext", "corugwall_sandy", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 2, 6404, "beafron1_law2", "venshops02_law", 0x00000000);

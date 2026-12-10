@@ -69,10 +69,10 @@ static gPrijevozRadnik[MAX_PLAYERS][PZ_RADNIKA], gPrijevozRadnikStanje[MAX_PLAYE
 static const gPrijevozRadnikSkin[] = { 16, 27, 260, 153 };
 static gPrijevozScenaIgrac = INVALID_PLAYER_ID, gPrijevozScenaLik = INVALID_LIK, gPrijevozScenaTimer, gPrijevozScenaOd;
 
-static Float:gPrijevozPoz[4][4], bool:gPrijevozIma[4], STREAMER_TAG_3D_TEXT_LABEL:gPrijevozTekst;
+static Float:gPrijevozPoz[4][4], bool:gPrijevozIma[4], gPrijevozTekst;
 static gPrijevozFaza[MAX_PLAYERS], gPrijevozVrsta[MAX_PLAYERS], gPrijevozKamion[MAX_PLAYERS], gPrijevozPrikolica[MAX_PLAYERS], gPrijevozRok[MAX_PLAYERS], gPrijevozOtkaceno[MAX_PLAYERS];
 static gPrijevozPrevrnut[MAX_PLAYERS], gPrijevozSavjet[MAX_PLAYERS], gPrijevozPauza[MAX_PLAYERS], bool:gPrijevozDojava[MAX_PLAYERS], Float:gPrijevozCilj[MAX_PLAYERS][3], Float:gPrijevozPut[MAX_PLAYERS], gPrijevozZona[MAX_PLAYERS][28];
-static gPrijevozUtovar = INVALID_PLAYER_ID, gPrijevozUtovarOd, bool:gPrijevozViljuskar, gPrijevozUtovareno[MAX_PLAYERS], STREAMER_TAG_OBJECT:gPrijevozTeretObj[MAX_PLAYERS][PZ_TURA];
+static gPrijevozUtovar = INVALID_PLAYER_ID, gPrijevozUtovarOd, bool:gPrijevozViljuskar, gPrijevozUtovareno[MAX_PLAYERS], gPrijevozTeretObj[MAX_PLAYERS][PZ_TURA];
 static gPrijevozPonuda[MAX_PLAYERS][PZ_PONUDA], Float:gPrijevozPonudaPoz[MAX_PLAYERS][PZ_PONUDA][3], gPrijevozPonudaBroj[MAX_PLAYERS];
 
 #define PZ_VRACA_BRZINA     5.0
@@ -136,8 +136,8 @@ InitPrijevoz()
 
 static PrijevozDepoStvori()
 {
-    if (IsValidDynamic3DTextLabel(gPrijevozTekst)) DestroyDynamic3DTextLabel(gPrijevozTekst);
-    gPrijevozTekst = CreateDynamic3DTextLabel("Prijevoz tereta\nALT", PZ_BOJA, gPrijevozPoz[0][0], gPrijevozPoz[0][1], gPrijevozPoz[0][2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    if (Oznaka_Postoji(gPrijevozTekst)) OznakaUnisti(gPrijevozTekst);
+    gPrijevozTekst = OznakaStvori("Prijevoz tereta\nALT", PZ_BOJA, gPrijevozPoz[0][0], gPrijevozPoz[0][1], gPrijevozPoz[0][2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gPrijevozTekst, PZ_DOMET);
 }
 
@@ -1052,7 +1052,7 @@ static PrijevozUzmiSanduk(playerid)
     if (n < PZ_TURA && _:gPrijevozTeretObj[playerid][n])
     {
         Objekt_Unisti(gPrijevozTeretObj[playerid][n]);
-        gPrijevozTeretObj[playerid][n] = STREAMER_TAG_OBJECT:0;
+        gPrijevozTeretObj[playerid][n] = 0;
     }
 }
 
@@ -1258,7 +1258,7 @@ static PrijevozTeretMakni(playerid)
     for (new n = 0; n < PZ_TURA; n++)
     {
         if (_:gPrijevozTeretObj[playerid][n]) Objekt_Unisti(gPrijevozTeretObj[playerid][n]);
-        gPrijevozTeretObj[playerid][n] = STREAMER_TAG_OBJECT:0;
+        gPrijevozTeretObj[playerid][n] = 0;
     }
     gPrijevozUtovareno[playerid] = 0;
 }

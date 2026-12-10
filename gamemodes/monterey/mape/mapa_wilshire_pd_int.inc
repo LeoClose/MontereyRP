@@ -3,7 +3,7 @@
 MapaWilshirePdInt()
 {
     gMapaInt = WPD_INT;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(8661, 1399.144165, -36.619277, 999.926025, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 4113, "lanbloka", "sl_laoffblokwall1", 0xFFFFFFFF);
     tmpobjid = CreateDynamicObjectEx(8661, 1399.144165, -36.619277, 1003.636169, 0.000000, 180.000000, 0.000000, 300.00, 300.00);

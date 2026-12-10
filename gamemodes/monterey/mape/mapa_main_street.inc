@@ -16,7 +16,7 @@ RemoveBuildingForPlayer(playerid, 6171, 1329.030, -1479.079, 12.460, 0.250);
 MapaMainStreet()
 {
 gMapaInt = 0;
-new STREAMER_TAG_OBJECT:tmpobjid;
+new tmpobjid;
 tmpobjid = CreateDynamicObjectEx(4182, 1304.979980, -1792.280029, 12.460900, 0.000000, 0.000000, 0.000000, 300.00, 300.00); 
 SetDynamicObjectMaterial(tmpobjid, 4, 5401, "jeffers4_lae", "sidewgrass1", 0x00000000);
 tmpobjid = CreateDynamicObjectEx(6127, 1306.520019, -1630.359985, 12.468795, 0.000000, 0.000000, 0.000000, 300.00, 300.00); 

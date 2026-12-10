@@ -1,7 +1,7 @@
 MapaOruzarnicaInt()
 {
     gMapaInt = ORUZ_MAPA_INT;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(8661, 1393.867431, -25.337192, 999.922912, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 4830, "airport2", "sjmpostbar3", 0xAAFFFFFF);
     tmpobjid = CreateDynamicObjectEx(8661, 1393.867431, -25.337192, 1003.744262, 180.000000, 0.000000, 0.000000, 300.00, 300.00);

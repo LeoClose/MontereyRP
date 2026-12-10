@@ -11,7 +11,7 @@
 MapaCartierZlatara()
 {
 gMapaInt = ZLATARA_INT;
-new STREAMER_TAG_OBJECT:tmpobjid;
+new tmpobjid;
 tmpobjid = CreateDynamicObjectEx(8661, 1393.614257, -40.263435, 999.923095, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
 SetDynamicObjectMaterial(tmpobjid, 0, 14387, "dr_gsnew", "mp_gs_pooltiles", 0xAAFFFFFF);
 tmpobjid = CreateDynamicObjectEx(19377, 1398.487792, -49.514987, 1001.023620, 0.000000, 0.000000, 90.000000, 300.00, 300.00);

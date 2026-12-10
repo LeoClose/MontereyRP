@@ -27,7 +27,7 @@ static const Float:gHodnikBaza[][4] = {
 };
 
 enum E_ZGRADA { bool:zgIma, zgDb, zgVrsta, zgHodnik, Float:zgX, Float:zgY, Float:zgZ, Float:zgA }
-enum E_JED { bool:jeIma, jeDb, jeZgrada, jeBroj, Float:jeX, Float:jeY, Float:jeZ, Float:jeA, bool:jeUnutra, jeInt, jeCijena, jeVlasnik, jeVlasnikIme[MAX_PLAYER_NAME + 1], jeDo, bool:jeZakljucano, STREAMER_TAG_3D_TEXT_LABEL:jeTekst }
+enum E_JED { bool:jeIma, jeDb, jeZgrada, jeBroj, Float:jeX, Float:jeY, Float:jeZ, Float:jeA, bool:jeUnutra, jeInt, jeCijena, jeVlasnik, jeVlasnikIme[MAX_PLAYER_NAME + 1], jeDo, bool:jeZakljucano, jeTekst }
 
 static gZgrada[ZGRADA_MAX][E_ZGRADA], gJed[JEDINICA_MAX][E_JED];
 static gStanAdminVrsta[MAX_PLAYERS], gStanAdminZgrada[MAX_PLAYERS], gStanAdminCijena[MAX_PLAYERS];
@@ -71,18 +71,18 @@ InitStanovi()
         new svijet = HODNIK_SVIJET + gZgrada[z][zgDb];
         if (h == 0) svjetovi[br++] = svijet;
         else if (h == 1) MapaIdlewoodFlatsInt(svijet);
-        CreateDynamicPickup(HQ_PICKUP, 1, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ], 0, 0);
-        CreateDynamic3DTextLabel(gZgrada[z][zgVrsta] == ZGV_MOTEL ? ("Motel") : ("Stambena zgrada"), COLOR_ORG, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
+        Pickup_Stvori(HQ_PICKUP, 1, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ], 0, 0);
+        OznakaStvori(gZgrada[z][zgVrsta] == ZGV_MOTEL ? ("Motel") : ("Stambena zgrada"), COLOR_ORG, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
         InterakcijaZona(gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ], STAN_DOMET, 0, 0, SAVJET_ULAZ);
-        CreateDynamicPickup(HQ_PICKUP, 1, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2], svijet, HODNIK_INT);
-        CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, HODNIK_INT);
+        Pickup_Stvori(HQ_PICKUP, 1, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2], svijet, HODNIK_INT);
+        OznakaStvori("Izlaz", COLOR_ORG, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, HODNIK_INT);
         InterakcijaZona(gHodnik[h][0], gHodnik[h][1], gHodnik[h][2], STAN_DOMET, svijet, HODNIK_INT, SAVJET_IZLAZ);
     }
     DB_FreeResultSet(res);
     if (br) StanoviHodnikKolizija();
     for (new b = 0; b < sizeof gHodnikBaza && br; b++)
     {
-        new STREAMER_TAG_OBJECT:o = Objekt_Stvori(floatround(gHodnikBaza[b][0]), gHodnikBaza[b][1], gHodnikBaza[b][2], gHodnikBaza[b][3], 0.0, 0.0, 0.0, svjetovi[0], HODNIK_INT);
+        new o = Objekt_Stvori(floatround(gHodnikBaza[b][0]), gHodnikBaza[b][1], gHodnikBaza[b][2], gHodnikBaza[b][3], 0.0, 0.0, 0.0, svjetovi[0], HODNIK_INT);
         Objekt_Svjetovi(o, svjetovi, br);
     }
     res = DB_ExecuteQuery(gDB, "SELECT u.id, u.building, u.x, u.y, u.z, u.a, u.inside, u.interior, u.price, u.owner, IFNULL(a.name, ''), u.paid, u.locked FROM apartment_units u LEFT JOIN accounts a ON a.id = u.owner ORDER BY u.id LIMIT %d", JEDINICA_MAX);
@@ -108,7 +108,7 @@ InitStanovi()
         for (new i = 0; i < j; i++) if (gJed[i][jeIma] && gJed[i][jeZgrada] == z) broj++;
         gJed[j][jeBroj] = broj;
         new svijet = gJed[j][jeUnutra] ? HODNIK_SVIJET + gZgrada[z][zgDb] : 0, interijer = gJed[j][jeUnutra] ? HODNIK_INT : 0;
-        gJed[j][jeTekst] = CreateDynamic3DTextLabel("", COLOR_ORG, gJed[j][jeX], gJed[j][jeY], gJed[j][jeZ] + 0.5, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, svijet, interijer);
+        gJed[j][jeTekst] = OznakaStvori("", COLOR_ORG, gJed[j][jeX], gJed[j][jeY], gJed[j][jeZ] + 0.5, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, svijet, interijer);
         InterakcijaZona(gJed[j][jeX], gJed[j][jeY], gJed[j][jeZ], STAN_DOMET, svijet, interijer, SAVJET_ULAZ);
         JedNatpis(j);
     }
@@ -145,7 +145,7 @@ static JedNatpis(j)
     }
     else if (gJed[j][jeVlasnik]) format(natpis, sizeof natpis, "Stan %d\nVlasnik: %s", gJed[j][jeBroj], ime);
     else format(natpis, sizeof natpis, "Stan %d\nNa prodaju: $%d", gJed[j][jeBroj], gJed[j][jeCijena]);
-    UpdateDynamic3DTextLabelText(gJed[j][jeTekst], COLOR_ORG, natpis);
+    OznakaTekst(gJed[j][jeTekst], COLOR_ORG, natpis);
 }
 
 static JedPostaviVlasnika(j, racun, const ime[], placeno)
@@ -199,11 +199,11 @@ static StanoviZgradaObjekti(z)
     }
     else if (h == 1) MapaIdlewoodFlatsInt(svijet);
 
-    CreateDynamicPickup(HQ_PICKUP, 1, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ], 0, 0);
-    CreateDynamic3DTextLabel(gZgrada[z][zgVrsta] == ZGV_MOTEL ? ("Motel") : ("Stambena zgrada"), COLOR_ORG, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
+    Pickup_Stvori(HQ_PICKUP, 1, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ], 0, 0);
+    OznakaStvori(gZgrada[z][zgVrsta] == ZGV_MOTEL ? ("Motel") : ("Stambena zgrada"), COLOR_ORG, gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
     InterakcijaZona(gZgrada[z][zgX], gZgrada[z][zgY], gZgrada[z][zgZ], STAN_DOMET, 0, 0, SAVJET_ULAZ);
-    CreateDynamicPickup(HQ_PICKUP, 1, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2], svijet, HODNIK_INT);
-    CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, HODNIK_INT);
+    Pickup_Stvori(HQ_PICKUP, 1, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2], svijet, HODNIK_INT);
+    OznakaStvori("Izlaz", COLOR_ORG, gHodnik[h][0], gHodnik[h][1], gHodnik[h][2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, HODNIK_INT);
     InterakcijaZona(gHodnik[h][0], gHodnik[h][1], gHodnik[h][2], STAN_DOMET, svijet, HODNIK_INT, SAVJET_IZLAZ);
 }
 
@@ -330,7 +330,7 @@ DLG:apanel_stan_int(playerid, response, listitem)
     gJed[j][jeDo] = 0;
     gJed[j][jeZakljucano] = true;
     new svijet = HODNIK_SVIJET + gZgrada[z][zgDb];
-    gJed[j][jeTekst] = CreateDynamic3DTextLabel("", COLOR_ORG, gJed[j][jeX], gJed[j][jeY], gJed[j][jeZ] + 0.5, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, svijet, HODNIK_INT);
+    gJed[j][jeTekst] = OznakaStvori("", COLOR_ORG, gJed[j][jeX], gJed[j][jeY], gJed[j][jeZ] + 0.5, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, svijet, HODNIK_INT);
     InterakcijaZona(gJed[j][jeX], gJed[j][jeY], gJed[j][jeZ], STAN_DOMET, svijet, HODNIK_INT, SAVJET_ULAZ);
     JedNatpis(j);
     ObavijestInfo(playerid, T(playerid, "Nekretnine"), T(playerid, "Stan je dodat u bazu i odmah je dostupan."));

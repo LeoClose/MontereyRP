@@ -17,7 +17,7 @@ RemoveBuildingForPlayer(playerid, 620, 2226.879, -1371.209, 22.523, 0.250);
 MapaJeffersonFlats()
 {
 gMapaInt = 0;
-new STREAMER_TAG_OBJECT:tmpobjid;
+new tmpobjid;
 tmpobjid = CreateDynamicObjectEx(8661, 2196.617675, -1320.625976, 22.989389, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
 SetDynamicObjectMaterial(tmpobjid, 0, 9514, "711_sfw", "ws_carpark2", 0x00000000);
 SetDynamicObjectMaterial(tmpobjid, 1, 9514, "711_sfw", "ws_carpark2", 0x00000000);

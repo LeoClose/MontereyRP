@@ -31,7 +31,7 @@ enum E_TER
 }
 static gTer[MAX_TER][E_TER];
 static gTerNpc[MAX_TER][MAX_TER_NPC];
-static STREAMER_TAG_AREA:gTerNpcZona[MAX_TER][MAX_TER_NPC];
+static gTerNpcZona[MAX_TER][MAX_TER_NPC];
 static Float:gTerNpcPos[MAX_TER][MAX_TER_NPC][4];
 static gTerNpcSkin[MAX_TER][MAX_TER_NPC];
 static gTerOdabran[MAX_PLAYERS];
@@ -259,8 +259,8 @@ static DilerLika(lik)
 static MakniDilera(t, n)
 {
     ObrisiNPCa(t, n);
-    if (gTerNpcZona[t][n]) DestroyDynamicArea(gTerNpcZona[t][n]);
-    gTerNpcZona[t][n] = STREAMER_TAG_AREA:0;
+    if (gTerNpcZona[t][n]) Zona_Unisti(gTerNpcZona[t][n]);
+    gTerNpcZona[t][n] = 0;
     gTerNpcPos[t][n][0] = 0.0;
     gTerNpcSkin[t][n] = -1;
 }

@@ -25,7 +25,7 @@ MapaIdlewoodFlatsUkloni(playerid)
 MapaIdlewoodFlats()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(6058, 1979.625976, -1713.296386, 16.442047, 0.000000, 0.000000, 270.000000, 300.00, 300.00); 
 	SetDynamicObjectMaterial(tmpobjid, 0, 10763, "airport1_sfse", "airportwind03", 0x00000000);
 	SetDynamicObjectMaterial(tmpobjid, 1, 9920, "anotherbuildsfe", "grassgrn256", 0x00000000);

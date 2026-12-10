@@ -9,7 +9,7 @@ RemoveBuildingForPlayer(playerid, 4623, 1513.699, -1204.800, 18.500, 0.250);
 MapaCentralBank()
 {
 gMapaInt = 0;
-new STREAMER_TAG_OBJECT:tmpobjid;
+new tmpobjid;
 tmpobjid = CreateDynamicObjectEx(4681, 1482.630004, -1201.949951, 33.187500, 0.000000, 0.000000, 0.000000, 300.00, 300.00); 
 SetDynamicObjectMaterial(tmpobjid, 0, 14709, "lamidint2", "mp_apt1_door", 0x00000000);
 SetDynamicObjectMaterial(tmpobjid, 1, 17146, "cuntwroad", "Tar_blenddrtwhiteline", 0x00000000);

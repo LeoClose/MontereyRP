@@ -18,7 +18,7 @@ GetRPIme(playerid)
     return name;
 }
 
-#define IKONA_MAX           98
+#define IKONA_MAX           88
 #define IKONA_PAUZA_MS      1000
 
 static Float:gIkona[IKONA_MAX][3], gIkonaTip[IKONA_MAX], bool:gIkonaGlobalno[MAX_PLAYERS], gIkonaUpdate[MAX_PLAYERS];

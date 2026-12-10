@@ -11,7 +11,7 @@
 MapaDiamondCasino()
 {
 gMapaInt = KAZINO_MAPA_INT;
-new STREAMER_TAG_OBJECT:tmpobjid;
+new tmpobjid;
 tmpobjid = CreateDynamicObjectEx(8661, 1504.758422, 961.743225, -33.987804, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
 SetDynamicObjectMaterial(tmpobjid, 0, 1736, "cj_ammo", "CJ_Black_metal", 0x00000000);
 tmpobjid = CreateDynamicObjectEx(18762, 1511.192382, 954.291137, -33.867824, 0.000000, 90.000000, 90.000000, 300.00, 300.00);

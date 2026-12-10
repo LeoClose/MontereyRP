@@ -19,9 +19,9 @@ static const gRibaSansa[] = { 45, 25, 17, 9, 4 };
 
 enum E_RIBAR_BROD { bool:rbIma, rbDb, rbVozilo, rbIgrac, rbZadnje, Float:rbX, Float:rbY }
 static gRibarBrod[RIBAR_BRODOVA][E_RIBAR_BROD];
-enum E_RIBAR_OTKUP { bool:roIma, roDb, roAktor, Float:roX, Float:roY, Float:roZ, STREAMER_TAG_3D_TEXT_LABEL:roTekst }
+enum E_RIBAR_OTKUP { bool:roIma, roDb, roAktor, Float:roX, Float:roY, Float:roZ, roTekst }
 static gRibarOtkup[RIBAR_OTKUPA][E_RIBAR_OTKUP];
-static Float:gRibarMjesto[3], gRibarIkona, STREAMER_TAG_3D_TEXT_LABEL:gRibarTekst, bool:gRibarImaMjesto;
+static Float:gRibarMjesto[3], gRibarIkona, gRibarTekst, bool:gRibarImaMjesto;
 static gRibarCilj[MAX_PLAYERS], Float:gRibarCiljPoz[MAX_PLAYERS][3];
 static bool:gRibarIgra[MAX_PLAYERS], gRibarTimer[MAX_PLAYERS], gRibarRunda[MAX_PLAYERS], gRibarRundi[MAX_PLAYERS], gRibarRiba[MAX_PLAYERS];
 static Float:gRibarTraka[MAX_PLAYERS], Float:gRibarSmjer[MAX_PLAYERS], Float:gRibarZel[MAX_PLAYERS];
@@ -52,11 +52,11 @@ static RibarMjestoStvori()
     if (gRibarImaMjesto)
     {
         MapaIkonaMakni(gRibarIkona);
-        DestroyDynamic3DTextLabel(gRibarTekst);
+        OznakaUnisti(gRibarTekst);
     }
     gRibarImaMjesto = true;
     gRibarIkona = MapaIkona(gRibarMjesto[0], gRibarMjesto[1], gRibarMjesto[2], 9);
-    gRibarTekst = CreateDynamic3DTextLabel("Ribar\n/posao", RIBAR_BOJA, gRibarMjesto[0], gRibarMjesto[1], gRibarMjesto[2] + 0.5, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gRibarTekst = OznakaStvori("Ribar\n/posao", RIBAR_BOJA, gRibarMjesto[0], gRibarMjesto[1], gRibarMjesto[2] + 0.5, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gRibarTekst, RIBAR_DOMET);
 }
 
@@ -79,7 +79,7 @@ static RibarOtkupStvori(k, db, Float:x, Float:y, Float:z, Float:a)
     gRibarOtkup[k][roZ] = z;
     gRibarOtkup[k][roAktor] = CreateActor(RIBAR_SKIN, x, y, z, a);
     SetActorInvulnerable(gRibarOtkup[k][roAktor], true);
-    gRibarOtkup[k][roTekst] = CreateDynamic3DTextLabel("Otkupljivac ribe", RIBAR_BOJA, x, y, z + 1.2, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gRibarOtkup[k][roTekst] = OznakaStvori("Otkupljivac ribe", RIBAR_BOJA, x, y, z + 1.2, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gRibarOtkup[k][roTekst], RIBAR_DOMET);
 }
 
@@ -521,7 +521,7 @@ DLG:apanel_ribar(playerid, response, listitem)
     k -= RIBAR_BRODOVA;
     if (!gRibarOtkup[k][roIma]) return ShowRibarAdmin(playerid);
     DestroyActor(gRibarOtkup[k][roAktor]);
-    DestroyDynamic3DTextLabel(gRibarOtkup[k][roTekst]);
+    OznakaUnisti(gRibarOtkup[k][roTekst]);
     gRibarOtkup[k][roIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM fish_buyers WHERE id = %d", gRibarOtkup[k][roDb]));
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Otkupljivac ribe obrisan."));

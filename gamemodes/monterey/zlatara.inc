@@ -24,13 +24,13 @@
 #define MODEL_OGRLICA           -2101
 
 enum E_ZLATARA { bool:zlIma, zlDb, Float:zlX, Float:zlY, Float:zlZ, Float:zlA, bool:zlImaAktor, Float:zlAx, Float:zlAy, Float:zlAz, Float:zlAa, zlAktor, zlPljacka, zlPljackaKraj, zlPljackano,
-    STREAMER_TAG_PICKUP:zlPickup, STREAMER_TAG_PICKUP:zlPickupU, STREAMER_TAG_3D_TEXT_LABEL:zlTekst, STREAMER_TAG_3D_TEXT_LABEL:zlTekstU, STREAMER_TAG_3D_TEXT_LABEL:zlTekstA, zlIkona }
-enum E_PREPRODAVAC { bool:ppIma, ppDb, Float:ppX, Float:ppY, Float:ppZ, Float:ppA, ppInt, ppSvijet, ppAktor, STREAMER_TAG_3D_TEXT_LABEL:ppTekst }
+    zlPickup, zlPickupU, zlTekst, zlTekstU, zlTekstA, zlIkona }
+enum E_PREPRODAVAC { bool:ppIma, ppDb, Float:ppX, Float:ppY, Float:ppZ, Float:ppA, ppInt, ppSvijet, ppAktor, ppTekst }
 
 static const Float:gZlataraUlaz[3] = { 1411.3, -37.25, 1000.95 };
 static const gZlataraRoba[][2] = { { ITEM_SAT1, 1500 }, { ITEM_SAT2, 3000 }, { ITEM_SAT3, 8000 }, { ITEM_PRSTEN, 2500 }, { ITEM_LANAC, 4000 }, { ITEM_OGRLICA, 12000 }, { ITEM_SREBRNE_NAOCALE, 400 }, { ITEM_ZLATNE_NAOCALE, 1200 } };
 
-static gZl[ZLATARA_MAX][E_ZLATARA], gPp[PREPRODAVAC_MAX][E_PREPRODAVAC], STREAMER_TAG_AREA:gPpZona[PREPRODAVAC_MAX];
+static gZl[ZLATARA_MAX][E_ZLATARA], gPp[PREPRODAVAC_MAX][E_PREPRODAVAC], gPpZona[PREPRODAVAC_MAX];
 enum { VT_CIJELA, VT_RAZBIJENA, VT_PRAZNA }
 static const Float:gVitrinaPoz[][3] = {
     { 1412.370117, -46.308868, 1000.323303 }, { 1410.506103, -48.020141, 1000.323303 }, { 1407.304321, -48.020141, 1000.323303 },
@@ -38,7 +38,7 @@ static const Float:gVitrinaPoz[][3] = {
     { 1398.466430, -46.308868, 1000.323303 }, { 1396.722534, -48.020141, 1000.323303 }, { 1393.520751, -48.020141, 1000.323303 },
     { 1391.995483, -46.308868, 1000.323303 }, { 1390.131469, -48.020141, 1000.323303 }, { 1386.929687, -48.020141, 1000.323303 }
 };
-static STREAMER_TAG_OBJECT:gVitrina[sizeof gVitrinaPoz], gVitrinaBroj = -1, gZlVitrina[ZLATARA_MAX][sizeof gVitrinaPoz], gZlPlijen[MAX_PLAYERS];
+static gVitrina[sizeof gVitrinaPoz], gVitrinaBroj = -1, gZlVitrina[ZLATARA_MAX][sizeof gVitrinaPoz], gZlPlijen[MAX_PLAYERS];
 static gZlato, gZlatoSat, gApZlatara[MAX_PLAYERS], gZlataraOdabir[MAX_PLAYERS][sizeof gZlataraRoba], gSatNosi[MAX_PLAYERS], gOgrNosi[MAX_PLAYERS], gZlataraPoruka[MAX_PLAYERS];
 
 static ZlatoNovo(cijena, pomak)
@@ -112,12 +112,12 @@ static ZlataraStvori(s)
     new svijet = ZLATARA_SVIJET + s;
     gZl[s][zlIma] = true;
     gZl[s][zlPljacka] = 0;
-    gZl[s][zlPickup] = CreateDynamicPickup(HQ_PICKUP, 1, gZl[s][zlX], gZl[s][zlY], gZl[s][zlZ], 0, 0);
+    gZl[s][zlPickup] = Pickup_Stvori(HQ_PICKUP, 1, gZl[s][zlX], gZl[s][zlY], gZl[s][zlZ], 0, 0);
     gZl[s][zlIkona] = MapaIkona(gZl[s][zlX], gZl[s][zlY], gZl[s][zlZ], 21);
-    gZl[s][zlTekst] = CreateDynamic3DTextLabel("Zlatara", COLOR_ORG, gZl[s][zlX], gZl[s][zlY], gZl[s][zlZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gZl[s][zlTekst] = OznakaStvori("Zlatara", COLOR_ORG, gZl[s][zlX], gZl[s][zlY], gZl[s][zlZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gZl[s][zlTekst], ZLATARA_DOMET, SAVJET_ULAZ);
-    gZl[s][zlPickupU] = CreateDynamicPickup(HQ_PICKUP, 1, gZlataraUlaz[0], gZlataraUlaz[1], gZlataraUlaz[2], svijet, ZLATARA_INT);
-    gZl[s][zlTekstU] = CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gZlataraUlaz[0], gZlataraUlaz[1], gZlataraUlaz[2] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, ZLATARA_INT);
+    gZl[s][zlPickupU] = Pickup_Stvori(HQ_PICKUP, 1, gZlataraUlaz[0], gZlataraUlaz[1], gZlataraUlaz[2], svijet, ZLATARA_INT);
+    gZl[s][zlTekstU] = OznakaStvori("Izlaz", COLOR_ORG, gZlataraUlaz[0], gZlataraUlaz[1], gZlataraUlaz[2] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, ZLATARA_INT);
     InterakcijaOznaka(gZl[s][zlTekstU], ZLATARA_DOMET, SAVJET_IZLAZ);
 }
 
@@ -128,7 +128,7 @@ static ZlataraAktor(s)
     gZl[s][zlAktor] = CreateActor(ZLATARA_SKIN, gZl[s][zlAx], gZl[s][zlAy], gZl[s][zlAz], gZl[s][zlAa]);
     SetActorVirtualWorld(gZl[s][zlAktor], svijet);
     SetActorInvulnerable(gZl[s][zlAktor], true);
-    gZl[s][zlTekstA] = CreateDynamic3DTextLabel(" ", COLOR_ORG, gZl[s][zlAx], gZl[s][zlAy], gZl[s][zlAz] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, ZLATARA_INT);
+    gZl[s][zlTekstA] = OznakaStvori(" ", COLOR_ORG, gZl[s][zlAx], gZl[s][zlAy], gZl[s][zlAz] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, ZLATARA_INT);
     InterakcijaOznaka(gZl[s][zlTekstA]);
 }
 
@@ -136,7 +136,7 @@ static ZlataraMakniAktor(s)
 {
     if (!gZl[s][zlImaAktor]) return;
     DestroyActor(gZl[s][zlAktor]);
-    DestroyDynamic3DTextLabel(gZl[s][zlTekstA]);
+    OznakaUnisti(gZl[s][zlTekstA]);
     gZl[s][zlImaAktor] = false;
 }
 
@@ -696,7 +696,7 @@ DLG:apanel_zlatara(playerid, response, listitem)
     {
         if (!gPp[p][ppIma] || --n) continue;
         DestroyActor(gPp[p][ppAktor]);
-        DestroyDynamicArea(gPpZona[p]);
+        Zona_Unisti(gPpZona[p]);
         gPp[p][ppIma] = false;
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM fences WHERE id = %d", gPp[p][ppDb]));
         SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Preprodavac obrisan."));
@@ -723,11 +723,11 @@ DLG:apanel_zlatara_meni(playerid, response, listitem)
     }
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && ZlataraIgraca(i) == s) ZlataraVani(i, s);
     ZlataraMakniAktor(s);
-    DestroyDynamicPickup(gZl[s][zlPickup]);
+    Pickup_Unisti(gZl[s][zlPickup]);
     MapaIkonaMakni(gZl[s][zlIkona]);
-    DestroyDynamicPickup(gZl[s][zlPickupU]);
-    DestroyDynamic3DTextLabel(gZl[s][zlTekst]);
-    DestroyDynamic3DTextLabel(gZl[s][zlTekstU]);
+    Pickup_Unisti(gZl[s][zlPickupU]);
+    OznakaUnisti(gZl[s][zlTekst]);
+    OznakaUnisti(gZl[s][zlTekstU]);
     gZl[s][zlIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM jewelry_shops WHERE id = %d", gZl[s][zlDb]));
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Zlatara obrisana."));

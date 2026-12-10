@@ -31,7 +31,7 @@
 
 enum { PF_CEKA, PF_IGRA, PF_PAUZA }
 enum { PTD_NISAN, PTD_STRELICA = PTD_NISAN + 3, PTD_INFO = PTD_STRELICA + PIKADO_STRELICA, PTD_BAR, PTD_SNAGA, PTD_ZONA, PTD_POLJE, PTD_BROJ }
-enum E_PIKADO { bool:pkIma, pkDb, Float:pkX, Float:pkY, Float:pkZ, Float:pkA, pkInt, pkSvijet, STREAMER_TAG_3D_TEXT_LABEL:pkTekst,
+enum E_PIKADO { bool:pkIma, pkDb, Float:pkX, Float:pkY, Float:pkZ, Float:pkA, pkInt, pkSvijet, pkTekst,
     pkFaza, pkIgrac[2], pkBodovi[2], pkNaPotezu, pkBacio, pkPrije, pkNisani, Float:pkAx, Float:pkAy, Float:pkHx[PIKADO_STRELICA], Float:pkHy[PIKADO_STRELICA], pkToken, bool:pkSam, pkUkupno,
     Float:pkSx, Float:pkSy, Float:pkSnaga, bool:pkGore, bool:pkDrzi, pkNisanOd, pkPolje, Float:pkIdeal }
 
@@ -166,7 +166,7 @@ static PikadoStvori(s)
     gPikado[s][pkIgrac][0] = gPikado[s][pkIgrac][1] = INVALID_PLAYER_ID;
     gPikado[s][pkNisani] = INVALID_PLAYER_ID;
     gPikado[s][pkFaza] = PF_CEKA;
-    gPikado[s][pkTekst] = CreateDynamic3DTextLabel(PikadoOznaka(), 0xF39C12FF, gPikado[s][pkX], gPikado[s][pkY], gPikado[s][pkZ] + 1.2, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gPikado[s][pkSvijet], gPikado[s][pkInt]);
+    gPikado[s][pkTekst] = OznakaStvori(PikadoOznaka(), 0xF39C12FF, gPikado[s][pkX], gPikado[s][pkY], gPikado[s][pkZ] + 1.2, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gPikado[s][pkSvijet], gPikado[s][pkInt]);
     InterakcijaOznaka(gPikado[s][pkTekst]);
 }
 
@@ -657,7 +657,7 @@ DLG:apanel_pikado(playerid, response, listitem)
     for (new k = 0; k < 2; k++) if (gPikado[s][pkIgrac][k] != INVALID_PLAYER_ID) PikadoOdlazi(gPikado[s][pkIgrac][k]);
     PikadoKraj(s);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM dart_boards WHERE id = %d", gPikado[s][pkDb]));
-    DestroyDynamic3DTextLabel(gPikado[s][pkTekst]);
+    OznakaUnisti(gPikado[s][pkTekst]);
     gPikado[s][pkIma] = false;
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Pikado ploca je obrisana."));
     return ShowPikado(playerid);

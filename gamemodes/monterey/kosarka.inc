@@ -26,7 +26,7 @@
 
 enum { KF_SLOBODNA, KF_NOSI, KF_LET, KF_NEMA }
 enum { KH_STOJI, KH_HODA, KH_TRCI }
-enum E_KOS { bool:koIma, koDb, Float:koX, Float:koY, Float:koZ, Float:koA, koInt, koSvijet, STREAMER_TAG_OBJECT:koObj, STREAMER_TAG_OBJECT:koLopta, STREAMER_TAG_3D_TEXT_LABEL:koTekst,
+enum E_KOS { bool:koIma, koDb, Float:koX, Float:koY, Float:koZ, Float:koA, koInt, koSvijet, koObj, koLopta, koTekst,
     koFaza, koNosi, Float:koLx, Float:koLy, Float:koLz, Float:koRot, koToken, koPn, koPi, koPogodak, koObruc, koPoeni, koStrijelac, koPrima, koMetaTeren, koMeta, koTeren, koPar, Float:koSx, Float:koSy, Float:koSz, Float:koR, koBod[2] }
 
 static const Float:gKosSa[][4] = {
@@ -102,7 +102,7 @@ static KosTereni()
     {
         if (gKos[k][koFaza] == KF_NOSI) KosPusti(gKos[k][koNosi]);
         if (gKos[k][koLopta]) Objekt_Unisti(gKos[k][koLopta]);
-        gKos[k][koLopta] = STREAMER_TAG_OBJECT:0;
+        gKos[k][koLopta] = 0;
         gKos[k][koToken]++;
         gKos[k][koFaza] = KF_NEMA;
         gKos[k][koTeren] = k;
@@ -134,7 +134,7 @@ static KosTereni()
         new j = gKos[k][koPar], tekst[64];
         if (j == -1) format(tekst, sizeof tekst, "{F39C12}Kosarka");
         else format(tekst, sizeof tekst, "{F39C12}Kosarka\n%s%s", gKos[k][koTeren] == k ? ("{6EC1FF}") : ("{FF7070}"), gKosTimIme[gKos[k][koTeren] == k ? 0 : 1]);
-        UpdateDynamic3DTextLabelText(gKos[k][koTekst], 0xFFFFFFFF, tekst);
+        OznakaTekst(gKos[k][koTekst], 0xFFFFFFFF, tekst);
         if (gKos[k][koTeren] != k) continue;
         new Float:fx, Float:fy;
         KosNaprijed(gKos[k][koA], fx, fy);
@@ -168,7 +168,7 @@ static KosStvori(k)
 {
     gKos[k][koIma] = true;
     gKos[k][koObj] = Objekt_Stvori(KOS_MODEL, gKos[k][koX], gKos[k][koY], gKos[k][koZ] + KOS_STUP_Z, 0.0, 0.0, gKos[k][koA], gKos[k][koSvijet], gKos[k][koInt]);
-    gKos[k][koTekst] = CreateDynamic3DTextLabel("{F39C12}Kosarka", 0xFFFFFFFF, gKos[k][koX], gKos[k][koY], gKos[k][koZ] + 1.2, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gKos[k][koSvijet], gKos[k][koInt]);
+    gKos[k][koTekst] = OznakaStvori("{F39C12}Kosarka", 0xFFFFFFFF, gKos[k][koX], gKos[k][koY], gKos[k][koZ] + 1.2, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gKos[k][koSvijet], gKos[k][koInt]);
 }
 
 static KosLoptaReset(k)
@@ -829,8 +829,8 @@ DLG:apanel_kos(playerid, response, listitem)
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM bb_hoops WHERE id = %d", gKos[k][koDb]));
     Objekt_Unisti(gKos[k][koObj]);
     Objekt_Unisti(gKos[k][koLopta]);
-    DestroyDynamic3DTextLabel(gKos[k][koTekst]);
-    gKos[k][koLopta] = STREAMER_TAG_OBJECT:0;
+    OznakaUnisti(gKos[k][koTekst]);
+    gKos[k][koLopta] = 0;
     gKos[k][koIma] = false;
     KosTereni();
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Kos je obrisan."));

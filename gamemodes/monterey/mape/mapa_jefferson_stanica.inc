@@ -18,7 +18,7 @@ MapaJeffersonStanicaUkloni(playerid)
 MapaJeffersonStanica()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(17632, 2307.520019, -1225.099975, 23.804700, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 1, 17514, "landhub", "sidewgrass4", 0x00000000);
     tmpobjid = CreateDynamicObjectEx(5490, 2269.780029, -1224.530029, 24.406299, 0.000000, 0.000000, 0.000000, 300.00, 300.00);

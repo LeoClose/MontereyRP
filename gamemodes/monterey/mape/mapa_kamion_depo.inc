@@ -64,7 +64,7 @@ static const Float:gMapaKamionDepoMakni[][5] = {
     { 5259.0, 2168.844, -2246.781, 13.938, 0.5 }, { 3577.0, 2160.562, -2234.805, 14.562, 0.5 }, { 3577.0, 2160.578, -2234.820, 13.023, 0.5 }
 };
 static gMapaKamionDepoVozilo[sizeof gMapaKamionDepoModel];
-static STREAMER_TAG_OBJECT:gMapaKamionVrata;
+static gMapaKamionVrata;
 
 MapaKamionDepoUkloni(playerid)
 {
@@ -92,7 +92,7 @@ MapaKamionDepo()
     }
     for (new i = 0; i < sizeof gMapaKamionDepoRampa; i++)
     {
-        new STREAMER_TAG_OBJECT:o = Objekt_Stvori(19741, gMapaKamionDepoRampa[i][0], gMapaKamionDepoRampa[i][1], gMapaKamionDepoRampa[i][2], gMapaKamionDepoRampa[i][3], 0.0, gMapaKamionDepoRampa[i][4], 0, 0);
+        new o = Objekt_Stvori(19741, gMapaKamionDepoRampa[i][0], gMapaKamionDepoRampa[i][1], gMapaKamionDepoRampa[i][2], gMapaKamionDepoRampa[i][3], 0.0, gMapaKamionDepoRampa[i][4], 0, 0);
         SetDynamicObjectMaterial(o, 0, 5131, "imrancomp_las2", "ws_carpark2", 0);
         Kolizija_Dodaj(19741, gMapaKamionDepoRampa[i][0], gMapaKamionDepoRampa[i][1], gMapaKamionDepoRampa[i][2], gMapaKamionDepoRampa[i][3], 0.0, gMapaKamionDepoRampa[i][4]);
     }

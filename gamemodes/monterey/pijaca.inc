@@ -10,11 +10,11 @@
 #define PIJACA_PRICA_MS     120000
 #define PIJACA_TICK_MS      10000
 
-enum E_PMJESTO { bool:pmIma, pmDb, Float:pmX, Float:pmY, Float:pmZ, Float:pmA, pmVozilo, STREAMER_TAG_3D_TEXT_LABEL:pmTekst }
+enum E_PMJESTO { bool:pmIma, pmDb, Float:pmX, Float:pmY, Float:pmZ, Float:pmA, pmVozilo, pmTekst }
 
 static gPijacaMj[PIJACA_MJESTA][E_PMJESTO];
 enum { PS_NISTA, PS_PJESKE, PS_VOZILO }
-static bool:gPijacaAktorIma, gPijacaAktor, Float:gPijacaAktorPos[3], STREAMER_TAG_3D_TEXT_LABEL:gPijacaAktorTekst, gPijacaPozdrav[MAX_PLAYERS], gPijacaStanje[MAX_PLAYERS];
+static bool:gPijacaAktorIma, gPijacaAktor, Float:gPijacaAktorPos[3], gPijacaAktorTekst, gPijacaPozdrav[MAX_PLAYERS], gPijacaStanje[MAX_PLAYERS];
 static const gPijacaVozilom[][] = {
     "Lijep auto! Zanima li vas koliko vrijedi?",
     "Dobar dan! Mijenjate auto? Svratite do mene.",
@@ -66,7 +66,7 @@ static PijacaAktorMakni()
 {
     if (!gPijacaAktorIma) return 0;
     DestroyActor(gPijacaAktor);
-    DestroyDynamic3DTextLabel(gPijacaAktorTekst);
+    OznakaUnisti(gPijacaAktorTekst);
     gPijacaAktorIma = false;
     return 1;
 }
@@ -80,7 +80,7 @@ static PijacaAktor(Float:x, Float:y, Float:z, Float:a)
     gPijacaAktorPos[2] = z;
     gPijacaAktor = CreateActor(PIJACA_SKIN, x, y, z, a);
     SetActorVirtualWorld(gPijacaAktor, 0);
-    gPijacaAktorTekst = CreateDynamic3DTextLabel("Auto pijaca", COLOR_ORG, x, y, z + 1.2, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gPijacaAktorTekst = OznakaStvori("Auto pijaca", COLOR_ORG, x, y, z + 1.2, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gPijacaAktorTekst, 3.0);
 }
 
@@ -145,14 +145,14 @@ static PijacaNaMjesto(m, v)
     new natpis[96];
     gPijacaMj[m][pmVozilo] = v;
     format(natpis, sizeof natpis, "Auto pijaca\n%s\n$%d", gImenaVozila[GetVehicleModel(v) - 400], PijacaCijena(v));
-    gPijacaMj[m][pmTekst] = CreateDynamic3DTextLabel(natpis, COLOR_ORG, 0.0, 0.0, 1.2, 15.0, INVALID_PLAYER_ID, v, 0, 0, 0);
+    gPijacaMj[m][pmTekst] = OznakaStvori(natpis, COLOR_ORG, 0.0, 0.0, 1.2, 15.0, INVALID_PLAYER_ID, v, 0, 0, 0);
     VoziloZakljucaj(v, true);
 }
 
 static PijacaOslobodi(m)
 {
     if (!gPijacaMj[m][pmVozilo]) return;
-    DestroyDynamic3DTextLabel(gPijacaMj[m][pmTekst]);
+    OznakaUnisti(gPijacaMj[m][pmTekst]);
     gPijacaMj[m][pmVozilo] = 0;
 }
 

@@ -46,7 +46,7 @@ RemoveBuildingForPlayer(playerid, 1308, 2081.919, -1196.310, 23.140, 0.250);
 
 MapaGlenPark()
 {
-new STREAMER_TAG_OBJECT:rampa;
+new rampa;
 gMapaInt = 0;
 new tmpobjid;
 tmpobjid = CreateObject(5458, 1995.020019, -1198.349975, 21.109399, 0.000000, 0.000000, 0.000000, 3000.0);

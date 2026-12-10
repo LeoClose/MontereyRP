@@ -1,7 +1,7 @@
 MapaInternetKafic()
 {
     gMapaInt = KAFIC_MAPA_INT;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(8661, 1395.813476, -7.236956, 999.933715, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 15055, "svlamid", "AH_flroortile3", 0xFFFFFFFF);
     tmpobjid = CreateDynamicObjectEx(19377, 1420.696044, -5.448559, 999.933715, 0.000000, 0.000000, 90.000000, 300.00, 300.00);

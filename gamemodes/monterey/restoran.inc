@@ -133,7 +133,7 @@ static const KEY:gRsTipka[] = { KEY_YES, KEY_NO, KEY_WALK, KEY_SPRINT };
 static const gRsTipkaIme[][] = { "Y", "N", "ALT", "SPACE" };
 
 enum E_RS { bool:rsIma, rsDb, rsVrsta, Float:rsX, Float:rsY, Float:rsZ, Float:rsA, rsAktor, rsSljedeci, rsBroj,
-    STREAMER_TAG_PICKUP:rsPickup, STREAMER_TAG_PICKUP:rsPickupU, STREAMER_TAG_3D_TEXT_LABEL:rsTekst, STREAMER_TAG_3D_TEXT_LABEL:rsTekstU, STREAMER_TAG_3D_TEXT_LABEL:rsOznaka[PT_BROJ] }
+    rsPickup, rsPickupU, rsTekst, rsTekstU, rsOznaka[PT_BROJ] }
 static gRs[REST_MAX][E_RS];
 enum E_RSG { pgLik, pgFaza, pgStol, pgOd, pgNar }
 static gRsGost[REST_MAX][REST_GOSTIJU][E_RSG];
@@ -269,8 +269,8 @@ static RestoranStvori(s)
     gRs[s][rsBroj] = 0;
     for (new g = 0; g < REST_GOSTIJU; g++) gRsGost[s][g][pgLik] = INVALID_LIK, gRsGost[s][g][pgFaza] = PG_NEMA, gRsGost[s][g][pgStol] = -1;
     for (new n = 0; n < REST_NARUDZBI; n++) gRsNar[s][n][pnIma] = false;
-    gRs[s][rsPickup] = CreateDynamicPickup(HQ_PICKUP, 1, gRs[s][rsX], gRs[s][rsY], gRs[s][rsZ], 0, 0);
-    gRs[s][rsTekst] = CreateDynamic3DTextLabel(gRsVrstaIme[gRs[s][rsVrsta]], gRsBoja[gRs[s][rsVrsta]], gRs[s][rsX], gRs[s][rsY], gRs[s][rsZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gRs[s][rsPickup] = Pickup_Stvori(HQ_PICKUP, 1, gRs[s][rsX], gRs[s][rsY], gRs[s][rsZ], 0, 0);
+    gRs[s][rsTekst] = OznakaStvori(gRsVrstaIme[gRs[s][rsVrsta]], gRsBoja[gRs[s][rsVrsta]], gRs[s][rsX], gRs[s][rsY], gRs[s][rsZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gRs[s][rsTekst], REST_ULAZ_DOMET, SAVJET_ULAZ);
     RestoranOznakeStvori(s);
     FirmaUcitaj(RestoranFirma(s), s, gRs[s][rsDb]);
@@ -286,15 +286,15 @@ static bool:RestoranImaStanicu(v, t)
 static RestoranOznakeStvori(s)
 {
     new svijet = REST_SVIJET + s, v = gRs[s][rsVrsta], unutra = gRsInt[v];
-    gRs[s][rsPickupU] = CreateDynamicPickup(HQ_PICKUP, 1, RsT(s, PT_IZLAZ)[0], RsT(s, PT_IZLAZ)[1], RsT(s, PT_IZLAZ)[2], svijet, unutra);
-    gRs[s][rsTekstU] = CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, RsT(s, PT_IZLAZ)[0], RsT(s, PT_IZLAZ)[1], RsT(s, PT_IZLAZ)[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, unutra);
+    gRs[s][rsPickupU] = Pickup_Stvori(HQ_PICKUP, 1, RsT(s, PT_IZLAZ)[0], RsT(s, PT_IZLAZ)[1], RsT(s, PT_IZLAZ)[2], svijet, unutra);
+    gRs[s][rsTekstU] = OznakaStvori("Izlaz", COLOR_ORG, RsT(s, PT_IZLAZ)[0], RsT(s, PT_IZLAZ)[1], RsT(s, PT_IZLAZ)[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, unutra);
     InterakcijaOznaka(gRs[s][rsTekstU], REST_ULAZ_DOMET, SAVJET_IZLAZ);
     gRs[s][rsAktor] = CreateActor(gRsSkin[v], RsT(s, PT_KASA)[0], RsT(s, PT_KASA)[1], RsT(s, PT_KASA)[2], RsT(s, PT_KASA)[3]);
     SetActorVirtualWorld(gRs[s][rsAktor], svijet);
     SetActorInvulnerable(gRs[s][rsAktor], true);
     for (new t = 0; t < PT_BROJ; t++)
     {
-        gRs[s][rsOznaka][t] = STREAMER_TAG_3D_TEXT_LABEL:0;
+        gRs[s][rsOznaka][t] = 0;
         if (t == PT_KUPAC || t == PT_IZLAZ || t == PT_RADNO || !RestoranImaStanicu(v, t)) continue;
         new Float:x = RsT(s, t)[0], Float:y = RsT(s, t)[1], Float:z = RsT(s, t)[2] + 1.1;
         if (t == PT_POSAO) z = RsT(s, t)[2] + 0.4;
@@ -304,7 +304,7 @@ static RestoranOznakeStvori(s)
             y += 0.7 * floatcos(-RsT(s, t)[3], degrees);
             z = RsT(s, t)[2] + 0.25;
         }
-        gRs[s][rsOznaka][t] = CreateDynamic3DTextLabel(t == PT_KASA ? ("Blagajna") : t == PT_POSAO ? ("Posao\n/posao") : t == PT_SLAGANJE && v == RV_PIZZA ? ("Slaganje i pec za pizzu") : gRsTockaIme[t], gRsBoja[v], x, y, z, 6.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, unutra);
+        gRs[s][rsOznaka][t] = OznakaStvori(t == PT_KASA ? ("Blagajna") : t == PT_POSAO ? ("Posao\n/posao") : t == PT_SLAGANJE && v == RV_PIZZA ? ("Slaganje i pec za pizzu") : gRsTockaIme[t], gRsBoja[v], x, y, z, 6.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, unutra);
         InterakcijaOznaka(gRs[s][rsOznaka][t], t == PT_KASA ? REST_KASA_DOMET + 1.0 : REST_DOMET + 0.8);
     }
 }
@@ -312,9 +312,9 @@ static RestoranOznakeStvori(s)
 static RestoranOznakeMakni(s)
 {
     DestroyActor(gRs[s][rsAktor]);
-    DestroyDynamicPickup(gRs[s][rsPickupU]);
-    DestroyDynamic3DTextLabel(gRs[s][rsTekstU]);
-    for (new t = 0; t < PT_BROJ; t++) if (gRs[s][rsOznaka][t]) DestroyDynamic3DTextLabel(gRs[s][rsOznaka][t]);
+    Pickup_Unisti(gRs[s][rsPickupU]);
+    OznakaUnisti(gRs[s][rsTekstU]);
+    for (new t = 0; t < PT_BROJ; t++) if (gRs[s][rsOznaka][t]) OznakaUnisti(gRs[s][rsOznaka][t]);
 }
 
 RestoranIgraca(playerid)
@@ -1513,8 +1513,8 @@ DLG:apanel_restoran(playerid, response, listitem)
     for (new g = 0; g < REST_GOSTIJU; g++) RestoranGostMakni(s, g);
     for (new n = 0; n < REST_NARUDZBI; n++) gRsNar[s][n][pnIma] = false;
     RestoranOznakeMakni(s);
-    DestroyDynamicPickup(gRs[s][rsPickup]);
-    DestroyDynamic3DTextLabel(gRs[s][rsTekst]);
+    Pickup_Unisti(gRs[s][rsPickup]);
+    OznakaUnisti(gRs[s][rsTekst]);
     FirmaMakni(RestoranFirma(s), s);
     gRs[s][rsIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM restaurants WHERE id = %d", gRs[s][rsDb]));

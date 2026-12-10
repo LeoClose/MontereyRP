@@ -9,7 +9,6 @@
 #define MAX_LJUDI 800
 #include <open.mp>
 #include <fastcmd>
-#include <streamer>
 #include <objekt>
 #include <kolizija>
 #include <mikser>
@@ -227,7 +226,6 @@ public OnGameModeInit()
     SetGameModeText("©M:RP by Leo and Krti");
     ShowPlayerMarkers(PLAYER_MARKERS_MODE_OFF);
     DisableInteriorEnterExits();
-    Streamer_ToggleChunkStream(true);
     EnableStuntBonusForAll(false);
     gDB = DB_Open("monterey.db");
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "PRAGMA journal_mode = WAL"));

@@ -14,7 +14,7 @@ RemoveBuildingForPlayer(playerid, 6378, 557.539, -1577.910, 15.031, 0.250);
 MapaSpawn()
 {
 gMapaInt = 0;
-new STREAMER_TAG_OBJECT:tmpobjid;
+new tmpobjid;
 tmpobjid = CreateDynamicObjectEx(6334, 472.437988, -1509.449951, 30.125000, 0.000000, 0.000000, 0.000000, 300.00, 300.00); 
 SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
 SetDynamicObjectMaterial(tmpobjid, 1, 8391, "ballys01", "CJ_blackplastic", 0x00000000);

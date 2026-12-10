@@ -47,7 +47,7 @@ MapaIstocniLSUkloni(playerid)
 MapaIstocniLS()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(5182, 2398.021240, -1354.330688, 26.027097, -0.000007, 0.000007, 90.000022, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 4, 9920, "anotherbuildsfe", "grassgrn256", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 7, 9514, "711_sfw", "ws_carpark2", 0x00000000);

@@ -26,7 +26,7 @@ MapaSurenosiUkloni(playerid)
 MapaSurenosi()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(5144, 2768.560058, -1942.699951, 11.304697, 0.000000, 0.000000, -0.000009, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 9514, "711_sfw", "ws_carpark2", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 1, 3676, "lawnxref", "lasthoose1blue", 0x00000000);

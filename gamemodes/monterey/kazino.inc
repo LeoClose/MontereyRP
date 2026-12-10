@@ -39,8 +39,8 @@ enum { KR_NEMA, KR_CEKA, KR_LETI }
 enum E_KR { krFaza, krKraj, krT, krM, krCrash, krPobjednik, krZadnji, krToken, krKonj[5] }
 enum { KTD_STAZA = TTD_POLJE + 5, KTD_CILJ, KTD_KONJ }
 
-enum E_KZULAZ { bool:kuIma, kuDb, Float:kuX, Float:kuY, Float:kuZ, Float:kuA, STREAMER_TAG_PICKUP:kuPickup, STREAMER_TAG_3D_TEXT_LABEL:kuTekst, kuIkona }
-enum E_KAZINO { bool:kzIma, kzDb, kzTip, Float:kzX, Float:kzY, Float:kzZ, Float:kzA, kzInt, kzSvijet, kzAktor, STREAMER_TAG_3D_TEXT_LABEL:kzTekst }
+enum E_KZULAZ { bool:kuIma, kuDb, Float:kuX, Float:kuY, Float:kuZ, Float:kuA, kuPickup, kuTekst, kuIkona }
+enum E_KAZINO { bool:kzIma, kzDb, kzTip, Float:kzX, Float:kzY, Float:kzZ, Float:kzA, kzInt, kzSvijet, kzAktor, kzTekst }
 enum E_BJ { bjRuke, bjAktivna, bjDilerKarte[BJ_KARATA], bjDilerN, bool:bjOsiguranje, bjOsigUlog, bool:bjPrvi, bool:bjPredao, bool:bjAsovi }
 
 static gKaz[KAZINO_MAX][E_KAZINO], gKr[KAZINO_MAX][E_KR];
@@ -104,8 +104,8 @@ InitKazino()
         KazinoUlazStvori(u);
     }
     DB_FreeResultSet(ulazi);
-    CreateDynamicPickup(HQ_PICKUP, 1, gKazinoUnutra[0], gKazinoUnutra[1], gKazinoUnutra[2], KAZINO_SVIJET, KAZINO_MAPA_INT);
-    InterakcijaOznaka(CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gKazinoUnutra[0], gKazinoUnutra[1], gKazinoUnutra[2] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, KAZINO_SVIJET, KAZINO_MAPA_INT), KAZINO_DOMET, SAVJET_IZLAZ);
+    Pickup_Stvori(HQ_PICKUP, 1, gKazinoUnutra[0], gKazinoUnutra[1], gKazinoUnutra[2], KAZINO_SVIJET, KAZINO_MAPA_INT);
+    InterakcijaOznaka(OznakaStvori("Izlaz", COLOR_ORG, gKazinoUnutra[0], gKazinoUnutra[1], gKazinoUnutra[2] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, KAZINO_SVIJET, KAZINO_MAPA_INT), KAZINO_DOMET, SAVJET_IZLAZ);
     new k1[] = { 0, 25 }, k2[] = { 13, 39, 8 }, k3[] = { 9, 18, 45 };
     assert(BjVrijednost(k1, 2) == 21 && BjVrijednost(k2, 3) == 21 && BjVrijednost(k3, 3) == 23);
     new r1[] = { 0, 9, 10, 11, 12 }, r2[] = { 0, 1, 2, 3, 17 }, r3[] = { 10, 23, 4, 5, 7 }, r4[] = { 1, 14, 27, 4, 17 }, r5[] = { 9, 22, 2, 16, 30 }, r6[] = { 5, 18, 7, 20, 32 };
@@ -133,9 +133,9 @@ InitKazino()
 static KazinoUlazStvori(u)
 {
     gKu[u][kuIma] = true;
-    gKu[u][kuPickup] = CreateDynamicPickup(HQ_PICKUP, 1, gKu[u][kuX], gKu[u][kuY], gKu[u][kuZ], 0, 0);
+    gKu[u][kuPickup] = Pickup_Stvori(HQ_PICKUP, 1, gKu[u][kuX], gKu[u][kuY], gKu[u][kuZ], 0, 0);
     gKu[u][kuIkona] = MapaIkona(gKu[u][kuX], gKu[u][kuY], gKu[u][kuZ], 25);
-    gKu[u][kuTekst] = CreateDynamic3DTextLabel("Diamond Casino", COLOR_ORG, gKu[u][kuX], gKu[u][kuY], gKu[u][kuZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gKu[u][kuTekst] = OznakaStvori("Diamond Casino", COLOR_ORG, gKu[u][kuX], gKu[u][kuY], gKu[u][kuZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gKu[u][kuTekst], KAZINO_DOMET, SAVJET_ULAZ);
 }
 
@@ -204,7 +204,7 @@ static KazinoStvori(k)
         SetActorInvulnerable(gKaz[k][kzAktor], true);
     }
     format(tekst, sizeof tekst, "%s", gKzIme[gKaz[k][kzTip]]);
-    gKaz[k][kzTekst] = CreateDynamic3DTextLabel(tekst, COLOR_ORG, gKaz[k][kzX], gKaz[k][kzY], gKaz[k][kzZ] + (KazinoMasina(gKaz[k][kzTip]) ? 0.5 : 1.2), 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gKaz[k][kzSvijet], gKaz[k][kzInt]);
+    gKaz[k][kzTekst] = OznakaStvori(tekst, COLOR_ORG, gKaz[k][kzX], gKaz[k][kzY], gKaz[k][kzZ] + (KazinoMasina(gKaz[k][kzTip]) ? 0.5 : 1.2), 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gKaz[k][kzSvijet], gKaz[k][kzInt]);
     InterakcijaOznaka(gKaz[k][kzTekst]);
     if (gKaz[k][kzTip] == KZ_HOLDEM) PokerStvori(k, gKaz[k][kzX], gKaz[k][kzY], gKaz[k][kzZ], gKaz[k][kzA], gKaz[k][kzInt], gKaz[k][kzSvijet], gKaz[k][kzAktor]);
 }
@@ -1779,9 +1779,9 @@ DLG:apanel_kazino_brisi(playerid, response)
         new u = -1 - gApKazino[playerid];
         if (!response || !gKu[u][kuIma]) return ShowKazino(playerid);
         if (!ProvjeriOvlasti(playerid, ALVL_ORG)) return 1;
-        DestroyDynamicPickup(gKu[u][kuPickup]);
+        Pickup_Unisti(gKu[u][kuPickup]);
         MapaIkonaMakni(gKu[u][kuIkona]);
-        DestroyDynamic3DTextLabel(gKu[u][kuTekst]);
+        OznakaUnisti(gKu[u][kuTekst]);
         gKu[u][kuIma] = false;
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM casino_entrances WHERE id = %d", gKu[u][kuDb]));
         SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Ulaz obrisan."));
@@ -1792,7 +1792,7 @@ DLG:apanel_kazino_brisi(playerid, response)
     if (!ProvjeriOvlasti(playerid, ALVL_ORG)) return 1;
     if (gKaz[k][kzTip] == KZ_HOLDEM) PokerUkloni(k);
     if (gKaz[k][kzAktor] != INVALID_ACTOR_ID) DestroyActor(gKaz[k][kzAktor]);
-    DestroyDynamic3DTextLabel(gKaz[k][kzTekst]);
+    OznakaUnisti(gKaz[k][kzTekst]);
     gKaz[k][kzIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM casino_dealers WHERE id = %d", gKaz[k][kzDb]));
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Igra obrisana."));

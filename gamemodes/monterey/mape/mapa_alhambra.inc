@@ -29,7 +29,7 @@ MapaAlhambraUkloni(playerid)
 MapaAlhambra()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(5628, 1868.615112, -1730.681152, 16.639928, 0.000000, 0.000000, 540.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 1, 3988, "civic06_lan", "downtwin3", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 7, 3998, "civic04_lan", "twintconc_LAn", 0x00000000);

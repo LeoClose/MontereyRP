@@ -70,7 +70,7 @@ static MapaPrioritet(model)
     return 0;
 }
 
-static STREAMER_TAG_OBJECT:MapaStvori(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz)
+static MapaStvori(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz)
 {
     new d = MapaDomet(model);
     if (!gMapaInt && d != -1 && gMapaDomet[d][2] > 1) return Objekt_Stvori(model, x, y, z, rx, ry, rz, gMapaSvijet, 0, -1, float(gMapaDomet[d][1]), gMapaDomet[d][2]);
@@ -78,11 +78,11 @@ static STREAMER_TAG_OBJECT:MapaStvori(model, Float:x, Float:y, Float:z, Float:rx
     return Objekt_Stvori(model, x, y, z, rx, ry, rz, gMapaSvijet, gMapaInt, -1, -1.0, MapaPrioritet(model));
 }
 
-STREAMER_TAG_OBJECT:MapaObjekt(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:stream = 300.0, Float:draw = 300.0)
+MapaObjekt(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:stream = 300.0, Float:draw = 300.0)
 {
     new kolizija = gMapaBezKolizije ? 0 : Kolizija_Dodaj(model, x, y, z, rx, ry, rz);
     #pragma unused stream, draw
-    new STREAMER_TAG_OBJECT:o = MapaStvori(model, x, y, z, rx, ry, rz);
+    new o = MapaStvori(model, x, y, z, rx, ry, rz);
     if (kolizija) Objekt_PostaviDodatak(o, kolizija);
     return o;
 }
@@ -96,7 +96,7 @@ MapaUkloni(playerid, model, Float:x, Float:y, Float:z, Float:radius)
 MapaStatik(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:udaljenost = 0.0)
 {
     #pragma unused udaljenost
-    new STREAMER_TAG_OBJECT:o = MapaStvori(model, x, y, z, rx, ry, rz);
+    new o = MapaStvori(model, x, y, z, rx, ry, rz);
     if (!Objekt_Postoji(o)) return INVALID_OBJECT_ID;
     gMapaStatikBroj++;
     return _:o;
@@ -104,12 +104,12 @@ MapaStatik(model, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float
 
 MapaStatikMaterijal(objectid, materialindex, modelid, const txd[], const tekstura[], boja = 0)
 {
-    return Objekt_Materijal(STREAMER_TAG_OBJECT:objectid, materialindex, modelid, txd, tekstura, boja);
+    return Objekt_Materijal(objectid, materialindex, modelid, txd, tekstura, boja);
 }
 
 MapaStatikTekst(objectid, const tekst[], materialindex = 0, OBJECT_MATERIAL_SIZE:velicina = OBJECT_MATERIAL_SIZE_256x128, const font[] = "Arial", fontsize = 24, bool:bold = true, boja = 0xFFFFFFFF, pozadina = 0, OBJECT_MATERIAL_TEXT_ALIGN:poravnanje = OBJECT_MATERIAL_TEXT_ALIGN_LEFT)
 {
-    return Objekt_MaterijalTekst(STREAMER_TAG_OBJECT:objectid, materialindex, tekst, _:velicina, font, fontsize, _:bold, boja, pozadina, _:poravnanje);
+    return Objekt_MaterijalTekst(objectid, materialindex, tekst, _:velicina, font, fontsize, _:bold, boja, pozadina, _:poravnanje);
 }
 
 #define CreateDynamicObjectEx MapaObjekt

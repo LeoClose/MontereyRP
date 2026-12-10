@@ -197,9 +197,9 @@ stock bool:TdPostaviSetPos(playerid, PlayerText:td, Float:x, Float:y)
 
 #define PRIKACEN_DOMET      100.0
 
-native PrikaciNativ(STREAMER_TAG_OBJECT:objectid, vehicleid, Float:offsetx, Float:offsety, Float:offsetz, Float:rx, Float:ry, Float:rz) = Objekt_NaVozilo;
+native PrikaciNativ(objectid, vehicleid, Float:offsetx, Float:offsety, Float:offsetz, Float:rx, Float:ry, Float:rz) = Objekt_NaVozilo;
 
-stock PrikaciNaVozilo(STREAMER_TAG_OBJECT:objectid, vehicleid, Float:offsetx, Float:offsety, Float:offsetz, Float:rx, Float:ry, Float:rz)
+stock PrikaciNaVozilo(objectid, vehicleid, Float:offsetx, Float:offsety, Float:offsetz, Float:rx, Float:ry, Float:rz)
 {
     if (Objekt_Domet(objectid) > PRIKACEN_DOMET) Objekt_PostaviDomet(objectid, PRIKACEN_DOMET);
     return PrikaciNativ(objectid, vehicleid, offsetx, offsety, offsetz, rx, ry, rz);

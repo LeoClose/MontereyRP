@@ -473,7 +473,7 @@ DLG:inventar_baci(playerid, response, const inputtext[])
 #define BACENO_NOVAC        -1
 #define BACENO_NOVAC_MODEL  1212
 
-enum E_BACENO { bnPredmet, bnKolicina, STREAMER_TAG_OBJECT:bnObjekt, STREAMER_TAG_AREA:bnZona, Float:bnX, Float:bnY, Float:bnZ, bnSvijet }
+enum E_BACENO { bnPredmet, bnKolicina, bnObjekt, bnZona, Float:bnX, Float:bnY, Float:bnZ, bnSvijet }
 static gBaceno[BACENO_MAX][E_BACENO];
 static gBacenoSljedeci;
 
@@ -502,8 +502,8 @@ static BacenoMakni(b)
 {
     if (!gBaceno[b][bnKolicina]) return;
     Objekt_Unisti(gBaceno[b][bnObjekt]);
-    if (gBaceno[b][bnZona]) DestroyDynamicArea(gBaceno[b][bnZona]);
-    gBaceno[b][bnZona] = STREAMER_TAG_AREA:0;
+    if (gBaceno[b][bnZona]) Zona_Unisti(gBaceno[b][bnZona]);
+    gBaceno[b][bnZona] = 0;
     gBaceno[b][bnKolicina] = 0;
 }
 

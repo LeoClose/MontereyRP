@@ -23,7 +23,7 @@ RemoveBuildingForPlayer(playerid, 1307, 1040.890, -1415.339, 12.367, 0.250);
 MapaCasinoExt()
 {
 gMapaInt = 0;
-new STREAMER_TAG_OBJECT:tmpobjid;
+new tmpobjid;
 tmpobjid = CreateDynamicObjectEx(8661, 1033.156738, -1425.296752, 12.175149, 0.000000, 0.000000, 0.000000, 300.00, 300.00); 
 SetDynamicObjectMaterial(tmpobjid, 0, 9514, "711_sfw", "ws_carpark2", 0xFFFFFFFF);
 tmpobjid = CreateDynamicObjectEx(8661, 1033.156738, -1445.066040, 12.175149, 0.000000, 0.000000, 0.000000, 300.00, 300.00); 

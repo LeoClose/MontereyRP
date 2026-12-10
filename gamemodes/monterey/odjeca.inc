@@ -17,7 +17,7 @@ enum { OTD_INFO, OTD_LIJEVO, OTD_DESNO, OTD_KUPI, OTD_IZLAZ, OTD_ODJECA, OTD_KAP
 
 enum E_ODJECA { bool:odIma, odDb, odTip, Float:odX, Float:odY, Float:odZ, Float:odA, bool:odImaAktor, Float:odAx, Float:odAy, Float:odAz, Float:odAa, odAktor,
     bool:odImaKabina, Float:odKx, Float:odKy, Float:odKz, Float:odKa,
-    STREAMER_TAG_PICKUP:odPickup, STREAMER_TAG_PICKUP:odPickupU, STREAMER_TAG_3D_TEXT_LABEL:odTekst, STREAMER_TAG_3D_TEXT_LABEL:odTekstU, STREAMER_TAG_3D_TEXT_LABEL:odTekstA }
+    odPickup, odPickupU, odTekst, odTekstU, odTekstA }
 
 enum E_PRIVJESAK { pkModel, Float:pkX, Float:pkY, Float:pkZ, Float:pkRx, Float:pkRy, Float:pkRz }
 
@@ -134,11 +134,11 @@ static OdjecaStvori(s)
 {
     new t = gOdj[s][odTip], svijet = ODJECA_SVIJET + s;
     gOdj[s][odIma] = true;
-    gOdj[s][odPickup] = CreateDynamicPickup(HQ_PICKUP, 1, gOdj[s][odX], gOdj[s][odY], gOdj[s][odZ], 0, 0);
-    gOdj[s][odTekst] = CreateDynamic3DTextLabel(t == ODJ_FRIZER ? ("Frizer") : ("Odjeca"), COLOR_ORG, gOdj[s][odX], gOdj[s][odY], gOdj[s][odZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gOdj[s][odPickup] = Pickup_Stvori(HQ_PICKUP, 1, gOdj[s][odX], gOdj[s][odY], gOdj[s][odZ], 0, 0);
+    gOdj[s][odTekst] = OznakaStvori(t == ODJ_FRIZER ? ("Frizer") : ("Odjeca"), COLOR_ORG, gOdj[s][odX], gOdj[s][odY], gOdj[s][odZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gOdj[s][odTekst], ODJECA_DOMET, SAVJET_ULAZ);
-    gOdj[s][odPickupU] = CreateDynamicPickup(HQ_PICKUP, 1, gOdjecaUlaz[t][0], gOdjecaUlaz[t][1], gOdjecaUlaz[t][2], svijet, gOdjecaInterijer[t]);
-    gOdj[s][odTekstU] = CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gOdjecaUlaz[t][0], gOdjecaUlaz[t][1], gOdjecaUlaz[t][2] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gOdjecaInterijer[t]);
+    gOdj[s][odPickupU] = Pickup_Stvori(HQ_PICKUP, 1, gOdjecaUlaz[t][0], gOdjecaUlaz[t][1], gOdjecaUlaz[t][2], svijet, gOdjecaInterijer[t]);
+    gOdj[s][odTekstU] = OznakaStvori("Izlaz", COLOR_ORG, gOdjecaUlaz[t][0], gOdjecaUlaz[t][1], gOdjecaUlaz[t][2] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gOdjecaInterijer[t]);
     InterakcijaOznaka(gOdj[s][odTekstU], ODJECA_DOMET, SAVJET_IZLAZ);
     if (t == ODJ_FRIZER) FirmaUcitaj(FIRMA_FRIZER, s, gOdj[s][odDb]);
 }
@@ -149,7 +149,7 @@ static OdjecaAktor(s)
     gOdj[s][odImaAktor] = true;
     gOdj[s][odAktor] = CreateActor(gOdjecaSkin[t], gOdj[s][odAx], gOdj[s][odAy], gOdj[s][odAz], gOdj[s][odAa]);
     SetActorVirtualWorld(gOdj[s][odAktor], svijet);
-    gOdj[s][odTekstA] = CreateDynamic3DTextLabel(" ", COLOR_ORG, gOdj[s][odAx], gOdj[s][odAy], gOdj[s][odAz] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gOdjecaInterijer[t]);
+    gOdj[s][odTekstA] = OznakaStvori(" ", COLOR_ORG, gOdj[s][odAx], gOdj[s][odAy], gOdj[s][odAz] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gOdjecaInterijer[t]);
     InterakcijaOznaka(gOdj[s][odTekstA]);
 }
 
@@ -157,7 +157,7 @@ static OdjecaMakniAktor(s)
 {
     if (!gOdj[s][odImaAktor]) return;
     DestroyActor(gOdj[s][odAktor]);
-    DestroyDynamic3DTextLabel(gOdj[s][odTekstA]);
+    OznakaUnisti(gOdj[s][odTekstA]);
     gOdj[s][odImaAktor] = false;
 }
 
@@ -627,10 +627,10 @@ static OdjecaObrisi(s)
     FirmaMakni(FIRMA_FRIZER, s);
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && OdjecaIgraca(i) == s) OdjecaVani(i, s);
     OdjecaMakniAktor(s);
-    DestroyDynamicPickup(gOdj[s][odPickup]);
-    DestroyDynamicPickup(gOdj[s][odPickupU]);
-    DestroyDynamic3DTextLabel(gOdj[s][odTekst]);
-    DestroyDynamic3DTextLabel(gOdj[s][odTekstU]);
+    Pickup_Unisti(gOdj[s][odPickup]);
+    Pickup_Unisti(gOdj[s][odPickupU]);
+    OznakaUnisti(gOdj[s][odTekst]);
+    OznakaUnisti(gOdj[s][odTekstU]);
     gOdj[s][odIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM clothing_shops WHERE id = %d", gOdj[s][odDb]));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM store_items WHERE store_type = %d AND store = %d", ODJECA_KATALOG, gOdj[s][odDb]));

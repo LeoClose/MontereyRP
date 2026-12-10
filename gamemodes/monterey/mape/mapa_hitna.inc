@@ -1,7 +1,7 @@
 MapaHitna()
 {
     gMapaInt = HITNA_INT;
-    new STREAMER_TAG_OBJECT:ambulanta;
+    new ambulanta;
     ambulanta = CreateDynamicObjectEx(19377, 1435.905761, 1225.714111, -1.306735, 180.000000, 90.000000, 180.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(ambulanta, 0, 14714, "vghss1int2", "HS1_2Floor1", 0x00000000);
     ambulanta = CreateDynamicObjectEx(19377, 1437.835937, 1225.714111, -2.096735, 180.000000, 180.000000, 180.000000, 300.00, 300.00);

@@ -32,7 +32,7 @@ forward bool:SefNovacDodaj(org, n);
 #define PRANJE_S            900
 
 enum E_BANKA { bool:bkIma, bkDb, bkInt, Float:bkX, Float:bkY, Float:bkZ, Float:bkA, Float:bkIx, Float:bkIy, Float:bkIz, bkPljacka, bkPljackaKraj, bkPljackano,
-    STREAMER_TAG_PICKUP:bkPickup, STREAMER_TAG_PICKUP:bkPickupU, STREAMER_TAG_3D_TEXT_LABEL:bkTekst, STREAMER_TAG_3D_TEXT_LABEL:bkTekstU, bkIkona }
+    bkPickup, bkPickupU, bkTekst, bkTekstU, bkIkona }
 
 enum E_BANKA_INT { biIme[24], biInt, Float:biX, Float:biY, Float:biZ }
 static const gBankaInt[][E_BANKA_INT] = {
@@ -67,17 +67,17 @@ static const gPljPostavke[][E_PLJ_POSTAVKA] = {
 static gPljCfg[sizeof gPljPostavke], gPljUredi[MAX_PLAYERS];
 
 static gBanka[BANKA_MAX][E_BANKA];
-static gSalterKat[BANKA_MAX][BANKA_SALTERI] = { { -1, ... }, ... }, gSalterAktor[BANKA_MAX][BANKA_SALTERI], Float:gSalterPoz[BANKA_MAX][BANKA_SALTERI][4], STREAMER_TAG_3D_TEXT_LABEL:gSalterTekst[BANKA_MAX][BANKA_SALTERI];
+static gSalterKat[BANKA_MAX][BANKA_SALTERI] = { { -1, ... }, ... }, gSalterAktor[BANKA_MAX][BANKA_SALTERI], Float:gSalterPoz[BANKA_MAX][BANKA_SALTERI][4], gSalterTekst[BANKA_MAX][BANKA_SALTERI];
 static gBankaCuvar[BANKA_MAX][BANKA_CUVARI] = { { INVALID_LIK, ... }, ... }, gBankaCuvarDb[BANKA_MAX][BANKA_CUVARI], Float:gBankaCuvarPoz[BANKA_MAX][BANKA_CUVARI][4];
 enum { PS_MIRNO, PS_TRCI, PS_CEKA, PS_TRCI2, PS_OTKLJUCAVA, PS_OTVORENO, PS_RAZNESENO }
-enum E_PLJ { bool:pjIma, Float:pjMx, Float:pjMy, Float:pjMz, Float:pjMa, Float:pjVx, Float:pjVy, Float:pjVz, pjDModel, Float:pjDx, Float:pjDy, Float:pjDz, Float:pjDrx, Float:pjDry, Float:pjDrz, Float:pjDkut, STREAMER_TAG_OBJECT:pjVrata, pjMenadzer, pjStanje, pjKraj, pjFaza, bool:pjSarka, Float:pjSx, Float:pjSy, Float:pjVrataF, Float:pjVrataCilj, pjVrataToken, pjOtvoreniModel }
-enum E_PLJ_POD { STREAMER_TAG_OBJECT:ppObjekt, Float:ppX, Float:ppY, Float:ppZ, Float:ppRx, Float:ppRy, Float:ppRz, Float:ppVis }
-enum E_PLJ_EKS { Float:peX, Float:peY, Float:peZ, STREAMER_TAG_OBJECT:peObjekt, STREAMER_TAG_OBJECT:peVreca }
-enum E_PLJ_SEF { psModel, Float:psX, Float:psY, Float:psZ, STREAMER_TAG_OBJECT:psObjekt, bool:psUzet }
-enum E_VRECA_POD { bool:vpIma, STREAMER_TAG_OBJECT:vpObjekt, Float:vpX, Float:vpY, Float:vpZ, vpSvijet, vpInt, vpIznos, vpIkona }
+enum E_PLJ { bool:pjIma, Float:pjMx, Float:pjMy, Float:pjMz, Float:pjMa, Float:pjVx, Float:pjVy, Float:pjVz, pjDModel, Float:pjDx, Float:pjDy, Float:pjDz, Float:pjDrx, Float:pjDry, Float:pjDrz, Float:pjDkut, pjVrata, pjMenadzer, pjStanje, pjKraj, pjFaza, bool:pjSarka, Float:pjSx, Float:pjSy, Float:pjVrataF, Float:pjVrataCilj, pjVrataToken, pjOtvoreniModel }
+enum E_PLJ_POD { ppObjekt, Float:ppX, Float:ppY, Float:ppZ, Float:ppRx, Float:ppRy, Float:ppRz, Float:ppVis }
+enum E_PLJ_EKS { Float:peX, Float:peY, Float:peZ, peObjekt, peVreca }
+enum E_PLJ_SEF { psModel, Float:psX, Float:psY, Float:psZ, psObjekt, bool:psUzet }
+enum E_VRECA_POD { bool:vpIma, vpObjekt, Float:vpX, Float:vpY, Float:vpZ, vpSvijet, vpInt, vpIznos, vpIkona }
 static gVrecaPod[VRECA_POD_MAX][E_VRECA_POD], bool:gVrecaCp[MAX_PLAYERS], gVrecaSavjet[MAX_PLAYERS], gPranjeTick;
 static const Float:gPljUlaz[][] = { { 1491.0, 1411.252319, -454.669006, -77.241844, 0.0, 90.0, 1.5 }, { 3089.0, 1434.140000, -450.398345, -75.911865, 90.0, 180.0, 0.8 } };
-static STREAMER_TAG_OBJECT:gPljUlazObjekt[sizeof gPljUlaz];
+static gPljUlazObjekt[sizeof gPljUlaz];
 static gPlj[BANKA_MAX][E_PLJ], gPljEks[BANKA_MAX][PLJ_EKSPLOZIVA][E_PLJ_EKS], gPljEksBroj[BANKA_MAX], gPljSef[BANKA_MAX][PLJ_SEFOVA][E_PLJ_SEF], gPljSefBroj[BANKA_MAX], Float:gPljPut[BANKA_MAX][PLJ_PUT * 3 + 3], gPljPutBroj[BANKA_MAX], gPljPod[BANKA_MAX][PLJ_PODIZNA][E_PLJ_POD], gPljPodBroj[BANKA_MAX], gPljVreca[MAX_PLAYERS], gPljPoruka[MAX_PLAYERS], bool:gPljUpozoren[MAX_PLAYERS];
 static Float:gApBankaPoz[MAX_PLAYERS][4], gApBanka[MAX_PLAYERS], gBankaMeni[MAX_PLAYERS][sizeof gBankaAkcija], gBankaOdabir[MAX_PLAYERS], gBankaSat;
 
@@ -132,12 +132,12 @@ static BankaStvori(s)
 {
     new svijet = BANKA_SVIJET + s;
     gBanka[s][bkIma] = true;
-    gBanka[s][bkPickup] = CreateDynamicPickup(HQ_PICKUP, 1, gBanka[s][bkX], gBanka[s][bkY], gBanka[s][bkZ], 0, 0);
+    gBanka[s][bkPickup] = Pickup_Stvori(HQ_PICKUP, 1, gBanka[s][bkX], gBanka[s][bkY], gBanka[s][bkZ], 0, 0);
     gBanka[s][bkIkona] = MapaIkona(gBanka[s][bkX], gBanka[s][bkY], gBanka[s][bkZ], 52);
-    gBanka[s][bkTekst] = CreateDynamic3DTextLabel("Banka", COLOR_ORG, gBanka[s][bkX], gBanka[s][bkY], gBanka[s][bkZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gBanka[s][bkTekst] = OznakaStvori("Banka", COLOR_ORG, gBanka[s][bkX], gBanka[s][bkY], gBanka[s][bkZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gBanka[s][bkTekst], BANKA_DOMET, SAVJET_ULAZ);
-    gBanka[s][bkPickupU] = CreateDynamicPickup(HQ_PICKUP, 1, gBanka[s][bkIx], gBanka[s][bkIy], gBanka[s][bkIz], svijet, gBanka[s][bkInt]);
-    gBanka[s][bkTekstU] = CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gBanka[s][bkIx], gBanka[s][bkIy], gBanka[s][bkIz] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gBanka[s][bkInt]);
+    gBanka[s][bkPickupU] = Pickup_Stvori(HQ_PICKUP, 1, gBanka[s][bkIx], gBanka[s][bkIy], gBanka[s][bkIz], svijet, gBanka[s][bkInt]);
+    gBanka[s][bkTekstU] = OznakaStvori("Izlaz", COLOR_ORG, gBanka[s][bkIx], gBanka[s][bkIy], gBanka[s][bkIz] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gBanka[s][bkInt]);
     InterakcijaOznaka(gBanka[s][bkTekstU], BANKA_DOMET, SAVJET_IZLAZ);
 }
 
@@ -149,7 +149,7 @@ static SalterStvori(s, k)
     SetActorInvulnerable(gSalterAktor[s][k], true);
     new tekst[96];
     format(tekst, sizeof tekst, "%s\n%s", gSalterIme[gSalterKat[s][k]], gSalterOpis[gSalterKat[s][k]]);
-    gSalterTekst[s][k] = CreateDynamic3DTextLabel(tekst, COLOR_ORG, gSalterPoz[s][k][0], gSalterPoz[s][k][1], gSalterPoz[s][k][2] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gBanka[s][bkInt]);
+    gSalterTekst[s][k] = OznakaStvori(tekst, COLOR_ORG, gSalterPoz[s][k][0], gSalterPoz[s][k][1], gSalterPoz[s][k][2] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gBanka[s][bkInt]);
     InterakcijaOznaka(gSalterTekst[s][k], BANKA_KASA_DOMET);
     if (gBanka[s][bkPljacka]) ApplyActorAnimation(gSalterAktor[s][k], "PED", "cower", 4.1, true, false, false, true, 0);
 }
@@ -158,7 +158,7 @@ static SalterMakni(s, k)
 {
     if (gSalterKat[s][k] == -1) return;
     DestroyActor(gSalterAktor[s][k]);
-    DestroyDynamic3DTextLabel(gSalterTekst[s][k]);
+    OznakaUnisti(gSalterTekst[s][k]);
     gSalterKat[s][k] = -1;
 }
 
@@ -345,7 +345,7 @@ static PljTrezor(s, bool:otvori)
     PljVrata(s, otvori);
 }
 
-static PljSefDodaj(s, STREAMER_TAG_OBJECT:o, model)
+static PljSefDodaj(s, o, model)
 {
     if (gPljSefBroj[s] >= PLJ_SEFOVA) return -1;
     new k = gPljSefBroj[s]++;
@@ -357,7 +357,7 @@ static PljSefDodaj(s, STREAMER_TAG_OBJECT:o, model)
     return k;
 }
 
-static PljPodiznaDodaj(s, STREAMER_TAG_OBJECT:o, Float:vis)
+static PljPodiznaDodaj(s, o, Float:vis)
 {
     new k = gPljPodBroj[s]++;
     gPljPod[s][k][ppObjekt] = o;
@@ -584,8 +584,8 @@ static PljResetiraj(s)
     {
         if (gPljEks[s][k][peObjekt]) Objekt_Unisti(gPljEks[s][k][peObjekt]);
         if (gPljEks[s][k][peVreca]) Objekt_Unisti(gPljEks[s][k][peVreca]);
-        gPljEks[s][k][peObjekt] = STREAMER_TAG_OBJECT:0;
-        gPljEks[s][k][peVreca] = STREAMER_TAG_OBJECT:0;
+        gPljEks[s][k][peObjekt] = 0;
+        gPljEks[s][k][peVreca] = 0;
     }
     PljSefovi(s, false);
     if (gPlj[s][pjIma]) PljMenadzer(s);
@@ -674,7 +674,7 @@ static PljUcitaj()
             gPlj[s][pjVz] = DB_GetFieldFloat(res, 6);
             gPlj[s][pjDModel] = DB_GetFieldInt(res, 7);
             gPlj[s][pjDkut] = DB_GetFieldFloat(res, 11);
-            new STREAMER_TAG_OBJECT:o = ObjektBlizu(DB_GetFieldFloat(res, 8), DB_GetFieldFloat(res, 9), DB_GetFieldFloat(res, 10), 0.5, gPlj[s][pjDModel]);
+            new o = ObjektBlizu(DB_GetFieldFloat(res, 8), DB_GetFieldFloat(res, 9), DB_GetFieldFloat(res, 10), 0.5, gPlj[s][pjDModel]);
             if (o && gPlj[s][pjMx] != 0.0)
             {
                 gPlj[s][pjVrata] = o;
@@ -704,12 +704,12 @@ static PljUcitaj()
             }
             else if (DB_GetFieldInt(res, 0) == 3 && gPljPodBroj[s] < PLJ_PODIZNA)
             {
-                new STREAMER_TAG_OBJECT:o = ObjektBlizu(DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), 0.5, DB_GetFieldInt(res, 1));
+                new o = ObjektBlizu(DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), 0.5, DB_GetFieldInt(res, 1));
                 if (o) PljPodiznaDodaj(s, o, DB_GetFieldFloat(res, 5));
             }
             else if (DB_GetFieldInt(res, 0) == 1)
             {
-                new STREAMER_TAG_OBJECT:o = ObjektBlizu(DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), 0.3);
+                new o = ObjektBlizu(DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), 0.3);
                 if (o) PljSefDodaj(s, o, DB_GetFieldInt(res, 1));
             }
             else if (DB_GetFieldInt(res, 0) == 4)
@@ -866,7 +866,7 @@ BankaPljackaAlt(playerid)
         {
             for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && BankaIgraca(i) == s) CreateExplosionForPlayer(i, gPljEks[s][k][peX], gPljEks[s][k][peY], gPljEks[s][k][peZ], 12, 3.0);
             Objekt_Unisti(gPljEks[s][k][peObjekt]);
-            gPljEks[s][k][peObjekt] = STREAMER_TAG_OBJECT:0;
+            gPljEks[s][k][peObjekt] = 0;
             gPljEks[s][k][peVreca] = Objekt_Stvori(1550, gPljEks[s][k][peX], gPljEks[s][k][peY], gPljEks[s][k][peZ] - 0.65, 0.0, 0.0, float(random(360)), BANKA_SVIJET + s, gBanka[s][bkInt]);
         }
         PljSefovi(s, true);
@@ -879,7 +879,7 @@ BankaPljackaAlt(playerid)
     {
         if (!gPljEks[s][k][peVreca] || !IsPlayerInRangeOfPoint(playerid, PLJ_DOMET, gPljEks[s][k][peX], gPljEks[s][k][peY], gPljEks[s][k][peZ])) continue;
         Objekt_Unisti(gPljEks[s][k][peVreca]);
-        gPljEks[s][k][peVreca] = STREAMER_TAG_OBJECT:0;
+        gPljEks[s][k][peVreca] = 0;
         new od = gPljCfg[PP_VRECA_MIN], do_ = gPljCfg[PP_VRECA_MAX] > od ? gPljCfg[PP_VRECA_MAX] : od, iznos = od + random(do_ - od + 1), tekst[96];
         ApplyAnimation(playerid, "CARRY", "liftup", 4.1, false, false, false, false, 0);
         VrecaDaj(playerid, iznos);
@@ -1044,7 +1044,7 @@ CMD:pljacka(playerid, params[])
     }
     if (!strcmp(opcija, "vrata", true) || !strcmp(opcija, "otvoreni", true) || !strcmp(opcija, "podizna", true))
     {
-        new STREAMER_TAG_OBJECT:o = ObjektBlizu(x - floatsin(a, degrees) * 1.2, y + floatcos(a, degrees) * 1.2, z, 2.5);
+        new o = ObjektBlizu(x - floatsin(a, degrees) * 1.2, y + floatcos(a, degrees) * 1.2, z, 2.5);
         if (!o) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ispred vas nema objekta."));
         new model = Objekt_Model(o), Float:ox, Float:oy, Float:oz, Float:rx, Float:ry, Float:rz;
         Objekt_Poz(o, ox, oy, oz);
@@ -1135,9 +1135,9 @@ CMD:pljacka(playerid, params[])
         gPljEks[s][k][peX] = x;
         gPljEks[s][k][peY] = y;
         gPljEks[s][k][peZ] = z;
-        gPljEks[s][k][peObjekt] = STREAMER_TAG_OBJECT:0;
+        gPljEks[s][k][peObjekt] = 0;
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO bank_heist_spots (bank, tip, x, y, z) VALUES (%d, 0, %f, %f, %f)", gBanka[s][bkDb], x, y, z));
-        new STREAMER_TAG_OBJECT:o = ObjektBlizu(x - floatsin(a, degrees) * 1.2, y + floatcos(a, degrees) * 1.2, z, 2.0);
+        new o = ObjektBlizu(x - floatsin(a, degrees) * 1.2, y + floatcos(a, degrees) * 1.2, z, 2.0);
         if (!o) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Mjesto za eksploziv dodano (%d)."), gPljEksBroj[s]);
         new model = Objekt_Model(o), j = PljSefDodaj(s, o, model);
         if (j == -1) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Dosegnut je maksimalan broj."));
@@ -1150,7 +1150,7 @@ CMD:pljacka(playerid, params[])
         if (gPlj[s][pjMenadzer] != INVALID_LIK) Lik_Ukloni(gPlj[s][pjMenadzer]);
         gPlj[s][pjMenadzer] = INVALID_LIK;
         gPlj[s][pjIma] = false;
-        gPlj[s][pjVrata] = STREAMER_TAG_OBJECT:0;
+        gPlj[s][pjVrata] = 0;
         gPlj[s][pjMx] = 0.0;
         gPljEksBroj[s] = 0;
         gPljSefBroj[s] = 0;
@@ -1627,11 +1627,11 @@ static BankaObrisi(s)
     for (new c = 0; c < BANKA_CUVARI; c++) BankaCuvarMakni(s, c);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM bank_guards WHERE bank = %d", gBanka[s][bkDb]));
     SalteriMakni(s);
-    DestroyDynamicPickup(gBanka[s][bkPickup]);
+    Pickup_Unisti(gBanka[s][bkPickup]);
     MapaIkonaMakni(gBanka[s][bkIkona]);
-    DestroyDynamicPickup(gBanka[s][bkPickupU]);
-    DestroyDynamic3DTextLabel(gBanka[s][bkTekst]);
-    DestroyDynamic3DTextLabel(gBanka[s][bkTekstU]);
+    Pickup_Unisti(gBanka[s][bkPickupU]);
+    OznakaUnisti(gBanka[s][bkTekst]);
+    OznakaUnisti(gBanka[s][bkTekstU]);
     gBanka[s][bkIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM banks WHERE id = %d", gBanka[s][bkDb]));
 }
@@ -1696,11 +1696,11 @@ DLG:apanel_banka_meni(playerid, response, listitem)
         }
         for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && BankaIgraca(i) == s) BankaVani(i, s);
         SalteriMakni(s);
-        DestroyDynamicPickup(gBanka[s][bkPickup]);
+        Pickup_Unisti(gBanka[s][bkPickup]);
         MapaIkonaMakni(gBanka[s][bkIkona]);
-        DestroyDynamicPickup(gBanka[s][bkPickupU]);
-        DestroyDynamic3DTextLabel(gBanka[s][bkTekst]);
-        DestroyDynamic3DTextLabel(gBanka[s][bkTekstU]);
+        Pickup_Unisti(gBanka[s][bkPickupU]);
+        OznakaUnisti(gBanka[s][bkTekst]);
+        OznakaUnisti(gBanka[s][bkTekstU]);
         gBanka[s][bkInt] = GetPlayerInterior(playerid);
         GetPlayerPos(playerid, gBanka[s][bkIx], gBanka[s][bkIy], gBanka[s][bkIz]);
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE banks SET interior = %d, ix = %f, iy = %f, iz = %f, Aktor = 0 WHERE id = %d", gBanka[s][bkInt], gBanka[s][bkIx], gBanka[s][bkIy], gBanka[s][bkIz], gBanka[s][bkDb]));

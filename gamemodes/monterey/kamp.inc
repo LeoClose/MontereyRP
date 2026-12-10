@@ -9,7 +9,7 @@ static const gKampModel[] = { PRIKOLICA_VELIKA };
 static const gKampIme[][] = { "Kamp prikolica" };
 static const gKampCijena[] = { 35000 };
 
-enum E_KAMP { bool:kpIma, kpDb, Float:kpX, Float:kpY, Float:kpZ, Float:kpA, STREAMER_TAG_3D_TEXT_LABEL:kpTekst, kpIkona, kpAktor }
+enum E_KAMP { bool:kpIma, kpDb, Float:kpX, Float:kpY, Float:kpZ, Float:kpA, kpTekst, kpIkona, kpAktor }
 static gKamp[KAMP_MAX][E_KAMP], gKampU[MAX_PLAYERS] = { -1, ... }, gKampV[MAX_PLAYERS], gApKamp[MAX_PLAYERS][KAMP_MAX];
 
 InitKamp()
@@ -33,7 +33,7 @@ static KampStvori(s)
     gKamp[s][kpIma] = true;
     gKamp[s][kpAktor] = CreateActor(KAMP_SKIN, gKamp[s][kpX], gKamp[s][kpY], gKamp[s][kpZ], gKamp[s][kpA]);
     SetActorInvulnerable(gKamp[s][kpAktor], true);
-    gKamp[s][kpTekst] = CreateDynamic3DTextLabel("Kamp prikolice", COLOR_ORG, gKamp[s][kpX], gKamp[s][kpY], gKamp[s][kpZ] + 1.2, 15.0);
+    gKamp[s][kpTekst] = OznakaStvori("Kamp prikolice", COLOR_ORG, gKamp[s][kpX], gKamp[s][kpY], gKamp[s][kpZ] + 1.2, 15.0);
     InterakcijaOznaka(gKamp[s][kpTekst]);
     gKamp[s][kpIkona] = MapaIkona(gKamp[s][kpX], gKamp[s][kpY], gKamp[s][kpZ], 51);
 }
@@ -239,7 +239,7 @@ DLG:apanel_kamp(playerid, response, listitem)
     if (listitem - 1 >= n) return ShowKampove(playerid);
     new s = gApKamp[playerid][listitem - 1];
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM trailer_shops WHERE id = %d", gKamp[s][kpDb]));
-    DestroyDynamic3DTextLabel(gKamp[s][kpTekst]);
+    OznakaUnisti(gKamp[s][kpTekst]);
     DestroyActor(gKamp[s][kpAktor]);
     MapaIkonaMakni(gKamp[s][kpIkona]);
     gKamp[s][kpIma] = false;

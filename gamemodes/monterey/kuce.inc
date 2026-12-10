@@ -13,7 +13,7 @@
 #define KUCA_MAX_NAJAM      100000
 
 enum E_KUCA { bool:kuIma, kuDb, Float:kuX, Float:kuY, Float:kuZ, kuCijena, kuVlasnik, kuVlasnikIme[MAX_PLAYER_NAME + 1], kuInt, kuVel, kuNajam, bool:kuZakljucano, bool:kuGaraza,
-    STREAMER_TAG_PICKUP:kuPickup, STREAMER_TAG_3D_TEXT_LABEL:kuTekst, STREAMER_TAG_AREA:kuZona }
+    kuPickup, kuTekst, kuZona }
 
 enum E_KUCA_INT { kiIme[16], kiVel, kiInt, Float:kiX, Float:kiY, Float:kiZ, kiCijena }
 static const gKucaInt[][E_KUCA_INT] = {
@@ -115,16 +115,16 @@ static KucaStvori(k)
     KucaNatpis(k, natpis);
     gKuca[k][kuIma] = true;
     if (gKuca[k][kuDb] > 0 && gKuca[k][kuDb] < KUCA_DB_MAPA) gKucaMapa[gKuca[k][kuDb]] = k + 1;
-    gKuca[k][kuPickup] = CreateDynamicPickup(gKuca[k][kuVlasnik] ? KUCA_PRODANA : KUCA_PRODAJA, 1, gKuca[k][kuX], gKuca[k][kuY], gKuca[k][kuZ], 0, 0);
-    gKuca[k][kuTekst] = CreateDynamic3DTextLabel(natpis, COLOR_ORG, gKuca[k][kuX], gKuca[k][kuY], gKuca[k][kuZ] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
+    gKuca[k][kuPickup] = Pickup_Stvori(gKuca[k][kuVlasnik] ? KUCA_PRODANA : KUCA_PRODAJA, 1, gKuca[k][kuX], gKuca[k][kuY], gKuca[k][kuZ], 0, 0);
+    gKuca[k][kuTekst] = OznakaStvori(natpis, COLOR_ORG, gKuca[k][kuX], gKuca[k][kuY], gKuca[k][kuZ] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
     gKuca[k][kuZona] = InterakcijaZona(gKuca[k][kuX], gKuca[k][kuY], gKuca[k][kuZ], KUCA_DOMET, 0, 0, SAVJET_KUCA);
 }
 
 static KucaMakni(k)
 {
-    DestroyDynamicPickup(gKuca[k][kuPickup]);
-    DestroyDynamic3DTextLabel(gKuca[k][kuTekst]);
-    DestroyDynamicArea(gKuca[k][kuZona]);
+    Pickup_Unisti(gKuca[k][kuPickup]);
+    OznakaUnisti(gKuca[k][kuTekst]);
+    Zona_Unisti(gKuca[k][kuZona]);
     gKuca[k][kuIma] = false;
     if (gKuca[k][kuDb] > 0 && gKuca[k][kuDb] < KUCA_DB_MAPA) gKucaMapa[gKuca[k][kuDb]] = 0;
 }
@@ -220,9 +220,8 @@ KucaProvalaSakrij(playerid, k, bool:sakrij)
 {
     if (k < 0 || k >= KUCA_MAX || !gKuca[k][kuIma]) return;
     OznakaSakrijZa(playerid, gKuca[k][kuTekst], sakrij);
-    Streamer_ToggleItem(playerid, STREAMER_TYPE_AREA, gKuca[k][kuZona], !sakrij);
-    Streamer_ToggleItem(playerid, STREAMER_TYPE_PICKUP, gKuca[k][kuPickup], !sakrij);
-    Streamer_Update(playerid, STREAMER_TYPE_PICKUP);
+    Zona_SakrijZa(playerid, gKuca[k][kuZona], sakrij);
+    Pickup_SakrijZa(playerid, gKuca[k][kuPickup], sakrij);
 }
 
 KucaIntPoz(tpl, &interijer, &Float:x, &Float:y, &Float:z)

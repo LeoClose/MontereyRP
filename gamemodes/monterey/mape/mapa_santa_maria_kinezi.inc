@@ -42,7 +42,7 @@ MapaSantaMariaKineziUkloni(playerid)
 MapaSantaMariaKinezi()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(19447, 165.825000, -1728.200000, 5.637880, 0.000000, 0.000000, 92.966041, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 10039, "chinatownsfe", "sf_chinashop1", 0x00000000);
     tmpobjid = CreateDynamicObjectEx(19447, 165.825000, -1728.200000, 9.137880, 0.000000, 0.000000, 92.966041, 300.00, 300.00);

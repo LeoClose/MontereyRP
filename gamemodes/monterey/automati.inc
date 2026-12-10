@@ -71,7 +71,7 @@ InitAutomati()
     {
         new model = floatround(gAutomat[k][0]), unutra = floatround(gAutomat[k][4]);
         Kolizija_Dodaj(model, gAutomat[k][1], gAutomat[k][2], gAutomat[k][3], 0.0, 0.0, gAutomat[k][5]);
-        new STREAMER_TAG_OBJECT:o = Objekt_Stvori(model, gAutomat[k][1], gAutomat[k][2], gAutomat[k][3], 0.0, 0.0, gAutomat[k][5], -1, unutra);
+        new o = Objekt_Stvori(model, gAutomat[k][1], gAutomat[k][2], gAutomat[k][3], 0.0, 0.0, gAutomat[k][5], -1, unutra);
         if (model == 955) Objekt_Materijal(o, 0, k % 2 ? 3083 : 12847, k % 2 ? ("billbox") : ("sprunkworks"), k % 2 ? ("Sprunk_postersign1") : ("bigsprunkcan"), 0xFFFFFFFF);
         InterakcijaZona(gAutomat[k][1], gAutomat[k][2], gAutomat[k][3], AUTOMAT_DOMET, -1, unutra);
     }

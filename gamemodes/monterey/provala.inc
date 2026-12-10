@@ -64,15 +64,15 @@ static const Float:gProvalaKrevet[7][4] = {
 };
 static const bool:gProvalaImaKrevet[7] = { true, true, true, true, true, false, true };
 
-enum E_PV_JATAK { bool:pjIma, pjDb, Float:pjX, Float:pjY, Float:pjZ, Float:pjA, pjAktor, STREAMER_TAG_3D_TEXT_LABEL:pjTekst }
+enum E_PV_JATAK { bool:pjIma, pjDb, Float:pjX, Float:pjY, Float:pjZ, Float:pjA, pjAktor, pjTekst }
 static gProvalaJatak[PV_JATAKA][E_PV_JATAK];
 static gProvalaKucaZadnja[KUCA_MAX];
 static gProvalaGepek[MAX_VEHICLES][PV_GEPEK], gProvalaGepekVlasnik[MAX_VEHICLES];
 
 static gProvalaKuca[MAX_PLAYERS] = { -1, ... }, bool:gProvalaUnutra[MAX_PLAYERS], gProvalaTpl[MAX_PLAYERS], gProvalaNosi[MAX_PLAYERS] = { -1, ... }, gProvalaUzeto[MAX_PLAYERS];
 static gProvalaUkucanin[MAX_PLAYERS] = { INVALID_LIK, ... }, bool:gProvalaBudan[MAX_PLAYERS], Float:gProvalaBuka[MAX_PLAYERS], bool:gProvalaSunja[MAX_PLAYERS], gProvalaTimer[MAX_PLAYERS], gProvalaApPopis[MAX_PLAYERS][PV_JATAKA];
-static STREAMER_TAG_OBJECT:gProvalaObjekt[MAX_PLAYERS][PV_PLIJENA], STREAMER_TAG_AREA:gProvalaZona[MAX_PLAYERS][PV_PLIJENA];
-static STREAMER_TAG_AREA:gProvalaIzlaz[MAX_PLAYERS], STREAMER_TAG_AREA:gProvalaVrata[MAX_PLAYERS], STREAMER_TAG_3D_TEXT_LABEL:gProvalaNatpis[MAX_PLAYERS];
+static gProvalaObjekt[MAX_PLAYERS][PV_PLIJENA], gProvalaZona[MAX_PLAYERS][PV_PLIJENA];
+static gProvalaIzlaz[MAX_PLAYERS], gProvalaVrata[MAX_PLAYERS], gProvalaNatpis[MAX_PLAYERS];
 
 InitProvala()
 {
@@ -93,7 +93,7 @@ static ProvalaJatakStvori(j, db, Float:x, Float:y, Float:z, Float:a)
     gProvalaJatak[j][pjA] = a;
     gProvalaJatak[j][pjAktor] = CreateActor(PV_SKIN, x, y, z, a);
     SetActorInvulnerable(gProvalaJatak[j][pjAktor], true);
-    gProvalaJatak[j][pjTekst] = CreateDynamic3DTextLabel("Jatak", PV_BOJA, x, y, z + 1.2, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gProvalaJatak[j][pjTekst] = OznakaStvori("Jatak", PV_BOJA, x, y, z + 1.2, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gProvalaJatak[j][pjTekst], PV_DOMET);
 }
 
@@ -184,12 +184,12 @@ static ProvalaUnutraMakni(playerid)
     for (new p = 0; p < PV_PLIJENA; p++)
     {
         if (_:gProvalaObjekt[playerid][p]) Objekt_Unisti(gProvalaObjekt[playerid][p]);
-        if (IsValidDynamicArea(gProvalaZona[playerid][p])) DestroyDynamicArea(gProvalaZona[playerid][p]);
-        gProvalaObjekt[playerid][p] = STREAMER_TAG_OBJECT:0;
-        gProvalaZona[playerid][p] = STREAMER_TAG_AREA:0;
+        if (Zona_Postoji(gProvalaZona[playerid][p])) Zona_Unisti(gProvalaZona[playerid][p]);
+        gProvalaObjekt[playerid][p] = 0;
+        gProvalaZona[playerid][p] = 0;
     }
-    if (IsValidDynamicArea(gProvalaIzlaz[playerid])) DestroyDynamicArea(gProvalaIzlaz[playerid]);
-    gProvalaIzlaz[playerid] = STREAMER_TAG_AREA:0;
+    if (Zona_Postoji(gProvalaIzlaz[playerid])) Zona_Unisti(gProvalaIzlaz[playerid]);
+    gProvalaIzlaz[playerid] = 0;
     if (gProvalaTimer[playerid]) KillTimer(gProvalaTimer[playerid]);
     gProvalaTimer[playerid] = 0;
     if (gProvalaUnutra[playerid] && !gProvalaBudan[playerid] && IsPlayerConnected(playerid)) IgraTdMakni(playerid);
@@ -202,10 +202,10 @@ static ProvalaUnutraMakni(playerid)
 
 static ProvalaAdresaMakni(playerid)
 {
-    if (IsValidDynamicArea(gProvalaVrata[playerid])) DestroyDynamicArea(gProvalaVrata[playerid]);
-    gProvalaVrata[playerid] = STREAMER_TAG_AREA:0;
-    if (IsValidDynamic3DTextLabel(gProvalaNatpis[playerid])) DestroyDynamic3DTextLabel(gProvalaNatpis[playerid]);
-    gProvalaNatpis[playerid] = STREAMER_TAG_3D_TEXT_LABEL:0;
+    if (Zona_Postoji(gProvalaVrata[playerid])) Zona_Unisti(gProvalaVrata[playerid]);
+    gProvalaVrata[playerid] = 0;
+    if (Oznaka_Postoji(gProvalaNatpis[playerid])) OznakaUnisti(gProvalaNatpis[playerid]);
+    gProvalaNatpis[playerid] = 0;
     if (gProvalaKuca[playerid] != -1 && IsPlayerConnected(playerid))
     {
         KucaProvalaSakrij(playerid, gProvalaKuca[playerid], false);
@@ -246,7 +246,7 @@ static ProvalaAdresa(playerid, j)
         SetPlayerCheckpoint(playerid, x, y, z, 1.5);
         gProvalaVrata[playerid] = InterakcijaZona(x, y, z, PV_DOMET, 0, 0, SAVJET_ULAZ);
         KucaProvalaSakrij(playerid, k, true);
-        gProvalaNatpis[playerid] = CreateDynamic3DTextLabel(T(playerid, "Kuca za provalu"), PV_BOJA, x, y, z + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0, playerid);
+        gProvalaNatpis[playerid] = OznakaStvori(T(playerid, "Kuca za provalu"), PV_BOJA, x, y, z + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0, playerid);
         new poruka[144];
         format(poruka, sizeof poruka, T(playerid, "Adresa je %s (oznaceno na karti). Udite nocu, budite tihi i pokupite sto vise stvari u kombi."), CestaZona(x, y));
         ObavijestInfo(playerid, T(playerid, "Jatak"), poruka);
@@ -464,9 +464,9 @@ ProvalaAlt(playerid)
         if (p == -1) return 0;
         gProvalaUzeto[playerid] |= 1 << p;
         Objekt_Unisti(gProvalaObjekt[playerid][p]);
-        gProvalaObjekt[playerid][p] = STREAMER_TAG_OBJECT:0;
-        if (IsValidDynamicArea(gProvalaZona[playerid][p])) DestroyDynamicArea(gProvalaZona[playerid][p]);
-        gProvalaZona[playerid][p] = STREAMER_TAG_AREA:0;
+        gProvalaObjekt[playerid][p] = 0;
+        if (Zona_Postoji(gProvalaZona[playerid][p])) Zona_Unisti(gProvalaZona[playerid][p]);
+        gProvalaZona[playerid][p] = 0;
         if (!gProvalaBudan[playerid]) gProvalaBuka[playerid] = gProvalaBuka[playerid] + 8.0 > float(PV_BUKA_MAX) - 1.0 ? float(PV_BUKA_MAX) - 1.0 : gProvalaBuka[playerid] + 8.0;
         ProvalaUzmi(playerid, ProvalaStvarMjesta(gProvalaTpl[playerid], p));
         return 1;
@@ -539,7 +539,7 @@ DLG:apanel_provala(playerid, response, listitem)
     new j = gProvalaApPopis[playerid][i];
     if (!gProvalaJatak[j][pjIma]) return ShowProvalaAdmin(playerid);
     DestroyActor(gProvalaJatak[j][pjAktor]);
-    DestroyDynamic3DTextLabel(gProvalaJatak[j][pjTekst]);
+    OznakaUnisti(gProvalaJatak[j][pjTekst]);
     gProvalaJatak[j][pjIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM burglary_fences WHERE id = %d", gProvalaJatak[j][pjDb]));
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Jatak obrisan."));

@@ -103,7 +103,7 @@ enum { ORMAR_PREDMET, ORMAR_METCI, ORMAR_LIMIT }
 enum { ZAPIS_POTJERNICA, ZAPIS_UHICENJE }
 static const gLocker[][3] = { { ITEM_PENDREK, 0, 12 }, { ITEM_DEAGLE, 35, 10 }, { ITEM_SACMARICA, 30, 6 }, { ITEM_MP5, 120, 4 }, { ITEM_M4, 150, 3 } };
 static gLockerVani[sizeof gLocker];
-enum E_JAMCEVINA { jmDb, Float:jmX, Float:jmY, Float:jmZ, jmInt, jmSvijet, jmAktor, STREAMER_TAG_3D_TEXT_LABEL:jmTekst }
+enum E_JAMCEVINA { jmDb, Float:jmX, Float:jmY, Float:jmZ, jmInt, jmSvijet, jmAktor, jmTekst }
 static gJam[JAMCEVINA_MAX][E_JAMCEVINA], gJamPopis[MAX_PLAYERS][JAMCEVINA_POPIS], gJamRacun[MAX_PLAYERS][JAMCEVINA_POPIS], gJamCijena[MAX_PLAYERS][JAMCEVINA_POPIS], gJamBroj[MAX_PLAYERS];
 
 InitPolicija()
@@ -141,7 +141,7 @@ static JamcevinaStvori(j, db, Float:x, Float:y, Float:z, unutra, svijet, Float:a
     gJam[j][jmAktor] = CreateActor(JAMCEVINA_SKIN, x, y, z, a);
     SetActorVirtualWorld(gJam[j][jmAktor], svijet);
     SetActorInvulnerable(gJam[j][jmAktor], true);
-    gJam[j][jmTekst] = CreateDynamic3DTextLabel("Jamcevina", COLOR_ORG, x, y, z + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, unutra);
+    gJam[j][jmTekst] = OznakaStvori("Jamcevina", COLOR_ORG, x, y, z + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, unutra);
     InterakcijaOznaka(gJam[j][jmTekst], JAMCEVINA_DOMET);
 }
 
@@ -376,7 +376,7 @@ DLG:apanel_jamcevina(playerid, response, listitem)
         {
             DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM bail_points WHERE id = %d", gJam[j][jmDb]));
             DestroyActor(gJam[j][jmAktor]);
-            DestroyDynamic3DTextLabel(gJam[j][jmTekst]);
+            OznakaUnisti(gJam[j][jmTekst]);
             gJam[j][jmDb] = 0;
             SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Jamcevina uklonjena."));
         }
@@ -397,8 +397,8 @@ DLG:apanel_jamcevina(playerid, response, listitem)
 
 static AddPdIcon(const natpis[], Float:x, Float:y, Float:z, unutra)
 {
-    CreateDynamicPickup(HQ_PICKUP, 1, x, y, z, -1, unutra);
-    CreateDynamic3DTextLabel(natpis, COLOR_ORG, x, y, z + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, -1, unutra);
+    Pickup_Stvori(HQ_PICKUP, 1, x, y, z, -1, unutra);
+    OznakaStvori(natpis, COLOR_ORG, x, y, z + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, -1, unutra);
 }
 
 PolicijaPrijava(playerid)

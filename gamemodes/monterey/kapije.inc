@@ -33,12 +33,12 @@ static const Float:gKapijaZadano[][7] = {
     { 19303.0, 1393.388427, -15.676000, 1001.165771, 8.0, 1.4, -3.0 },
     { 19303.0, 1393.388427, -9.296000, 1001.165771, 8.0, 1.4, -3.0 }
 };
-enum E_KAPIJA { kpDb, kpOrg, kpModel, kpTip, Float:kpVrijednost, STREAMER_TAG_OBJECT:kpObjekt, Float:kpX, Float:kpY, Float:kpZ, Float:kpRx, Float:kpRy, Float:kpRz, bool:kpOtvorena, kpToken }
+enum E_KAPIJA { kpDb, kpOrg, kpModel, kpTip, Float:kpVrijednost, kpObjekt, Float:kpX, Float:kpY, Float:kpZ, Float:kpRx, Float:kpRy, Float:kpRz, bool:kpOtvorena, kpToken }
 static gKapija[KAPIJA_MAX][E_KAPIJA], gKapijaBroj;
 
-STREAMER_TAG_OBJECT:ObjektBlizu(Float:x, Float:y, Float:z, Float:r, model = -1)
+ObjektBlizu(Float:x, Float:y, Float:z, Float:r, model = -1)
 {
-    new STREAMER_TAG_OBJECT:objekti[128], n = Objekt_UBlizini(x, y, z, objekti, sizeof objekti, r), STREAMER_TAG_OBJECT:naj = STREAMER_TAG_OBJECT:0, Float:nd = r, Float:ox, Float:oy, Float:oz;
+    new objekti[128], n = Objekt_UBlizini(x, y, z, objekti, sizeof objekti, r), naj = 0, Float:nd = r, Float:ox, Float:oy, Float:oz;
     for (new i = 0; i < n; i++)
     {
         if (model != -1 && Objekt_Model(objekti[i]) != model) continue;
@@ -51,7 +51,7 @@ STREAMER_TAG_OBJECT:ObjektBlizu(Float:x, Float:y, Float:z, Float:r, model = -1)
     return naj;
 }
 
-ObjektPomakni(STREAMER_TAG_OBJECT:o, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:sekundi)
+ObjektPomakni(o, Float:x, Float:y, Float:z, Float:rx, Float:ry, Float:rz, Float:sekundi)
 {
     new kolizija = Objekt_Dodatak(o);
     if (kolizija)
@@ -95,7 +95,7 @@ InitKapije()
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, org, model, x, y, z, tip, vrijednost FROM gates ORDER BY id LIMIT %d", KAPIJA_MAX);
     if (DB_GetRowCount(res)) do
     {
-        new k = gKapijaBroj, STREAMER_TAG_OBJECT:o = ObjektBlizu(DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), DB_GetFieldFloat(res, 5), 0.5, DB_GetFieldInt(res, 2));
+        new k = gKapijaBroj, o = ObjektBlizu(DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), DB_GetFieldFloat(res, 5), 0.5, DB_GetFieldInt(res, 2));
         if (!o) continue;
         gKapija[k][kpDb] = DB_GetFieldInt(res, 0);
         gKapija[k][kpOrg] = DB_GetFieldInt(res, 1);
@@ -109,7 +109,7 @@ InitKapije()
     DB_FreeResultSet(res);
 }
 
-static KapijaPostavi(k, STREAMER_TAG_OBJECT:o)
+static KapijaPostavi(k, o)
 {
     Objekt_PostaviDomet(o, KAPIJA_VIDLJIVO);
     Objekt_PostaviPrioritet(o, 1);
@@ -228,7 +228,7 @@ CMD:kapija(playerid, params[])
     new Float:x, Float:y, Float:z, Float:a;
     GetPlayerPos(playerid, x, y, z);
     GetPlayerFacingAngle(playerid, a);
-    new STREAMER_TAG_OBJECT:o = ObjektBlizu(x - floatsin(a, degrees) * 2.0, y + floatcos(a, degrees) * 2.0, z, 6.0);
+    new o = ObjektBlizu(x - floatsin(a, degrees) * 2.0, y + floatcos(a, degrees) * 2.0, z, 6.0);
     if (!o) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ispred vas nema objekta."));
     new k = gKapijaBroj++;
     gKapija[k][kpOrg] = strval(p1);

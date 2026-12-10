@@ -25,8 +25,8 @@
 #define ORUZJE_PAUZA_S      10800
 #define DROGA_BOJA          0x8E44ADE6
 
-enum E_BILJKA { bool:biIma, biDb, biKuca, biVlasnik, Float:biX, Float:biY, Float:biZ, biPosadjeno, biZalito, STREAMER_TAG_OBJECT:biObj, biFaza }
-enum E_DOB { bool:dbIma, dbDb, Float:dbX, Float:dbY, Float:dbZ, Float:dbA, dbInt, dbSvijet, dbAktor, STREAMER_TAG_3D_TEXT_LABEL:dbTekst, dbSjeme, dbKem, dbDan }
+enum E_BILJKA { bool:biIma, biDb, biKuca, biVlasnik, Float:biX, Float:biY, Float:biZ, biPosadjeno, biZalito, biObj, biFaza }
+enum E_DOB { bool:dbIma, dbDb, Float:dbX, Float:dbY, Float:dbZ, Float:dbA, dbInt, dbSvijet, dbAktor, dbTekst, dbSjeme, dbKem, dbDan }
 enum E_UVOZ { bool:uvIma, uvDb, Float:uvX, Float:uvY, Float:uvZ }
 
 static gBiljka[BILJKA_MAX][E_BILJKA], gDob[DOB_MAX][E_DOB], gUvoz[UVOZ_MAX][E_UVOZ];
@@ -251,7 +251,7 @@ static DobStvori(p)
     gDob[p][dbAktor] = CreateActor(DOB_SKIN, gDob[p][dbX], gDob[p][dbY], gDob[p][dbZ], gDob[p][dbA]);
     SetActorVirtualWorld(gDob[p][dbAktor], gDob[p][dbSvijet]);
     SetActorInvulnerable(gDob[p][dbAktor], true);
-    gDob[p][dbTekst] = CreateDynamic3DTextLabel(" ", 0xAAAAAAFF, gDob[p][dbX], gDob[p][dbY], gDob[p][dbZ] + 1.2, 4.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gDob[p][dbSvijet], gDob[p][dbInt]);
+    gDob[p][dbTekst] = OznakaStvori(" ", 0xAAAAAAFF, gDob[p][dbX], gDob[p][dbY], gDob[p][dbZ] + 1.2, 4.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gDob[p][dbSvijet], gDob[p][dbInt]);
     InterakcijaOznaka(gDob[p][dbTekst]);
 }
 
@@ -534,7 +534,7 @@ DLG:apanel_droga(playerid, response, listitem)
     {
         if (!gDob[k][dbIma]) return ShowDrogaAdmin(playerid);
         DestroyActor(gDob[k][dbAktor]);
-        DestroyDynamic3DTextLabel(gDob[k][dbTekst]);
+        OznakaUnisti(gDob[k][dbTekst]);
         gDob[k][dbIma] = false;
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM drug_suppliers WHERE id = %d", gDob[k][dbDb]));
         SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Dobavljac obrisan."));

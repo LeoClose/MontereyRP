@@ -102,8 +102,7 @@
     },
     "password": "",
     "pawn": {
-        "legacy_plugins": ["streamer",
-            "tekst"],
+        "legacy_plugins": [],
         "main_scripts": [
             "monterey"
         ],

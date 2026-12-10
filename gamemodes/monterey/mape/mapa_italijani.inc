@@ -30,7 +30,7 @@ MapaItalijaniUkloni(playerid)
 MapaItalijani()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(6132, 674.671997, -1483.300048, 17.750000, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 17081, "cuntwlandcent", "grassdeep1", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 1, 7426, "vgncorp1", "vgnbuild1_256", 0x00000000);

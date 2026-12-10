@@ -1,7 +1,7 @@
 MapaDacoradiona()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:dacoradiona;
+    new dacoradiona;
     dacoradiona = CreateDynamicObjectEx(19377, 1202.634521, -973.740173, 48.666572, 0.000000, 90.000000, 0.000000, 300.00);
     SetDynamicObjectMaterial(dacoradiona, 0, 10101, "2notherbuildsfe", "ws_rooftarmac1", 0xFFFFFFFF);
     dacoradiona = CreateDynamicObjectEx(19377, 1202.634277, -983.370300, 48.666572, 0.000000, 90.000000, 0.000000, 300.00);

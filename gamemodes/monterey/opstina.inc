@@ -10,7 +10,7 @@
 #define SLOT_UNUTRA         3
 
 enum { SALTER_UPRAVA, SALTER_VOZILA, SALTER_BROJ }
-enum E_SALTER { bool:stIma, Float:stX, Float:stY, Float:stZ, Float:stA, stInt, stSvijet, stAktor, STREAMER_TAG_3D_TEXT_LABEL:stTekst }
+enum E_SALTER { bool:stIma, Float:stX, Float:stY, Float:stZ, Float:stA, stInt, stSvijet, stAktor, stTekst }
 enum E_PONUDA { pnProdavac, pnRacun, pnVozilo, pnDb, pnCijena }
 
 static gSalter[SALTER_BROJ][E_SALTER];
@@ -19,7 +19,7 @@ static gOpVozila[MAX_PLAYERS][VLASNISTVO_MAX], gOpOdabrano[MAX_PLAYERS];
 static gPonuda[MAX_PLAYERS][E_PONUDA];
 
 enum E_VRATA { bool:vrIma, Float:vrX, Float:vrY, Float:vrZ, Float:vrA, vrInt, Float:vrIx, Float:vrIy, Float:vrIz, Float:vrIa,
-    STREAMER_TAG_PICKUP:vrPickup, STREAMER_TAG_PICKUP:vrPickupU, STREAMER_TAG_3D_TEXT_LABEL:vrTekst, STREAMER_TAG_3D_TEXT_LABEL:vrTekstU, vrIkona }
+    vrPickup, vrPickupU, vrTekst, vrTekstU, vrIkona }
 static gVrata[E_VRATA];
 static Float:gApUlaz[MAX_PLAYERS][4];
 enum E_OPINT { oiIme[32], oiInt, Float:oiX, Float:oiY, Float:oiZ, Float:oiA }
@@ -103,7 +103,7 @@ static SalterStvori(s)
     gSalter[s][stIma] = true;
     gSalter[s][stAktor] = CreateActor(OPSTINA_SKIN, gSalter[s][stX], gSalter[s][stY], gSalter[s][stZ], gSalter[s][stA]);
     SetActorVirtualWorld(gSalter[s][stAktor], gSalter[s][stSvijet]);
-    gSalter[s][stTekst] = CreateDynamic3DTextLabel(gSalterNatpis[s], COLOR_ORG, gSalter[s][stX], gSalter[s][stY], gSalter[s][stZ] + 1.2, 8.0,
+    gSalter[s][stTekst] = OznakaStvori(gSalterNatpis[s], COLOR_ORG, gSalter[s][stX], gSalter[s][stY], gSalter[s][stZ] + 1.2, 8.0,
         INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gSalter[s][stSvijet], gSalter[s][stInt]);
     InterakcijaOznaka(gSalter[s][stTekst]);
 }
@@ -112,7 +112,7 @@ static SalterUkloni(s)
 {
     if (!gSalter[s][stIma]) return 0;
     DestroyActor(gSalter[s][stAktor]);
-    DestroyDynamic3DTextLabel(gSalter[s][stTekst]);
+    OznakaUnisti(gSalter[s][stTekst]);
     gSalter[s][stIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM city_hall WHERE slot = %d", s));
     return 1;
@@ -123,7 +123,7 @@ static SalterPostavi(playerid, s)
     if (gSalter[s][stIma])
     {
         DestroyActor(gSalter[s][stAktor]);
-        DestroyDynamic3DTextLabel(gSalter[s][stTekst]);
+        OznakaUnisti(gSalter[s][stTekst]);
     }
     GetPlayerPos(playerid, gSalter[s][stX], gSalter[s][stY], gSalter[s][stZ]);
     GetPlayerFacingAngle(playerid, gSalter[s][stA]);
@@ -138,19 +138,19 @@ static VrataStvori()
 {
     if (gVrata[vrIma])
     {
-        DestroyDynamicPickup(gVrata[vrPickup]);
+        Pickup_Unisti(gVrata[vrPickup]);
         MapaIkonaMakni(gVrata[vrIkona]);
-        DestroyDynamicPickup(gVrata[vrPickupU]);
-        DestroyDynamic3DTextLabel(gVrata[vrTekst]);
-        DestroyDynamic3DTextLabel(gVrata[vrTekstU]);
+        Pickup_Unisti(gVrata[vrPickupU]);
+        OznakaUnisti(gVrata[vrTekst]);
+        OznakaUnisti(gVrata[vrTekstU]);
     }
     gVrata[vrIma] = true;
-    gVrata[vrPickup] = CreateDynamicPickup(HQ_PICKUP, 1, gVrata[vrX], gVrata[vrY], gVrata[vrZ], 0, 0);
+    gVrata[vrPickup] = Pickup_Stvori(HQ_PICKUP, 1, gVrata[vrX], gVrata[vrY], gVrata[vrZ], 0, 0);
     gVrata[vrIkona] = MapaIkona(gVrata[vrX], gVrata[vrY], gVrata[vrZ], 53);
-    gVrata[vrTekst] = CreateDynamic3DTextLabel("Opstina", COLOR_ORG, gVrata[vrX], gVrata[vrY], gVrata[vrZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gVrata[vrTekst] = OznakaStvori("Opstina", COLOR_ORG, gVrata[vrX], gVrata[vrY], gVrata[vrZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gVrata[vrTekst], OPSTINA_VRATA_DOMET, SAVJET_ULAZ);
-    gVrata[vrPickupU] = CreateDynamicPickup(HQ_PICKUP, 1, gVrata[vrIx], gVrata[vrIy], gVrata[vrIz], OPSTINA_SVIJET, gVrata[vrInt]);
-    gVrata[vrTekstU] = CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gVrata[vrIx], gVrata[vrIy], gVrata[vrIz] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, OPSTINA_SVIJET, gVrata[vrInt]);
+    gVrata[vrPickupU] = Pickup_Stvori(HQ_PICKUP, 1, gVrata[vrIx], gVrata[vrIy], gVrata[vrIz], OPSTINA_SVIJET, gVrata[vrInt]);
+    gVrata[vrTekstU] = OznakaStvori("Izlaz", COLOR_ORG, gVrata[vrIx], gVrata[vrIy], gVrata[vrIz] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, OPSTINA_SVIJET, gVrata[vrInt]);
     InterakcijaOznaka(gVrata[vrTekstU], OPSTINA_VRATA_DOMET, SAVJET_IZLAZ);
 }
 

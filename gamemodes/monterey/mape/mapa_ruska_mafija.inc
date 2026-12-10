@@ -11,7 +11,7 @@ MapaRuskaMafijaUkloni(playerid)
 MapaRuskaMafija()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(13691, 258.953002, -1366.199951, 62.804698, 0.000000, 0.000000, 38.378559, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 2, 9920, "anotherbuildsfe", "grassgrn256", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 7, 13816, "lahills_safe1", "pord_conc_128", 0x00000000);

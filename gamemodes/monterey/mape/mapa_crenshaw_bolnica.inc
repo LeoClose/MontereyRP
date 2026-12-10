@@ -9,7 +9,7 @@ MapaCrenshawBolnicaUkloni(playerid)
 MapaCrenshawBolnica()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(5402, 2049.870117, -1400.890014, 20.679700, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 2, 10755, "airportrminl_sfse", "ws_airportconc1", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 3, 3979, "civic01_lan", "crazy paving", 0x00000000);

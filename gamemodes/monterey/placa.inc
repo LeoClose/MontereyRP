@@ -56,7 +56,7 @@ RestoranPozicija(i, &Float:x, &Float:y, &Float:z)
     z = gRestoran[i][2];
     return 1;
 }
-static Float:gDepo[4], bool:gImaDepo, gDepoIkona, STREAMER_TAG_3D_TEXT_LABEL:gDepoTekst, STREAMER_TAG_3D_TEXT_LABEL:gToranjTekst;
+static Float:gDepo[4], bool:gImaDepo, gDepoIkona, gDepoTekst, gToranjTekst;
 
 InitPlaca()
 {
@@ -68,9 +68,9 @@ InitPlaca()
         DepoStvori();
     }
     DB_FreeResultSet(res);
-    gToranjTekst = CreateDynamic3DTextLabel("Kontrolni toranj\nALT", 0x5B8DBFFF, gToranj[0], gToranj[1], gToranj[2] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gToranjTekst = OznakaStvori("Kontrolni toranj\nALT", 0x5B8DBFFF, gToranj[0], gToranj[1], gToranj[2] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gToranjTekst, ATC_DOMET);
-    CreateDynamicPickup(HQ_PICKUP, 1, gToranjKabina[0] + 2.0, gToranjKabina[1], gToranjKabina[2], 0, 0);
+    Pickup_Stvori(HQ_PICKUP, 1, gToranjKabina[0] + 2.0, gToranjKabina[1], gToranjKabina[2], 0, 0);
     InterakcijaZona(gToranjKabina[0] + 2.0, gToranjKabina[1], gToranjKabina[2], 1.5, 0, 0, SAVJET_IZLAZ);
 }
 
@@ -167,11 +167,11 @@ static DepoStvori()
     if (gImaDepo)
     {
         MapaIkonaMakni(gDepoIkona);
-        DestroyDynamic3DTextLabel(gDepoTekst);
+        OznakaUnisti(gDepoTekst);
     }
     gImaDepo = true;
     gDepoIkona = MapaIkona(gDepo[0], gDepo[1], gDepo[2], 51);
-    gDepoTekst = CreateDynamic3DTextLabel("Depo\n/posao", COLOR_ORG, gDepo[0], gDepo[1], gDepo[2] + 0.5, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gDepoTekst = OznakaStvori("Depo\n/posao", COLOR_ORG, gDepo[0], gDepo[1], gDepo[2] + 0.5, 20.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
 }
 
 PlacaUcitaj(playerid)

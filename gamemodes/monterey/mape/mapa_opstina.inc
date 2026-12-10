@@ -77,7 +77,7 @@ MapaOpstinaUkloni(playerid)
 MapaOpstina()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(4590, 1779.969604, -1359.990356, 12.015728, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 16093, "a51_ext", "ws_trans_concr", 0xFFFFFFFF);
     tmpobjid = CreateDynamicObjectEx(17533, 1815.006835, -1357.846191, 46.026695, 0.000000, 0.000000, 2.200000, 300.00, 300.00);

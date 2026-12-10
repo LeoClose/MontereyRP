@@ -11,12 +11,12 @@
 #define KAFIC_ULAZA         16
 #define KAFIC_ULAZ_DOMET    2.0
 
-enum E_KAFIC { bool:kfIma, kfDb, Float:kfX, Float:kfY, Float:kfZ, Float:kfA, kfInt, kfSvijet, kfAktor, STREAMER_TAG_3D_TEXT_LABEL:kfTekst }
-enum E_KAFIC_PC { bool:kpIma, kpDb, kpKafic, Float:kpX, Float:kpY, Float:kpZ, Float:kpA, kpInt, kpSvijet, STREAMER_TAG_OBJECT:kpObjekt }
+enum E_KAFIC { bool:kfIma, kfDb, Float:kfX, Float:kfY, Float:kfZ, Float:kfA, kfInt, kfSvijet, kfAktor, kfTekst }
+enum E_KAFIC_PC { bool:kpIma, kpDb, kpKafic, Float:kpX, Float:kpY, Float:kpZ, Float:kpA, kpInt, kpSvijet, kpObjekt }
 static const gKaficMinuta[] = { 10, 20, 30, 60 };
 static const gKaficCijena[] = { 3, 5, 8, 15 };
 static gKaficUredi[MAX_PLAYERS] = { -1, ... }, gKafic[KAFIC_MAX][E_KAFIC], gKaficPc[KAFIC_PC_MAX][E_KAFIC_PC], gKaficIgrac[MAX_PLAYERS], gKaficDo[MAX_PLAYERS], gApKafic[MAX_PLAYERS][KAFIC_MAX + KAFIC_PC_MAX + KAFIC_ULAZA];
-enum E_KAFIC_ULAZ { bool:kuIma, kuDb, Float:kuX, Float:kuY, Float:kuZ, Float:kuA, STREAMER_TAG_PICKUP:kuPickup, STREAMER_TAG_3D_TEXT_LABEL:kuTekst }
+enum E_KAFIC_ULAZ { bool:kuIma, kuDb, Float:kuX, Float:kuY, Float:kuZ, Float:kuA, kuPickup, kuTekst }
 static gKaficUlaz[KAFIC_ULAZA][E_KAFIC_ULAZ], gKaficUsao[MAX_PLAYERS];
 
 InitKafic()
@@ -34,7 +34,7 @@ InitKafic()
         KaficUlazStvori(e);
     }
     DB_FreeResultSet(ru);
-    InterakcijaOznaka(CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, KAFIC_MAPA_X, KAFIC_MAPA_Y - 1.0, KAFIC_MAPA_Z + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, KAFIC_MAPA_INT), KAFIC_ULAZ_DOMET, SAVJET_IZLAZ);
+    InterakcijaOznaka(OznakaStvori("Izlaz", COLOR_ORG, KAFIC_MAPA_X, KAFIC_MAPA_Y - 1.0, KAFIC_MAPA_Z + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, KAFIC_MAPA_INT), KAFIC_ULAZ_DOMET, SAVJET_IZLAZ);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS cafe_pcs (id INTEGER PRIMARY KEY AUTOINCREMENT, cashier INTEGER NOT NULL, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, interior INTEGER NOT NULL, world INTEGER NOT NULL)"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, x, y, z, a, interior, world FROM cafe_cashiers LIMIT %d", KAFIC_MAX);
     for (new k = 0, n = DB_GetRowCount(res); k < n; k++, DB_SelectNextRow(res))
@@ -68,8 +68,8 @@ InitKafic()
 static KaficUlazStvori(e)
 {
     gKaficUlaz[e][kuIma] = true;
-    gKaficUlaz[e][kuPickup] = CreateDynamicPickup(HQ_PICKUP, 1, gKaficUlaz[e][kuX], gKaficUlaz[e][kuY], gKaficUlaz[e][kuZ], 0, 0);
-    gKaficUlaz[e][kuTekst] = CreateDynamic3DTextLabel("Internet kafic", COLOR_ORG, gKaficUlaz[e][kuX], gKaficUlaz[e][kuY], gKaficUlaz[e][kuZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gKaficUlaz[e][kuPickup] = Pickup_Stvori(HQ_PICKUP, 1, gKaficUlaz[e][kuX], gKaficUlaz[e][kuY], gKaficUlaz[e][kuZ], 0, 0);
+    gKaficUlaz[e][kuTekst] = OznakaStvori("Internet kafic", COLOR_ORG, gKaficUlaz[e][kuX], gKaficUlaz[e][kuY], gKaficUlaz[e][kuZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gKaficUlaz[e][kuTekst], KAFIC_ULAZ_DOMET, SAVJET_ULAZ);
 }
 
@@ -102,7 +102,7 @@ static KaficStvori(k)
     gKafic[k][kfAktor] = CreateActor(KAFIC_SKIN, gKafic[k][kfX], gKafic[k][kfY], gKafic[k][kfZ], gKafic[k][kfA]);
     SetActorVirtualWorld(gKafic[k][kfAktor], gKafic[k][kfSvijet]);
     SetActorInvulnerable(gKafic[k][kfAktor], true);
-    gKafic[k][kfTekst] = CreateDynamic3DTextLabel("Internet kafic", COLOR_ORG, gKafic[k][kfX], gKafic[k][kfY], gKafic[k][kfZ] + 1.1, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gKafic[k][kfSvijet], gKafic[k][kfInt]);
+    gKafic[k][kfTekst] = OznakaStvori("Internet kafic", COLOR_ORG, gKafic[k][kfX], gKafic[k][kfY], gKafic[k][kfZ] + 1.1, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gKafic[k][kfSvijet], gKafic[k][kfInt]);
     InterakcijaOznaka(gKafic[k][kfTekst]);
 }
 
@@ -173,7 +173,7 @@ KaficTick()
     }
 }
 
-KaficUredi(playerid, STREAMER_TAG_OBJECT:objectid, response, Float:x, Float:y, Float:z, Float:rz)
+KaficUredi(playerid, objectid, response, Float:x, Float:y, Float:z, Float:rz)
 {
     new p = gKaficUredi[playerid];
     if (p == -1 || response == _:EDIT_RESPONSE_UPDATE) return 1;
@@ -314,8 +314,8 @@ DLG:apanel_kafic(playerid, response, listitem)
         s -= KAFIC_MAX + KAFIC_PC_MAX;
         if (!gKaficUlaz[s][kuIma]) return ShowKafici(playerid);
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM cafe_entrances WHERE id = %d", gKaficUlaz[s][kuDb]));
-        DestroyDynamicPickup(gKaficUlaz[s][kuPickup]);
-        DestroyDynamic3DTextLabel(gKaficUlaz[s][kuTekst]);
+        Pickup_Unisti(gKaficUlaz[s][kuPickup]);
+        OznakaUnisti(gKaficUlaz[s][kuTekst]);
         gKaficUlaz[s][kuIma] = false;
         SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Ulaz u internet kafic je obrisan."));
         return ShowKafici(playerid);
@@ -325,7 +325,7 @@ DLG:apanel_kafic(playerid, response, listitem)
         if (!gKafic[s][kfIma]) return ShowKafici(playerid);
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM cafe_cashiers WHERE id = %d", gKafic[s][kfDb]));
         DestroyActor(gKafic[s][kfAktor]);
-        DestroyDynamic3DTextLabel(gKafic[s][kfTekst]);
+        OznakaUnisti(gKafic[s][kfTekst]);
         gKafic[s][kfIma] = false;
         SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Blagajnik je obrisan."));
         return ShowKafici(playerid);

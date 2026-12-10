@@ -11,7 +11,7 @@
 #define ORUZARNICA_KATALOG      0
 
 enum E_ORUZARNICA { bool:orIma, orDb, orInt, Float:orX, Float:orY, Float:orZ, Float:orA, bool:orImaAktor, Float:orAx, Float:orAy, Float:orAz, Float:orAa, orAktor,
-    STREAMER_TAG_PICKUP:orPickup, STREAMER_TAG_PICKUP:orPickupU, STREAMER_TAG_3D_TEXT_LABEL:orTekst, STREAMER_TAG_3D_TEXT_LABEL:orTekstU, STREAMER_TAG_3D_TEXT_LABEL:orTekstA, orIkona }
+    orPickup, orPickupU, orTekst, orTekstU, orTekstA, orIkona }
 
 enum E_ORUZ_INT { oiIme[16], oiInt, Float:oiX, Float:oiY, Float:oiZ }
 static const gOruzarnicaInt[][E_ORUZ_INT] = {
@@ -96,12 +96,12 @@ static OruzarnicaStvori(s)
 {
     new svijet = ORUZARNICA_SVIJET + s, i = gOruz[s][orInt];
     gOruz[s][orIma] = true;
-    gOruz[s][orPickup] = CreateDynamicPickup(HQ_PICKUP, 1, gOruz[s][orX], gOruz[s][orY], gOruz[s][orZ], 0, 0);
+    gOruz[s][orPickup] = Pickup_Stvori(HQ_PICKUP, 1, gOruz[s][orX], gOruz[s][orY], gOruz[s][orZ], 0, 0);
     gOruz[s][orIkona] = MapaIkona(gOruz[s][orX], gOruz[s][orY], gOruz[s][orZ], 6);
-    gOruz[s][orTekst] = CreateDynamic3DTextLabel("Oruzarnica", COLOR_ORG, gOruz[s][orX], gOruz[s][orY], gOruz[s][orZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gOruz[s][orTekst] = OznakaStvori("Oruzarnica", COLOR_ORG, gOruz[s][orX], gOruz[s][orY], gOruz[s][orZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gOruz[s][orTekst], ORUZARNICA_DOMET, SAVJET_ULAZ);
-    gOruz[s][orPickupU] = CreateDynamicPickup(HQ_PICKUP, 1, gOruzarnicaInt[i][oiX], gOruzarnicaInt[i][oiY], gOruzarnicaInt[i][oiZ], svijet, gOruzarnicaInt[i][oiInt]);
-    gOruz[s][orTekstU] = CreateDynamic3DTextLabel("Izlaz", COLOR_ORG, gOruzarnicaInt[i][oiX], gOruzarnicaInt[i][oiY], gOruzarnicaInt[i][oiZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gOruzarnicaInt[i][oiInt]);
+    gOruz[s][orPickupU] = Pickup_Stvori(HQ_PICKUP, 1, gOruzarnicaInt[i][oiX], gOruzarnicaInt[i][oiY], gOruzarnicaInt[i][oiZ], svijet, gOruzarnicaInt[i][oiInt]);
+    gOruz[s][orTekstU] = OznakaStvori("Izlaz", COLOR_ORG, gOruzarnicaInt[i][oiX], gOruzarnicaInt[i][oiY], gOruzarnicaInt[i][oiZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gOruzarnicaInt[i][oiInt]);
     InterakcijaOznaka(gOruz[s][orTekstU], ORUZARNICA_DOMET, SAVJET_IZLAZ);
 }
 
@@ -111,7 +111,7 @@ static OruzarnicaAktor(s)
     gOruz[s][orImaAktor] = true;
     gOruz[s][orAktor] = CreateActor(ORUZARNICA_SKIN, gOruz[s][orAx], gOruz[s][orAy], gOruz[s][orAz], gOruz[s][orAa]);
     SetActorVirtualWorld(gOruz[s][orAktor], svijet);
-    gOruz[s][orTekstA] = CreateDynamic3DTextLabel(" ", COLOR_ORG, gOruz[s][orAx], gOruz[s][orAy], gOruz[s][orAz] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gOruzarnicaInt[gOruz[s][orInt]][oiInt]);
+    gOruz[s][orTekstA] = OznakaStvori(" ", COLOR_ORG, gOruz[s][orAx], gOruz[s][orAy], gOruz[s][orAz] + 1.2, 5.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet, gOruzarnicaInt[gOruz[s][orInt]][oiInt]);
     InterakcijaOznaka(gOruz[s][orTekstA]);
 }
 
@@ -119,7 +119,7 @@ static OruzarnicaMakniAktor(s)
 {
     if (!gOruz[s][orImaAktor]) return;
     DestroyActor(gOruz[s][orAktor]);
-    DestroyDynamic3DTextLabel(gOruz[s][orTekstA]);
+    OznakaUnisti(gOruz[s][orTekstA]);
     gOruz[s][orImaAktor] = false;
 }
 
@@ -292,11 +292,11 @@ static OruzarnicaObrisi(s)
 {
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gUlogiran[i] && OruzarnicaIgraca(i) == s) OruzarnicaVani(i, s);
     OruzarnicaMakniAktor(s);
-    DestroyDynamicPickup(gOruz[s][orPickup]);
+    Pickup_Unisti(gOruz[s][orPickup]);
     MapaIkonaMakni(gOruz[s][orIkona]);
-    DestroyDynamicPickup(gOruz[s][orPickupU]);
-    DestroyDynamic3DTextLabel(gOruz[s][orTekst]);
-    DestroyDynamic3DTextLabel(gOruz[s][orTekstU]);
+    Pickup_Unisti(gOruz[s][orPickupU]);
+    OznakaUnisti(gOruz[s][orTekst]);
+    OznakaUnisti(gOruz[s][orTekstU]);
     gOruz[s][orIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gun_shops WHERE id = %d", gOruz[s][orDb]));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM store_items WHERE store_type = %d AND store = %d", ORUZARNICA_KATALOG, gOruz[s][orDb]));

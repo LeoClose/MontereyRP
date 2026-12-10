@@ -20,7 +20,7 @@ static const Float:gBrodFaze[][2] = {
     { 0.0, 0.7 }
 };
 
-static STREAMER_TAG_OBJECT:gBrod[sizeof gBrodDio], gBrodFaza = -1, bool:gBrodOdlazi;
+static gBrod[sizeof gBrodDio], gBrodFaza = -1, bool:gBrodOdlazi;
 
 BrodUkloni(playerid)
 {
@@ -77,7 +77,7 @@ BrodTick()
     }
 }
 
-public OnObjektPomaknut(STREAMER_TAG_OBJECT:objectid)
+public OnObjektPomaknut(objectid)
 {
     if (RadarOkreni(objectid)) return 1;
     if (gBrodFaza < 0 || objectid != gBrod[0]) return 0;

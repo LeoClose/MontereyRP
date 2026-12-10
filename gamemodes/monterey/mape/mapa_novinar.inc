@@ -12,7 +12,7 @@ MapaNovinarUkloni(playerid)
 MapaNovinar()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(18981, 1033.763305, -1119.156738, 22.319536, 0.000000, 90.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 16640, "a51", "ws_stationfloor", 0xFFFFFFFF);
     tmpobjid = CreateDynamicObjectEx(18981, 1009.365234, -1119.156738, 22.319536, 0.000000, 90.000000, 0.000000, 300.00, 300.00);

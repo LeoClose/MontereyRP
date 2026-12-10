@@ -25,7 +25,7 @@
 
 enum { LM_SANDUCI, LM_KOKAIN, LM_METH, LM_SKLADISTE }
 enum { LS_PASTA, LS_KEM, LS_KOKAIN, LS_METH }
-enum E_LAB_MJESTO { bool:lmIma, lmDb, lmTer, lmTip, Float:lmX, Float:lmY, Float:lmZ, STREAMER_TAG_3D_TEXT_LABEL:lmTekst, STREAMER_TAG_OBJECT:lmObjekt }
+enum E_LAB_MJESTO { bool:lmIma, lmDb, lmTer, lmTip, Float:lmX, Float:lmY, Float:lmZ, lmTekst, lmObjekt }
 enum { LIGRA_NEMA, LIGRA_METH, LIGRA_KOKA }
 
 static const gLabMjestoIme[][] = { "Mjesto za sanduke", "Stol za kokain", "Stol za metamfetamin", "Skladiste laboratorija" };
@@ -34,9 +34,9 @@ static gLabMjesto[LAB_MJESTA_MAX][E_LAB_MJESTO], gLabSavjet[MAX_PLAYERS];
 static gLabIgra[MAX_PLAYERS], gLabToken[MAX_PLAYERS], gLabOd[MAX_PLAYERS];
 static Float:gMethTemp[MAX_PLAYERS], Float:gMethBrzina[MAX_PLAYERS], gMethDobro[MAX_PLAYERS], gMethUkupno[MAX_PLAYERS], gMethVruce[MAX_PLAYERS];
 static Float:gKokaPoz[MAX_PLAYERS], Float:gKokaSmjer[MAX_PLAYERS], Float:gKokaZona[MAX_PLAYERS], gKokaRunda[MAX_PLAYERS], gKokaPogodak[MAX_PLAYERS];
-enum E_LAB_POD { bool:lpIma, lpItem, STREAMER_TAG_OBJECT:lpObjekt, Float:lpX, Float:lpY, Float:lpZ, lpSvijet, lpInt }
+enum E_LAB_POD { bool:lpIma, lpItem, lpObjekt, Float:lpX, Float:lpY, Float:lpZ, lpSvijet, lpInt }
 static gLabPod[LAB_POD_MAX][E_LAB_POD];
-static Float:gLuka[3], bool:gLukaIma, STREAMER_TAG_3D_TEXT_LABEL:gLukaTekst, STREAMER_TAG_OBJECT:gLukaSanduci[LUKA_NARUDZBI];
+static Float:gLuka[3], bool:gLukaIma, gLukaTekst, gLukaSanduci[LUKA_NARUDZBI];
 
 InitLab()
 {
@@ -69,15 +69,15 @@ InitLab()
 static LabMjestoStvori(k)
 {
     gLabMjesto[k][lmIma] = true;
-    gLabMjesto[k][lmTekst] = CreateDynamic3DTextLabel(gLabMjestoIme[gLabMjesto[k][lmTip]], LAB_BOJA, gLabMjesto[k][lmX], gLabMjesto[k][lmY], gLabMjesto[k][lmZ] + 0.6, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gLabMjesto[k][lmTekst] = OznakaStvori(gLabMjestoIme[gLabMjesto[k][lmTip]], LAB_BOJA, gLabMjesto[k][lmX], gLabMjesto[k][lmY], gLabMjesto[k][lmZ] + 0.6, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gLabMjesto[k][lmTekst], LAB_DOMET);
-    gLabMjesto[k][lmObjekt] = gLabMjesto[k][lmTip] == LM_SANDUCI ? Objekt_Stvori(1318, gLabMjesto[k][lmX], gLabMjesto[k][lmY], gLabMjesto[k][lmZ] + 0.2, 0.0, 0.0, 0.0, 0, 0) : STREAMER_TAG_OBJECT:0;
+    gLabMjesto[k][lmObjekt] = gLabMjesto[k][lmTip] == LM_SANDUCI ? Objekt_Stvori(1318, gLabMjesto[k][lmX], gLabMjesto[k][lmY], gLabMjesto[k][lmZ] + 0.2, 0.0, 0.0, 0.0, 0, 0) : 0;
 }
 
 static LukaStvori()
 {
     gLukaIma = true;
-    gLukaTekst = CreateDynamic3DTextLabel("Luka - preuzimanje posiljki", LAB_BOJA, gLuka[0], gLuka[1], gLuka[2] + 0.8, 25.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gLukaTekst = OznakaStvori("Luka - preuzimanje posiljki", LAB_BOJA, gLuka[0], gLuka[1], gLuka[2] + 0.8, 25.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gLukaTekst, LUKA_DOMET);
 }
 
@@ -218,7 +218,7 @@ static LabHqCilj(playerid)
 
 static LukaSanduci()
 {
-    for (new k = 0; k < LUKA_NARUDZBI; k++) if (gLukaSanduci[k]) Objekt_Unisti(gLukaSanduci[k]), gLukaSanduci[k] = STREAMER_TAG_OBJECT:0;
+    for (new k = 0; k < LUKA_NARUDZBI; k++) if (gLukaSanduci[k]) Objekt_Unisti(gLukaSanduci[k]), gLukaSanduci[k] = 0;
     if (!gLukaIma) return;
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT remaining FROM drug_orders WHERE state = 1 AND remaining > 0 LIMIT %d", LUKA_NARUDZBI);
     for (new k = 0, n = DB_GetRowCount(res); k < n; k++, DB_SelectNextRow(res))
@@ -635,7 +635,7 @@ LabMjestoOpis(playerid, k, row[], len = sizeof row)
 LabMjestoObrisi(k)
 {
     if (!LabMjestoIma(k)) return;
-    DestroyDynamic3DTextLabel(gLabMjesto[k][lmTekst]);
+    OznakaUnisti(gLabMjesto[k][lmTekst]);
     if (gLabMjesto[k][lmObjekt]) Objekt_Unisti(gLabMjesto[k][lmObjekt]);
     gLabMjesto[k][lmIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM lab_spots WHERE id = %d", gLabMjesto[k][lmDb]));
@@ -645,7 +645,7 @@ LukaPostavi(playerid)
 {
     if (GetPlayerInterior(playerid) || GetPlayerVirtualWorld(playerid)) return ObavijestGreska(playerid, T(playerid, "Luka se postavlja samo izvana.")), 0;
     GetPlayerPos(playerid, gLuka[0], gLuka[1], gLuka[2]);
-    if (gLukaIma) DestroyDynamic3DTextLabel(gLukaTekst);
+    if (gLukaIma) OznakaUnisti(gLukaTekst);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO drug_dock (id, x, y, z) VALUES (1, %f, %f, %f)", gLuka[0], gLuka[1], gLuka[2]));
     LukaStvori();
     LukaSanduci();

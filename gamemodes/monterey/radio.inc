@@ -20,7 +20,7 @@ static bool:gPrIzvor[MAX_PLAYERS];
 #define PRADIO_JACINA       0.9
 #define PRADIO_ALT_DOMET    2.0
 #define PRADIO_IKONA        48
-static gPrStanje[MAX_PLAYERS], gPrStanica[MAX_PLAYERS] = { RADIO_NASUMICNO, ... }, STREAMER_TAG_OBJECT:gPrObjekt[MAX_PLAYERS], STREAMER_TAG_MAP_ICON:gPrIkona[MAX_PLAYERS], Float:gPrPos[MAX_PLAYERS][3], gPrSvijet[MAX_PLAYERS];
+static gPrStanje[MAX_PLAYERS], gPrStanica[MAX_PLAYERS] = { RADIO_NASUMICNO, ... }, gPrObjekt[MAX_PLAYERS], gPrIkona[MAX_PLAYERS], Float:gPrPos[MAX_PLAYERS][3], gPrSvijet[MAX_PLAYERS];
 
 #define RADIO_IZVOR         "https://audio.gtaradio.net/"
 static const gRadioPopisIme[][] = { "Flash FM", "V-Rock", "VCPR", "Radio Los Santos", "K-DST", "K-Rose", "WCTR", "Vladivostok FM", "WKTT", "Non-Stop-Pop FM", "Los Santos Rock Radio" };
@@ -299,9 +299,9 @@ PrRadioMakni(playerid)
     else if (gPrStanje[playerid] == PR_TLO)
     {
         if (Objekt_Postoji(gPrObjekt[playerid])) Objekt_Unisti(gPrObjekt[playerid]);
-        if (IsValidDynamicMapIcon(gPrIkona[playerid])) DestroyDynamicMapIcon(gPrIkona[playerid]);
-        gPrObjekt[playerid] = STREAMER_TAG_OBJECT:0;
-        gPrIkona[playerid] = STREAMER_TAG_MAP_ICON:0;
+        if (Ikona_Postoji(gPrIkona[playerid])) Ikona_Unisti(gPrIkona[playerid]);
+        gPrObjekt[playerid] = 0;
+        gPrIkona[playerid] = 0;
     }
     gPrStanje[playerid] = PR_NISTA;
 }
@@ -355,7 +355,7 @@ static PrRadioTlo(playerid)
     gPrSvijet[playerid] = GetPlayerVirtualWorld(playerid);
     new interijer = GetPlayerInterior(playerid);
     gPrObjekt[playerid] = Objekt_Stvori(PRADIO_MODEL, x, y, z, 0.0, 0.0, a, gPrSvijet[playerid], interijer);
-    gPrIkona[playerid] = CreateDynamicMapIcon(x, y, z, PRADIO_IKONA, 0, gPrSvijet[playerid], interijer, playerid, 6000.0, MAPICON_GLOBAL);
+    gPrIkona[playerid] = Ikona_Stvori(x, y, z, PRADIO_IKONA, 0, gPrSvijet[playerid], interijer, playerid, 6000.0, MAPICON_GLOBAL);
     gPrStanje[playerid] = PR_TLO;
     PrRadioStanica(playerid);
     ApplyAnimation(playerid, "BOMBER", "BOM_Plant", 4.1, false, false, false, false, 0, SYNC_ALL);

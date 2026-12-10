@@ -10,14 +10,14 @@ static gGepek[MAX_VEHICLES][BROJ_ITEMA];
 static gGepekV[MAX_PLAYERS], gGepekItem[MAX_PLAYERS], gGepekRed[MAX_PLAYERS][BROJ_ITEMA], gGepekBroj[MAX_PLAYERS], bool:gGepekPut[MAX_PLAYERS];
 
 static gGepekPlayer[MAX_VEHICLES], gInGepek[MAX_PLAYERS], gGepekGleda[MAX_VEHICLES], bool:gGepekDrzi[MAX_VEHICLES], gGepekAkcija[MAX_PLAYERS];
-static STREAMER_TAG_OBJECT:gGepekKamObj[MAX_PLAYERS][2];
+static gGepekKamObj[MAX_PLAYERS][2];
 
 static GepekKameraMakni(playerid)
 {
     for (new k = 0; k < 2; k++)
     {
         if (gGepekKamObj[playerid][k]) Objekt_Unisti(gGepekKamObj[playerid][k]);
-        gGepekKamObj[playerid][k] = STREAMER_TAG_OBJECT:0;
+        gGepekKamObj[playerid][k] = 0;
     }
 }
 
@@ -162,7 +162,7 @@ static bool:ImaGepek(v)
     return HasGepek(v) && GetVehicleModel(v) != 408;
 }
 
-static STREAMER_TAG_AREA:gGepekZona[MAX_VEHICLES];
+static gGepekZona[MAX_VEHICLES];
 
 GepekZonaDodaj(v)
 {
@@ -170,13 +170,13 @@ GepekZonaDodaj(v)
     new Float:sx, Float:sy, Float:sz;
     GetVehicleModelInfo(GetVehicleModel(v), VEHICLE_MODEL_INFO_SIZE, sx, sy, sz);
     gGepekZona[v] = InterakcijaZona(0.0, 0.0, 0.0, 1.1, 0, 0, SAVJET_GEPEK);
-    AttachDynamicAreaToVehicle(gGepekZona[v], v, 0.0, -sy / 2.0 - 1.0, 0.0);
+    Zona_NaVozilo(gGepekZona[v], v, 0.0, -sy / 2.0 - 1.0, 0.0);
 }
 
 GepekZonaMakni(v)
 {
-    if (IsValidDynamicArea(gGepekZona[v])) DestroyDynamicArea(gGepekZona[v]);
-    gGepekZona[v] = STREAMER_TAG_AREA:0;
+    if (Zona_Postoji(gGepekZona[v])) Zona_Unisti(gGepekZona[v]);
+    gGepekZona[v] = 0;
 }
 
 GepekAlt(playerid)
@@ -562,8 +562,8 @@ CMD:hood(playerid, params[])
 #define PRIKOLICA_VRATA     2.2
 #define PRIKOLICA_OBJ_Z_VELIKA -1.55
 
-static STREAMER_TAG_OBJECT:gPrikolicaObj[MAX_VEHICLES];
-static STREAMER_TAG_AREA:gPrikolicaZona[MAX_VEHICLES];
+static gPrikolicaObj[MAX_VEHICLES];
+static gPrikolicaZona[MAX_VEHICLES];
 static gMaricaU[MAX_PLAYERS], Float:gMaricaIzlaz[MAX_PLAYERS][3];
 
 InitMarica()
@@ -722,7 +722,7 @@ PrikolicaDodaj(v)
         0, 0, SAVJET_ULAZ
     );
 
-    AttachDynamicAreaToVehicle(
+    Zona_NaVozilo(
         gPrikolicaZona[v],
         v,
         PRIKOLICA_STRANA * PRIKOLICA_VRATA,
@@ -743,8 +743,8 @@ PrikolicaMakni(v)
     if (!JePrikolica(GetVehicleModel(v))) return;
     Objekt_Unisti(gPrikolicaObj[v]);
     if (VlasnikDb(v)) NamjestajKucaIsprazni(-VlasnikDb(v));
-    if (IsValidDynamicArea(gPrikolicaZona[v])) DestroyDynamicArea(gPrikolicaZona[v]);
-    gPrikolicaZona[v] = STREAMER_TAG_AREA:0;
+    if (Zona_Postoji(gPrikolicaZona[v])) Zona_Unisti(gPrikolicaZona[v]);
+    gPrikolicaZona[v] = 0;
 }
 
 PrikolicaUlaz(playerid)
@@ -1049,7 +1049,7 @@ static const gVoziloBrzina[212] = {
 
 enum { VP_MOTOR, VP_SVJETLA, VP_ALARM, VP_VRATA, VP_HAUBA, VP_PRTLJAZNIK }
 enum { PUMPA_NEMA, PUMPA_KRIVA, PUMPA_OK }
-enum E_PUMPA { bool:pmIma, pmDb, pmDizel, pmTrgovina, Float:pmX, Float:pmY, Float:pmZ, STREAMER_TAG_PICKUP:pmPickup, STREAMER_TAG_3D_TEXT_LABEL:pmTekst }
+enum E_PUMPA { bool:pmIma, pmDb, pmDizel, pmTrgovina, Float:pmX, Float:pmY, Float:pmZ, pmPickup, pmTekst }
 
 static gPumpa[PUMPA_MAX][E_PUMPA];
 static gApPumpaDb[MAX_PLAYERS];
@@ -1122,8 +1122,8 @@ static PumpaStvori(p, dizel, Float:x, Float:y, Float:z, trgovina)
     gPumpa[p][pmX] = x;
     gPumpa[p][pmY] = y;
     gPumpa[p][pmZ] = z;
-    gPumpa[p][pmPickup] = CreateDynamicPickup(PUMPA_PICKUP, 1, x, y, z, 0, 0);
-    gPumpa[p][pmTekst] = CreateDynamic3DTextLabel(dizel ? ("Dizel\n/tankaj") : ("Benzin\n/tankaj"), COLOR_ORG, x, y, z + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gPumpa[p][pmPickup] = Pickup_Stvori(PUMPA_PICKUP, 1, x, y, z, 0, 0);
+    gPumpa[p][pmTekst] = OznakaStvori(dizel ? ("Dizel\n/tankaj") : ("Benzin\n/tankaj"), COLOR_ORG, x, y, z + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
 }
 
 static PumpaTrgovina(playerid)
@@ -1212,8 +1212,8 @@ DLG:apanel_pumpa_brisi(playerid, response)
     new p = 0;
     while (p < PUMPA_MAX && (!gPumpa[p][pmIma] || gPumpa[p][pmDb] != gApPumpaDb[playerid])) p++;
     if (p == PUMPA_MAX) return ShowPumpe(playerid);
-    DestroyDynamicPickup(gPumpa[p][pmPickup]);
-    DestroyDynamic3DTextLabel(gPumpa[p][pmTekst]);
+    Pickup_Unisti(gPumpa[p][pmPickup]);
+    OznakaUnisti(gPumpa[p][pmTekst]);
     gPumpa[p][pmIma] = false;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gas_pumps WHERE id = %d", gApPumpaDb[playerid]));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gas_pump_shops WHERE pump = %d", gApPumpaDb[playerid]));

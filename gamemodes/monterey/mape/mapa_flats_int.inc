@@ -15,7 +15,7 @@ MapaIdlewoodFlatsInt(svijet)
     imaKoliziju = true;
     gMapaInt = 15;
     gMapaSvijet = svijet;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(14506, 2216.850097, -1167.560058, 1030.550048, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 2, 10755, "airportrminl_sfse", "ws_airportconc1", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 3, 10755, "airportrminl_sfse", "ws_airportconc1", 0x00000000);
@@ -80,7 +80,7 @@ MapaIdlewoodFlatsInt(svijet)
 MapaGlenParkFlatsInt()
 {
     gMapaInt = 15;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(14506, 2423.276611, -1093.387329, 1044.056030, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 2, 3820, "boxhses_sfsx", "LAgreenwall", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 3, 3820, "boxhses_sfsx", "LAgreenwall", 0x00000000);
@@ -193,7 +193,7 @@ MapaGlenParkFlatsInt()
 MapaDowntownFlatsInt()
 {
     gMapaInt = 15;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(14506, 2287.342041, -1138.528442, 1032.759643, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 2, 17146, "cuntwroad", "Tar_blenddrtwhiteline", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 3, 17146, "cuntwroad", "Tar_blenddrtwhiteline", 0x00000000);

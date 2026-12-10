@@ -15,7 +15,7 @@
 
 enum { PR_NEMA, PR_STOJI, PR_DOLAZI, PR_PONUDA, PR_ULAZI, PR_USLUGA, PR_IZLAZI, PR_ODLAZI, PR_KRAJ, PR_ULICA_PONUDA, PR_ULICA }
 enum E_KURVA { prStanje, prDb, prSkin, prNpc, prKupac, prVozilo, prRok, bool:prAnim, Float:prX, Float:prY, Float:prZ, Float:prA }
-static gKurva[MAX_KURVI][E_KURVA], STREAMER_TAG_AREA:gKurvaZona[MAX_KURVI];
+static gKurva[MAX_KURVI][E_KURVA], gKurvaZona[MAX_KURVI];
 static gKurvaOd[MAX_PLAYERS];
 static gApKurvaDb[MAX_PLAYERS];
 static const gKurvaSkin[] = { 63, 64, 85, 152, 178, 207, 237, 238 };
@@ -418,8 +418,8 @@ DLG:apanel_kurve_brisi(playerid, response)
     if (gKurva[i][prNpc] != INVALID_LIK) Lik_Ukloni(gKurva[i][prNpc]);
     gKurva[i][prNpc] = INVALID_LIK;
     gKurva[i][prStanje] = PR_NEMA;
-    if (gKurvaZona[i]) DestroyDynamicArea(gKurvaZona[i]);
-    gKurvaZona[i] = STREAMER_TAG_AREA:0;
+    if (gKurvaZona[i]) Zona_Unisti(gKurvaZona[i]);
+    gKurvaZona[i] = 0;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM hooker_spots WHERE id = %d", gApKurvaDb[playerid]));
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Kurva obrisana."));
     return ShowKurve(playerid);

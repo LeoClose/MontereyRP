@@ -1,6 +1,6 @@
 #define RADAR_POLA_KRUGA_S  4.0
 
-static STREAMER_TAG_OBJECT:gRadar, Float:gRadarKut, bool:gRadarGore;
+static gRadar, Float:gRadarKut, bool:gRadarGore;
 
 static RadarPomakni()
 {
@@ -16,7 +16,7 @@ static RadarPomakni()
     Objekt_Pomakni(gRadar, x, y, z + (gRadarGore ? 0.001 : -0.001), 0.001 / RADAR_POLA_KRUGA_S, 0.0, 0.0, gRadarKut);
 }
 
-bool:RadarOkreni(STREAMER_TAG_OBJECT:objectid)
+bool:RadarOkreni(objectid)
 {
     if (!gRadar || objectid != gRadar) return false;
     RadarPomakni();
@@ -56,7 +56,7 @@ MapaAerodromUkloni(playerid)
 MapaAerodrom()
 {
     gMapaInt = 0;
-    new tmpstatic, STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpstatic, tmpobjid;
     tmpstatic = CreateObject(5003, 2018.439941, -2585.500000, 18.781299, 0.000000, 0.000000, 0.000000, 3000.0);
     Kolizija_Dodaj(5003, 2018.439941, -2585.500000, 18.781299, 0.000000, 0.000000, 0.000000);
     SetObjectMaterial(tmpstatic, 1, 9920, "anotherbuildsfe", "grassgrn256", 0x00000000);

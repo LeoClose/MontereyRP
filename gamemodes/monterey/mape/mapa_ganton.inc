@@ -49,7 +49,7 @@ MapaGantonUkloni(playerid)
 MapaGanton()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(17613, 2489.300048, -1668.500000, 12.296895, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 5401, "jeffers4_lae", "sidewgrass1", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 1, 6886, "vgnground3", "crossing_law3", 0x00000000);

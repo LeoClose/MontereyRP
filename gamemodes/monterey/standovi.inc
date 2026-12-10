@@ -66,7 +66,7 @@ enum { SN_NEMA, SN_TRGOVINA, SN_NOSI, SN_GEPEK }
 static gStandNar[MAX_PLAYERS], gStandNarS[MAX_PLAYERS], gStandNarKolicina[MAX_PLAYERS], gStandNarTrgovina[MAX_PLAYERS], gStandNarV[MAX_PLAYERS], Float:gStandNarCp[MAX_PLAYERS][3];
 
 enum E_STAND { bool:snIma, snDb, snVrsta, Float:snX, Float:snY, Float:snZ, Float:snRz, Float:snKx, Float:snKy, Float:snKz, snVlasnik, snVlasnikIme[MAX_PLAYER_NAME + 1], snIme[25],
-    snZaliha, snKasa, bool:snRadnik, snRadnikDo, snRadnikPauzaOd, bool:snRadnikCeka, snAktor, STREAMER_TAG_OBJECT:snObjekt, STREAMER_TAG_3D_TEXT_LABEL:snTekst, snKupac, snKupacOd, snVozilo, bool:snParkiran }
+    snZaliha, snKasa, bool:snRadnik, snRadnikDo, snRadnikPauzaOd, bool:snRadnikCeka, snAktor, snObjekt, snTekst, snKupac, snKupacOd, snVozilo, bool:snParkiran }
 static gStand[STAND_MAX][E_STAND];
 static gStandRadi[MAX_PLAYERS], gStandMeniS[MAX_PLAYERS], gStandOpcija[MAX_PLAYERS][8], gStandOpcijaN[MAX_PLAYERS], gStandUredi[MAX_PLAYERS][2], bool:gStandBio[STAND_MAX], bool:gStandGledan[STAND_MAX], gApStand[MAX_PLAYERS], gApStandLista[MAX_PLAYERS][STAND_MAX];
 
@@ -129,7 +129,7 @@ static StandOsvjeziTekst(s)
         if (gStand[s][snZaliha] <= 0) strcat(tekst, "\n{E74C3C}Zatvoreno - nema robe");
     }
     else format(tekst, sizeof tekst, "%s\n{FFFFFF}$%d", ime, StandCijenaVrste(s));
-    UpdateDynamic3DTextLabelText(gStand[s][snTekst], STAND_BOJA, tekst);
+    OznakaTekst(gStand[s][snTekst], STAND_BOJA, tekst);
 }
 
 static StandCijenaVrste(s)
@@ -282,12 +282,12 @@ static StandStvori(s)
         gStand[s][snVozilo] = CreateVehicle(STAND_KOMBI_MODEL, gStand[s][snX], gStand[s][snY], gStand[s][snZ], gStand[s][snRz], 1, 1, -1);
         gStand[s][snParkiran] = true;
         StandKombiPozicija(s);
-        gStand[s][snTekst] = CreateDynamic3DTextLabel(" ", STAND_BOJA, 0.0, 0.0, 1.8, 12.0, INVALID_PLAYER_ID, gStand[s][snVozilo], 0, 0, 0);
+        gStand[s][snTekst] = OznakaStvori(" ", STAND_BOJA, 0.0, 0.0, 1.8, 12.0, INVALID_PLAYER_ID, gStand[s][snVozilo], 0, 0, 0);
     }
     else
     {
         gStand[s][snObjekt] = Objekt_Stvori(gStandModeli[gStand[s][snVrsta]], gStand[s][snX], gStand[s][snY], gStand[s][snZ], 0.0, 0.0, gStand[s][snRz]);
-        gStand[s][snTekst] = CreateDynamic3DTextLabel(" ", STAND_BOJA, gStand[s][snX], gStand[s][snY], gStand[s][snZ] + 1.6, 12.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
+        gStand[s][snTekst] = OznakaStvori(" ", STAND_BOJA, gStand[s][snX], gStand[s][snY], gStand[s][snZ] + 1.6, 12.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 1, 0, 0);
         InterakcijaOznaka(gStand[s][snTekst], 3.0);
     }
     StandOsvjeziTekst(s);
@@ -300,7 +300,7 @@ static StandMakni(s)
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gStandRadi[i] == s + 1) gStandRadi[i] = 0;
     if (gStand[s][snVrsta] == STAND_KOMBI) DestroyVehicle(gStand[s][snVozilo]);
     else Objekt_Unisti(gStand[s][snObjekt]);
-    DestroyDynamic3DTextLabel(gStand[s][snTekst]);
+    OznakaUnisti(gStand[s][snTekst]);
     if (gStand[s][snAktor] != INVALID_ACTOR_ID) DestroyActor(gStand[s][snAktor]);
     gStand[s][snIma] = false;
 }
@@ -1375,7 +1375,7 @@ DLG:apanel_stand_meni(playerid, response, listitem)
     return ShowStandoveAdmin(playerid);
 }
 
-StandUredi(playerid, STREAMER_TAG_OBJECT:objectid, response, Float:x, Float:y, Float:z, Float:rz)
+StandUredi(playerid, objectid, response, Float:x, Float:y, Float:z, Float:rz)
 {
     new tip = gStandUredi[playerid][0], i = gStandUredi[playerid][1];
     if (!tip) return 0;
@@ -1394,9 +1394,7 @@ StandUredi(playerid, STREAMER_TAG_OBJECT:objectid, response, Float:x, Float:y, F
         }
         Objekt_PostaviPoz(objectid, gStand[i][snX], gStand[i][snY], gStand[i][snZ]);
         Objekt_PostaviRot(objectid, 0.0, 0.0, gStand[i][snRz]);
-        Streamer_SetFloatData(STREAMER_TYPE_3D_TEXT_LABEL, gStand[i][snTekst], E_STREAMER_X, gStand[i][snX]);
-        Streamer_SetFloatData(STREAMER_TYPE_3D_TEXT_LABEL, gStand[i][snTekst], E_STREAMER_Y, gStand[i][snY]);
-        Streamer_SetFloatData(STREAMER_TYPE_3D_TEXT_LABEL, gStand[i][snTekst], E_STREAMER_Z, gStand[i][snZ] + 1.6);
+        Oznaka_PostaviPoz(gStand[i][snTekst], gStand[i][snX], gStand[i][snY], gStand[i][snZ] + 1.6);
         StandAktor(i);
         return 1;
     }

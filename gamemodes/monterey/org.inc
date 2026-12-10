@@ -655,7 +655,7 @@ OrgUkloniVozilo(playerid)
 #define ORG_TAKSI           6
 #define ORG_MEHANICAR       7
 
-enum E_HQ { hOrg, hPickup, hPickupU, Text3D:hLabel, Text3D:hLabelU, STREAMER_TAG_AREA:hZona, STREAMER_TAG_AREA:hZonaU, hInt, Float:hX, Float:hY, Float:hZ, Float:hA, Float:hIx, Float:hIy, Float:hIz, hIkona }
+enum E_HQ { hOrg, hPickup, hPickupU, Text3D:hLabel, Text3D:hLabelU, hZona, hZonaU, hInt, Float:hX, Float:hY, Float:hZ, Float:hA, Float:hIx, Float:hIy, Float:hIz, hIkona }
 static gHq[MAX_HQ][E_HQ];
 static gHqOrg[MAX_PLAYERS];
 
@@ -665,7 +665,7 @@ static gHqOrg[MAX_PLAYERS];
 #define PD_SPAWN            PD_SPAWN_X, PD_SPAWN_Y, 1000.9260
 #define PD_SPAWN_INT        6
 #define PD_SPAWN_A          88.8722
-enum E_HQU { huOrg, huDb, huPickup, Text3D:huLabel, STREAMER_TAG_AREA:huZona, huIkona, Float:huX, Float:huY, Float:huZ, Float:huA }
+enum E_HQU { huOrg, huDb, huPickup, Text3D:huLabel, huZona, huIkona, Float:huX, Float:huY, Float:huZ, Float:huA }
 static gHqUlaz[MAX_HQ_ULAZA][E_HQU];
 static gHqDosao[MAX_PLAYERS], gHqDosaoDb[MAX_PLAYERS];
 
@@ -734,8 +734,8 @@ static UkloniHq(i)
     DestroyPickup(gHq[i][hPickupU]);
     Delete3DTextLabel(gHq[i][hLabel]);
     Delete3DTextLabel(gHq[i][hLabelU]);
-    DestroyDynamicArea(gHq[i][hZona]);
-    DestroyDynamicArea(gHq[i][hZonaU]);
+    Zona_Unisti(gHq[i][hZona]);
+    Zona_Unisti(gHq[i][hZonaU]);
     gHq[i][hOrg] = 0;
 }
 
@@ -795,7 +795,7 @@ static ObrisiHqUlaze(org)
         if (!gHqUlaz[u][huOrg] || gHqUlaz[u][huOrg] != org) continue;
         DestroyPickup(gHqUlaz[u][huPickup]);
         Delete3DTextLabel(gHqUlaz[u][huLabel]);
-        DestroyDynamicArea(gHqUlaz[u][huZona]);
+        Zona_Unisti(gHqUlaz[u][huZona]);
         if (gHqUlaz[u][huIkona]) MapaIkonaMakni(gHqUlaz[u][huIkona]);
         gHqUlaz[u][huOrg] = 0;
         n++;

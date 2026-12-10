@@ -1,7 +1,7 @@
 MapaMarketSt()
 {
 gMapaInt = 0;
-new STREAMER_TAG_OBJECT:tmpobjid;
+new tmpobjid;
 tmpobjid = CreateDynamicObjectEx(5859, 1271.025634, -1400.509765, 11.890158, 0.000000, 0.000000, 270.000000, 300.00, 300.00); 
 SetDynamicObjectMaterial(tmpobjid, 0, -1, "none", "none", 0xFFFFFFFF);
 SetDynamicObjectMaterial(tmpobjid, 6, 19480, "signsurf", "sign", 0x00000000);

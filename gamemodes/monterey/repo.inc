@@ -35,10 +35,10 @@ static const gRepoZabranjeni[] = {
 };
 static const gRepoRezerva[] = { 400, 401, 404, 405, 410, 412, 419, 421, 426, 436, 445, 466, 467, 474, 475, 479, 491, 492, 496, 507, 516, 517, 518, 526, 527, 529, 540, 542, 546, 547, 549, 550, 551, 560, 562, 565, 566, 567, 575, 576, 580, 585, 587, 589, 600, 602, 603 };
 
-static Float:gRepoMjesto[4], Float:gRepoKamionPoz[4], Float:gRepoCilj[4], STREAMER_TAG_3D_TEXT_LABEL:gRepoTekst, bool:gRepoImaMjesto, bool:gRepoImaKamion, bool:gRepoImaCilj, bool:gRepoDozvoljen[212];
+static Float:gRepoMjesto[4], Float:gRepoKamionPoz[4], Float:gRepoCilj[4], gRepoTekst, bool:gRepoImaMjesto, bool:gRepoImaKamion, bool:gRepoImaCilj, bool:gRepoDozvoljen[212];
 static gRepoFaza[MAX_PLAYERS], gRepoKamion[MAX_PLAYERS], gRepoAuto[MAX_PLAYERS], gRepoIsplata[MAX_PLAYERS], gRepoGotovo[MAX_PLAYERS], gRepoDijelovi[MAX_PLAYERS], gRepoSavjet[MAX_PLAYERS];
 static bool:gRepoIgra[MAX_PLAYERS], gRepoIgraStrana[MAX_PLAYERS], gRepoIgraTimer[MAX_PLAYERS], Float:gRepoTraka[MAX_PLAYERS], Float:gRepoSmjer[MAX_PLAYERS], Float:gRepoZel[MAX_PLAYERS];
-static STREAMER_TAG_OBJECT:gRepoOznaka[MAX_PLAYERS][4], STREAMER_TAG_AREA:gRepoZona[MAX_PLAYERS][4];
+static gRepoOznaka[MAX_PLAYERS][4], gRepoZona[MAX_PLAYERS][4];
 static bool:gRepoTrazi[MAX_PLAYERS], gRepoPodrucje[MAX_PLAYERS] = { -1, ... }, gRepoTrazeniModel[MAX_PLAYERS];
 
 InitRepo()
@@ -69,9 +69,9 @@ InitRepo()
 
 static RepoMjestoStvori()
 {
-    if (IsValidDynamic3DTextLabel(gRepoTekst)) DestroyDynamic3DTextLabel(gRepoTekst);
+    if (Oznaka_Postoji(gRepoTekst)) OznakaUnisti(gRepoTekst);
     gRepoImaMjesto = true;
-    gRepoTekst = CreateDynamic3DTextLabel("Repo\nALT", RP_BOJA, gRepoMjesto[0], gRepoMjesto[1], gRepoMjesto[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
+    gRepoTekst = OznakaStvori("Repo\nALT", RP_BOJA, gRepoMjesto[0], gRepoMjesto[1], gRepoMjesto[2] + 0.5, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0);
     InterakcijaOznaka(gRepoTekst, RP_DOMET);
 }
 
@@ -107,9 +107,9 @@ static RepoStrana(v, s, &Float:ox, &Float:oy)
 static RepoStranaMakni(playerid, s)
 {
     if (_:gRepoOznaka[playerid][s]) Objekt_Unisti(gRepoOznaka[playerid][s]);
-    if (IsValidDynamicArea(gRepoZona[playerid][s])) DestroyDynamicArea(gRepoZona[playerid][s]);
-    gRepoOznaka[playerid][s] = STREAMER_TAG_OBJECT:0;
-    gRepoZona[playerid][s] = STREAMER_TAG_AREA:0;
+    if (Zona_Postoji(gRepoZona[playerid][s])) Zona_Unisti(gRepoZona[playerid][s]);
+    gRepoOznaka[playerid][s] = 0;
+    gRepoZona[playerid][s] = 0;
 }
 
 static RepoOznakeMakni(playerid)
@@ -360,7 +360,7 @@ static RepoIstovari(playerid)
         gRepoOznaka[playerid][s] = Objekt_Stvori(RP_OZNAKA_MODEL, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0, 0, playerid);
         Objekt_NaVozilo(gRepoOznaka[playerid][s], v, ox, oy, 1.0, 0.0, 0.0, 0.0);
         gRepoZona[playerid][s] = InterakcijaZona(0.0, 0.0, 0.0, RP_STRANA_DOMET, 0, 0, SAVJET_DIO);
-        AttachDynamicAreaToVehicle(gRepoZona[playerid][s], v, ox, oy, 0.0);
+        Zona_NaVozilo(gRepoZona[playerid][s], v, ox, oy, 0.0);
     }
     ObavijestInfo(playerid, T(playerid, "Repo"), T(playerid, "Auto je na mjestu. Izadite, obidite ga i pritisnite ALT kod strelica da skinete dijelove."));
 }

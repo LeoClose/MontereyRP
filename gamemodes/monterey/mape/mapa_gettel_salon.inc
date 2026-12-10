@@ -8,7 +8,7 @@ MapaGettelSalonUkloni(playerid)
 MapaGettelSalon()
 {
     gMapaInt = 0;
-    new STREAMER_TAG_OBJECT:tmpobjid;
+    new tmpobjid;
     tmpobjid = CreateDynamicObjectEx(19089, 1083.573242, -1698.119873, 18.951547, 0.000000, 90.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 2127, "cj_kitchen", "CJ_RED", 0x00000000);
     SetDynamicObjectMaterial(tmpobjid, 3, 10101, "2notherbuildsfe", "sl_vicrfedge", 0x00000000);

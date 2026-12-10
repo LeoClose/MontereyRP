@@ -42,7 +42,7 @@ RemoveBuildingForPlayer(playerid, 4826, 1102.910, -2036.979, 77.335, 0.250);
 MapaMontereyPeak()
 {
 gMapaInt = 0;
-new tmpstatic, STREAMER_TAG_OBJECT:tmpobjid;
+new tmpstatic, tmpobjid;
 gMontereyPeak = CreateObject(11696, 1193.418701, -2054.906005, 40.081527, 0.000000, 0.000000, -49.299964, 3000.0);
 Kolizija_Dodaj(11696, 1193.418701, -2054.906005, 40.081527, 0.000000, 0.000000, -49.299964);
 SetObjectMaterial(gMontereyPeak, 0, 9920, "anotherbuildsfe", "grassgrn256", 0x00000000);

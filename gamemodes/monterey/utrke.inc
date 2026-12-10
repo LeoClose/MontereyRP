@@ -20,11 +20,11 @@
 
 enum { UV_NE, UV_NA_START, UV_GRID, UV_VOZI, UV_CILJ }
 enum { UK_NEMA, UK_LOBBY, UK_ODBROJ, UK_VOZI }
-enum E_UTRKA { ukStanje, ukDomacin, ukRacun, STREAMER_TAG_RACE_CP:ukCp, ukPot, ukStart, ukIme[UTRKA_IME], ukBroj, ukOdbroj, ukRok, ukPrvi, ukPlasman, ukGrid, ukObjava }
+enum E_UTRKA { ukStanje, ukDomacin, ukRacun, ukCp, ukPot, ukStart, ukIme[UTRKA_IME], ukBroj, ukOdbroj, ukRok, ukPrvi, ukPlasman, ukGrid, ukObjava }
 
 static gUk[UTRKA_AKTIVNIH][E_UTRKA], Float:gUkTocke[UTRKA_AKTIVNIH][UTRKA_TOCAKA][3];
-static bool:gUvUlogDan[MAX_PLAYERS], gUv[MAX_PLAYERS], gUvStanje[MAX_PLAYERS], gUvCp[MAX_PLAYERS], gUvUlog[MAX_PLAYERS], gUvMjesto[MAX_PLAYERS], STREAMER_TAG_MAP_ICON:gUvIkona[MAX_PLAYERS];
-static bool:gUrIma[MAX_PLAYERS], bool:gUrIme[MAX_PLAYERS], gUrBroj[MAX_PLAYERS], Float:gUrTocke[MAX_PLAYERS][UTRKA_TOCAKA][3], STREAMER_TAG_OBJECT:gUrObjekt[MAX_PLAYERS][UTRKA_TOCAKA];
+static bool:gUvUlogDan[MAX_PLAYERS], gUv[MAX_PLAYERS], gUvStanje[MAX_PLAYERS], gUvCp[MAX_PLAYERS], gUvUlog[MAX_PLAYERS], gUvMjesto[MAX_PLAYERS], gUvIkona[MAX_PLAYERS];
+static bool:gUrIma[MAX_PLAYERS], bool:gUrIme[MAX_PLAYERS], gUrBroj[MAX_PLAYERS], Float:gUrTocke[MAX_PLAYERS][UTRKA_TOCAKA][3], gUrObjekt[MAX_PLAYERS][UTRKA_TOCAKA];
 static gUlBroj[MAX_PLAYERS], gUlId[MAX_PLAYERS][UTRKA_MAX_PO_IGRACU], gUlIme[MAX_PLAYERS][UTRKA_MAX_PO_IGRACU][UTRKA_IME];
 
 InitUtrke()
@@ -218,8 +218,8 @@ static UtrkaStats(playerid, mjesto, zarada)
 static UtrkaIkonaMakni(playerid)
 {
     if (!gUvIkona[playerid]) return;
-    DestroyDynamicMapIcon(gUvIkona[playerid]);
-    gUvIkona[playerid] = STREAMER_TAG_MAP_ICON:0;
+    Ikona_Unisti(gUvIkona[playerid]);
+    gUvIkona[playerid] = 0;
 }
 
 static UtrkaIzbaci(playerid, bool:makniObavijest = true)
@@ -230,7 +230,7 @@ static UtrkaIzbaci(playerid, bool:makniObavijest = true)
     DisablePlayerRaceCheckpoint(playerid);
     UtrkaIkonaMakni(playerid);
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-        if (gUv[i] == u + 1 && i != playerid && gUvIkona[i]) Streamer_RemoveArrayData(STREAMER_TYPE_MAP_ICON, gUvIkona[i], E_STREAMER_PLAYER_ID, playerid);
+        if (gUv[i] == u + 1 && i != playerid && gUvIkona[i]) Ikona_MakniIgraca(gUvIkona[i], playerid);
     if (makniObavijest) IgraObavijestUkloni(playerid);
     gUv[playerid] = 0;
     gUvStanje[playerid] = UV_NE;
@@ -242,8 +242,8 @@ static UtrkaKraj(u)
     new bool:vozilo = gUk[u][ukStanje] >= UK_ODBROJ, pot = gUk[u][ukPot], dobitnik = INVALID_PLAYER_ID, najbolje = cellmax;
     if (gUk[u][ukCp])
     {
-        DestroyDynamicRaceCP(gUk[u][ukCp]);
-        gUk[u][ukCp] = STREAMER_TAG_RACE_CP:0;
+        Cilj_Unisti(gUk[u][ukCp]);
+        gUk[u][ukCp] = 0;
     }
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
@@ -330,12 +330,12 @@ UtrkaPokreni(playerid, i)
     gUk[u][ukObjava] = 0;
     gUk[u][ukPot] = 0;
     strcopy(gUk[u][ukIme], gUlIme[playerid][i], UTRKA_IME);
-    gUk[u][ukCp] = CreateDynamicRaceCP(_:CP_TYPE_GROUND_NORMAL, gUkTocke[u][0][0], gUkTocke[u][0][1], gUkTocke[u][0][2], gUkTocke[u][1][0], gUkTocke[u][1][1], gUkTocke[u][1][2], UTRKA_CP, 0, 0, -1, UTRKA_START_SD);
+    gUk[u][ukCp] = Cilj_Stvori(_:CP_TYPE_GROUND_NORMAL, gUkTocke[u][0][0], gUkTocke[u][0][1], gUkTocke[u][0][2], gUkTocke[u][1][0], gUkTocke[u][1][1], gUkTocke[u][1][2], UTRKA_CP, 0, 0, -1, UTRKA_START_SD);
     ObavijestInfo(playerid, T(playerid, "Utrka"), T(playerid, "Start je postavljen. Tko ude u start vozilom, ulazi u utrku. Na startu Y pokrece utrku, N je otkazuje."));
     return 1;
 }
 
-public OnPlayerEnterDynamicRaceCP(playerid, STREAMER_TAG_RACE_CP:checkpointid)
+public OnCiljUsao(playerid, checkpointid)
 {
     new u = -1;
     for (new k = 0; k < UTRKA_AKTIVNIH && u == -1; k++) if (gUk[k][ukStanje] == UK_LOBBY && gUk[k][ukCp] == checkpointid) u = k;
@@ -440,8 +440,8 @@ static UtrkaOdbroj(u)
     gUk[u][ukRok] = gettime() + UTRKA_TRAJE_S;
     if (gUk[u][ukCp])
     {
-        DestroyDynamicRaceCP(gUk[u][ukCp]);
-        gUk[u][ukCp] = STREAMER_TAG_RACE_CP:0;
+        Cilj_Unisti(gUk[u][ukCp]);
+        gUk[u][ukCp] = 0;
     }
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
@@ -451,7 +451,8 @@ static UtrkaOdbroj(u)
         for (new j = 0, jZadnji = gIgracZadnji; j <= jZadnji && n < UTRKA_VOZACA; j++) if (gUv[j] == u + 1 && j != i) ostali[n++] = j;
         if (!n) continue;
         GetPlayerPos(i, x, y, z);
-        gUvIkona[i] = CreateDynamicMapIconEx(x, y, z, 0, UTRKA_BOJA | 0xFF, MAPICON_GLOBAL, 6000.0, .players = ostali, .maxplayers = n);
+        gUvIkona[i] = Ikona_Stvori(x, y, z, 0, UTRKA_BOJA | 0xFF, -1, -1, -1, 6000.0, MAPICON_GLOBAL);
+        Ikona_Igraci(gUvIkona[i], ostali, n);
     }
 }
 
@@ -564,9 +565,7 @@ UtrkaTick()
             if (gUv[i] != u + 1 || !gUvIkona[i]) continue;
             new Float:x, Float:y, Float:z;
             GetPlayerPos(i, x, y, z);
-            Streamer_SetFloatData(STREAMER_TYPE_MAP_ICON, gUvIkona[i], E_STREAMER_X, x);
-            Streamer_SetFloatData(STREAMER_TYPE_MAP_ICON, gUvIkona[i], E_STREAMER_Y, y);
-            Streamer_SetFloatData(STREAMER_TYPE_MAP_ICON, gUvIkona[i], E_STREAMER_Z, z);
+            Ikona_PostaviPoz(gUvIkona[i], x, y, z);
         }
         if (GetTickCount() - gUk[u][ukObjava] >= 0) UtrkaPoredak(u);
     }
@@ -636,5 +635,5 @@ UtrkaDisconnect(playerid)
     if (gUrIma[playerid]) UtrkaUrediKraj(playerid);
     UtrkaNapusti(playerid);
     gUv[playerid] = 0;
-    gUvIkona[playerid] = STREAMER_TAG_MAP_ICON:0;
+    gUvIkona[playerid] = 0;
 }

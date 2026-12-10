@@ -27,10 +27,10 @@
 
 enum { BF_CEKA, BF_IGRA, BF_ANIM }
 enum { BG_OTVORENO, BG_PUNE, BG_POLA }
-enum E_BILIJAR { bool:bsIma, bsDb, Float:bsX, Float:bsY, Float:bsZ, Float:bsA, bsInt, bsSvijet, STREAMER_TAG_OBJECT:bsStol, STREAMER_TAG_3D_TEXT_LABEL:bsTekst,
-    bsFaza, bsIgrac[2], bsNaPotezu, bsGrupa[2], bool:bsUbacena[BILIJAR_KUGLI], Float:bsKx[BILIJAR_KUGLI], Float:bsKy[BILIJAR_KUGLI], STREAMER_TAG_OBJECT:bsKugla[BILIJAR_KUGLI],
-    STREAMER_TAG_OBJECT:bsStap, bsNisani, Float:bsKut, Float:bsSnaga, bool:bsSnagaGore, bsOkvir, bsOkvira, bsPrva, bsToken,
-    STREAMER_TAG_ACTOR:bsKlon, bsKlonPoza, Float:bsSx, Float:bsSy, Float:bsKlonKut }
+enum E_BILIJAR { bool:bsIma, bsDb, Float:bsX, Float:bsY, Float:bsZ, Float:bsA, bsInt, bsSvijet, bsStol, bsTekst,
+    bsFaza, bsIgrac[2], bsNaPotezu, bsGrupa[2], bool:bsUbacena[BILIJAR_KUGLI], Float:bsKx[BILIJAR_KUGLI], Float:bsKy[BILIJAR_KUGLI], bsKugla[BILIJAR_KUGLI],
+    bsStap, bsNisani, Float:bsKut, Float:bsSnaga, bool:bsSnagaGore, bsOkvir, bsOkvira, bsPrva, bsToken,
+    bsKlon, bsKlonPoza, Float:bsSx, Float:bsSy, Float:bsKlonKut }
 
 static const gBilijarModel[BILIJAR_KUGLI] = { 3003, 3002, 3100, 3101, 3102, 3103, 3104, 3105, 3106, 2995, 2996, 2997, 2998, 2999, 3000, 3001 };
 static const Float:gBilijarSlaganje[BILIJAR_KUGLI][2] = {
@@ -88,7 +88,7 @@ static BilijarStvori(s)
     gBilijar[s][bsIgrac][0] = gBilijar[s][bsIgrac][1] = INVALID_PLAYER_ID;
     gBilijar[s][bsNisani] = INVALID_PLAYER_ID;
     gBilijar[s][bsStol] = Objekt_Stvori(BILIJAR_STOL, gBilijar[s][bsX], gBilijar[s][bsY], gBilijar[s][bsZ], 0.0, 0.0, gBilijar[s][bsA], gBilijar[s][bsSvijet], gBilijar[s][bsInt]);
-    gBilijar[s][bsTekst] = CreateDynamic3DTextLabel(BilijarOznaka(), 0xF39C12FF, gBilijar[s][bsX], gBilijar[s][bsY], gBilijar[s][bsZ] + 1.3, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gBilijar[s][bsSvijet], gBilijar[s][bsInt]);
+    gBilijar[s][bsTekst] = OznakaStvori(BilijarOznaka(), 0xF39C12FF, gBilijar[s][bsX], gBilijar[s][bsY], gBilijar[s][bsZ] + 1.3, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, gBilijar[s][bsSvijet], gBilijar[s][bsInt]);
     InterakcijaOznaka(gBilijar[s][bsTekst]);
     BilijarSlozi(s);
 }
@@ -116,11 +116,11 @@ static BilijarSlozi(s)
 static BilijarObjekteMakni(s)
 {
     Objekt_Unisti(gBilijar[s][bsStol]);
-    DestroyDynamic3DTextLabel(gBilijar[s][bsTekst]);
+    OznakaUnisti(gBilijar[s][bsTekst]);
     for (new k = 0; k < BILIJAR_KUGLI; k++)
     {
         if (gBilijar[s][bsKugla][k]) Objekt_Unisti(gBilijar[s][bsKugla][k]);
-        gBilijar[s][bsKugla][k] = STREAMER_TAG_OBJECT:0;
+        gBilijar[s][bsKugla][k] = 0;
     }
 }
 
@@ -160,18 +160,21 @@ static BilijarKlon(s)
     gBilijar[s][bsSy] = wy;
     if (!gBilijar[s][bsKlon])
     {
-        gBilijar[s][bsKlon] = CreateDynamicActor(GetPlayerSkin(p), wx, wy, z, gBilijar[s][bsKut], true, 100.0, gBilijar[s][bsSvijet], gBilijar[s][bsInt], -1, 50.0);
-        Streamer_ToggleItem(p, STREAMER_TYPE_ACTOR, gBilijar[s][bsKlon], 0);
+        new a = CreateActor(GetPlayerSkin(p), wx, wy, z, gBilijar[s][bsKut]);
+        if (a == INVALID_ACTOR_ID) return;
+        gBilijar[s][bsKlon] = a + 1;
+        SetActorVirtualWorld(a, gBilijar[s][bsSvijet]);
+        Aktor_SakrijZa(p, a, true);
         gBilijar[s][bsKlonPoza] = -1;
     }
     else
     {
-        SetDynamicActorPos(gBilijar[s][bsKlon], wx, wy, z);
-        SetDynamicActorFacingAngle(gBilijar[s][bsKlon], gBilijar[s][bsKut]);
+        SetActorPos(gBilijar[s][bsKlon] - 1, wx, wy, z);
+        SetActorFacingAngle(gBilijar[s][bsKlon] - 1, gBilijar[s][bsKut]);
     }
     if (poza == gBilijar[s][bsKlonPoza]) return;
     gBilijar[s][bsKlonPoza] = poza;
-    ApplyDynamicActorAnimation(gBilijar[s][bsKlon], "POOL", gBilijarPoza[poza], 4.1, 0, 0, 0, 1, 0);
+    ApplyActorAnimation(gBilijar[s][bsKlon] - 1, "POOL", gBilijarPoza[poza], 4.1, false, false, false, true, 0);
 }
 
 static BilijarNisanKraj(s)
@@ -181,12 +184,12 @@ static BilijarNisanKraj(s)
     if (gBilijar[s][bsStap])
     {
         Objekt_Unisti(gBilijar[s][bsStap]);
-        gBilijar[s][bsStap] = STREAMER_TAG_OBJECT:0;
+        gBilijar[s][bsStap] = 0;
     }
     if (gBilijar[s][bsKlon])
     {
-        DestroyDynamicActor(gBilijar[s][bsKlon]);
-        gBilijar[s][bsKlon] = STREAMER_TAG_ACTOR:0;
+        DestroyActor(gBilijar[s][bsKlon] - 1);
+        gBilijar[s][bsKlon] = 0;
     }
     if (p == INVALID_PLAYER_ID || !IsPlayerConnected(p)) return -1;
     SetPlayerPos(p, gBilijar[s][bsSx], gBilijar[s][bsSy], gBilijar[s][bsZ] + 1.0);

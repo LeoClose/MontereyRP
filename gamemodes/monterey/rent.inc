@@ -110,7 +110,7 @@ static RentProvjeri()
 InitRent()
 {
     for (new k = 0; k < sizeof gRentPoz; k++)
-        if (!_:CreateDynamic3DTextLabel("/rent", 0x8AB4F8FF, gRentPoz[k][0], gRentPoz[k][1], gRentPoz[k][2] + 2.0, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0))
+        if (!_:OznakaStvori("/rent", 0x8AB4F8FF, gRentPoz[k][0], gRentPoz[k][1], gRentPoz[k][2] + 2.0, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0))
             return print("[Rent] Stvaranje oznake nije uspjelo."), 0;
     RentProvjeri();
     return 1;

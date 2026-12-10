@@ -1,7 +1,7 @@
 MapaMarica()
 {
     gMapaInt = MARICA_INT;
-    new STREAMER_TAG_OBJECT:marica;
+    new marica;
     marica = CreateDynamicObjectEx(19377, 1467.051635, 1184.605957, -3.769505, 0.000000, 90.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(marica, 0, 6057, "venicegb02_law", "venw01b_law", 0x00000000);
     marica = CreateDynamicObjectEx(19377, 1466.631347, 1184.345458, -7.269511, 0.000000, 180.000000, 90.000000, 300.00, 300.00);
