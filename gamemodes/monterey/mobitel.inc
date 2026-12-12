@@ -104,7 +104,7 @@ static const gMobitelGrupeSql[][] = {
 
 static PlayerText:gMobitelTd[MAX_PLAYERS][MOBITEL_TD], gMobitelBroj[MAX_PLAYERS];
 static PlayerText:gMobitelNaslov[MAX_PLAYERS], PlayerText:gMobitelOznaka[MAX_PLAYERS], PlayerText:gMobitelStavke[MAX_PLAYERS][MOBITEL_REDOVA];
-static PlayerText:gMobitelSatTd[MAX_PLAYERS], bool:gMobitelOtvoren[MAX_PLAYERS], bool:gMobitelURuci[MAX_PLAYERS], gMobitelEkran[MAX_PLAYERS], gMobitelOdabir[MAX_PLAYERS], gMobitelUlaz[MAX_PLAYERS], KEY:gMobitelStareTipke[MAX_PLAYERS], gMobitelStaroGore[MAX_PLAYERS], gMobitelStaraStrana[MAX_PLAYERS], gMobitelAnim[MAX_PLAYERS], gMobitelAnimOd[MAX_PLAYERS], bool:gMobitelPoziv[MAX_PLAYERS], gMobitelSugovornik[MAX_PLAYERS][MOBITEL_IME];
+static PlayerText:gMobitelSatTd[MAX_PLAYERS], bool:gMobitelOtvoren[MAX_PLAYERS], bool:gMobitelURuci[MAX_PLAYERS], bool:gMobitelSmrznut[MAX_PLAYERS], gMobitelEkran[MAX_PLAYERS], gMobitelOdabir[MAX_PLAYERS], gMobitelUlaz[MAX_PLAYERS], KEY:gMobitelStareTipke[MAX_PLAYERS], gMobitelStaroGore[MAX_PLAYERS], gMobitelStaraStrana[MAX_PLAYERS], gMobitelAnim[MAX_PLAYERS], gMobitelAnimOd[MAX_PLAYERS], bool:gMobitelPoziv[MAX_PLAYERS], gMobitelSugovornik[MAX_PLAYERS][MOBITEL_IME];
 static PlayerText:gMobitelLijevo[MAX_PLAYERS], PlayerText:gMobitelDesno[MAX_PLAYERS], bool:gMobitelDolje[MAX_PLAYERS];
 static gMobitelMoj[MAX_PLAYERS][MOBITEL_BROJ], gMobitelKamera[MAX_PLAYERS], Text:gMobitelBljesak, Float:gMobitelKut[MAX_PLAYERS], Float:gMobitelNagib[MAX_PLAYERS];
 static gMobitelDrugi[MAX_PLAYERS], bool:gMobitelSpojen[MAX_PLAYERS], bool:gMobitelZvucnik[MAX_PLAYERS], gMobitelObavijest[MAX_PLAYERS], gMobitelPoruka[MAX_PLAYERS][MOBITEL_PORUKA_LEN];
@@ -577,7 +577,7 @@ static MobitelOtvori(playerid, bool:stav = true)
     gMobitelStaroGore[playerid] = 0;
     gMobitelStaraStrana[playerid] = 0;
     gMobitelAnim[playerid] = -1;
-    gMobitelAnimOd[playerid] = GetTickCount();
+    gMobitelAnimOd[playerid] = GetTickCount() - MOBITEL_ANIM_MS;
     gMobitelBroj[playerid] = 0;
     MobitelKutija(playerid, -1.5, 38.0, 1.5, 18.0, 0x1A1A1AFF);
     MobitelKutija(playerid, 120.0, 44.0, 1.5, 12.0, 0x1A1A1AFF);
@@ -642,6 +642,7 @@ MobitelZatvori(playerid)
     if (gMobitelURuci[playerid])
     {
         RemovePlayerAttachedObject(playerid, MOBITEL_SLOT);
+        MobitelSmrzni(playerid, false);
         ClearAnimations(playerid);
     }
     gMobitelURuci[playerid] = false;
@@ -905,6 +906,24 @@ static MobitelCitaj(playerid, k)
 MobitelOtvoren(playerid)
 {
     return gMobitelOtvoren[playerid] || gMobitelKamera[playerid];
+}
+
+static MobitelSmrzni(playerid, bool:da)
+{
+    if (gMobitelSmrznut[playerid] == da) return;
+    gMobitelSmrznut[playerid] = da;
+    TogglePlayerControllable(playerid, !da);
+}
+
+bool:MobitelPrednost(playerid, KEY:newkeys, KEY:oldkeys)
+{
+    if (!gMobitelOtvoren[playerid] || gMobitelKamera[playerid]) return false;
+    new KEY:pritisnuto = newkeys & ~oldkeys, bool:pjeske = GetPlayerState(playerid) == PLAYER_STATE_ONFOOT, KEY:smjer;
+    if (pjeske && (pritisnuto & KEY_SECONDARY_ATTACK)) smjer = KEY_ANALOG_RIGHT;
+    else if (pritisnuto & (pjeske ? KEY_WALK : KEY_FIRE)) smjer = KEY_ANALOG_LEFT;
+    else return false;
+    if (!gMobitelPoziv[playerid] && !MobitelSkocni(gMobitelEkran[playerid])) MobitelTipka(playerid, smjer);
+    return true;
 }
 
 MobitelKey(playerid, KEY:newkeys, KEY:oldkeys)
@@ -1368,10 +1387,15 @@ MobitelUpdate(playerid)
     if (ruka) MobitelStoji(playerid);
     if (ruka == gMobitelURuci[playerid]) return;
     gMobitelURuci[playerid] = ruka;
-    if (ruka) SetPlayerAttachedObject(playerid, MOBITEL_SLOT, MOBITEL_MODEL, 6, 0.08, 0.03, -0.02, 180.0, 165.0, -5.0);
+    if (ruka)
+    {
+        SetPlayerAttachedObject(playerid, MOBITEL_SLOT, MOBITEL_MODEL, 6, 0.08, 0.03, -0.02, 180.0, 165.0, -5.0);
+        MobitelSmrzni(playerid, true);
+    }
     else
     {
         RemovePlayerAttachedObject(playerid, MOBITEL_SLOT);
+        MobitelSmrzni(playerid, false);
         if (GetPlayerState(playerid) == PLAYER_STATE_ONFOOT) ClearAnimations(playerid);
     }
 }
@@ -1394,6 +1418,7 @@ MobitelPoziv(playerid, const ime[], drugi = INVALID_PLAYER_ID)
     if (gMobitelURuci[playerid])
     {
         RemovePlayerAttachedObject(playerid, MOBITEL_SLOT);
+        MobitelSmrzni(playerid, false);
         ClearAnimations(playerid);
         gMobitelURuci[playerid] = false;
     }
@@ -1419,6 +1444,7 @@ MobitelDisconnect(playerid)
     gMobitelMoj[playerid][0] = EOS;
     gMobitelOtvoren[playerid] = false;
     gMobitelURuci[playerid] = false;
+    gMobitelSmrznut[playerid] = false;
     gMobitelBroj[playerid] = 0;
     gMobitelGps[playerid] = false;
 }

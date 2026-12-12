@@ -42,6 +42,7 @@ public OnPlayerConnect(playerid)
     MapaFlyToursUkloni(playerid);
     MapaAlhambraUkloni(playerid);
     MapaVagosUkloni(playerid);
+    MapaIdlewoodStackUkloni(playerid);
     BrodUkloni(playerid);
     PlakatiUkloni(playerid);
     if (IsPlayerNPC(playerid)) return 1;
@@ -271,6 +272,7 @@ public OnPlayerStateChange(playerid, PLAYER_STATE:newstate, PLAYER_STATE:oldstat
 
 public OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys)
 {
+    if (MobitelPrednost(playerid, newkeys, oldkeys)) return 1;
     if (KaznaKey(playerid, newkeys, oldkeys)) return 1;
     if (KurvaOdgovorKey(playerid, newkeys, oldkeys)) return 1;
     if (UpitKey(playerid, newkeys, oldkeys)) return 1;
