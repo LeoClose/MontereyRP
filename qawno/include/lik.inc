@@ -16,7 +16,7 @@
 native Lik_Stvori(skin, Float:x, Float:y, Float:z, Float:kut = 0.0, svijet = 0, interijer = 0);
 native bool:Lik_Ukloni(lik);
 native bool:Lik_Idi(lik, Float:x, Float:y, Float:z, nacin = LIK_HOD);
-native bool:Lik_IdiPutem(lik, const Float:tocke[], broj, nacin = LIK_HOD);
+native bool:Lik_IdiPutem(lik, const Float:tocke[], broj, nacin = LIK_HOD, velicina = sizeof tocke);
 native bool:Lik_Stani(lik);
 native bool:Lik_Postavi(lik, Float:x, Float:y, Float:z);
 native bool:Lik_Pozicija(lik, &Float:x, &Float:y, &Float:z);
@@ -79,7 +79,7 @@ native bool:Lik_Izadji(lik, bool:odmah = false);
 native bool:Lik_TipkeVozila(lik, tipke);
 native Lik_DajVozilo(lik);
 native bool:Lik_Vozi(lik, Float:x, Float:y, Float:z, Float:brzina = 0.0, bool:sirena = false);
-native bool:Lik_VoziPutem(lik, const Float:tocke[], broj, Float:brzina = 0.0, bool:unatrag = false, Float:tocnost = 3.0);
+native bool:Lik_VoziPutem(lik, const Float:tocke[], broj, Float:brzina = 0.0, bool:unatrag = false, Float:tocnost = 3.0, velicina = sizeof tocke);
 native bool:Lik_Vilice(lik, Float:visina);
 native bool:Lik_PosebnaAkcija(lik, akcija);
 native bool:Lik_PrikaciObjekt(lik, model, kost, Float:ox, Float:oy, Float:oz, Float:rx = 0.0, Float:ry = 0.0, Float:rz = 0.0, Float:sx = 1.0, Float:sy = 1.0, Float:sz = 1.0);

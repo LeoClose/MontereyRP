@@ -261,6 +261,11 @@ bool:RadioKey(playerid, KEY:newkeys, KEY:oldkeys)
 RadioDisconnect(playerid)
 {
     PrRadioMakni(playerid);
+    if (gPrIzvor[playerid])
+    {
+        gPrIzvor[playerid] = false;
+        ZvukIzvorMakni(PR_IZVOR(playerid));
+    }
     gPrStanica[playerid] = RADIO_NASUMICNO;
     gRadioVozilo[playerid] = 0;
     gRadioUgadja[playerid] = false;
