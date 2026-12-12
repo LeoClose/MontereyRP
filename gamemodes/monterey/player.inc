@@ -481,29 +481,21 @@ CMD:help(playerid, params[])
 CMD:kontrole(playerid, params[])
 {
     new tekst[4096], len = 0;
-    PomocRed(tekst, len, T(playerid, "Pjeske:"));
-    PomocRed(tekst, len, T(playerid, "  F ili ENTER - ulaz i izlaz (kuce, garaze, zgrade), vrata"));
-    PomocRed(tekst, len, T(playerid, "  ALT - interakcija (posao, kasa, podigni, prtljaznik)"));
-    PomocRed(tekst, len, T(playerid, "  Y - inventar"));
-    PomocRed(tekst, len, T(playerid, "  H - izvadi ili spremi oruzje"));
-    PomocRed(tekst, len, T(playerid, "  NUM4 ili NUM6 - odabir oruzja"));
-    PomocRed(tekst, len, T(playerid, "  SPACE - prekini animaciju"));
-    PomocRed(tekst, len, T(playerid, "  LMB - povuci dim cigarete"));
-    PomocRed(tekst, len, T(playerid, "U vozilu:"));
-    PomocRed(tekst, len, T(playerid, "  2 - upali ili ugasi motor (vozac)"));
-    PomocRed(tekst, len, T(playerid, "  ALT - opcije vozila, nitro (vozac)"));
-    PomocRed(tekst, len, T(playerid, "  H - truba (vozac)"));
-    PomocRed(tekst, len, T(playerid, "  NUM2 ili NUM8 - radio stanica (vozac)"));
-    PomocRed(tekst, len, T(playerid, "  NUM4 ili NUM6 - odabir oruzja"));
-    PomocRed(tekst, len, T(playerid, "  CTRL - prodaja vozila na pijaci (vozac)"));
-    PomocRed(tekst, len, T(playerid, "  Y - inventar"));
-    PomocRed(tekst, len, T(playerid, "  ENTER ili F - izlaz iz vozila"));
-    PomocRed(tekst, len, T(playerid, "Mobitel (kad je otvoren ima prednost):"));
-    PomocRed(tekst, len, T(playerid, "  strelice gore i dolje ili NUM8 i NUM2 - kretanje"));
-    PomocRed(tekst, len, T(playerid, "  desna strelica, NUM6 ili ENTER (pjeske) - odaberi"));
-    PomocRed(tekst, len, T(playerid, "  lijeva strelica, NUM4 ili ALT - natrag"));
-    PomocRed(tekst, len, T(playerid, "  Y - odgovori na poziv, N - prekini poziv ili zatvori obavijest"));
-    PomocRed(tekst, len, T(playerid, "  /phone - otvori ili zatvori mobitel"));
+    PomocRed(tekst, len, T(playerid, "Interakcija:"));
+    PomocRed(tekst, len, T(playerid, "  Pjeske: F ili ENTER - ulaz, izlaz i vrata, ALT - interakcija (posao, kasa, podigni, prtljaznik), Y - inventar"));
+    PomocRed(tekst, len, T(playerid, "  U vozilu: ENTER ili F - izlaz iz vozila, ALT - opcije vozila, Y - inventar"));
+    PomocRed(tekst, len, T(playerid, "Vozilo (vozac):"));
+    PomocRed(tekst, len, T(playerid, "  U vozilu: 2 - upali ili ugasi motor, H - truba, ALT - nitro, NUM2 ili NUM8 - radio stanica, CTRL - prodaja na pijaci"));
+    PomocRed(tekst, len, T(playerid, "Oruzje:"));
+    PomocRed(tekst, len, T(playerid, "  Pjeske: H - izvadi ili spremi oruzje, NUM4 ili NUM6 - odabir oruzja"));
+    PomocRed(tekst, len, T(playerid, "  U vozilu: NUM4 ili NUM6 - odabir oruzja"));
+    PomocRed(tekst, len, T(playerid, "Mobitel (ima prednost dok je otvoren):"));
+    PomocRed(tekst, len, T(playerid, "  Pjeske: strelice ili NUM8 i NUM2 - kretanje, desna strelica, NUM6 ili ENTER - odaberi, lijeva strelica, NUM4 ili ALT - natrag"));
+    PomocRed(tekst, len, T(playerid, "  U vozilu: NUM8 i NUM2 - kretanje, NUM6 - odaberi, NUM4 ili ALT - natrag"));
+    PomocRed(tekst, len, T(playerid, "  Pozivi: Y - odgovori, N - prekini poziv ili zatvori obavijest, /phone - otvori ili zatvori"));
+    PomocRed(tekst, len, T(playerid, "Ostalo:"));
+    PomocRed(tekst, len, T(playerid, "  Pjeske: SPACE - prekini animaciju, LMB - povuci dim cigarete"));
+    PomocRed(tekst, len, T(playerid, "  Chat: T - pisi u chat (i u polja na racunalu i MDT-u)"));
     return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Kontrole"), tekst, T(playerid, "Zatvori"));
 }
 

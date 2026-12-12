@@ -55,9 +55,8 @@ enum { LS_NISTA, LS_POSLAO, LS_PRIMIO, LS_PRIJATELJ }
 enum { KT_BOK, KT_LISTIC, KT_TAB, KT_KAT = KT_TAB + 3, KT_LIGA = KT_KAT + 5, KT_MEC = KT_LIGA + 7, KT_RED, KT_KOEF = KT_RED + KLAD_RED, KT_STR_L = KT_KOEF + KLAD_RED * 3, KT_STR, KT_STR_D, KT_NASLOV, KT_PAR, KT_UKUPNO = KT_PAR + KLAD_PAROVA, KT_MINUS, KT_ULOG, KT_PLUS, KT_DOBITAK, KT_UPLATI, KLAD_TD }
 enum { PCE_POCETNA, PCE_BANKA, PCE_OGLASI, PCE_DIONICE, PCE_LIFESTALKER, PCE_KLADIONICA, PCE_VIJESTI }
 enum { SV_O, SV_H, SV_L, SV_C }
-enum { PCU_SJENA, PCU_OKVIR, PCU_TRAKA, PCU_NASLOV, PCU_TEKST, PCU_POLJE, PCU_SAVJET, PCU_POTVRDI, PCU_ODUSTANI, PCU_BROJ }
 enum { PTD_START, PTD_TRAKA, PTD_PROZOR = PTD_TRAKA + 7, PTD_NASLOV = PTD_PROZOR + 3, PTD_PROZOR_MIN, PTD_ZATVORI, PTD_SADRZAJ, PTD_START_PANEL, PTD_UGASI = PTD_START_PANEL + 19, PTD_APP,
-    PTD_AKCIJA = PTD_APP + 7, PTD_DIONICA = PTD_AKCIJA + 4, PTD_GRAF = PTD_DIONICA + 5, PTD_TIJELO, PTD_FITILJ = PTD_TIJELO + SVIJECA, PTD_OBJAVA = PTD_FITILJ + SVIJECA, PTD_KOL = PTD_OBJAVA + OBJAVA_REDOVA, PTD_APPIME = PTD_KOL + 3, PTD_LSTAB = PTD_APPIME + 7, PTD_LSAVATAR = PTD_LSTAB + 6, PTD_LSPROFIL = PTD_LSAVATAR + OBJAVA_REDOVA, PTD_LSPOKRIV = PTD_LSPROFIL + 1, PTD_LSINFO = PTD_LSPOKRIV + 8, PTD_LSEMOJI, PTD_KLAD = PTD_LSEMOJI + OBJAVA_REDOVA, PTD_SAT = PTD_KLAD + KLAD_TD, PTD_DATUM, PTD_OBAVIJEST, PTD_OBAVIJEST_TEKST, PTD_JEZIK, PTD_JEZIK_MENI, PTD_KARTICA = PTD_JEZIK_MENI + BROJ_JEZIKA, PTD_MREZA = PTD_KARTICA + 5, PTD_UNOS = PTD_MREZA + 3, PTD_IMENOVANI = PTD_UNOS + PCU_BROJ }
+    PTD_AKCIJA = PTD_APP + 7, PTD_DIONICA = PTD_AKCIJA + 4, PTD_GRAF = PTD_DIONICA + 5, PTD_TIJELO, PTD_FITILJ = PTD_TIJELO + SVIJECA, PTD_OBJAVA = PTD_FITILJ + SVIJECA, PTD_KOL = PTD_OBJAVA + OBJAVA_REDOVA, PTD_APPIME = PTD_KOL + 3, PTD_LSTAB = PTD_APPIME + 7, PTD_LSAVATAR = PTD_LSTAB + 6, PTD_LSPROFIL = PTD_LSAVATAR + OBJAVA_REDOVA, PTD_LSPOKRIV = PTD_LSPROFIL + 1, PTD_LSINFO = PTD_LSPOKRIV + 8, PTD_LSEMOJI, PTD_KLAD = PTD_LSEMOJI + OBJAVA_REDOVA, PTD_SAT = PTD_KLAD + KLAD_TD, PTD_DATUM, PTD_OBAVIJEST, PTD_OBAVIJEST_TEKST, PTD_JEZIK, PTD_JEZIK_MENI, PTD_KARTICA = PTD_JEZIK_MENI + BROJ_JEZIKA, PTD_MREZA = PTD_KARTICA + 5, PTD_IMENOVANI = PTD_MREZA + 3 }
 
 static const gDionicaIme[][] = { "Monterey Motors", "LS Nafta", "Vinewood Media", "Pacific Banka", "Grove Tech" };
 static const gDionicaKratko[][] = { "MMOT", "LSNF", "VWMD", "PACB", "GRVT" };
@@ -69,7 +68,7 @@ static const gLsTab[][] = { "Objave", "Prijatelji", "Poruke", "Grupe", "Trazi", 
 static const gLsTabPogled[] = { LS_FEED, LS_PRIJATELJI, LS_PORUKE, LS_GRUPE, LS_TRAZI, LS_PROFIL };
 static gPcPotvrda[MAX_PLAYERS], bool:gPcMojiOglasi[MAX_PLAYERS], gPcOglasOdabran[MAX_PLAYERS], gLsTrazi[MAX_PLAYERS][24], bool:gLsSamoPrijatelji[MAX_PLAYERS];
 static PlayerText:gPcTd[MAX_PLAYERS][PC_TD], gPcBroj[MAX_PLAYERS], PlayerText:gPc[MAX_PLAYERS][PTD_IMENOVANI];
-static bool:gPcUnos[MAX_PLAYERS], gPcOtvorene[MAX_PLAYERS], gPcPozOd[MAX_PLAYERS], gPcPozDo[MAX_PLAYERS], bool:gPcJezikMeni[MAX_PLAYERS], bool:gPcPuno;
+static bool:gPcUnos[MAX_PLAYERS], gPcLijenOd[MAX_PLAYERS], gPcLijeno[MAX_PLAYERS], gPcLijenSkriven[MAX_PLAYERS][2], gPcOtvorene[MAX_PLAYERS], gPcPozOd[MAX_PLAYERS], gPcPozDo[MAX_PLAYERS], bool:gPcJezikMeni[MAX_PLAYERS], bool:gPcPuno;
 static const gPcAplikacije[][] = { "Pocetna", "Banka", "Oglasnik", "Dionice", "LifeStalker", "Kladionica", "LS News" };
 static const gPcIkonaSlika[][] = { "LD_SPAC:white", "LD_POOL:ball" };
 enum E_PC_IKONA { piApp, Float:piX, Float:piY, Float:piW, Float:piH, piBoja, piSlika }
@@ -285,7 +284,9 @@ static PcTrakaOsvjezi(playerid)
 
 static PcJezikMeni(playerid, bool:otvori)
 {
+    new bool:bilo = gPcStart[playerid] || gPcJezikMeni[playerid];
     gPcJezikMeni[playerid] = otvori;
+    if (bilo != (gPcStart[playerid] || otvori)) PcLijenoSakrij(playerid, !bilo);
     for (new j = 0; j < BROJ_JEZIKA; j++)
     {
         if (otvori) PlayerTextDrawShow(playerid, gPc[playerid][PTD_JEZIK_MENI + j]);
@@ -295,7 +296,9 @@ static PcJezikMeni(playerid, bool:otvori)
 
 static PcStart(playerid, bool:otvori)
 {
+    new bool:bilo = gPcStart[playerid] || gPcJezikMeni[playerid];
     gPcStart[playerid] = otvori;
+    if (bilo != (otvori || gPcJezikMeni[playerid])) PcLijenoSakrij(playerid, !bilo);
     for (new i = 1; i < sizeof gPcAplikacije; i++)
     {
         if (12.0 + float((i - 1) % 5) * 42.0 + 40.0 < 85.0 || gPcEkran[playerid] != PCE_POCETNA) continue;
@@ -1397,6 +1400,7 @@ static PcEkran(playerid, ekran)
     if (ekran != PCE_POCETNA) gPcOtvorene[playerid] |= 1 << ekran;
     PcStart(playerid, false);
     PcJezikMeni(playerid, false);
+    PcLijenoZa(playerid, ekran);
     PcRadnaPovrsina(playerid, ekran == PCE_POCETNA);
     PcTrakaOsvjezi(playerid);
     PcSakrij(playerid, PTD_AKCIJA, 4);
@@ -1614,10 +1618,6 @@ static PcOtvori(playerid)
     gPc[playerid][PTD_KARTICA + 4] = PcTekst(playerid, 304.0, 79.0, GetRPIme(playerid), 0xC8E6C9FF, 0.12, 0.55, TEXT_DRAW_FONT_1);
     gPc[playerid][PTD_SADRZAJ] = PcTekst(playerid, 88.0, 42.0, "_", 0x202020FF, 0.18, 0.95, TEXT_DRAW_FONT_1);
     for (new k = 0; k < sizeof gDionicaIme; k++) gPc[playerid][PTD_DIONICA + k] = PcGumb(playerid, 110.0 + float(k) * 60.0, 40.0, 54.0, 0xDDDDDDFF, gDionicaKratko[k], 0x202020FF);
-    gPc[playerid][PTD_GRAF] = PcKutija(playerid, GRAF_X - 2.0, GRAF_Y - 4.0, SVIJECA * GRAF_SIRINA + 4.0, GRAF_H + 8.0, 0xF5F5F5FF);
-    for (new mr = 0; mr < 3; mr++) gPc[playerid][PTD_MREZA + mr] = PcKutija(playerid, GRAF_X, GRAF_Y + GRAF_H * float(mr + 1) / 4.0, SVIJECA * GRAF_SIRINA, 0.5, 0xDDDDDDFF);
-    for (new i = 0; i < SVIJECA; i++) gPc[playerid][PTD_TIJELO + i] = PcKutija(playerid, GRAF_X, GRAF_Y, 1.0, 1.0, 0x00000000);
-    for (new i = 0; i < SVIJECA; i++) gPc[playerid][PTD_FITILJ + i] = PcKutija(playerid, GRAF_X, GRAF_Y, 1.0, 1.0, 0x00000000);
     for (new r = 0; r < OBJAVA_REDOVA; r++) gPc[playerid][PTD_LSAVATAR + r] = PcModel(playerid, LS_SLOT_X - LS_AV_S / 2.0, LS_RED_Y + float(r) * LS_RED_H - 1.0, LS_AV_S, LS_AV_S);
     gPc[playerid][PTD_LSPROFIL] = PcModel(playerid, LS_PR_X - LS_PR_S / 2.0, 40.0, LS_PR_S, LS_PR_S);
     gPc[playerid][PTD_LSPOKRIV] = PcKutija(playerid, 80.0, 36.0, 60.0, 170.0, 0xE91E63FF);
@@ -1626,7 +1626,6 @@ static PcOtvori(playerid)
     gPc[playerid][PTD_LSPOKRIV + 6] = PcKutija(playerid, 140.0, 96.0, LS_PR_X + LS_PR_S / 2.0 - 140.0, 110.0, 0xFFFFFFFF);
     gPc[playerid][PTD_LSPOKRIV + 7] = PcKutija(playerid, 140.0, 36.0, 52.0, 170.0, 0xFFFFFFFF);
     gPc[playerid][PTD_LSINFO] = PcTekst(playerid, LS_PR_X + 32.0, 46.0, "_", 0x202020FF, 0.18, 0.95, TEXT_DRAW_FONT_1);
-    KladStvori(playerid);
     for (new r = 0; r < OBJAVA_REDOVA; r++) gPc[playerid][PTD_OBJAVA + r] = PcRed(playerid, LS_SLOT_X + 10.0, LS_RED_Y + float(r) * LS_RED_H, 360.0 - LS_SLOT_X - 10.0);
     for (new r = 0; r < OBJAVA_REDOVA; r++) gPc[playerid][PTD_LSEMOJI + r] = PcSlika(playerid, 362.0, LS_RED_Y + float(r) * LS_RED_H + 1.0, 10.0, 10.0, 0xFFFFFFFF, "LD_CHAT:goodcha");
     for (new k = 0; k < sizeof gLsTab; k++) gPc[playerid][PTD_LSTAB + k] = PcGumb(playerid, 110.0, 46.0 + float(k) * 22.0, 56.0, 0xEEEEEEFF, "_", 0x202020FF);
@@ -1660,31 +1659,14 @@ static PcOtvori(playerid)
     gPc[playerid][PTD_START_PANEL + 18] = PcKutija(playerid, 8.0, 206.0, 142.0, 0.6, 0x3A4656FF);
     gPc[playerid][PTD_UGASI] = PcGumb(playerid, 115.0, 211.0, 66.0, 0xC62828FF, T(playerid, "Ugasi"));
     for (new i = 0; i < gPcBroj[playerid]; i++) PlayerTextDrawShow(playerid, gPcTd[playerid][i]);
-    gPcPuno = true;
-    gPc[playerid][PTD_UNOS + PCU_SJENA] = PcKutija(playerid, 80.0, 36.0, 300.0, 170.0, 0x00000066);
-    gPc[playerid][PTD_UNOS + PCU_OKVIR] = PcKutija(playerid, 130.0, 66.0, 200.0, 100.0, 0xFFFFFFFF);
-    gPc[playerid][PTD_UNOS + PCU_TRAKA] = PcKutija(playerid, 130.0, 66.0, 200.0, 15.0, 0x0078D4FF);
-    gPc[playerid][PTD_UNOS + PCU_NASLOV] = PcTekst(playerid, 136.0, 68.5, "_", 0xFFFFFFFF, 0.16, 0.75, TEXT_DRAW_FONT_1);
-    new PlayerText:pcuTekst = gPc[playerid][PTD_UNOS + PCU_TEKST] = PcTekst(playerid, 136.0, 86.0, "_", 0x202020FF, 0.16, 0.8, TEXT_DRAW_FONT_1);
-    PlayerTextDrawUseBox(playerid, pcuTekst, true);
-    PlayerTextDrawBoxColour(playerid, pcuTekst, 0);
-    PlayerTextDrawTextSize(playerid, pcuTekst, PC_X + PcX(324.0), 0.0);
-    gPc[playerid][PTD_UNOS + PCU_POLJE] = PcKutija(playerid, 136.0, 124.0, 188.0, 14.0, 0xF2F2F2FF);
-    gPc[playerid][PTD_UNOS + PCU_SAVJET] = PcTekst(playerid, 140.0, 126.5, T(playerid, "Pisite u chat (T) i pritisnite Enter"), 0x777777FF, 0.15, 0.7, TEXT_DRAW_FONT_1);
-    gPc[playerid][PTD_UNOS + PCU_POTVRDI] = PcGumb(playerid, 300.0, 148.0, 46.0, 0x0078D4FF, T(playerid, "Potvrdi"));
-    gPc[playerid][PTD_UNOS + PCU_ODUSTANI] = PcGumb(playerid, 250.0, 148.0, 46.0, 0xDDDDDDFF, T(playerid, "Odustani"), 0x202020FF);
-    gPcPuno = false;
     gPcUnos[playerid] = false;
-    gPc[playerid][PTD_OBAVIJEST] = PcTekst(playerid, 266.0, 192.0, "_", 0xFFFFFFFF, 0.1, 0.15, TEXT_DRAW_FONT_1);
-    gPc[playerid][PTD_OBAVIJEST_TEKST] = PcTekst(playerid, 266.0, 196.0, "_", 0xFFFFFFFF, 0.14, 0.7, TEXT_DRAW_FONT_1);
-    for (new k = 0; k < 2; k++)
-    {
-        new PlayerText:td = gPc[playerid][k ? PTD_OBAVIJEST_TEKST : PTD_OBAVIJEST];
-        PlayerTextDrawUseBox(playerid, td, true);
-        PlayerTextDrawBoxColour(playerid, td, k ? 0x1B2430F8 : 0x4FC3F7FF);
-        PlayerTextDrawTextSize(playerid, td, PC_X + 390.0, 0.0);
-    }
+    gPcLijenOd[playerid] = gPcBroj[playerid];
+    gPcLijeno[playerid] = PCE_POCETNA;
+    PcLijenoNeva(playerid);
     gPcObavijestDo[playerid] = 0;
+    gPc[playerid][PTD_OBAVIJEST] = INVALID_PLAYER_TEXT_DRAW;
+    gPc[playerid][PTD_OBAVIJEST_TEKST] = INVALID_PLAYER_TEXT_DRAW;
+    PcObavijestStvori(playerid);
     gPcOtvorene[playerid] = 0;
     PcEkran(playerid, PCE_POCETNA);
     SelectTextDraw(playerid, 0x4FC3F7FF);
@@ -1697,6 +1679,76 @@ RacunaloSat(const vrijeme[], const datum[])
         if (!gPcOtvoren[i]) continue;
         TdTekstAko(i, gPc[i][PTD_SAT], vrijeme);
         TdTekstAko(i, gPc[i][PTD_DATUM], datum);
+    }
+}
+
+static PcObavijestStvori(playerid)
+{
+    for (new k = 0; k < 2; k++)
+    {
+        new d = k ? PTD_OBAVIJEST_TEKST : PTD_OBAVIJEST;
+        PlayerTextDrawDestroy(playerid, gPc[playerid][d]);
+        new PlayerText:td = gPc[playerid][d] = TdTekst(playerid, PC_X + 266.0, PC_Y + (k ? 196.0 : 192.0), "_", 0xFFFFFFFF, k ? 0.14 : 0.1, k ? 0.7 : 0.15, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_LEFT);
+        PlayerTextDrawSetProportional(playerid, td, true);
+        PlayerTextDrawUseBox(playerid, td, true);
+        PlayerTextDrawBoxColour(playerid, td, k ? 0x1B2430F8 : 0x4FC3F7FF);
+        PlayerTextDrawTextSize(playerid, td, PC_X + 390.0, 0.0);
+    }
+    if (GetTickCount() - gPcObavijestDo[playerid] >= 0) return;
+    PlayerTextDrawShow(playerid, gPc[playerid][PTD_OBAVIJEST]);
+    PlayerTextDrawShow(playerid, gPc[playerid][PTD_OBAVIJEST_TEKST]);
+}
+
+static PcLijenoNeva(playerid)
+{
+    gPc[playerid][PTD_GRAF] = INVALID_PLAYER_TEXT_DRAW;
+    for (new i = 0; i < 3; i++) gPc[playerid][PTD_MREZA + i] = INVALID_PLAYER_TEXT_DRAW;
+    for (new i = 0; i < SVIJECA; i++) gPc[playerid][PTD_TIJELO + i] = gPc[playerid][PTD_FITILJ + i] = INVALID_PLAYER_TEXT_DRAW;
+    for (new i = 0; i < KLAD_TD; i++) gPc[playerid][PTD_KLAD + i] = INVALID_PLAYER_TEXT_DRAW;
+    gPcLijenSkriven[playerid][0] = 0;
+    gPcLijenSkriven[playerid][1] = 0;
+}
+
+static PcLijenoZa(playerid, ekran)
+{
+    new grupa = ekran == PCE_KLADIONICA || ekran == PCE_DIONICE ? ekran : PCE_POCETNA;
+    if (grupa == gPcLijeno[playerid]) return;
+    for (new i = gPcLijenOd[playerid]; i < gPcBroj[playerid]; i++) PlayerTextDrawDestroy(playerid, gPcTd[playerid][i]);
+    gPcBroj[playerid] = gPcLijenOd[playerid];
+    PcLijenoNeva(playerid);
+    gPcLijeno[playerid] = grupa;
+    if (grupa == PCE_POCETNA) return;
+    gPcPuno = true;
+    if (grupa == PCE_KLADIONICA) KladStvori(playerid);
+    else
+    {
+        gPc[playerid][PTD_GRAF] = PcKutija(playerid, GRAF_X - 2.0, GRAF_Y - 4.0, SVIJECA * GRAF_SIRINA + 4.0, GRAF_H + 8.0, 0xF5F5F5FF);
+        for (new mr = 0; mr < 3; mr++) gPc[playerid][PTD_MREZA + mr] = PcKutija(playerid, GRAF_X, GRAF_Y + GRAF_H * float(mr + 1) / 4.0, SVIJECA * GRAF_SIRINA, 0.5, 0xDDDDDDFF);
+        for (new i = 0; i < SVIJECA; i++) gPc[playerid][PTD_TIJELO + i] = PcKutija(playerid, GRAF_X, GRAF_Y, 1.0, 1.0, 0x00000000);
+        for (new i = 0; i < SVIJECA; i++) gPc[playerid][PTD_FITILJ + i] = PcKutija(playerid, GRAF_X, GRAF_Y, 1.0, 1.0, 0x00000000);
+    }
+    gPcPuno = false;
+    PcObavijestStvori(playerid);
+}
+
+static PcLijenoSakrij(playerid, bool:sakrij)
+{
+    if (sakrij)
+    {
+        gPcLijenSkriven[playerid][0] = 0;
+        gPcLijenSkriven[playerid][1] = 0;
+    }
+    for (new i = gPcLijenOd[playerid], k = 0; i < gPcBroj[playerid] && k < 64; i++, k++)
+    {
+        new PlayerText:td = gPcTd[playerid][i], bit = 1 << (k & 31);
+        if (!sakrij)
+        {
+            if (gPcLijenSkriven[playerid][k >>> 5] & bit) PlayerTextDrawShow(playerid, td);
+            continue;
+        }
+        if (!TdVidljiv(playerid, td)) continue;
+        gPcLijenSkriven[playerid][k >>> 5] |= bit;
+        PlayerTextDrawHide(playerid, td);
     }
 }
 
@@ -1722,6 +1774,9 @@ PcZatvori(playerid)
     gPcUnos[playerid] = false;
     for (new i = 0; i < gPcBroj[playerid]; i++) PlayerTextDrawDestroy(playerid, gPcTd[playerid][i]);
     gPcBroj[playerid] = 0;
+    PlayerTextDrawDestroy(playerid, gPc[playerid][PTD_OBAVIJEST]);
+    PlayerTextDrawDestroy(playerid, gPc[playerid][PTD_OBAVIJEST_TEKST]);
+    gPcLijeno[playerid] = PCE_POCETNA;
     CancelSelectTextDraw(playerid);
 }
 
@@ -1736,6 +1791,7 @@ PcDisconnect(playerid)
 {
     gPcOtvoren[playerid] = false;
     gPcUnos[playerid] = false;
+    gPcLijeno[playerid] = PCE_POCETNA;
     gPcBroj[playerid] = 0;
 }
 
@@ -1965,27 +2021,43 @@ static VijestiObjavi(playerid)
 
 static PcUnos(playerid, akcija, const tekst[])
 {
-    new td[1024];
+    new td[900], sadrzaj[1024];
     gPcAkcija[playerid] = akcija;
     gPcUnos[playerid] = true;
     UnosTdTekst(tekst, td, sizeof td);
-    PcPostavi(playerid, PTD_UNOS + PCU_NASLOV, T(playerid, gPcAplikacije[gPcEkran[playerid]]), false);
-    PcPostavi(playerid, PTD_UNOS + PCU_TEKST, td, false);
-    for (new i = 0; i < PCU_BROJ; i++) PlayerTextDrawShow(playerid, gPc[playerid][PTD_UNOS + i]);
+    format(sadrzaj, sizeof sadrzaj, "%s~n~~n~~b~%s", td, T(playerid, "Pisite u chat (T) i pritisnite Enter"));
+    PcSakrij(playerid, PTD_DIONICA, sizeof gDionicaIme);
+    PcSakrij(playerid, PTD_GRAF, 1 + SVIJECA * 2);
+    PcSakrij(playerid, PTD_MREZA, 3);
+    PcSakrij(playerid, PTD_OBJAVA, OBJAVA_REDOVA);
+    PcSakrij(playerid, PTD_KOL, 3);
+    PcSakrij(playerid, PTD_LSTAB, sizeof gLsTab);
+    PcSakrij(playerid, PTD_LSAVATAR, PTD_KLAD - PTD_LSAVATAR);
+    PcSakrij(playerid, PTD_KLAD, KLAD_TD);
+    PcSakrij(playerid, PTD_KARTICA, 5);
+    PcSakrij(playerid, PTD_AKCIJA, 4);
+    PlayerTextDrawSetPos(playerid, gPc[playerid][PTD_SADRZAJ], PC_X + PcPX(88.0), PC_Y + PcPY(42.0));
+    PcPostavi(playerid, PTD_SADRZAJ, sadrzaj);
+    PcAkcijaPoz(playerid, 0, 180.0, 90.0);
+    PcAkcijaPoz(playerid, 1, 280.0, 90.0);
+    PlayerTextDrawBoxColour(playerid, gPc[playerid][PTD_AKCIJA], 0x9E9E9EFF);
+    PlayerTextDrawBoxColour(playerid, gPc[playerid][PTD_AKCIJA + 1], 0x0078D4FF);
+    PcPostavi(playerid, PTD_AKCIJA, T(playerid, "Odustani"));
+    PcPostavi(playerid, PTD_AKCIJA + 1, T(playerid, "Potvrdi"));
     return 1;
 }
 
-static PcUnosZatvori(playerid)
+static PcUnosOdgovor(playerid, response, const tekst[])
 {
     gPcUnos[playerid] = false;
-    PcSakrij(playerid, PTD_UNOS, PCU_BROJ);
+    Dlg_pc_unos(playerid, response, tekst);
+    if (gPcOtvoren[playerid] && !gPcUnos[playerid]) PcEkran(playerid, gPcEkran[playerid]);
 }
 
 PcText(playerid, const text[])
 {
     if (!gPcOtvoren[playerid] || !gPcUnos[playerid]) return 0;
-    PcUnosZatvori(playerid);
-    Dlg_pc_unos(playerid, 1, text);
+    PcUnosOdgovor(playerid, 1, text);
     return 1;
 }
 
@@ -2012,10 +2084,7 @@ PcKlik(playerid, PlayerText:td)
     }
     if (gPcUnos[playerid])
     {
-        if (td != gPc[playerid][PTD_UNOS + PCU_POTVRDI] && td != gPc[playerid][PTD_UNOS + PCU_ODUSTANI]) return 1;
-        new prazno[2];
-        PcUnosZatvori(playerid);
-        Dlg_pc_unos(playerid, td == gPc[playerid][PTD_UNOS + PCU_POTVRDI], prazno);
+        if (td == gPc[playerid][PTD_AKCIJA] || td == gPc[playerid][PTD_AKCIJA + 1]) PcUnosOdgovor(playerid, td == gPc[playerid][PTD_AKCIJA + 1], "");
         return 1;
     }
     for (new k = 0; k < sizeof gPcAplikacije - 1; k++)
