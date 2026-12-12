@@ -919,6 +919,7 @@ bool:MobitelPrednost(playerid, KEY:newkeys, KEY:oldkeys)
 {
     if (!gMobitelOtvoren[playerid] || gMobitelKamera[playerid]) return false;
     new KEY:pritisnuto = newkeys & ~oldkeys, bool:pjeske = GetPlayerState(playerid) == PLAYER_STATE_ONFOOT, KEY:smjer;
+    if (pritisnuto & (KEY_ANALOG_UP | KEY_ANALOG_DOWN | KEY_ANALOG_LEFT | KEY_ANALOG_RIGHT)) return true;
     if (pjeske && (pritisnuto & KEY_SECONDARY_ATTACK)) smjer = KEY_ANALOG_RIGHT;
     else if (pritisnuto & (pjeske ? KEY_WALK : KEY_FIRE)) smjer = KEY_ANALOG_LEFT;
     else return false;

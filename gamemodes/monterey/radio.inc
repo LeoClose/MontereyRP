@@ -247,11 +247,11 @@ bool:RadioKey(playerid, KEY:newkeys, KEY:oldkeys)
 {
     if (!gRadioBroj || GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return false;
     new smjer = 0;
-    if ((newkeys & KEY_LOOK_RIGHT) && !(oldkeys & KEY_LOOK_RIGHT)) smjer = 1;
-    else if ((newkeys & KEY_LOOK_LEFT) && !(oldkeys & KEY_LOOK_LEFT)) smjer = -1;
+    if ((newkeys & KEY_ANALOG_UP) && !(oldkeys & KEY_ANALOG_UP)) smjer = 1;
+    else if ((newkeys & KEY_ANALOG_DOWN) && !(oldkeys & KEY_ANALOG_DOWN)) smjer = -1;
     if (!smjer) return false;
     new v = GetPlayerVehicleID(playerid);
-    if (!RadioImaVozilo(v)) return false;
+    if (!RadioImaVozilo(v) || GetVehicleModel(v) == SK_MODEL) return false;
     new s = gVozRadio[v] < 0 ? (smjer > 0 ? -1 : gRadioBroj) : gVozRadio[v];
     s += smjer;
     RadioPromijeni(v, s < 0 || s >= gRadioBroj ? RADIO_UGASEN : s);

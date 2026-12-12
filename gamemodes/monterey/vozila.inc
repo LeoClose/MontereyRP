@@ -2045,8 +2045,8 @@ VoziloVozac(playerid)
     if (!gUlogiran[playerid]) return;
     if (ImaKljuc(playerid, v))
     {
-        if (!BezMotora(GetVehicleModel(v)) && VoziloGet(v, VP_MOTOR) != 1) Savjet(playerid, T(playerid, "~y~2~w~ - upali motor~n~~y~ALT~w~ - opcije~n~~y~Q/E~w~ - radio stanica"), 4000);
-        else Savjet(playerid, T(playerid, "~y~ALT~w~ - opcije~n~~y~Q/E~w~ - radio stanica"), 4000);
+        if (!BezMotora(GetVehicleModel(v)) && VoziloGet(v, VP_MOTOR) != 1) Savjet(playerid, T(playerid, "~y~2~w~ - upali motor~n~~y~ALT~w~ - opcije~n~~y~NUM2/NUM8~w~ - radio stanica"), 4000);
+        else Savjet(playerid, T(playerid, "~y~ALT~w~ - opcije~n~~y~NUM2/NUM8~w~ - radio stanica"), 4000);
         return;
     }
     if (MozeKljuc(v) && VoziloGet(v, VP_MOTOR) == 1) return;
