@@ -3198,7 +3198,8 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "  desna strelica, NUM6 ili ENTER (pjeske) - odaberi", "  right arrow, NUM6 or ENTER (on foot) - select", "  стрелка вправо, NUM6 или ENTER (пешком) - выбрать", "  flecha derecha, NUM6 o ENTER (a pie) - elegir", "  sag ok, NUM6 veya ENTER (yaya) - sec", "  desna strelica, NUM6 ili ENTER (peske) - izaberi" },
     { "  lijeva strelica, NUM4 ili ALT - natrag", "  left arrow, NUM4 or ALT - back", "  стрелка влево, NUM4 или ALT - назад", "  flecha izquierda, NUM4 o ALT - atras", "  sol ok, NUM4 veya ALT - geri", "  leva strelica, NUM4 ili ALT - nazad" },
     { "  Y - odgovori na poziv, N - prekini poziv ili zatvori obavijest", "  Y - answer a call, N - end the call or close a notice", "  Y - ответить на звонок, N - завершить звонок или закрыть уведомление", "  Y - contestar la llamada, N - colgar o cerrar el aviso", "  Y - aramayi yanitla, N - aramayi bitir veya bildirimi kapat", "  Y - odgovori na poziv, N - prekini poziv ili zatvori obavestenje" },
-    { "  /phone - otvori ili zatvori mobitel", "  /phone - open or close the phone", "  /phone - открыть или закрыть телефон", "  /phone - abrir o cerrar el movil", "  /phone - telefonu ac veya kapat", "  /phone - otvori ili zatvori mobilni" }
+    { "  /phone - otvori ili zatvori mobitel", "  /phone - open or close the phone", "  /phone - открыть или закрыть телефон", "  /phone - abrir o cerrar el movil", "  /phone - telefonu ac veya kapat", "  /phone - otvori ili zatvori mobilni" },
+    { "Pisite u chat (T) i pritisnite Enter", "Type in chat (T) and press Enter", "Пишите в чат (T) и нажмите Enter", "Escribe en el chat (T) y pulsa Enter", "Sohbete (T) yazin ve Enter tusuna basin", "Pisite u chat (T) i pritisnite Enter" }
 };
 TekstPokreni()
 {

@@ -5,11 +5,11 @@
 #define MENI_SAVJET_MS      600000
 
 static gMpBoja[MAX_PLAYERS];
-static PlayerText:gMpTd[MAX_PLAYERS][2], bool:gMpIma[MAX_PLAYERS], bool:gMpVidi[MAX_PLAYERS];
+static PlayerText:gMpTd[MAX_PLAYERS][3], bool:gMpIma[MAX_PLAYERS], bool:gMpVidi[MAX_PLAYERS];
 static gMeniVratiDo[MAX_PLAYERS], gMeniVratiSjedalo[MAX_PLAYERS];
 static bool:gMdVozilo[MAX_PLAYERS];
 static gMdDlg[MAX_PLAYERS], gMdOdabir[MAX_PLAYERS], gMdBroj[MAX_PLAYERS], gMdStrelica[MAX_PLAYERS], gMdNaslov[MAX_PLAYERS][64], gMdVrh[MAX_PLAYERS];
-static gMdTekst[MAX_PLAYERS][MENI_INFO], gMdRed[MAX_PLAYERS][MENI_MAX], gMdKraj[MAX_PLAYERS][MENI_MAX];
+static bool:gMdKolone[MAX_PLAYERS], gMdZaglavlje[MAX_PLAYERS][2][32], gMdTekst[MAX_PLAYERS][MENI_INFO], gMdRed[MAX_PLAYERS][MENI_MAX], gMdKraj[MAX_PLAYERS][MENI_MAX];
 
 MeniConnect(playerid)
 {
@@ -41,11 +41,10 @@ MeniPanelOtvoren(playerid)
     return gMpVidi[playerid];
 }
 
-MeniPanelPrikazi(playerid, const naslov[], boja, const tekst[])
+MeniPanelPrikazi(playerid, const naslov[], boja, const tekst[], const desno[] = "")
 {
     new n[64], t[1024];
     ObTd(naslov, n, sizeof n);
-    ObTd(tekst, t, sizeof t);
     if (!gMpIma[playerid])
     {
         gMpIma[playerid] = true;
@@ -66,9 +65,24 @@ MeniPanelPrikazi(playerid, const naslov[], boja, const tekst[])
         PlayerTextDrawColour(playerid, gMpTd[playerid][1], 0xF0F0F0FF);
         PlayerTextDrawSetShadow(playerid, gMpTd[playerid][1], 0);
         PlayerTextDrawSetOutline(playerid, gMpTd[playerid][1], 1);
+        gMpTd[playerid][2] = CreatePlayerTextDraw(playerid, 172.0, 165.0, "_");
+        PlayerTextDrawFont(playerid, gMpTd[playerid][2], TEXT_DRAW_FONT_1);
+        PlayerTextDrawLetterSize(playerid, gMpTd[playerid][2], 0.22, 1.05);
+        PlayerTextDrawAlignment(playerid, gMpTd[playerid][2], TEXT_DRAW_ALIGN_RIGHT);
+        PlayerTextDrawColour(playerid, gMpTd[playerid][2], 0xF0F0F0FF);
+        PlayerTextDrawSetShadow(playerid, gMpTd[playerid][2], 0);
+        PlayerTextDrawSetOutline(playerid, gMpTd[playerid][2], 1);
     }
     TdTekstAko(playerid, gMpTd[playerid][0], n);
+    ObTd(tekst, t, sizeof t);
     TdTekstAko(playerid, gMpTd[playerid][1], t);
+    if (desno[0])
+    {
+        ObTd(desno, t, sizeof t);
+        TdTekstAko(playerid, gMpTd[playerid][2], t);
+        PlayerTextDrawShow(playerid, gMpTd[playerid][2]);
+    }
+    else PlayerTextDrawHide(playerid, gMpTd[playerid][2]);
     if (gMpVidi[playerid] && gMpBoja[playerid] == boja) return;
     PlayerTextDrawBoxColour(playerid, gMpTd[playerid][0], boja);
     gMpBoja[playerid] = boja;
@@ -85,6 +99,7 @@ MeniPanelSkrij(playerid)
     gMpVidi[playerid] = false;
     PlayerTextDrawHide(playerid, gMpTd[playerid][0]);
     PlayerTextDrawHide(playerid, gMpTd[playerid][1]);
+    PlayerTextDrawHide(playerid, gMpTd[playerid][2]);
     ObPozicija(playerid);
 }
 
@@ -115,10 +130,25 @@ MeniDlgAktivan(playerid)
 
 MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info[], const gumb[] = "")
 {
-    new i = 0, k = 0, r = 0;
+    new i = 0, k = 0, r = 0, bool:tab = false;
+    gMdKolone[playerid] = style == DIALOG_STYLE_TABLIST || style == DIALOG_STYLE_TABLIST_HEADERS;
+    gMdZaglavlje[playerid][0][0] = EOS;
+    gMdZaglavlje[playerid][1][0] = EOS;
     if (style == DIALOG_STYLE_TABLIST_HEADERS)
     {
-        while (info[i] && info[i] != '\n') i++;
+        new stupac = 0, z = 0;
+        for (; info[i] && info[i] != '\n'; i++)
+        {
+            if (info[i] == '\t')
+            {
+                if (stupac == 0) gMdZaglavlje[playerid][0][z] = EOS;
+                stupac = 1;
+                z = 0;
+                continue;
+            }
+            if (z < 31) gMdZaglavlje[playerid][stupac][z++] = info[i];
+            gMdZaglavlje[playerid][stupac][z] = EOS;
+        }
         if (info[i]) i++;
     }
     gMdRed[playerid][0] = 0;
@@ -141,12 +171,12 @@ MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info
             }
             if (c == '\t')
             {
-                if (info[i + 1] && info[i + 1] != '\n' && info[i + 1] != '\t')
+                if (gMdKolone[playerid] && !tab)
                 {
-                    gMdTekst[playerid][k++] = ' ';
-                    gMdTekst[playerid][k++] = '-';
-                    gMdTekst[playerid][k++] = ' ';
+                    gMdTekst[playerid][k++] = 1;
+                    tab = true;
                 }
+                else gMdTekst[playerid][k++] = ' ';
                 continue;
             }
             gMdTekst[playerid][k++] = c;
@@ -159,6 +189,7 @@ MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info
             r++;
         }
         if (!c || r >= MENI_MAX) break;
+        tab = false;
         gMdRed[playerid][r] = k;
     }
     gMdBroj[playerid] = r;
@@ -179,30 +210,52 @@ MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info
     return 1;
 }
 
-static MeniDlgStavka(playerid, r, izlaz[], size)
+static MeniDlgStavka(playerid, r, izlaz[], size, bool:desno = false)
 {
-    new n = 0;
-    for (new i = gMdRed[playerid][r], kraj = gMdKraj[playerid][r]; i < kraj && n < size - 1; i++) izlaz[n++] = gMdTekst[playerid][i];
+    new n = 0, i = gMdRed[playerid][r], kraj = gMdKraj[playerid][r];
+    if (desno)
+    {
+        while (i < kraj && gMdTekst[playerid][i] != 1) i++;
+        i++;
+    }
+    for (; i < kraj && n < size - 1 && gMdTekst[playerid][i] != 1; i++) izlaz[n++] = gMdTekst[playerid][i];
     izlaz[n] = EOS;
 }
 
 static MeniDlgCrtaj(playerid)
 {
-    new tekst[1024], red[96], odabir = gMdOdabir[playerid];
+    new tekst[1024], desno[512], red[96], odabir = gMdOdabir[playerid];
     if (odabir < gMdVrh[playerid]) gMdVrh[playerid] = odabir;
     else if (odabir >= gMdVrh[playerid] + MENI_VIDLJIVO) gMdVrh[playerid] = odabir - MENI_VIDLJIVO + 1;
     new vrh = gMdVrh[playerid], kraj = vrh + MENI_VIDLJIVO;
     if (kraj > gMdBroj[playerid]) kraj = gMdBroj[playerid];
-    if (vrh > 0) strcat(tekst, "~b~~u~~n~");
+    if (gMdKolone[playerid] && gMdZaglavlje[playerid][0][0])
+    {
+        format(tekst, sizeof tekst, "~b~%s~n~", T(playerid, gMdZaglavlje[playerid][0]));
+        format(desno, sizeof desno, "~b~%s~n~", gMdZaglavlje[playerid][1][0] ? T(playerid, gMdZaglavlje[playerid][1]) : (" "));
+    }
+    if (vrh > 0)
+    {
+        strcat(tekst, "~b~~u~~n~");
+        strcat(desno, " ~n~");
+    }
     for (new i = vrh; i < kraj; i++)
     {
-        if (i > vrh) strcat(tekst, "~n~");
+        if (i > vrh)
+        {
+            strcat(tekst, "~n~");
+            strcat(desno, "~n~");
+        }
         strcat(tekst, i == odabir ? ("~y~> ") : ("~w~"));
         MeniDlgStavka(playerid, i, red, sizeof red);
         strcat(tekst, red);
+        if (!gMdKolone[playerid]) continue;
+        strcat(desno, i == odabir ? ("~y~") : ("~w~"));
+        MeniDlgStavka(playerid, i, red, sizeof red, true);
+        strcat(desno, red[0] ? red : (" "));
     }
     if (kraj < gMdBroj[playerid]) strcat(tekst, "~n~~b~~d~");
-    MeniPanelPrikazi(playerid, gMdNaslov[playerid], MENI_BOJA, tekst);
+    MeniPanelPrikazi(playerid, gMdNaslov[playerid], MENI_BOJA, tekst, gMdKolone[playerid] ? desno : (""));
 }
 
 MeniDlgZatvori(playerid)

@@ -251,7 +251,6 @@ enum
 static gDlg[MAX_PLAYERS];
 
 forward bool:DlgUMeni(dialogid, DIALOG_STYLE:style, const info[]);
-forward bool:UnosPrikazi(playerid, dialogid, const naslov[], const info[], const gumb1[], const gumb2[]);
 forward bool:PrRadioNaRamenu(playerid);
 forward bool:CigaretaKey(playerid, KEY:newkeys, KEY:oldkeys);
 
@@ -264,8 +263,8 @@ PrikaziDialog(playerid, dialogid, DIALOG_STYLE:style, const caption[], const inf
         UnosSakrij(playerid);
         return MeniDlgOtvori(playerid, dialogid, style, caption, info, button2);
     }
-    if ((style == DIALOG_STYLE_INPUT || style == DIALOG_STYLE_PASSWORD) && UnosPrikazi(playerid, dialogid, caption, info, button1, button2)) return ShowPlayerDialog(playerid, dialogid, style, " ", " ", button1, button2);
-    UnosSakrij(playerid);
+    if (style == DIALOG_STYLE_INPUT || style == DIALOG_STYLE_PASSWORD) UnosPrikazi(playerid, dialogid);
+    else UnosSakrij(playerid);
     return ShowPlayerDialog(playerid, dialogid, style, caption, info, button1, button2);
 }
 

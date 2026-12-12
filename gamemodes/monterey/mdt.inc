@@ -4,12 +4,13 @@
 #define MDT_Y               95.0
 
 enum { MDT_POCETNA, MDT_OSOBA, MDT_VOZILO, MDT_POTJERNICE, MDT_APLIKACIJA }
+enum { MDU_SJENA, MDU_OKVIR, MDU_TRAKA, MDU_NASLOV, MDU_TEKST, MDU_POLJE, MDU_SAVJET, MDU_ODUSTANI, MDU_BROJ }
 enum { MTD_SAT, MTD_DATUM, MTD_JEZIK, MTD_START, MTD_UGASI, MTD_PROZOR, MTD_PROZOR_NASLOV, MTD_MIN, MTD_ZATVORI, MTD_NASLOV, MTD_TRAZI, MTD_FOTO_OKVIR, MTD_FOTO, MTD_NAZIVI, MTD_VRIJEDNOSTI, MTD_ZNACKA, MTD_KARTICA, MTD_ZAPISI, MTD_LOCIRAJ, MTD_VEZA_NASLOV, MTD_VEZA, MTD_VEZA2, MTD_POTJERNICA,
-    MTD_APP, MTD_TRAKA = MTD_APP + MDT_APLIKACIJA, MTD_START_RED = MTD_TRAKA + MDT_APLIKACIJA, MTD_JEZIK_MENI = MTD_START_RED + MDT_APLIKACIJA, MTD_IMENOVANI = MTD_JEZIK_MENI + BROJ_JEZIKA }
+    MTD_APP, MTD_TRAKA = MTD_APP + MDT_APLIKACIJA, MTD_START_RED = MTD_TRAKA + MDT_APLIKACIJA, MTD_JEZIK_MENI = MTD_START_RED + MDT_APLIKACIJA, MTD_UNOS = MTD_JEZIK_MENI + BROJ_JEZIKA, MTD_IMENOVANI = MTD_UNOS + MDU_BROJ }
 
 static PlayerText:gMdtTd[MAX_PLAYERS][MDT_TD], gMdtBroj[MAX_PLAYERS], PlayerText:gMdt[MAX_PLAYERS][MTD_IMENOVANI], bool:gMdtOtvoren[MAX_PLAYERS], gMdtEkran[MAX_PLAYERS], gMdtMeta[MAX_PLAYERS], gMdtVeza[MAX_PLAYERS][2], gMdtPotjernica[MAX_PLAYERS];
 static gMdtOtvorene[MAX_PLAYERS], gMdtOsobaZadnja[MAX_PLAYERS], gMdtVoziloZadnje[MAX_PLAYERS], bool:gMdtStart[MAX_PLAYERS], bool:gMdtJezikMeni[MAX_PLAYERS];
-static gMdtPovrsinaOd[MAX_PLAYERS], gMdtPovrsinaDo[MAX_PLAYERS], gMdtProzorDo[MAX_PLAYERS], gMdtStartOd[MAX_PLAYERS];
+static gMdtPovrsinaOd[MAX_PLAYERS], gMdtPovrsinaDo[MAX_PLAYERS], gMdtProzorDo[MAX_PLAYERS], gMdtStartOd[MAX_PLAYERS], gMdtStartDo[MAX_PLAYERS], gMdtUnos[MAX_PLAYERS];
 static const gMdtAplikacije[MDT_APLIKACIJA][] = { "Policajac", "Osoba", "Vozilo", "Potjernice" };
 static const gMdtBoja[MDT_APLIKACIJA] = { 0x1E5AA8FF, 0x00897BFF, 0xEF6C00FF, 0xC62828FF };
 enum E_MDT_IKONA { miApp, Float:miX, Float:miY, Float:miW, Float:miH, miBoja, bool:miKrug }
@@ -156,7 +157,7 @@ static MdtStart(playerid, bool:otvori)
 {
     gMdtStart[playerid] = otvori;
     if (gMdtEkran[playerid] == -1) MdtRaspon(playerid, gMdtPovrsinaOd[playerid], gMdtPovrsinaDo[playerid], !otvori);
-    MdtRaspon(playerid, gMdtStartOd[playerid], gMdtBroj[playerid], otvori);
+    MdtRaspon(playerid, gMdtStartOd[playerid], gMdtStartDo[playerid], otvori);
 }
 
 static MdtJezikMeni(playerid, bool:otvori)
@@ -193,7 +194,7 @@ static MdtPovrsina(playerid)
     gMdtEkran[playerid] = -1;
     gMdtMeta[playerid] = MAX_PLAYERS;
     gMdtStart[playerid] = false;
-    MdtRaspon(playerid, gMdtStartOd[playerid], gMdtBroj[playerid], false);
+    MdtRaspon(playerid, gMdtStartOd[playerid], gMdtStartDo[playerid], false);
     MdtJezikMeni(playerid, false);
     MdtRaspon(playerid, gMdtPovrsinaDo[playerid], gMdtProzorDo[playerid], false);
     MdtSakrijDinamicne(playerid);
@@ -435,8 +436,39 @@ static MdtVozilo(playerid, const unos[])
 static MdtTraziDialog(playerid, app)
 {
     MdtStart(playerid, false);
-    if (app == MDT_OSOBA) PrikaziDialog(playerid, DLG_MDT_OSOBA, DIALOG_STYLE_INPUT, T(playerid, "MDT - Osoba"), T(playerid, "Unesite ime i prezime ili ID igraca:"), T(playerid, "Trazi"), T(playerid, "Natrag"));
-    else PrikaziDialog(playerid, DLG_MDT_VOZILO, DIALOG_STYLE_INPUT, T(playerid, "MDT - Vozilo"), T(playerid, "Unesite tablice (npr. LS-0042):"), T(playerid, "Trazi"), T(playerid, "Natrag"));
+    if (app == MDT_OSOBA) MdtUnos(playerid, DLG_MDT_OSOBA, MDT_OSOBA, T(playerid, "MDT - Osoba"), T(playerid, "Unesite ime i prezime ili ID igraca:"));
+    else MdtUnos(playerid, DLG_MDT_VOZILO, MDT_VOZILO, T(playerid, "MDT - Vozilo"), T(playerid, "Unesite tablice (npr. LS-0042):"));
+}
+
+static MdtUnos(playerid, dlg, app, const naslov[], const tekst[])
+{
+    new td[1024];
+    gMdtUnos[playerid] = dlg;
+    UnosTdTekst(tekst, td, sizeof td);
+    MdtPostavi(playerid, MTD_UNOS + MDU_NASLOV, naslov);
+    MdtPostavi(playerid, MTD_UNOS + MDU_TEKST, td);
+    PlayerTextDrawBoxColour(playerid, gMdt[playerid][MTD_UNOS + MDU_TRAKA], gMdtBoja[app]);
+    for (new i = 0; i < MDU_BROJ; i++) PlayerTextDrawShow(playerid, gMdt[playerid][MTD_UNOS + i]);
+}
+
+static MdtUnosOdgovor(playerid, bool:odgovor, const tekst[])
+{
+    new dlg = gMdtUnos[playerid];
+    gMdtUnos[playerid] = 0;
+    for (new i = 0; i < MDU_BROJ; i++) PlayerTextDrawHide(playerid, gMdt[playerid][MTD_UNOS + i]);
+    switch (dlg)
+    {
+        case DLG_MDT_OSOBA: Dlg_mdt_osoba(playerid, odgovor, tekst);
+        case DLG_MDT_VOZILO: Dlg_mdt_vozilo(playerid, odgovor, tekst);
+        case DLG_MDT_POTJERNICA: Dlg_mdt_potjernica(playerid, odgovor, tekst);
+    }
+}
+
+MdtText(playerid, const text[])
+{
+    if (!gMdtOtvoren[playerid] || !gMdtUnos[playerid]) return 0;
+    MdtUnosOdgovor(playerid, true, text);
+    return 1;
 }
 
 static MdtApp(playerid, app, bool:novo)
@@ -565,6 +597,19 @@ static MdtOtvori(playerid)
     }
     MdtKutija(playerid, 8.0, 200.0, 142.0, 0.6, 0x3A4656FF);
     gMdt[playerid][MTD_UGASI] = MdtGumb(playerid, 79.0, 206.0, 66.0, 0xC62828FF, T(playerid, "Ugasi"), true);
+    gMdtStartDo[playerid] = gMdtBroj[playerid];
+    gMdt[playerid][MTD_UNOS + MDU_SJENA] = MdtKutija(playerid, 14.0, 26.0, 372.0, 206.0, 0x00000088);
+    gMdt[playerid][MTD_UNOS + MDU_OKVIR] = MdtKutija(playerid, 90.0, 76.0, 220.0, 100.0, 0x0F1A27FF);
+    gMdt[playerid][MTD_UNOS + MDU_TRAKA] = MdtKutija(playerid, 90.0, 76.0, 220.0, 15.0, gMdtBoja[1]);
+    gMdt[playerid][MTD_UNOS + MDU_NASLOV] = MdtTekst(playerid, 96.0, 78.5, "_", 0xFFFFFFFF, 0.16, 0.75, TEXT_DRAW_FONT_1);
+    new PlayerText:mduTekst = gMdt[playerid][MTD_UNOS + MDU_TEKST] = MdtTekst(playerid, 96.0, 96.0, "_", 0xDCE4ECFF, 0.16, 0.8, TEXT_DRAW_FONT_1);
+    PlayerTextDrawUseBox(playerid, mduTekst, true);
+    PlayerTextDrawBoxColour(playerid, mduTekst, 0);
+    PlayerTextDrawTextSize(playerid, mduTekst, MDT_X + 304.0, 0.0);
+    gMdt[playerid][MTD_UNOS + MDU_POLJE] = MdtKutija(playerid, 96.0, 134.0, 208.0, 14.0, 0x24344AFF);
+    gMdt[playerid][MTD_UNOS + MDU_SAVJET] = MdtTekst(playerid, 100.0, 136.5, T(playerid, "Pisite u chat (T) i pritisnite Enter"), 0x8AA0B6FF, 0.15, 0.7, TEXT_DRAW_FONT_1);
+    gMdt[playerid][MTD_UNOS + MDU_ODUSTANI] = MdtGumb(playerid, 270.0, 158.0, 60.0, 0x1F3A5FFF, T(playerid, "Odustani"), true);
+    gMdtUnos[playerid] = 0;
     for (new i = 0; i < gMdtPovrsinaDo[playerid]; i++) PlayerTextDrawShow(playerid, gMdtTd[playerid][i]);
     MdtPovrsina(playerid);
     SelectTextDraw(playerid, 0x5B8DBFFF);
@@ -574,6 +619,7 @@ MdtZatvori(playerid)
 {
     if (!gMdtOtvoren[playerid]) return;
     gMdtOtvoren[playerid] = false;
+    gMdtUnos[playerid] = 0;
     for (new i = 0; i < gMdtBroj[playerid]; i++) PlayerTextDrawDestroy(playerid, gMdtTd[playerid][i]);
     gMdtBroj[playerid] = 0;
     CancelSelectTextDraw(playerid);
@@ -599,12 +645,18 @@ MdtOtvoren(playerid)
 MdtDisconnect(playerid)
 {
     gMdtOtvoren[playerid] = false;
+    gMdtUnos[playerid] = 0;
     gMdtBroj[playerid] = 0;
 }
 
 MdtKlik(playerid, PlayerText:td)
 {
     if (!gMdtOtvoren[playerid]) return 0;
+    if (gMdtUnos[playerid])
+    {
+        if (td == gMdt[playerid][MTD_UNOS + MDU_ODUSTANI]) MdtUnosOdgovor(playerid, false, "");
+        return 1;
+    }
     if (td == gMdt[playerid][MTD_UGASI])
     {
         MdtZatvori(playerid);
@@ -657,7 +709,7 @@ MdtKlik(playerid, PlayerText:td)
         else if (t != INVALID_PLAYER_ID && IsPlayerConnected(t) && gUlogiran[t] && GetWanted(t)) PolicijaLociraj(playerid, t);
         MdtLocirajGumb(playerid);
     }
-    else if (td == gMdt[playerid][MTD_POTJERNICA]) PrikaziDialog(playerid, DLG_MDT_POTJERNICA, DIALOG_STYLE_INPUT, T(playerid, "MDT - Potjernica"), T(playerid, "Unesite razinu potjernice (1-6) i razlog, npr. 2 pljacka trgovine:"), T(playerid, "Izdaj"), T(playerid, "Natrag"));
+    else if (td == gMdt[playerid][MTD_POTJERNICA]) MdtUnos(playerid, DLG_MDT_POTJERNICA, MDT_POTJERNICE, T(playerid, "MDT - Potjernica"), T(playerid, "Unesite razinu potjernice (1-6) i razlog, npr. 2 pljacka trgovine:"));
     else if (td == gMdt[playerid][MTD_VEZA] || td == gMdt[playerid][MTD_VEZA2])
     {
         new veza = gMdtVeza[playerid][td == gMdt[playerid][MTD_VEZA2] ? 1 : 0], unos[8];

@@ -200,7 +200,12 @@ public OnPlayerSpawn(playerid)
     SetPlayerSkillLevel(playerid, WEAPONSKILL_MICRO_UZI, SMG_VJESTINA);
     SetPlayerSkillLevel(playerid, WEAPONSKILL_MP5, SMG_VJESTINA);
     SetPlayerSkin(playerid, OdjecaSkinIgraca(playerid));
-    PrebaciIgraca(playerid, 0, 0, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A);
+    SetPlayerInterior(playerid, 0);
+    SetPlayerVirtualWorld(playerid, 0);
+    gPrenosCekaj[playerid] = true;
+    SetPlayerPos(playerid, SPAWN_X, SPAWN_Y, SPAWN_Z);
+    SetPlayerFacingAngle(playerid, SPAWN_A);
+    SetCameraBehindPlayer(playerid);
     AnimPreload(playerid);
     OruzjeIkoneUcitaj(playerid);
     PolicijaSpawn(playerid);
