@@ -1,5 +1,8 @@
 #define REST_MAX            16
-#define REST_VRSTA          3
+#define REST_VRSTA          4
+#define REST_SLOJEVA        8
+#define REST_KAPA_MODEL     18961
+#define REST_KAPA_BOJA      0xFFDA291C
 #define REST_SVIJET         3300
 #define REST_GOSTIJU        4
 #define REST_NARUDZBI       12
@@ -29,7 +32,7 @@
 #define REST_PULT           0.9
 #define REST_ULAZ_POMAK     1.6
 
-enum { RV_PIZZA, RV_BURGER, RV_CLUCKIN }
+enum { RV_PIZZA, RV_BURGER, RV_CLUCKIN, RV_MCD }
 enum { PT_KASA, PT_KUPAC, PT_ROSTILJ, PT_SLAGANJE, PT_POSAO, PT_POMFRIT, PT_IZLAZ, PT_RADNO, PT_BROJ }
 enum { PV_BURGER, PV_PIZZA, PV_SALATA, PV_POMFRIT, PV_PICE, PV_PILETINA }
 enum { PG_NEMA, PG_DOLAZI, PG_KASA, PG_STOL_IDE, PG_STOL, PG_JEDE, PG_ODLAZI }
@@ -37,12 +40,12 @@ enum { PN_ROSTILJ, PN_POMFRIT, PN_SLAGANJE, PN_NOSI }
 enum { PI_NEMA, PI_ROSTILJ, PI_POMFRIT, PI_SLAGANJE, PI_PEC, PI_PAKIRANJE }
 enum { PZS_LIJEVO, PZS_DESNO, PZS_INFO, PZS_KUPI, PZS_IZADI, PZS_BROJ }
 
-static const gRsVrstaIme[REST_VRSTA][] = { "Well Stacked Pizza", "Burger Shot", "Cluckin' Bell" };
-static const gRsInt[REST_VRSTA] = { 5, 10, 9 };
-static const gRsSkin[REST_VRSTA] = { 155, 205, 167 };
-static const gRsBoja[REST_VRSTA] = { 0xE74C3CFF, 0xF39C12FF, 0xF1C40FFF };
-static const bool:gRsStolovi[REST_VRSTA] = { true, true, false };
-static const gRsMeniVrste[REST_VRSTA][REST_MENI] = { { 3, 4, 5, 6, 7, 8, -1 }, { 0, 1, 2, 6, 7, 8, -1 }, { 9, 10, 11, 6, 7, 8, -1 } };
+static const gRsVrstaIme[REST_VRSTA][] = { "Well Stacked Pizza", "Burger Shot", "Cluckin' Bell", "McDonald's" };
+static const gRsInt[REST_VRSTA] = { 5, 10, 9, 10 };
+static const gRsSkin[REST_VRSTA] = { 155, 205, 167, 171 };
+static const gRsBoja[REST_VRSTA] = { 0xE74C3CFF, 0xF39C12FF, 0xF1C40FFF, 0xFFC72CFF };
+static const bool:gRsStolovi[REST_VRSTA] = { true, true, false, true };
+static const gRsMeniVrste[REST_VRSTA][REST_MENI] = { { 3, 4, 5, 6, 7, 8, -1 }, { 0, 1, 2, 6, 7, 8, -1 }, { 9, 10, 11, 6, 7, 8, -1 }, { 12, 13, 14, 15, 7, 8, -1 } };
 static const gRsTockaIme[PT_BROJ][] = { "Blagajnik", "Mjesto kupca", "Rostilj", "Slaganje i pakiranje", "Zaposlenje", "Friteza", "Izlaz", "Radno mjesto iza pulta" };
 static Float:gRsTocka[REST_VRSTA][PT_BROJ][4] = {
     {
@@ -56,21 +59,27 @@ static Float:gRsTocka[REST_VRSTA][PT_BROJ][4] = {
     {
         { 368.10, -4.49, 1001.85, 180.0 }, { 368.10, -6.80, 1001.85, 0.0 }, { 366.50, -2.00, 1001.85, 0.0 }, { 371.8919, -4.1039, 1001.8589, 356.6996 },
         { 364.9724, -5.3514, 1001.8516, 1.8800 }, { 370.2030, -3.9102, 1001.8589, 1.7130 }, { 364.98, -11.61, 1001.85, 0.0 }, { 370.8183, -4.4893, 1001.8589, 178.1213 }
+    },
+    {
+        { 376.60, -65.85, 1001.51, 180.0 }, { 376.60, -68.20, 1001.51, 0.0 }, { 376.4793, -59.1182, 1001.5078, 92.5779 }, { 379.8015, -57.6346, 1001.5078, 359.5170 },
+        { 380.4156, -62.1695, 1001.5078, 267.4921 }, { 376.4560, -61.1247, 1001.5078, 91.0112 }, { 363.11, -74.88, 1001.51, 315.0 }, { 0.0, 0.0, 0.0, 0.0 }
     }
 };
 static Float:gRsStol[REST_VRSTA][REST_STOLOVA][4], gRsStolDb[REST_VRSTA][REST_STOLOVA], gRsStolova[REST_VRSTA], gRsStolPut[REST_VRSTA][REST_STOLOVA];
-static const gRsSjedala[REST_VRSTA] = { 12, 15, 0 };
+static const gRsSjedala[REST_VRSTA] = { 12, 15, 0, 15 };
 static const Float:gRsSjedalo[REST_VRSTA][REST_STOLOVA][3] = {
     { { 372.945, -130.125, 270.000 }, { 372.945, -129.031, 270.000 }, { 372.945, -126.773, 270.000 }, { 372.945, -125.680, 270.000 }, { 372.945, -123.148, 270.000 }, { 372.945, -122.062, 270.000 }, { 374.961, -130.125, 90.000 }, { 374.961, -129.031, 90.000 }, { 374.961, -126.773, 90.000 }, { 374.961, -125.680, 90.000 }, { 374.961, -123.148, 90.000 }, { 374.961, -122.062, 90.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 } },
     { { 366.578, -74.977, 181.500 }, { 368.258, -74.977, 179.500 }, { 369.758, -74.977, 179.500 }, { 371.352, -76.656, 274.700 }, { 373.094, -76.719, 77.800 }, { 374.430, -76.602, 272.000 }, { 376.055, -76.523, 93.900 }, { 377.273, -76.633, 274.400 }, { 373.312, -73.453, 359.100 }, { 375.328, -73.453, 357.400 }, { 376.391, -73.453, 359.200 }, { 365.328, -72.094, 5.100 }, { 365.164, -70.391, 186.200 }, { 361.391, -72.133, 353.900 }, { 361.469, -70.156, 182.500 }, { 0.000, 0.000, 0.000 } },
-    { { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 } }
+    { { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 }, { 0.000, 0.000, 0.000 } },
+    { { 366.578, -74.977, 181.500 }, { 368.258, -74.977, 179.500 }, { 369.758, -74.977, 179.500 }, { 371.352, -76.656, 274.700 }, { 373.094, -76.719, 77.800 }, { 374.430, -76.602, 272.000 }, { 376.055, -76.523, 93.900 }, { 377.273, -76.633, 274.400 }, { 373.312, -73.453, 359.100 }, { 375.328, -73.453, 357.400 }, { 376.391, -73.453, 359.200 }, { 365.328, -72.094, 5.100 }, { 365.164, -70.391, 186.200 }, { 361.391, -72.133, 353.900 }, { 361.469, -70.156, 182.500 }, { 0.000, 0.000, 0.000 } }
 };
 static const gRsSjedaloPut[REST_VRSTA][REST_STOLOVA][4] = {
     { { 6, 7, 13, 3 }, { 16, 5, 21, 5 }, { 26, 6, 32, 4 }, { 36, 5, 41, 4 }, { 45, 6, 51, 5 }, { 56, 4, 60, 4 }, { 64, 3, 67, 6 }, { 73, 3, 76, 6 }, { 82, 2, 84, 8 }, { 92, 2, 94, 8 }, { 102, 3, 105, 8 }, { 113, 4, 117, 9 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
     { { 127, 3, 130, 4 }, { 134, 3, 137, 4 }, { 141, 4, 145, 4 }, { 149, 4, 153, 4 }, { 157, 5, 162, 5 }, { 167, 6, 173, 4 }, { 177, 4, 181, 6 }, { 187, 4, 191, 4 }, { 195, 7, 202, 3 }, { 205, 6, 211, 4 }, { 215, 5, 220, 4 }, { 224, 3, 227, 3 }, { 230, 3, 233, 7 }, { 240, 3, 243, 2 }, { 245, 4, 249, 2 }, { 0, 0, 0, 0 } },
-    { { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } }
+    { { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
+    { { 127, 3, 130, 4 }, { 134, 3, 137, 4 }, { 141, 4, 145, 4 }, { 149, 4, 153, 4 }, { 157, 5, 162, 5 }, { 167, 6, 173, 4 }, { 177, 4, 181, 6 }, { 187, 4, 191, 4 }, { 195, 7, 202, 3 }, { 205, 6, 211, 4 }, { 215, 5, 220, 4 }, { 224, 3, 227, 3 }, { 230, 3, 233, 7 }, { 240, 3, 243, 2 }, { 245, 4, 249, 2 }, { 0, 0, 0, 0 } }
 };
-static const gRsUlazPut[REST_VRSTA][2] = { { 0, 6 }, { 126, 1 }, { 0, 0 } };
+static const gRsUlazPut[REST_VRSTA][2] = { { 0, 6 }, { 126, 1 }, { 0, 0 }, { 126, 1 } };
 static const Float:gRsPutXY[] = {
     372.300, -129.400, 372.300, -125.500, 372.500, -125.200, 375.500, -123.600, 375.600, -123.300, 375.600, -120.200, 375.600, -120.200, 375.600, -123.400,
     375.400, -123.700, 372.400, -125.300, 372.300, -125.600, 372.300, -129.700, 372.400, -129.800, 372.400, -129.800, 372.300, -129.900, 372.400, -131.700,
@@ -106,29 +115,33 @@ static const Float:gRsPutXY[] = {
     362.000, -69.900, 362.000, -69.900, 364.200, -73.800
 };
 
-static const gRsMeni[][] = { "Moo Kids Meal", "Beef Tower", "Meat Stack", "Buster", "Double D-Luxe", "Full Rack", "Salad Meal", "Pomfrit", "Sok", "Cluckin' Little Meal", "Cluckin' Big Meal", "Cluckin' Huge Meal" };
-static const gRsStavkaVrsta[] = { PV_BURGER, PV_BURGER, PV_BURGER, PV_PIZZA, PV_PIZZA, PV_PIZZA, PV_SALATA, PV_POMFRIT, PV_PICE, PV_PILETINA, PV_PILETINA, PV_PILETINA };
-static const gRsCijena[] = { 6, 10, 14, 7, 11, 15, 8, 4, 3, 6, 10, 14 };
-static const Float:gRsZdravlje[] = { 20.0, 35.0, 50.0, 25.0, 40.0, 55.0, 20.0, 12.0, 8.0, 20.0, 35.0, 50.0 };
-static const gRsModel[] = { 2703, 2703, 2703, 19580, 19580, 19580, 19811, 19811, 2647, 2703, 2703, 2703 };
-static const gRsRuka[] = { 2703, 2703, 2703, 2702, 2702, 2702, 19811, 19811, 2647, 2703, 2703, 2703 };
-static const gRsStrane[] = { 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2 };
-static const gRsSastojak[][] = { "Donja lepinja", "Meso", "Sir", "Salata", "Rajcica", "Gornja lepinja", "Tijesto", "Umak", "Salama", "Gljive", "Preljev", "Piletina" };
-static const gRsRecept[sizeof gRsMeni][7] = {
-    { 0, 1, 2, 5, -1, -1, -1 },
-    { 0, 1, 2, 3, 4, 5, -1 },
-    { 0, 1, 2, 1, 2, 5, -1 },
-    { 6, 7, 2, -1, -1, -1, -1 },
-    { 6, 7, 2, 8, 9, -1, -1 },
-    { 6, 7, 2, 8, 9, 2, -1 },
-    { 3, 4, 2, 10, -1, -1, -1 },
-    { -1, -1, -1, -1, -1, -1, -1 },
-    { -1, -1, -1, -1, -1, -1, -1 },
-    { 0, 11, 3, 5, -1, -1, -1 },
-    { 0, 11, 2, 3, 4, 5, -1 },
-    { 0, 11, 2, 11, 3, 5, -1 }
+static const gRsMeni[][] = { "Moo Kids Meal", "Beef Tower", "Meat Stack", "Buster", "Double D-Luxe", "Full Rack", "Salad Meal", "Pomfrit", "Sok", "Cluckin' Little Meal", "Cluckin' Big Meal", "Cluckin' Huge Meal", "Big Mac", "Cheeseburger", "McChicken", "Chicken McNuggets" };
+static const gRsStavkaVrsta[] = { PV_BURGER, PV_BURGER, PV_BURGER, PV_PIZZA, PV_PIZZA, PV_PIZZA, PV_SALATA, PV_POMFRIT, PV_PICE, PV_PILETINA, PV_PILETINA, PV_PILETINA, PV_BURGER, PV_BURGER, PV_PILETINA, PV_PILETINA };
+static const gRsCijena[] = { 6, 10, 14, 7, 11, 15, 8, 4, 3, 6, 10, 14, 9, 5, 7, 8 };
+static const Float:gRsZdravlje[] = { 20.0, 35.0, 50.0, 25.0, 40.0, 55.0, 20.0, 12.0, 8.0, 20.0, 35.0, 50.0, 45.0, 25.0, 35.0, 35.0 };
+static const gRsModel[] = { 2703, 2703, 2703, 19580, 19580, 19580, 19811, 19811, 2647, 2703, 2703, 2703, 2703, 2703, 2703, 19811 };
+static const gRsRuka[] = { 2703, 2703, 2703, 2702, 2702, 2702, 19811, 19811, 2647, 2703, 2703, 2703, 2703, 2703, 2703, 19811 };
+static const gRsStrane[] = { 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1 };
+static const gRsSastojak[][] = { "Donja lepinja", "Meso", "Sir", "Salata", "Rajcica", "Gornja lepinja", "Tijesto", "Umak", "Salama", "Gljive", "Preljev", "Piletina", "Srednja lepinja", "Big Mac umak", "Kiseli krastavci", "Luk", "Kecap", "Senf", "Majoneza" };
+static const gRsRecept[sizeof gRsMeni][REST_SLOJEVA] = {
+    { 0, 1, 2, 5, -1, -1, -1, -1 },
+    { 0, 1, 2, 3, 4, 5, -1, -1 },
+    { 0, 1, 2, 1, 2, 5, -1, -1 },
+    { 6, 7, 2, -1, -1, -1, -1, -1 },
+    { 6, 7, 2, 8, 9, -1, -1, -1 },
+    { 6, 7, 2, 8, 9, 2, -1, -1 },
+    { 3, 4, 2, 10, -1, -1, -1, -1 },
+    { -1, -1, -1, -1, -1, -1, -1, -1 },
+    { -1, -1, -1, -1, -1, -1, -1, -1 },
+    { 0, 11, 3, 5, -1, -1, -1, -1 },
+    { 0, 11, 2, 3, 4, 5, -1, -1 },
+    { 0, 11, 2, 11, 3, 5, -1, -1 },
+    { 0, 13, 3, 1, 12, 14, 1, 5 },
+    { 0, 1, 2, 14, 17, 16, 15, 5 },
+    { 0, 11, 18, 3, 5, -1, -1, -1 },
+    { -1, -1, -1, -1, -1, -1, -1, -1 }
 };
-static const bool:gRsMozeBez[] = { false, false, true, true, true, false, false, false, true, true, true, false };
+static const bool:gRsMozeBez[] = { false, false, true, true, true, false, false, false, true, true, true, false, false, true, true, true, true, true, true };
 static const KEY:gRsTipka[] = { KEY_YES, KEY_NO, KEY_WALK, KEY_SPRINT };
 static const gRsTipkaIme[][] = { "Y", "N", "ALT", "SPACE" };
 
@@ -141,7 +154,7 @@ enum E_RSN { bool:pnIma, pnStanje, pnGost, pnIgrac, pnStavka, pnRadi, pnOd, pnBr
 static gRsNar[REST_MAX][REST_NARUDZBI][E_RSN];
 
 static gRsSmjena[MAX_PLAYERS], gRsIgra[MAX_PLAYERS], gRsRad[MAX_PLAYERS] = { -1, ... }, gRsKorak[MAX_PLAYERS], gRsStrana[MAX_PLAYERS], gRsIgraOd[MAX_PLAYERS], gRsTimer[MAX_PLAYERS];
-static gRsSlojTipka[MAX_PLAYERS][7], Float:gRsPoz[MAX_PLAYERS], Float:gRsBrzina[MAX_PLAYERS], Float:gRsZelOd[MAX_PLAYERS], Float:gRsZelDo[MAX_PLAYERS];
+static gRsSlojTipka[MAX_PLAYERS][REST_SLOJEVA], bool:gRsUniforma[MAX_PLAYERS], Float:gRsPoz[MAX_PLAYERS], Float:gRsBrzina[MAX_PLAYERS], Float:gRsZelOd[MAX_PLAYERS], Float:gRsZelDo[MAX_PLAYERS];
 static PlayerText:gRsLista[MAX_PLAYERS], bool:gRsListaIma[MAX_PLAYERS], gRsListaTekst[MAX_PLAYERS][800];
 static gRsSavjet[MAX_PLAYERS] = { -1, ... }, bool:gRsJede[MAX_PLAYERS], gRsApPopis[MAX_PLAYERS][REST_MAX + REST_STOLOVA], gRsApVrsta[MAX_PLAYERS];
 static gRsRadio[MAX_PLAYERS], gRsAkcija[MAX_PLAYERS];
@@ -171,6 +184,8 @@ InitRestoran()
     }
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS restaurants (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, vrsta INTEGER NOT NULL DEFAULT 0)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS restaurant_tables (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, vrsta INTEGER NOT NULL DEFAULT 0)"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE business_owners SET kind = %d WHERE kind = %d AND place IN (SELECT id FROM restaurants WHERE vrsta = %d AND abs(x - 2105.41) < 5.0 AND abs(y + 1806.51) < 5.0)", FIRMA_PIZZA + RV_MCD, FIRMA_PIZZA, RV_PIZZA));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE restaurants SET vrsta = %d WHERE vrsta = %d AND abs(x - 2105.41) < 5.0 AND abs(y + 1806.51) < 5.0", RV_MCD, RV_PIZZA));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS restaurant_points (vrsta INTEGER NOT NULL, tip INTEGER NOT NULL, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, PRIMARY KEY (vrsta, tip))"));
     if (RestoranTablica("pizza_points"))
     {
@@ -421,8 +436,8 @@ static RestoranMeniBroj(v)
 static RestoranIzmjena(stavka)
 {
     if (random(100) >= REST_IZMJENA_POSTO) return 0;
-    new moze[7], n = 0, maska = 0;
-    for (new k = 1; k < 7 && gRsRecept[stavka][k] != -1; k++)
+    new moze[REST_SLOJEVA], n = 0, maska = 0;
+    for (new k = 1; k < REST_SLOJEVA && gRsRecept[stavka][k] != -1; k++)
     {
         new sastojak = gRsRecept[stavka][k];
         if (!gRsMozeBez[sastojak] || (gRsStavkaVrsta[stavka] == PV_PIZZA && sastojak == 2) || (maska & (1 << sastojak))) continue;
@@ -868,7 +883,7 @@ static RestoranPeci(playerid, igra, s, n)
 {
     new uputa[128], Float:od = float(30 + random(45));
     RestoranPecenjeUputa(playerid, s, n, uputa);
-    RestoranTrakaPocni(playerid, igra, igra == PI_PEC ? ("Pec za pizzu") : ("Rostilj"), s, n, od, od + 12.0, 0xC0392BFF, 0x2C2C2CFF, uputa, 1.3 + float(random(5)) * 0.1 + float(gRsStrana[playerid]) * 0.3);
+    RestoranTrakaPocni(playerid, igra, igra == PI_PEC ? ("Pec za pizzu") : gRs[s][rsVrsta] == RV_MCD ? ("Grill") : ("Rostilj"), s, n, od, od + 12.0, 0xC0392BFF, 0x2C2C2CFF, uputa, 1.3 + float(random(5)) * 0.1 + float(gRsStrana[playerid]) * 0.3);
 }
 
 static RestoranPrzi(playerid, s, n)
@@ -901,7 +916,7 @@ static RestoranSlaganjePocni(playerid, s)
     if (n == -1) return ObavijestGreska(playerid, T(playerid, "Nema narudzbi za slaganje.")), 1;
     gRsIgra[playerid] = PI_SLAGANJE;
     gRsKorak[playerid] = 0;
-    for (new k = 0; k < 7; k++) gRsSlojTipka[playerid][k] = random(sizeof gRsTipka);
+    for (new k = 0; k < REST_SLOJEVA; k++) gRsSlojTipka[playerid][k] = random(sizeof gRsTipka);
     RestoranNaslov(playerid, "Slaganje", s, n, naslov);
     IgraPanel(playerid, naslov, 120.0, gRsBoja[gRs[s][rsVrsta]]);
     gIgraTd[playerid][IGTD_SLOJEVI] = TdTekst(playerid, IGRA_TRAKA_X, 300.0, " ", 0xFFFFFFFF, 0.24, 1.1, TEXT_DRAW_FONT_1);
@@ -914,7 +929,7 @@ static RestoranSlaganjePocni(playerid, s)
 static RestoranSlojevi(playerid, s, n)
 {
     new tekst[320], red[64], stavka = gRsNar[s][n][pnStavka];
-    for (new k = 0; k < 7 && gRsRecept[stavka][k] != -1; k++)
+    for (new k = 0; k < REST_SLOJEVA && gRsRecept[stavka][k] != -1; k++)
     {
         format(red, sizeof red, "%s%s %s [%s]~n~", k < gRsKorak[playerid] ? ("~g~") : k == gRsKorak[playerid] ? ("~y~") : ("~w~"), k == gRsKorak[playerid] ? (">") : ("-"), T(playerid, gRsSastojak[gRsRecept[stavka][k]]), gRsTipkaIme[gRsSlojTipka[playerid][k]]);
         strcat(tekst, red);
@@ -926,7 +941,7 @@ static RestoranSlojevi(playerid, s, n)
 static RestoranPakiranjePocni(playerid, s, n)
 {
     new Float:od = float(15 + random(60));
-    RestoranTrakaPocni(playerid, PI_PAKIRANJE, "Pakiranje", s, n, od, od + 11.0, 0x3A3A3AFF, 0x3A3A3AFF, T(playerid, "Zatvorite vrecicu: ~y~SPACE~w~ kad je oznaka u zelenom."), 2.6);
+    RestoranTrakaPocni(playerid, PI_PAKIRANJE, "Pakiranje", s, n, od, od + 11.0, 0x3A3A3AFF, 0x3A3A3AFF, gRs[s][rsVrsta] == RV_MCD ? T(playerid, "Zatvorite McDonald's vrecicu: ~y~SPACE~w~ kad je oznaka u zelenom.") : T(playerid, "Zatvorite vrecicu: ~y~SPACE~w~ kad je oznaka u zelenom."), 2.6);
 }
 
 forward RestoranTrakaKorak(playerid);
@@ -988,7 +1003,7 @@ bool:RestoranKey(playerid, KEY:newkeys, KEY:oldkeys)
             return true;
         }
         PlayerPlaySound(playerid, 1056, 0.0, 0.0, 0.0);
-        if (++gRsKorak[playerid] >= 7 || gRsRecept[stavka][gRsKorak[playerid]] == -1)
+        if (++gRsKorak[playerid] >= REST_SLOJEVA || gRsRecept[stavka][gRsKorak[playerid]] == -1)
         {
             IgraTdMakni(playerid);
             if (gRsStavkaVrsta[stavka] == PV_PIZZA)
@@ -1106,6 +1121,21 @@ static RestoranIzbornik(playerid, s)
     return UpitDaNe(playerid, UPIT_RESTORAN, s, 2, RestoranNaziv(playerid, s), T(playerid, "Zelite li zavrsiti smjenu?"));
 }
 
+static RestoranUniforma(playerid, bool:obuci)
+{
+    if (obuci)
+    {
+        RemovePlayerAttachedObject(playerid, ODJECA_SLOT_KAPA);
+        SetPlayerAttachedObject(playerid, ODJECA_SLOT_FRIZURA, REST_KAPA_MODEL, 2, 0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, REST_KAPA_BOJA, REST_KAPA_BOJA);
+        gRsUniforma[playerid] = true;
+        return;
+    }
+    if (!gRsUniforma[playerid]) return;
+    gRsUniforma[playerid] = false;
+    RemovePlayerAttachedObject(playerid, ODJECA_SLOT_FRIZURA);
+    OdjecaObuci(playerid);
+}
+
 static RestoranPresvuci(playerid, s, bool:radno)
 {
     Fade(playerid, 0);
@@ -1118,6 +1148,7 @@ public RestoranPresvuciKraj(playerid, racun, s, radno)
     if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun) return;
     new bool:tu = RestoranIgraca(playerid) == s;
     SetPlayerSkin(playerid, radno && gRsSmjena[playerid] == s + 1 ? gRsSkin[gRs[s][rsVrsta]] : OdjecaSkinIgraca(playerid));
+    RestoranUniforma(playerid, radno && gRsSmjena[playerid] == s + 1 && gRs[s][rsVrsta] == RV_MCD);
     if (tu && RestoranImaRadno(s))
     {
         new t = radno ? PT_RADNO : PT_POSAO;
@@ -1187,7 +1218,11 @@ RestoranSmjenaKraj(playerid, bool:fade = false)
     RestoranListaMakni(playerid);
     if (IsPlayerConnected(playerid) && fade) RestoranPresvuci(playerid, gRsSmjena[playerid] - 1, false);
     gRsSmjena[playerid] = 0;
-    if (IsPlayerConnected(playerid) && !fade) SetPlayerSkin(playerid, OdjecaSkinIgraca(playerid));
+    if (IsPlayerConnected(playerid) && !fade)
+    {
+        SetPlayerSkin(playerid, OdjecaSkinIgraca(playerid));
+        RestoranUniforma(playerid, false);
+    }
 }
 
 RestoranDisconnect(playerid)
@@ -1198,6 +1233,7 @@ RestoranDisconnect(playerid)
     gRsIgra[playerid] = PI_NEMA;
     IgraTdReset(playerid);
     gRsJede[playerid] = false;
+    gRsUniforma[playerid] = false;
     gRsSavjet[playerid] = -1;
     gRsRadio[playerid] = 0;
     gRsShop[playerid] = -1;
@@ -1355,7 +1391,7 @@ CMD:restoranint(playerid, params[])
 {
     if (!gAdmin[playerid]) return 0;
     new v = strval(params);
-    if (!ProvjeriBroj(params) || v < 0 || v >= REST_VRSTA) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /restoranint [0 pizza, 1 burger, 2 cluckin]"));
+    if (!ProvjeriBroj(params) || v < 0 || v >= REST_VRSTA) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /restoranint [0 pizza, 1 burger, 2 cluckin, 3 mcdonalds]"));
     RestoranUdjiKaoAdmin(playerid, v);
     return 1;
 }

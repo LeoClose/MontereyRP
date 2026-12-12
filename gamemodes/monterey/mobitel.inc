@@ -1006,7 +1006,7 @@ static MobitelOdaberi(playerid)
     new ekran = gMobitelEkran[playerid], odabir = gMobitelOdabir[playerid];
     if (ekran == MOBITEL_IZBORNIK)
     {
-        if (odabir == MOBITEL_NAZOVI) MobitelUnos(playerid, MOBITEL_NAZOVI, "Pomoc: Upisite broj u chat (T), pa pritisnite desnu strelicu (Odaberi).");
+        if (odabir == MOBITEL_NAZOVI) MobitelUnos(playerid, MOBITEL_NAZOVI, "Pomoc: Upisite broj u chat (T), pa pritisnite desnu strelicu ili Num6 (Odaberi).");
         else
         {
             if (odabir == MOBITEL_IMENIK) MobitelUcitaj(playerid);
@@ -1023,9 +1023,9 @@ static MobitelOdaberi(playerid)
         else if (odabir == 1)
         {
             strcopy(gMobitelPrimatelj[playerid], gMobitelKontaktBroj[playerid][k]);
-            MobitelUnos(playerid, MOBITEL_SMS_UNOS, "Pomoc: Upisite poruku u chat (T), pa pritisnite desnu strelicu (Odaberi).");
+            MobitelUnos(playerid, MOBITEL_SMS_UNOS, "Pomoc: Upisite poruku u chat (T), pa pritisnite desnu strelicu ili Num6 (Odaberi).");
         }
-        else if (odabir == 2) MobitelUnos(playerid, MOBITEL_PREIMENUJ, "Pomoc: Upisite ime u chat (T), pa pritisnite desnu strelicu (Odaberi).");
+        else if (odabir == 2) MobitelUnos(playerid, MOBITEL_PREIMENUJ, "Pomoc: Upisite ime u chat (T), pa pritisnite desnu strelicu ili Num6 (Odaberi).");
         else gMobitelEkran[playerid] = MOBITEL_BRISI;
     }
     else if (ekran == MOBITEL_PREIMENUJ && gMobitelUnos[playerid][0])
@@ -1050,12 +1050,12 @@ static MobitelOdaberi(playerid)
             for (new k = 0; k < gMobitelPrimljenih[playerid]; k++) gMobitelPorukaNova[playerid][k] = false;
         }
         else if (odabir > 1) MobitelCitaj(playerid, odabir - 2);
-        else MobitelUnos(playerid, MOBITEL_SMS_BROJ, "Pomoc: Upisite broj u chat (T), pa pritisnite desnu strelicu (Odaberi).");
+        else MobitelUnos(playerid, MOBITEL_SMS_BROJ, "Pomoc: Upisite broj u chat (T), pa pritisnite desnu strelicu ili Num6 (Odaberi).");
     }
     else if (ekran == MOBITEL_SMS_BROJ && gMobitelUnos[playerid][0])
     {
         strcopy(gMobitelPrimatelj[playerid], gMobitelUnos[playerid]);
-        MobitelUnos(playerid, MOBITEL_SMS_UNOS, "Pomoc: Upisite poruku u chat (T), pa pritisnite desnu strelicu (Odaberi).");
+        MobitelUnos(playerid, MOBITEL_SMS_UNOS, "Pomoc: Upisite poruku u chat (T), pa pritisnite desnu strelicu ili Num6 (Odaberi).");
     }
     else if (ekran == MOBITEL_SMS_UNOS && gMobitelUnos[playerid][0])
     {
@@ -1197,7 +1197,7 @@ static MobitelOdaberi(playerid)
     else if (ekran == MOBITEL_CITAJ)
     {
         strcopy(gMobitelPrimatelj[playerid], gMobitelPorukaBroj[playerid][gMobitelCitam[playerid]]);
-        MobitelUnos(playerid, MOBITEL_SMS_UNOS, "Pomoc: Upisite poruku u chat (T), pa pritisnite desnu strelicu (Odaberi).");
+        MobitelUnos(playerid, MOBITEL_SMS_UNOS, "Pomoc: Upisite poruku u chat (T), pa pritisnite desnu strelicu ili Num6 (Odaberi).");
     }
     else if (ekran == MOBITEL_IMENIK)
     {
@@ -1208,12 +1208,12 @@ static MobitelOdaberi(playerid)
             gMobitelOdabir[playerid] = 0;
         }
         else if (gMobitelKontakata[playerid] >= MOBITEL_KONTAKATA) SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Imenik je pun."));
-        else MobitelUnos(playerid, MOBITEL_NOVI_BROJ, "Pomoc: Upisite broj u chat (T), pa pritisnite desnu strelicu (Odaberi).");
+        else MobitelUnos(playerid, MOBITEL_NOVI_BROJ, "Pomoc: Upisite broj u chat (T), pa pritisnite desnu strelicu ili Num6 (Odaberi).");
     }
     else if (ekran == MOBITEL_NOVI_BROJ && gMobitelUnos[playerid][0])
     {
         strcopy(gMobitelNoviBroj[playerid], gMobitelUnos[playerid]);
-        MobitelUnos(playerid, MOBITEL_NOVO_IME, "Pomoc: Upisite ime u chat (T), pa pritisnite desnu strelicu (Odaberi).");
+        MobitelUnos(playerid, MOBITEL_NOVO_IME, "Pomoc: Upisite ime u chat (T), pa pritisnite desnu strelicu ili Num6 (Odaberi).");
     }
     else if (ekran == MOBITEL_NOVO_IME && gMobitelUnos[playerid][0])
     {

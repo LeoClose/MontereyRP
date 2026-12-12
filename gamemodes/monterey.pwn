@@ -564,6 +564,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/tiketi.inc"
 #include "monterey/zone.inc"
 #include "monterey/taxi.inc"
+#include "monterey/unos.inc"
 #include "monterey/kurve.inc"
 #include "monterey/policija.inc"
 #include "monterey/sluzbe.inc"

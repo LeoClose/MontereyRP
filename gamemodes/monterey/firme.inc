@@ -19,7 +19,7 @@
 #define POSAO_SKARE_REZOVA      3
 #define POSAO_BOJA              0xE67E22FF
 
-enum { FIRMA_TRGOVINA, FIRMA_FRIZER, FIRMA_PIZZA, FIRMA_BURGER, FIRMA_CLUCKIN, FIRMA_VRSTA }
+enum { FIRMA_TRGOVINA, FIRMA_FRIZER, FIRMA_PIZZA, FIRMA_BURGER, FIRMA_CLUCKIN, FIRMA_MCD, FIRMA_VRSTA }
 enum { IZVOR_STAND, IZVOR_FIRMA }
 enum { SI_NEMA, SI_TRAKA, SI_TIPKE, SI_KUSUR, SI_SKARE }
 enum { FG_NEMA, FG_DOLAZI, FG_CEKA, FG_ODLAZI }
@@ -36,8 +36,8 @@ static Float:gStIgraTraka[MAX_PLAYERS], Float:gStIgraSmjer[MAX_PLAYERS], Float:g
 enum E_FIRMA { bool:fIma, fDb, fVlasnik, fVlasnikIme[MAX_PLAYER_NAME + 1], fKasa, fZaliha, fRadnik, fGost, fGostFaza, fGostOd, fSljedeci, fCijena, fRoba[32] }
 static gFirma[FIRMA_VRSTA][FIRMA_MAX][E_FIRMA];
 static gFirmaMeni[MAX_PLAYERS][2], gFirmaOpcija[MAX_PLAYERS][3], gFirmaOpcijaN[MAX_PLAYERS];
-static const gFirmaIme[FIRMA_VRSTA][] = { "Trgovina 24/7", "Frizerski salon", "Well Stacked Pizza", "Burger Shot", "Cluckin' Bell" };
-static const gFirmaCijena[FIRMA_VRSTA] = { FIRMA_TRGOVINA_CIJENA, FIRMA_FRIZER_CIJENA, FIRMA_RESTORAN_CIJENA, FIRMA_RESTORAN_CIJENA, FIRMA_RESTORAN_CIJENA };
+static const gFirmaIme[FIRMA_VRSTA][] = { "Trgovina 24/7", "Frizerski salon", "Well Stacked Pizza", "Burger Shot", "Cluckin' Bell", "McDonald's" };
+static const gFirmaCijena[FIRMA_VRSTA] = { FIRMA_TRGOVINA_CIJENA, FIRMA_FRIZER_CIJENA, FIRMA_RESTORAN_CIJENA, FIRMA_RESTORAN_CIJENA, FIRMA_RESTORAN_CIJENA, FIRMA_RESTORAN_CIJENA };
 
 InitFirme()
 {

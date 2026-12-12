@@ -6,6 +6,7 @@ static gOruzjeProvjera[MAX_PLAYERS], bool:gOruzjeBlok[MAX_PLAYERS];
 public OnPlayerConnect(playerid)
 {
     FadeConnect(playerid);
+    UnosConnect(playerid);
     if (playerid > gIgracZadnji) gIgracZadnji = playerid;
     PrenosConnect(playerid);
     KosConnect(playerid);
@@ -453,7 +454,7 @@ CMD:help(playerid, params[])
     new tekst[4096], len = 0, tip = gOrg[playerid] ? GetOrgTip(gOrg[playerid]) : -1;
     PomocKat(tekst, len, playerid, "Chat", "/me, /do, /try, /setme, /showme, /w, /s, /ooc, /t, /wt, /st, /pitaj, /report");
     PomocKat(tekst, len, playerid, "Animacije", "/anim, /sit, /lay, /wave, /hug, /kiss, /handshake, /smoke");
-    PomocKat(tekst, len, playerid, "Igrac", "/stats, /settings, /fps, /inv, /spremi, /plati, /frisk, /odustani, /phone, /namjestinaocale, /namjestisat, /admini");
+    PomocKat(tekst, len, playerid, "Igrac", "/stats, /settings, /kontrole, /fps, /inv, /spremi, /plati, /frisk, /odustani, /phone, /namjestinaocale, /namjestisat, /admini");
     PomocKat(tekst, len, playerid, "Vozilo", "/motor, /svjetla, /prozor, /pojas, /zakljucaj, /prometna, /trunk, /trunkout, /hood, /zakaci, /tankaj, /ukradi, /parkiraj, /rent, /unrent");
     PomocKat(tekst, len, playerid, "Imovina", "/kuca, /firma, /sef");
     PomocKat(tekst, len, playerid, "Ostalo", "/diler, /kurva, /oklada, /racunalo");
@@ -471,6 +472,37 @@ CMD:help(playerid, params[])
     if (gAdmin[playerid]) PomocKat(tekst, len, playerid, "Admin", "/ahelp");
     return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Komande:"), tekst, T(playerid, "Zatvori"));
 }
+
+CMD:kontrole(playerid, params[])
+{
+    new tekst[4096], len = 0;
+    PomocRed(tekst, len, T(playerid, "Pjeske:"));
+    PomocRed(tekst, len, T(playerid, "  F ili ENTER - ulaz i izlaz (kuce, garaze, zgrade), vrata"));
+    PomocRed(tekst, len, T(playerid, "  ALT - interakcija (posao, kasa, podigni, prtljaznik)"));
+    PomocRed(tekst, len, T(playerid, "  Y - inventar"));
+    PomocRed(tekst, len, T(playerid, "  H - izvadi ili spremi oruzje"));
+    PomocRed(tekst, len, T(playerid, "  NUM4 ili NUM6 - odabir oruzja"));
+    PomocRed(tekst, len, T(playerid, "  SPACE - prekini animaciju"));
+    PomocRed(tekst, len, T(playerid, "  LMB - povuci dim cigarete"));
+    PomocRed(tekst, len, T(playerid, "U vozilu:"));
+    PomocRed(tekst, len, T(playerid, "  2 - upali ili ugasi motor (vozac)"));
+    PomocRed(tekst, len, T(playerid, "  ALT - opcije vozila, nitro (vozac)"));
+    PomocRed(tekst, len, T(playerid, "  H - truba (vozac)"));
+    PomocRed(tekst, len, T(playerid, "  NUM2 ili NUM8 - radio stanica (vozac)"));
+    PomocRed(tekst, len, T(playerid, "  NUM4 ili NUM6 - odabir oruzja"));
+    PomocRed(tekst, len, T(playerid, "  CTRL - prodaja vozila na pijaci (vozac)"));
+    PomocRed(tekst, len, T(playerid, "  Y - inventar"));
+    PomocRed(tekst, len, T(playerid, "  ENTER ili F - izlaz iz vozila"));
+    PomocRed(tekst, len, T(playerid, "Mobitel (kad je otvoren ima prednost):"));
+    PomocRed(tekst, len, T(playerid, "  strelice gore i dolje ili NUM8 i NUM2 - kretanje"));
+    PomocRed(tekst, len, T(playerid, "  desna strelica, NUM6 ili ENTER (pjeske) - odaberi"));
+    PomocRed(tekst, len, T(playerid, "  lijeva strelica, NUM4 ili ALT - natrag"));
+    PomocRed(tekst, len, T(playerid, "  Y - odgovori na poziv, N - prekini poziv ili zatvori obavijest"));
+    PomocRed(tekst, len, T(playerid, "  /phone - otvori ili zatvori mobitel"));
+    return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Kontrole"), tekst, T(playerid, "Zatvori"));
+}
+
+CMD:controls(playerid, params[]) return cmd_kontrole(playerid, params);
 
 CMD:ahelp(playerid, params[])
 {
