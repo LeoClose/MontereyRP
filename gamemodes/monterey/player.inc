@@ -44,6 +44,7 @@ public OnPlayerConnect(playerid)
     MapaAlhambraUkloni(playerid);
     MapaVagosUkloni(playerid);
     MapaIdlewoodStackUkloni(playerid);
+    MapaEvergreenUkloni(playerid);
     BrodUkloni(playerid);
     PlakatiUkloni(playerid);
     if (IsPlayerNPC(playerid)) return 1;

@@ -347,6 +347,8 @@ public OnGameModeInit()
     MapaVagos();
     MapaIdlewoodStackUkloni(INVALID_PLAYER_ID);
     MapaIdlewoodStack();
+    MapaEvergreenUkloni(INVALID_PLAYER_ID);
+    MapaEvergreen();
     MapaVidljivo();
     MapaFlatsIntUkloni(INVALID_PLAYER_ID);
     MapaGlenParkFlatsInt();
@@ -648,6 +650,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_wilshire_pd_int.inc"
 #include "monterey/mape/mapa_crenshaw_bolnica.inc"
 #include "monterey/mape/mapa_idlewood_stack.inc"
+#include "monterey/mape/mapa_evergreen.inc"
 #include "monterey/brod.inc"
 #include "monterey/lab.inc"
 #include "monterey/teritorij.inc"
