@@ -80,6 +80,7 @@ BrodTick()
 public OnObjektPomaknut(objectid)
 {
     if (RadarOkreni(objectid)) return 1;
+    if (BrodoviPomaknut(objectid)) return 1;
     if (gBrodFaza < 0 || objectid != gBrod[0]) return 0;
     if (gBrodOdlazi)
     {

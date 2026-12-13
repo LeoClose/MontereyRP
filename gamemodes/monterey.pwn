@@ -307,6 +307,7 @@ public OnGameModeInit()
     if (!MapaRent()) return 0;
     MapaMontereyPeakUkloni(INVALID_PLAYER_ID);
     BrodUkloni(INVALID_PLAYER_ID);
+    BrodoviStvori();
     MapaMontereyPeak();
     MapaGlenParkUkloni(INVALID_PLAYER_ID);
     MapaGlenPark();
@@ -485,6 +486,7 @@ public Sekunda()
     RentTick();
     KapijeTick();
     BrodTick();
+    BrodoviTick();
     LabTick();
     RibarTick();
     RestoranTick();
@@ -653,6 +655,8 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_idlewood_stack.inc"
 #include "monterey/mape/mapa_evergreen.inc"
 #include "monterey/mape/mapa_pershing_square.inc"
+#include "monterey/brodovi_rute.inc"
+#include "monterey/brodovi.inc"
 #include "monterey/brod.inc"
 #include "monterey/lab.inc"
 #include "monterey/teritorij.inc"
