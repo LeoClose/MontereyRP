@@ -496,7 +496,7 @@ CMD:kontrole(playerid, params[])
     PomocRed(tekst, len, T(playerid, "  Pozivi: Y - odgovori, N - prekini poziv ili zatvori obavijest, /phone - otvori ili zatvori"));
     PomocRed(tekst, len, T(playerid, "Ostalo:"));
     PomocRed(tekst, len, T(playerid, "  Pjeske: SPACE - prekini animaciju, LMB - povuci dim cigarete"));
-    PomocRed(tekst, len, T(playerid, "  Chat: T - pisi u chat (i u polja na racunalu i MDT-u)"));
+    PomocRed(tekst, len, T(playerid, "  Chat: T - pisi u chat"));
     return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Kontrole"), tekst, T(playerid, "Zatvori"));
 }
 
