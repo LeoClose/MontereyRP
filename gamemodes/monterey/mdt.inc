@@ -657,7 +657,7 @@ MdtKlik(playerid, PlayerText:td)
         else if (t != INVALID_PLAYER_ID && IsPlayerConnected(t) && gUlogiran[t] && GetWanted(t)) PolicijaLociraj(playerid, t);
         MdtLocirajGumb(playerid);
     }
-    else if (td == gMdt[playerid][MTD_POTJERNICA]) PrikaziDialog(playerid, DLG_MDT_POTJERNICA, DIALOG_STYLE_INPUT, T(playerid, "MDT - Potjernica"), T(playerid, "Unesite razinu potjernice (1-6) i razlog, npr. 2 pljacka trgovine:"), T(playerid, "Izdaj"), T(playerid, "Natrag"));
+    else if (td == gMdt[playerid][MTD_POTJERNICA]) PrikaziDialog(playerid, DLG_MDT_POTJERNICA, DIALOG_STYLE_INPUT, T(playerid, "MDT - Potjernica"), T(playerid, "Unesite: [razina potjernice 1-6] [razlog]"), T(playerid, "Izdaj"), T(playerid, "Natrag"));
     else if (td == gMdt[playerid][MTD_VEZA] || td == gMdt[playerid][MTD_VEZA2])
     {
         new veza = gMdtVeza[playerid][td == gMdt[playerid][MTD_VEZA2] ? 1 : 0], unos[8];
