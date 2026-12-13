@@ -264,7 +264,7 @@ PrikaziDialog(playerid, dialogid, DIALOG_STYLE:style, const caption[], const inf
         UnosSakrij(playerid);
         return MeniDlgOtvori(playerid, dialogid, style, caption, info, button2);
     }
-    if ((style == DIALOG_STYLE_INPUT || style == DIALOG_STYLE_PASSWORD) && UnosPrikazi(playerid, dialogid, caption, info)) return ShowPlayerDialog(playerid, dialogid, style, " ", "", button1, button2);
+    if ((style == DIALOG_STYLE_INPUT || style == DIALOG_STYLE_PASSWORD) && UnosPrikazi(playerid, dialogid, caption, info)) return ShowPlayerDialog(playerid, dialogid, style, " ", " ", button1, button2);
     UnosSakrij(playerid);
     return ShowPlayerDialog(playerid, dialogid, style, caption, info, button1, button2);
 }
