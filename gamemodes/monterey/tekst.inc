@@ -920,7 +920,6 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Moj broj: %s", "My number: %s", "Мой номер: %s", "Mi numero: %s", "Numaram: %s", "Moj broj: %s" },
     { "Poziv je zavrsen.", "The call has ended.", "Вызов завершён.", "La llamada ha terminado.", "Arama sona erdi.", "Poziv je zavrsen." },
     { "%s (telefon): %s", "%s (phone): %s", "%s (телефон): %s", "%s (telefono): %s", "%s (telefon): %s", "%s (telefon): %s" },
-    { "Imate novu poruku od %s.", "You have a new message from %s.", "У вас новое сообщение от %s.", "Tienes un mensaje nuevo de %s.", "%s adli kisiden yeni mesajiniz var.", "Imate novu poruku od %s." },
     { "Taksi sluzba", "Taxi service", "Служба такси", "Servicio de taxis", "Taksi servisi", "Taksi sluzba" },
     { "N: odbij", "N: decline", "N: отклонить", "N: rechazar", "N: reddet", "N: odbij" },
     { "Y: javi se", "Y: answer", "Y: ответить", "Y: contestar", "Y: cevapla", "Y: javi se" },
@@ -938,8 +937,6 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Primatelj", "Recipient", "Получатель", "Destinatario", "Alici", "Primalac" },
     { "Odgovori", "Reply", "Ответить", "Responder", "Yanitla", "Odgovori" },
     { "Obrisati kontakt?", "Delete contact?", "Удалить контакт?", "Borrar contacto?", "Kisi silinsin mi?", "Obrisati kontakt?" },
-    { "Poruka je poslana.", "Message sent.", "Сообщение отправлено.", "Mensaje enviado.", "Mesaj gonderildi.", "Poruka je poslana." },
-    { "Imate %d novih poruka. Otvorite mobitel (/phone, Poruke).", "You have %d new messages. Open your phone (/phone, Messages).", "У вас %d новых сообщений. Откройте телефон (/phone, Сообщения).", "Tienes %d mensajes nuevos. Abre el movil (/phone, Mensajes).", "%d yeni mesajiniz var. Telefonu acin (/phone, Mesajlar).", "Imate %d novih poruka. Otvorite mobilni (/phone, Poruke)." },
     { "Pomoc: Upisite poruku u chat (T), pa pritisnite desnu strelicu ili Num6 (Odaberi).", "Hint: Type the message in chat (T), then press the right arrow or Num6 (Select).", "Подсказка: Введите сообщение в чат (T), затем нажмите стрелку вправо или Num6 (Выбрать).", "Ayuda: Escribe el mensaje en el chat (T) y pulsa la flecha derecha o Num6 (Elegir).", "Ipucu: Mesaji sohbete (T) yazin, sonra sag ok veya Num6 (Sec) tusuna basin.", "Pomoc: Upisite poruku u chat (T), pa pritisnite desnu strelicu ili Num6 (Izaberi)." },
     { "Poruka ne smije sadrzavati znak ~.", "The message can't contain the ~ character.", "Сообщение не может содержать символ ~.", "El mensaje no puede contener el caracter ~.", "Mesaj ~ karakterini iceremez.", "Poruka ne sme da sadrzi znak ~." },
     { "Mehanicar", "Mechanic", "Механик", "Mecanico", "Tamirci", "Mehanicar" },
@@ -965,8 +962,6 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "(telefon) Netko u pozadini vice: %s!", "(phone) Someone in the background shouts: %s!", "(телефон) Кто-то на фоне кричит: %s!", "(telefono) Alguien grita de fondo: %s!", "(telefon) Arkada biri bagiriyor: %s!", "(telefon) Neko u pozadini vice: %s!" },
     { "Y: zvucnik", "Y: speaker", "Y: громкая связь", "Y: altavoz", "Y: hoparlor", "Y: zvucnik" },
     { "Y: slusalica", "Y: handset", "Y: трубка", "Y: auricular", "Y: ahize", "Y: slusalica" },
-    { "Zvucnik je ukljucen.", "Speaker is on.", "Громкая связь включена.", "Altavoz activado.", "Hoparlor acik.", "Zvucnik je ukljucen." },
-    { "Zvucnik je iskljucen.", "Speaker is off.", "Громкая связь выключена.", "Altavoz desactivado.", "Hoparlor kapali.", "Zvucnik je iskljucen." },
     { "Mehanicari", "Mechanics", "Механики", "Mecanicos", "Tamirciler", "Mehanicari" },
     { "Vozilo u kvaru %d m od vas. Prihvacate li poziv?", "A broken-down vehicle %d m from you. Accept the call?", "Сломанный транспорт в %d м от вас. Принять вызов?", "Vehiculo averiado a %d m de ti. Aceptas la llamada?", "%d m uzakta arizali arac. Cagriyi kabul ediyor musunuz?", "Vozilo u kvaru %d m od vas. Prihvacate li poziv?" },
     { "Poziv mehanicaru", "Mechanic call", "Вызов механика", "Llamada al mecanico", "Tamirci cagrisi", "Poziv mehanicaru" },
@@ -3196,7 +3191,7 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Unesite: [razina potjernice 1-6] [razlog]", "Enter: [wanted level 1-6] [reason]", "Введите: [уровень розыска 1-6] [причина]", "Introduce: [nivel de busqueda 1-6] [motivo]", "Girin: [aranma seviyesi 1-6] [sebep]", "Unesite: [nivo poternice 1-6] [razlog]" },
     { "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ чат   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ sohbet   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s" },
     { "~y~T~w~ chat   ~y~ENTER~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s", "~y~T~w~ чат   ~y~ENTER~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s", "~y~T~w~ sohbet   ~y~ENTER~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s" },
-    { "Pomoc: Pisite tipkovnicom pa pritisnite Enter. Esc - natrag.", "Hint: Type on your keyboard, then press Enter. Esc - back.", "Подсказка: Пишите на клавиатуре, затем нажмите Enter. Esc - назад.", "Ayuda: Escribe con el teclado y pulsa Enter. Esc - atras.", "Ipucu: Klavyeyle yazin, sonra Enter tusuna basin. Esc - geri.", "Pomoc: Pisite tastaturom pa pritisnite Enter. Esc - nazad." }
+    { "Pomoc: Pisite tipkovnicom pa pritisnite Enter. Esc ili Alt - natrag.", "Hint: Type on your keyboard, then press Enter. Esc or Alt - back.", "Подсказка: Пишите на клавиатуре, затем нажмите Enter. Esc или Alt - назад.", "Ayuda: Escribe con el teclado y pulsa Enter. Esc o Alt - atras.", "Ipucu: Klavyeyle yazin, sonra Enter tusuna basin. Esc veya Alt - geri.", "Pomoc: Pisite tastaturom pa pritisnite Enter. Esc ili Alt - nazad." }
 };
 TekstPokreni()
 {

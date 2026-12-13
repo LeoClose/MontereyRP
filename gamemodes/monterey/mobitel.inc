@@ -429,8 +429,8 @@ static MobitelUnosRed(playerid, PlayerText:td)
         TdTekstAko(playerid, td, gMobitelUnos[playerid][0] ? gMobitelUnos[playerid] : "-");
         return;
     }
-    new red[40], n = strlen(gMobitelUnos[playerid]), od = n > 24 ? n - 24 : 0;
-    strcat(red, gMobitelUnos[playerid][od]);
+    new red[MOBITEL_PORUKA_LEN + 4];
+    strcat(red, gMobitelUnos[playerid]);
     if (gMobitelKursor[playerid]) strcat(red, "I");
     TdTekstAko(playerid, td, red[0] ? red : ("_"));
 }
@@ -877,10 +877,7 @@ static MobitelSms(playerid, const posiljatelj[], const tekst[])
     if (!gUlogiran[playerid] || !gInv[playerid][ITEM_MOBITEL]) return;
     MobitelObavijestZvuk(playerid);
     if (!MobitelDostupan(playerid) || MobitelZauzetIgrom(playerid) || (gMobitelOtvoren[playerid] && MobitelUnosEkran(gMobitelEkran[playerid])))
-    {
-        SendClientMessage(playerid, COLOR_SMS, T(playerid, "Imate novu poruku od %s."), posiljatelj);
         return;
-    }
     if (!gMobitelOtvoren[playerid]) MobitelOtvori(playerid, false);
     gMobitelSkupno[playerid] = false;
     strcopy(gMobitelSugovornik[playerid], posiljatelj);
@@ -930,10 +927,7 @@ MobitelTaksiSms(playerid, const tekst[])
 static bool:MobitelPosaljiPoruku(playerid, const broj[], const tekst[])
 {
     if (!strcmp(broj, MOBITEL_TAKSI_BROJ) || !strcmp(broj, MOBITEL_MEHANICAR_BROJ))
-    {
-        SendClientMessage(playerid, COLOR_SMS, T(playerid, "Poruka je poslana."));
         return true;
-    }
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT account FROM phone_numbers WHERE number = '%q'", broj);
     new racun = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
     DB_FreeResultSet(res);
@@ -943,7 +937,6 @@ static bool:MobitelPosaljiPoruku(playerid, const broj[], const tekst[])
         return false;
     }
     MobitelPrimiPoruku(racun, gMobitelMoj[playerid], tekst);
-    SendClientMessage(playerid, COLOR_SMS, T(playerid, "Poruka je poslana."));
     return true;
 }
 
@@ -1014,7 +1007,6 @@ MobitelKey(playerid, KEY:newkeys, KEY:oldkeys)
     else if (gMobitelPoziv[playerid] && gMobitelSpojen[playerid] && gMobitelDrugi[playerid] != INVALID_PLAYER_ID && (pritisnuto & KEY_YES))
     {
         gMobitelZvucnik[playerid] = !gMobitelZvucnik[playerid];
-        SendClientMessage(playerid, COLOR_INFO, T(playerid, gMobitelZvucnik[playerid] ? ("Zvucnik je ukljucen.") : ("Zvucnik je iskljucen.")));
         MobitelPrikazi(playerid);
     }
     else if ((MobitelSkocni(ekran) || gMobitelPoziv[playerid]) && (pritisnuto & KEY_NO)) MobitelZatvori(playerid);
@@ -1056,7 +1048,7 @@ static MobitelUnos(playerid, ekran, const pomoc[])
     gMobitelUnos[playerid][0] = EOS;
     gMobitelKursor[playerid] = true;
     gMobitelKursorOd[playerid] = GetTickCount();
-    SendClientMessage(playerid, COLOR_POMOC, UnosPluginIma(playerid) ? T(playerid, "Pomoc: Pisite tipkovnicom pa pritisnite Enter. Esc - natrag.") : T(playerid, pomoc));
+    SendClientMessage(playerid, COLOR_POMOC, UnosPluginIma(playerid) ? T(playerid, "Pomoc: Pisite tipkovnicom pa pritisnite Enter. Esc ili Alt - natrag.") : T(playerid, pomoc));
 }
 
 static MobitelOdaberi(playerid)
@@ -1538,10 +1530,7 @@ public MobitelNovePoruke(playerid, racun, novih)
 {
     if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun || !gInv[playerid][ITEM_MOBITEL]) return;
     if (!MobitelDostupan(playerid) || MobitelZauzetIgrom(playerid) || gMobitelOtvoren[playerid])
-    {
-        SendClientMessage(playerid, COLOR_SMS, T(playerid, "Imate %d novih poruka. Otvorite mobitel (/phone, Poruke)."), novih);
         return;
-    }
     MobitelObavijestZvuk(playerid);
     MobitelOtvori(playerid, false);
     gMobitelSkupno[playerid] = true;

@@ -5,7 +5,7 @@
 #define UNOS_TREP_MS        500
 #define UNOS_KORAKA         6
 #define UNOS_UPIS           120
-#define UNOS_VIDLJIVO       30
+#define UNOS_POLJE_ZNAKOVA  30
 
 const UNOS_PAKET = 251;
 enum { UP_POZDRAV = 1, UP_ZNAK, UP_BRISI, UP_POTVRDI, UP_ODUSTANI, UP_PRIHVACENO = 10, UP_UNOS }
@@ -168,8 +168,8 @@ UnosPluginOsvjezi(playerid)
 
 static UnosPolje(playerid)
 {
-    new prikaz[UNOS_VIDLJIVO + 8], n = strlen(gUnosUpis[playerid]), od = n > UNOS_VIDLJIVO ? n - UNOS_VIDLJIVO : 0;
-    strcat(prikaz, gUnosUpis[playerid][od]);
+    new prikaz[UNOS_UPIS + 8];
+    strcat(prikaz, gUnosUpis[playerid]);
     if (gUnosKursor[playerid]) strcat(prikaz, "I");
     PlayerTextDrawSetString(playerid, gUnosTd[playerid][UTD_KURSOR], prikaz[0] ? prikaz : ("_"));
 }
@@ -197,21 +197,22 @@ static UnosCrtaj(playerid)
     UnosTdTekst(gUnosG2[playerid], g2, sizeof g2);
     if (gUnosPlugin[playerid])
     {
-        if (gUnosG2[playerid][0]) format(savjet, sizeof savjet, "~y~ENTER~w~ %s   ~y~ESC~w~ %s", g1, g2);
+        if (gUnosG2[playerid][0]) format(savjet, sizeof savjet, "~y~ENTER~w~ %s   ~y~ESC/ALT~w~ %s", g1, g2);
         else format(savjet, sizeof savjet, "~y~ENTER~w~ %s", g1);
     }
     else if (gUnosG2[playerid][0]) format(savjet, sizeof savjet, T(playerid, "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s"), g1, g2);
     else format(savjet, sizeof savjet, T(playerid, "~y~T~w~ chat   ~y~ENTER~w~ %s"), g1);
     PlayerTextDrawSetString(playerid, gUnosTd[playerid][UTD_SAVJET], savjet);
-    new Float:glava = 17.0 + 7.5 * float(UnosRedova(tekst)), Float:ukupno = glava + 32.0, Float:vrh = 224.0 - ukupno / 2.0, Float:polje = vrh + glava + 5.0;
+    new redova = (strlen(gUnosUpis[playerid]) + UNOS_POLJE_ZNAKOVA) / UNOS_POLJE_ZNAKOVA, Float:visinaPolja = 12.0 + 7.5 * float(redova - 1);
+    new Float:glava = 17.0 + 7.5 * float(UnosRedova(tekst)), Float:ukupno = glava + 20.0 + visinaPolja, Float:vrh = 224.0 - ukupno / 2.0, Float:polje = vrh + glava + 5.0;
     UnosPolozi(playerid, gUnosTd[playerid][UTD_OKVIR], UNOS_X, vrh, UNOS_SIRINA, ukupno);
     UnosPolozi(playerid, gUnosTd[playerid][UTD_GLAVA], UNOS_X, vrh, UNOS_SIRINA, glava);
-    UnosPolozi(playerid, gUnosTd[playerid][UTD_POLJE], UNOS_X + 6.0, polje, UNOS_SIRINA - 12.0, 12.0);
+    UnosPolozi(playerid, gUnosTd[playerid][UTD_POLJE], UNOS_X + 6.0, polje, UNOS_SIRINA - 12.0, visinaPolja);
     UnosPolozi(playerid, gUnosTd[playerid][UTD_KURSOR], UNOS_X + 9.0, polje + 1.5);
     UnosPolozi(playerid, gUnosTd[playerid][UTD_DNO], UNOS_X, vrh + ukupno, UNOS_SIRINA, 2.0);
     UnosPolozi(playerid, gUnosTd[playerid][UTD_NASLOV], UNOS_X + 6.0, vrh + 4.0);
     UnosPolozi(playerid, gUnosTd[playerid][UTD_TEKST], UNOS_X + 6.0, vrh + 15.0);
-    UnosPolozi(playerid, gUnosTd[playerid][UTD_SAVJET], UNOS_X + 6.0, polje + 15.0);
+    UnosPolozi(playerid, gUnosTd[playerid][UTD_SAVJET], UNOS_X + 6.0, polje + visinaPolja + 3.0);
     PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_GLAVA], gUnosGlava[tema]);
     PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_DNO], gUnosDno[tema]);
     gUnosKursor[playerid] = true;
@@ -356,8 +357,7 @@ IPacket:UNOS_PAKET(playerid, BitStream:bs)
         }
         default: return 0;
     }
-    gUnosKursor[playerid] = true;
-    UnosPolje(playerid);
+    UnosCrtaj(playerid);
     return 0;
 }
 
