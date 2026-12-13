@@ -3192,7 +3192,9 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "  Pozivi: Y - odgovori, N - prekini poziv ili zatvori obavijest, /phone - otvori ili zatvori", "  Calls: Y - answer, N - end the call or close a notice, /phone - open or close", "  Звонки: Y - ответить, N - завершить звонок или закрыть уведомление, /phone - открыть или закрыть", "  Llamadas: Y - contestar, N - colgar o cerrar el aviso, /phone - abrir o cerrar", "  Aramalar: Y - yanitla, N - aramayi bitir veya bildirimi kapat, /phone - ac veya kapat", "  Pozivi: Y - odgovori, N - prekini poziv ili zatvori obavestenje, /phone - otvori ili zatvori" },
     { "Ostalo:", "Other:", "Прочее:", "Otros:", "Diger:", "Ostalo:" },
     { "  Pjeske: SPACE - prekini animaciju, LMB - povuci dim cigarete", "  On foot: SPACE - stop animation, LMB - take a drag of the cigarette", "  Пешком: SPACE - прервать анимацию, ЛКМ - затянуться сигаретой", "  A pie: SPACE - parar la animacion, LMB - dar una calada al cigarro", "  Yaya: SPACE - animasyonu durdur, LMB - sigaradan nefes cek", "  Peske: SPACE - prekini animaciju, LMB - povuci dim cigarete" },
-    { "  Chat: T - pisi u chat", "  Chat: T - type in chat", "  Чат: T - писать в чат", "  Chat: T - escribir en el chat", "  Sohbet: T - sohbete yaz", "  Chat: T - pisi u chat" }
+    { "  Chat: T - pisi u chat", "  Chat: T - type in chat", "  Чат: T - писать в чат", "  Chat: T - escribir en el chat", "  Sohbet: T - sohbete yaz", "  Chat: T - pisi u chat" },
+    { "~y~T~w~ - pisite u chat, ~y~ENTER~w~ - %s     ~y~N~w~ - %s", "~y~T~w~ - type in chat, ~y~ENTER~w~ - %s     ~y~N~w~ - %s", "~y~T~w~ - пишите в чат, ~y~ENTER~w~ - %s     ~y~N~w~ - %s", "~y~T~w~ - escribe en el chat, ~y~ENTER~w~ - %s     ~y~N~w~ - %s", "~y~T~w~ - sohbete yazin, ~y~ENTER~w~ - %s     ~y~N~w~ - %s", "~y~T~w~ - pisite u chat, ~y~ENTER~w~ - %s     ~y~N~w~ - %s" },
+    { "~y~T~w~ - pisite u chat, ~y~ENTER~w~ - %s", "~y~T~w~ - type in chat, ~y~ENTER~w~ - %s", "~y~T~w~ - пишите в чат, ~y~ENTER~w~ - %s", "~y~T~w~ - escribe en el chat, ~y~ENTER~w~ - %s", "~y~T~w~ - sohbete yazin, ~y~ENTER~w~ - %s", "~y~T~w~ - pisite u chat, ~y~ENTER~w~ - %s" }
 };
 TekstPokreni()
 {

@@ -110,6 +110,7 @@ public OnPlayerDisconnect(playerid, reason)
     if (playerid == gIgracZadnji) do gIgracZadnji--; while (gIgracZadnji >= 0 && !IsPlayerConnected(gIgracZadnji));
     SpecDisconnect(playerid);
     RadioDisconnect(playerid);
+    UnosDisconnect(playerid);
     ZvukDisconnect(playerid);
     SlucajDisconnect(playerid);
     gPrenosZamrz[playerid] = 0;
@@ -279,6 +280,7 @@ public OnPlayerStateChange(playerid, PLAYER_STATE:newstate, PLAYER_STATE:oldstat
 
 public OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys)
 {
+    if (UnosKey(playerid, newkeys, oldkeys)) return 1;
     if (MobitelPrednost(playerid, newkeys, oldkeys)) return 1;
     if (KaznaKey(playerid, newkeys, oldkeys)) return 1;
     if (KurvaOdgovorKey(playerid, newkeys, oldkeys)) return 1;
