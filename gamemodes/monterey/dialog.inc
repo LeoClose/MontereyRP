@@ -254,6 +254,9 @@ forward bool:DlgUMeni(dialogid, DIALOG_STYLE:style, const info[]);
 forward bool:UnosOtvori(playerid, dialogid, const naslov[], const info[], const gumb1[], const gumb2[]);
 forward bool:UnosChat(playerid, const text[]);
 forward bool:UnosKey(playerid, KEY:newkeys, KEY:oldkeys);
+forward bool:UnosPluginIma(playerid);
+forward bool:MobitelPluginUnos(playerid);
+forward bool:MobitelPluginTipka(playerid, tip, znak);
 forward bool:PrRadioNaRamenu(playerid);
 forward bool:CigaretaKey(playerid, KEY:newkeys, KEY:oldkeys);
 

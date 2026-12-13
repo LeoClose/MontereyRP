@@ -3195,7 +3195,8 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "  Chat: T - pisi u chat", "  Chat: T - type in chat", "  Чат: T - писать в чат", "  Chat: T - escribir en el chat", "  Sohbet: T - sohbete yaz", "  Chat: T - pisi u chat" },
     { "Unesite: [razina potjernice 1-6] [razlog]", "Enter: [wanted level 1-6] [reason]", "Введите: [уровень розыска 1-6] [причина]", "Introduce: [nivel de busqueda 1-6] [motivo]", "Girin: [aranma seviyesi 1-6] [sebep]", "Unesite: [nivo poternice 1-6] [razlog]" },
     { "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ чат   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ sohbet   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s" },
-    { "~y~T~w~ chat   ~y~ENTER~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s", "~y~T~w~ чат   ~y~ENTER~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s", "~y~T~w~ sohbet   ~y~ENTER~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s" }
+    { "~y~T~w~ chat   ~y~ENTER~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s", "~y~T~w~ чат   ~y~ENTER~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s", "~y~T~w~ sohbet   ~y~ENTER~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s" },
+    { "Pomoc: Pisite tipkovnicom pa pritisnite Enter. Esc - natrag.", "Hint: Type on your keyboard, then press Enter. Esc - back.", "Подсказка: Пишите на клавиатуре, затем нажмите Enter. Esc - назад.", "Ayuda: Escribe con el teclado y pulsa Enter. Esc - atras.", "Ipucu: Klavyeyle yazin, sonra Enter tusuna basin. Esc - geri.", "Pomoc: Pisite tastaturom pa pritisnite Enter. Esc - nazad." }
 };
 TekstPokreni()
 {

@@ -104,7 +104,7 @@ static const gMobitelGrupeSql[][] = {
 
 static PlayerText:gMobitelTd[MAX_PLAYERS][MOBITEL_TD], gMobitelBroj[MAX_PLAYERS];
 static PlayerText:gMobitelNaslov[MAX_PLAYERS], PlayerText:gMobitelOznaka[MAX_PLAYERS], PlayerText:gMobitelStavke[MAX_PLAYERS][MOBITEL_REDOVA];
-static PlayerText:gMobitelSatTd[MAX_PLAYERS], bool:gMobitelOtvoren[MAX_PLAYERS], bool:gMobitelURuci[MAX_PLAYERS], bool:gMobitelSmrznut[MAX_PLAYERS], gMobitelEkran[MAX_PLAYERS], gMobitelOdabir[MAX_PLAYERS], gMobitelUlaz[MAX_PLAYERS], KEY:gMobitelStareTipke[MAX_PLAYERS], gMobitelStaroGore[MAX_PLAYERS], gMobitelStaraStrana[MAX_PLAYERS], gMobitelAnim[MAX_PLAYERS], gMobitelAnimOd[MAX_PLAYERS], bool:gMobitelPoziv[MAX_PLAYERS], gMobitelSugovornik[MAX_PLAYERS][MOBITEL_IME];
+static PlayerText:gMobitelSatTd[MAX_PLAYERS], bool:gMobitelOtvoren[MAX_PLAYERS], bool:gMobitelURuci[MAX_PLAYERS], bool:gMobitelSmrznut[MAX_PLAYERS], bool:gMobitelKursor[MAX_PLAYERS], gMobitelKursorOd[MAX_PLAYERS], gMobitelEkran[MAX_PLAYERS], gMobitelOdabir[MAX_PLAYERS], gMobitelUlaz[MAX_PLAYERS], KEY:gMobitelStareTipke[MAX_PLAYERS], gMobitelStaroGore[MAX_PLAYERS], gMobitelStaraStrana[MAX_PLAYERS], gMobitelAnim[MAX_PLAYERS], gMobitelAnimOd[MAX_PLAYERS], bool:gMobitelPoziv[MAX_PLAYERS], gMobitelSugovornik[MAX_PLAYERS][MOBITEL_IME];
 static PlayerText:gMobitelLijevo[MAX_PLAYERS], PlayerText:gMobitelDesno[MAX_PLAYERS], bool:gMobitelDolje[MAX_PLAYERS];
 static gMobitelMoj[MAX_PLAYERS][MOBITEL_BROJ], gMobitelKamera[MAX_PLAYERS], Text:gMobitelBljesak, Float:gMobitelKut[MAX_PLAYERS], Float:gMobitelNagib[MAX_PLAYERS];
 static gMobitelDrugi[MAX_PLAYERS], bool:gMobitelSpojen[MAX_PLAYERS], bool:gMobitelZvucnik[MAX_PLAYERS], gMobitelObavijest[MAX_PLAYERS], gMobitelPoruka[MAX_PLAYERS][MOBITEL_PORUKA_LEN];
@@ -417,10 +417,65 @@ MobitelGpsStigao(playerid)
     return 1;
 }
 
+bool:MobitelPluginUnos(playerid)
+{
+    return gMobitelOtvoren[playerid] && !gMobitelKamera[playerid] && MobitelUnosEkran(gMobitelEkran[playerid]) && UnosPluginIma(playerid);
+}
+
+static MobitelUnosRed(playerid, PlayerText:td)
+{
+    if (!MobitelPluginUnos(playerid))
+    {
+        TdTekstAko(playerid, td, gMobitelUnos[playerid][0] ? gMobitelUnos[playerid] : "-");
+        return;
+    }
+    new red[40], n = strlen(gMobitelUnos[playerid]), od = n > 24 ? n - 24 : 0;
+    strcat(red, gMobitelUnos[playerid][od]);
+    if (gMobitelKursor[playerid]) strcat(red, "I");
+    TdTekstAko(playerid, td, red[0] ? red : ("_"));
+}
+
+bool:MobitelPluginTipka(playerid, tip, znak)
+{
+    if (!MobitelPluginUnos(playerid)) return false;
+    new ekran = gMobitelEkran[playerid], n = strlen(gMobitelUnos[playerid]), granica = ekran == MOBITEL_SMS_UNOS ? MOBITEL_PORUKA_LEN : ekran == MOBITEL_NOVO_IME || ekran == MOBITEL_PREIMENUJ ? MOBITEL_IME : MOBITEL_BROJ;
+    switch (tip)
+    {
+        case UP_ZNAK:
+        {
+            if (znak < 32 || znak == '~' || znak == '%' || znak == 127 || n >= granica - 1) return true;
+            if (granica == MOBITEL_BROJ && (znak < '0' || znak > '9')) return true;
+            gMobitelUnos[playerid][n] = znak;
+            gMobitelUnos[playerid][n + 1] = EOS;
+        }
+        case UP_BRISI:
+        {
+            if (!n) return true;
+            gMobitelUnos[playerid][n - 1] = EOS;
+        }
+        case UP_POTVRDI:
+        {
+            MobitelTipka(playerid, KEY_ANALOG_RIGHT);
+            return true;
+        }
+        case UP_ODUSTANI:
+        {
+            MobitelTipka(playerid, KEY_ANALOG_LEFT);
+            return true;
+        }
+        default: return true;
+    }
+    gMobitelKursor[playerid] = true;
+    gMobitelKursorOd[playerid] = GetTickCount();
+    MobitelPrikazi(playerid);
+    return true;
+}
+
 static MobitelPrikazi(playerid)
 {
     new ekran = gMobitelEkran[playerid], broj = MobitelBrojStavki(playerid), odabir = gMobitelOdabir[playerid];
     new pocetak = odabir >= MOBITEL_REDOVA ? odabir - MOBITEL_REDOVA + 1 : 0;
+    UnosPluginOsvjezi(playerid);
     MobitelSpusti(playerid, gMobitelPoziv[playerid] || MobitelSkocni(ekran));
     if (gMobitelPoziv[playerid])
     {
@@ -500,7 +555,7 @@ static MobitelPrikazi(playerid)
     for (new i = 0; i < MOBITEL_REDOVA; i++)
     {
         new PlayerText:td = gMobitelStavke[playerid][i], s = pocetak + i;
-        if (MobitelUnosEkran(ekran) && !i) TdTekstAko(playerid, td, gMobitelUnos[playerid][0] ? gMobitelUnos[playerid] : "-");
+        if (MobitelUnosEkran(ekran) && !i) MobitelUnosRed(playerid, td);
         else if (ekran == MOBITEL_POSTAVKE && i == sizeof gMobitelPostavke)
         {
             { new tdTekst[256]; format(tdTekst, sizeof tdTekst, T(playerid, "Moj broj: %s"), gMobitelMoj[playerid]); TdTekstAko(playerid, td, tdTekst); }
@@ -630,6 +685,7 @@ MobitelZatvori(playerid)
     new drugi = gMobitelDrugi[playerid];
     if (MobitelZvoni(playerid)) PlayerPlaySound(playerid, 0, 0.0, 0.0, 0.0);
     gMobitelOtvoren[playerid] = false;
+    UnosPluginOsvjezi(playerid);
     if (gUlogiran[playerid] && SettingsLogo(playerid)) TextDrawShowForPlayer(playerid, HudWeb);
     gMobitelDrugi[playerid] = INVALID_PLAYER_ID;
     gMobitelSpojen[playerid] = false;
@@ -998,7 +1054,9 @@ static MobitelUnos(playerid, ekran, const pomoc[])
     gMobitelEkran[playerid] = ekran;
     gMobitelOdabir[playerid] = 0;
     gMobitelUnos[playerid][0] = EOS;
-    SendClientMessage(playerid, COLOR_POMOC, T(playerid, pomoc));
+    gMobitelKursor[playerid] = true;
+    gMobitelKursorOd[playerid] = GetTickCount();
+    SendClientMessage(playerid, COLOR_POMOC, UnosPluginIma(playerid) ? T(playerid, "Pomoc: Pisite tipkovnicom pa pritisnite Enter. Esc - natrag.") : T(playerid, pomoc));
 }
 
 static MobitelOdaberi(playerid)
@@ -1382,6 +1440,16 @@ MobitelUpdate(playerid)
     gMobitelStaroGore[playerid] = gore;
     gMobitelStaraStrana[playerid] = strana;
     new bool:slobodan = !gMobitelPoziv[playerid] && !MobitelSkocni(gMobitelEkran[playerid]);
+    if (MobitelPluginUnos(playerid))
+    {
+        slobodan = false;
+        if (GetTickCount() - gMobitelKursorOd[playerid] >= 500)
+        {
+            gMobitelKursorOd[playerid] = GetTickCount();
+            gMobitelKursor[playerid] = !gMobitelKursor[playerid];
+            MobitelUnosRed(playerid, gMobitelStavke[playerid][0]);
+        }
+    }
     if (slobodan && (pritisnuto & (KEY_ANALOG_UP | KEY_ANALOG_DOWN | KEY_ANALOG_LEFT | KEY_ANALOG_RIGHT))) MobitelTipka(playerid, pritisnuto);
     if (!gMobitelOtvoren[playerid]) return;
     new bool:ruka = slobodan && GetPlayerState(playerid) == PLAYER_STATE_ONFOOT && GetPlayerSpecialAction(playerid) != SPECIAL_ACTION_USECELLPHONE && GetTickCount() - gMobitelUlaz[playerid] >= MOBITEL_ULAZ_MS;

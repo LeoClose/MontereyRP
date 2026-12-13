@@ -18,7 +18,7 @@ static const gUnosDno[UT_BROJ] = { 0x8AB4F8FF, 0x4FC3F7FF, 0x5B8DBFFF, 0xFFD200F
 
 static PlayerText:gUnosTd[MAX_PLAYERS][UNOS_TD], bool:gUnosIma[MAX_PLAYERS], gUnosDlg[MAX_PLAYERS], gUnosTimer[MAX_PLAYERS], bool:gUnosKursor[MAX_PLAYERS];
 static gUnosTema[MAX_PLAYERS], gUnosKorak[MAX_PLAYERS], gUnosKoraka[MAX_PLAYERS], gUnosParam[MAX_PLAYERS][UNOS_KORAKA][64];
-static bool:gUnosPlugin[MAX_PLAYERS], bool:gUnosZamrzao[MAX_PLAYERS], gUnosUpis[MAX_PLAYERS][UNOS_UPIS + 1];
+static bool:gUnosPlugin[MAX_PLAYERS], bool:gUnosPoslano[MAX_PLAYERS], gUnosUpis[MAX_PLAYERS][UNOS_UPIS + 1];
 static gUnosNaslov[MAX_PLAYERS][64], gUnosTekst[MAX_PLAYERS][512], gUnosG1[MAX_PLAYERS][32], gUnosG2[MAX_PLAYERS][32], gUnosOdgovor[MAX_PLAYERS][256];
 
 static UnosSlika(playerid, PlayerText:t, boja)
@@ -50,7 +50,6 @@ static UnosPolozi(playerid, PlayerText:t, Float:x, Float:y, Float:w = 0.0, Float
 UnosConnect(playerid)
 {
     gUnosIma[playerid] = false;
-    gUnosZamrzao[playerid] = false;
     gUnosDlg[playerid] = 0;
     gUnosTimer[playerid] = 0;
     if (IsPlayerNPC(playerid)) return;
@@ -153,6 +152,20 @@ static UnosPaket(playerid, tip, vrijednost = 0)
     BS_Delete(bs);
 }
 
+bool:UnosPluginIma(playerid)
+{
+    return gUnosPlugin[playerid];
+}
+
+UnosPluginOsvjezi(playerid)
+{
+    if (!gUnosPlugin[playerid]) return;
+    new bool:treba = gUnosDlg[playerid] != 0 || MobitelPluginUnos(playerid);
+    if (treba == gUnosPoslano[playerid]) return;
+    gUnosPoslano[playerid] = treba;
+    UnosPaket(playerid, UP_UNOS, treba);
+}
+
 static UnosPolje(playerid)
 {
     new prikaz[UNOS_VIDLJIVO + 8], n = strlen(gUnosUpis[playerid]), od = n > UNOS_VIDLJIVO ? n - UNOS_VIDLJIVO : 0;
@@ -222,15 +235,7 @@ bool:UnosOtvori(playerid, dialogid, const naslov[], const info[], const gumb1[],
     UnosRastavi(playerid, info);
     UnosCrtaj(playerid);
     gUnosDlg[playerid] = dialogid;
-    if (gUnosPlugin[playerid])
-    {
-        UnosPaket(playerid, UP_UNOS, 1);
-        if (!gUnosZamrzao[playerid] && IsPlayerControllable(playerid))
-        {
-            gUnosZamrzao[playerid] = true;
-            TogglePlayerControllable(playerid, false);
-        }
-    }
+    UnosPluginOsvjezi(playerid);
     if (gUnosTimer[playerid]) KillTimer(gUnosTimer[playerid]);
     gUnosTimer[playerid] = SetTimerEx("UnosTrep", UNOS_TREP_MS, true, "ii", playerid, dialogid);
     return true;
@@ -252,12 +257,7 @@ UnosSakrij(playerid)
     if (gUnosTimer[playerid]) KillTimer(gUnosTimer[playerid]);
     gUnosTimer[playerid] = 0;
     for (new i = 0; i < UNOS_TD; i++) PlayerTextDrawHide(playerid, gUnosTd[playerid][i]);
-    if (gUnosPlugin[playerid]) UnosPaket(playerid, UP_UNOS, 0);
-    if (gUnosZamrzao[playerid])
-    {
-        gUnosZamrzao[playerid] = false;
-        TogglePlayerControllable(playerid, true);
-    }
+    UnosPluginOsvjezi(playerid);
 }
 
 UnosDisconnect(playerid)
@@ -266,7 +266,7 @@ UnosDisconnect(playerid)
     gUnosTimer[playerid] = 0;
     gUnosDlg[playerid] = 0;
     gUnosPlugin[playerid] = false;
-    gUnosZamrzao[playerid] = false;
+    gUnosPoslano[playerid] = false;
 }
 
 bool:UnosChat(playerid, const text[])
@@ -314,15 +314,19 @@ IPacket:UNOS_PAKET(playerid, BitStream:bs)
     if (tip == UP_POZDRAV)
     {
         gUnosPlugin[playerid] = true;
+        gUnosPoslano[playerid] = false;
         UnosPaket(playerid, UP_PRIHVACENO);
-        if (gUnosDlg[playerid])
-        {
-            UnosPaket(playerid, UP_UNOS, 1);
-            UnosCrtaj(playerid);
-        }
+        UnosPluginOsvjezi(playerid);
+        if (gUnosDlg[playerid]) UnosCrtaj(playerid);
         return 0;
     }
-    if (!gUnosPlugin[playerid] || !gUnosDlg[playerid]) return 0;
+    if (!gUnosPlugin[playerid]) return 0;
+    if (!gUnosDlg[playerid])
+    {
+        if (tip == UP_ZNAK) BS_ReadValue(bs, PR_UINT8, znak);
+        MobitelPluginTipka(playerid, tip, znak);
+        return 0;
+    }
     new n = strlen(gUnosUpis[playerid]);
     switch (tip)
     {
@@ -359,8 +363,8 @@ IPacket:UNOS_PAKET(playerid, BitStream:bs)
 
 bool:UnosKey(playerid, KEY:newkeys, KEY:oldkeys)
 {
+    if (gUnosPlugin[playerid] && (gUnosDlg[playerid] || MobitelPluginUnos(playerid))) return true;
     if (!gUnosDlg[playerid]) return false;
-    if (gUnosPlugin[playerid]) return true;
     if (!(newkeys & KEY_NO) || (oldkeys & KEY_NO)) return false;
     UnosOdustani(playerid);
     return true;
