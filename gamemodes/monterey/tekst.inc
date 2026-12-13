@@ -3193,9 +3193,9 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Ostalo:", "Other:", "Прочее:", "Otros:", "Diger:", "Ostalo:" },
     { "  Pjeske: SPACE - prekini animaciju, LMB - povuci dim cigarete", "  On foot: SPACE - stop animation, LMB - take a drag of the cigarette", "  Пешком: SPACE - прервать анимацию, ЛКМ - затянуться сигаретой", "  A pie: SPACE - parar la animacion, LMB - dar una calada al cigarro", "  Yaya: SPACE - animasyonu durdur, LMB - sigaradan nefes cek", "  Peske: SPACE - prekini animaciju, LMB - povuci dim cigarete" },
     { "  Chat: T - pisi u chat", "  Chat: T - type in chat", "  Чат: T - писать в чат", "  Chat: T - escribir en el chat", "  Sohbet: T - sohbete yaz", "  Chat: T - pisi u chat" },
-    { "~y~T~w~ - pisite u chat, ~y~ENTER~w~ - %s     ~y~N~w~ - %s", "~y~T~w~ - type in chat, ~y~ENTER~w~ - %s     ~y~N~w~ - %s", "~y~T~w~ - пишите в чат, ~y~ENTER~w~ - %s     ~y~N~w~ - %s", "~y~T~w~ - escribe en el chat, ~y~ENTER~w~ - %s     ~y~N~w~ - %s", "~y~T~w~ - sohbete yazin, ~y~ENTER~w~ - %s     ~y~N~w~ - %s", "~y~T~w~ - pisite u chat, ~y~ENTER~w~ - %s     ~y~N~w~ - %s" },
-    { "~y~T~w~ - pisite u chat, ~y~ENTER~w~ - %s", "~y~T~w~ - type in chat, ~y~ENTER~w~ - %s", "~y~T~w~ - пишите в чат, ~y~ENTER~w~ - %s", "~y~T~w~ - escribe en el chat, ~y~ENTER~w~ - %s", "~y~T~w~ - sohbete yazin, ~y~ENTER~w~ - %s", "~y~T~w~ - pisite u chat, ~y~ENTER~w~ - %s" },
-    { "Unesite: [razina potjernice 1-6] [razlog]", "Enter: [wanted level 1-6] [reason]", "Введите: [уровень розыска 1-6] [причина]", "Introduce: [nivel de busqueda 1-6] [motivo]", "Girin: [aranma seviyesi 1-6] [sebep]", "Unesite: [nivo poternice 1-6] [razlog]" }
+    { "Unesite: [razina potjernice 1-6] [razlog]", "Enter: [wanted level 1-6] [reason]", "Введите: [уровень розыска 1-6] [причина]", "Introduce: [nivel de busqueda 1-6] [motivo]", "Girin: [aranma seviyesi 1-6] [sebep]", "Unesite: [nivo poternice 1-6] [razlog]" },
+    { "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ чат   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ sohbet   ~y~ENTER~w~ %s   ~y~N~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s" },
+    { "~y~T~w~ chat   ~y~ENTER~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s", "~y~T~w~ чат   ~y~ENTER~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s", "~y~T~w~ sohbet   ~y~ENTER~w~ %s", "~y~T~w~ chat   ~y~ENTER~w~ %s" }
 };
 TekstPokreni()
 {
