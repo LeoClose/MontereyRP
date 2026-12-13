@@ -69,6 +69,9 @@ static bool:gMobitelSkupno[MAX_PLAYERS];
 #define MOBITEL_UTRKE_POKRENI 34
 #define MOBITEL_UTRKE_OBRISI 35
 #define MOBITEL_UTRKE_STAT  36
+#define MOBITEL_OGLASI      37
+#define MOBITEL_OGLAS       38
+#define MOBITEL_OGLASA      12
 
 static const gMobitelIzbornik[MOBITEL_REDOVA][] = { "Nazovi", "Imenik", "Poruke", "Kamera", "Internet", "Postavke" };
 static const gMobitelTipke[][] = { "1", "2", "3", "4", "5", "6" };
@@ -90,7 +93,8 @@ static const gMobitelObavijesti[][E_MOBITEL_ZVUK] = {
     { "Dupli ton", "poruka_dupli", 0 }
 };
 static gMobitelZvonoOdabir[MAX_PLAYERS], gMobitelObavijestOdabir[MAX_PLAYERS];
-static const gMobitelInternet[][] = { "Dostava hrane", "Lokacije", "Banka", "Utrke" };
+static const gMobitelInternet[][] = { "Dostava hrane", "Lokacije", "Banka", "Utrke", "Oglasi" };
+static gMobitelOglasi[MAX_PLAYERS][MOBITEL_OGLASA], gMobitelOglasBroj[MAX_PLAYERS], gMobitelOglasCitam[MAX_PLAYERS];
 static const gMobitelUtrke[][] = { "Pokreni utrku", "Napravi utrku", "Obrisi utrku", "Statistika" };
 static const gMobitelGrupe[][] = { "Trgovine", "Odjeca", "Frizeri", "Oruzarnice", "Saloni", "Ostalo" };
 static const gMobitelGrupeSql[][] = {
@@ -384,12 +388,31 @@ static MobitelBrojStavki(playerid)
     if (gMobitelEkran[playerid] == MOBITEL_KAMERA) return 2;
     if (gMobitelEkran[playerid] == MOBITEL_INTERNET) return sizeof gMobitelInternet;
     if (gMobitelEkran[playerid] == MOBITEL_HRANA) return 1;
+    if (gMobitelEkran[playerid] == MOBITEL_OGLASI) return gMobitelOglasBroj[playerid];
     if (gMobitelEkran[playerid] == MOBITEL_GRUPE) return sizeof gMobitelGrupe;
     if (gMobitelEkran[playerid] == MOBITEL_LOKACIJE) return gMobitelLokBroj[playerid];
     if (gMobitelEkran[playerid] == MOBITEL_ODVOZ) return MehanicarOdvozBroj(playerid);
     if (gMobitelEkran[playerid] == MOBITEL_UTRKE) return sizeof gMobitelUtrke + (UtrkaAktivna(playerid) ? 1 : 0);
     if (gMobitelEkran[playerid] == MOBITEL_UTRKE_POKRENI || gMobitelEkran[playerid] == MOBITEL_UTRKE_OBRISI) return UtrkeBroj(playerid);
     return 0;
+}
+
+static MobitelUcitajOglase(playerid)
+{
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id FROM ads WHERE created > %d ORDER BY id DESC LIMIT %d", gettime() - OGLAS_TRAJE, MOBITEL_OGLASA);
+    gMobitelOglasBroj[playerid] = DB_GetRowCount(res);
+    for (new i = 0; i < gMobitelOglasBroj[playerid]; i++, DB_SelectNextRow(res)) gMobitelOglasi[playerid][i] = DB_GetFieldInt(res, 0);
+    DB_FreeResultSet(res);
+}
+
+static MobitelOglasRed(id, red[], len)
+{
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT substr(text, 1, 22) FROM ads WHERE id = %d", id);
+    red[0] = EOS;
+    if (DB_GetRowCount(res)) DB_GetFieldString(res, 0, red, len);
+    DB_FreeResultSet(res);
+    TdCisti(red);
+    if (!red[0]) strcat(red, "-", len);
 }
 
 static MobitelUcitajLokacije(playerid, grupa)
@@ -515,6 +538,23 @@ static MobitelPrikazi(playerid)
         MobitelEkranPoruke(playerid, T(playerid, "Utrke"), tekst, T(playerid, "Natrag"), "_");
         return;
     }
+    if (ekran == MOBITEL_OGLAS)
+    {
+        new tekst[OGLAS_LEN + 1], ime[MAX_PLAYER_NAME + 1], tel[MOBITEL_BROJ], poruka[OGLAS_LEN + 48];
+        new DBResult:res = DB_ExecuteQuery(gDB, "SELECT o.text, replace(a.name, '_', ' '), IFNULL((SELECT number FROM phone_numbers WHERE account = o.account), '-') FROM ads o JOIN accounts a ON a.id = o.account WHERE o.id = %d", gMobitelOglasi[playerid][gMobitelOglasCitam[playerid]]);
+        if (DB_GetRowCount(res))
+        {
+            DB_GetFieldString(res, 0, tekst, sizeof tekst);
+            DB_GetFieldString(res, 1, ime, sizeof ime);
+            DB_GetFieldString(res, 2, tel, sizeof tel);
+        }
+        DB_FreeResultSet(res);
+        TdCisti(tekst);
+        TdCisti(ime);
+        format(poruka, sizeof poruka, "%s~n~~n~%s %s", tekst[0] ? tekst : ("-"), T(playerid, "Tel."), tel[0] ? tel : ("-"));
+        MobitelEkranPoruke(playerid, ime[0] ? ime : T(playerid, "Oglasi"), poruka, T(playerid, "Natrag"), "_");
+        return;
+    }
     if (ekran == MOBITEL_BANKA)
     {
         new tekst[160];
@@ -542,6 +582,7 @@ static MobitelPrikazi(playerid)
     else if (ekran == MOBITEL_HRANA) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Dostava hrane"));
     else if (ekran == MOBITEL_LOKACIJE) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, gMobitelGrupe[gMobitelGrupa[playerid]]));
     else if (ekran == MOBITEL_UTRKE) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Utrke"));
+    else if (ekran == MOBITEL_OGLASI) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Oglasi"));
     else if (ekran == MOBITEL_UTRKE_POKRENI) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Pokreni utrku"));
     else if (ekran == MOBITEL_UTRKE_OBRISI) TdTekstAko(playerid, gMobitelNaslov[playerid], T(playerid, "Obrisi utrku"));
     else if (ekran == MOBITEL_ODVOZ)
@@ -580,6 +621,12 @@ static MobitelPrikazi(playerid)
         else if (ekran == MOBITEL_HRANA && HranaAktivna(playerid)) TdTekstAko(playerid, td, T(playerid, "Prekini dostavu"));
         else if (ekran == MOBITEL_HRANA) TdTekstAko(playerid, td, T(playerid, "Zapocni dostavu"));
         else if (ekran == MOBITEL_INTERNET) TdTekstAko(playerid, td, T(playerid, gMobitelInternet[s]));
+        else if (ekran == MOBITEL_OGLASI)
+        {
+            new red[32];
+            MobitelOglasRed(gMobitelOglasi[playerid][s], red, sizeof red);
+            TdTekstAko(playerid, td, red);
+        }
         else if (ekran == MOBITEL_GRUPE) TdTekstAko(playerid, td, T(playerid, gMobitelGrupe[s]));
         else if (ekran == MOBITEL_LOKACIJE) TdTekstAko(playerid, td, T(playerid, gMobitelLokIme[playerid][s]));
         else if (ekran == MOBITEL_UTRKE) TdTekstAko(playerid, td, s < sizeof gMobitelUtrke ? T(playerid, gMobitelUtrke[s]) : T(playerid, "Napusti utrku"));
@@ -1177,11 +1224,27 @@ static MobitelOdaberi(playerid)
             if (!gInv[playerid][ITEM_KARTICA]) SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nemate bankovnu karticu."));
             else gMobitelEkran[playerid] = MOBITEL_BANKA;
         }
+        else if (odabir == 4)
+        {
+            MobitelUcitajOglase(playerid);
+            if (!gMobitelOglasBroj[playerid])
+            {
+                SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Trenutno nema oglasa."));
+                return;
+            }
+            gMobitelEkran[playerid] = MOBITEL_OGLASI;
+            gMobitelOdabir[playerid] = 0;
+        }
         else
         {
             gMobitelEkran[playerid] = MOBITEL_GRUPE;
             gMobitelOdabir[playerid] = 0;
         }
+    }
+    else if (ekran == MOBITEL_OGLASI && odabir < gMobitelOglasBroj[playerid])
+    {
+        gMobitelOglasCitam[playerid] = odabir;
+        gMobitelEkran[playerid] = MOBITEL_OGLAS;
     }
     else if (ekran == MOBITEL_GRUPE)
     {
@@ -1298,10 +1361,15 @@ static MobitelNatrag(playerid, ekran)
             gMobitelEkran[playerid] = MOBITEL_GRUPE;
             gMobitelOdabir[playerid] = gMobitelGrupa[playerid];
         }
-        case MOBITEL_UTRKE:
+        case MOBITEL_UTRKE, MOBITEL_OGLASI:
         {
+            gMobitelOdabir[playerid] = ekran == MOBITEL_OGLASI ? 4 : 3;
             gMobitelEkran[playerid] = MOBITEL_INTERNET;
-            gMobitelOdabir[playerid] = 3;
+        }
+        case MOBITEL_OGLAS:
+        {
+            gMobitelEkran[playerid] = MOBITEL_OGLASI;
+            gMobitelOdabir[playerid] = gMobitelOglasCitam[playerid];
         }
         case MOBITEL_UTRKE_POKRENI, MOBITEL_UTRKE_OBRISI, MOBITEL_UTRKE_STAT:
         {

@@ -1526,7 +1526,6 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Oglasnik", "Classifieds", "Объявления", "Anuncios", "Ilanlar", "Oglasi" },
     { "Dionice", "Stocks", "Акции", "Acciones", "Hisseler", "Akcije" },
     { "Tekst oglasa (najvise %d znakova, cijena $%d s racuna):", "Ad text (max %d characters, costs $%d from your account):", "Текст объявления (макс. %d символов, стоимость $%d со счёта):", "Texto del anuncio (max %d caracteres, cuesta $%d de tu cuenta):", "Ilan metni (en fazla %d karakter, hesabinizdan $%d):", "Tekst oglasa (najvise %d znakova, cena $%d sa racuna):" },
-    { "[Oglas] %s (%s, tel. %s)", "[Ad] %s (%s, tel. %s)", "[Объявление] %s (%s, тел. %s)", "[Anuncio] %s (%s, tel. %s)", "[Ilan] %s (%s, tel. %s)", "[Oglas] %s (%s, tel. %s)" },
     { "Kupili ste %d dionica (%s) za $%d.", "You bought %d shares (%s) for $%d.", "Вы купили %d акций (%s) за $%d.", "Compraste %d acciones (%s) por $%d.", "%d hisse (%s) aldiniz, $%d.", "Kupili ste %d akcija (%s) za $%d." },
     { "Prodali ste %d dionica (%s) za $%d.", "You sold %d shares (%s) for $%d.", "Вы продали %d акций (%s) за $%d.", "Vendiste %d acciones (%s) por $%d.", "%d hisse (%s) sattiniz, $%d.", "Prodali ste %d akcija (%s) za $%d." },
     { "Najvise %d dionica po tvrtki.", "Max %d shares per company.", "Максимум %d акций на компанию.", "Maximo %d acciones por empresa.", "Sirket basina en fazla %d hisse.", "Najvise %d akcija po firmi." },
@@ -3187,7 +3186,29 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Napisite komentar...", "Write a comment...", "Напишите комментарий...", "Escribe un comentario...", "Yorum yaz...", "Napisite komentar..." },
     { "Napisite poruku...", "Write a message...", "Напишите сообщение...", "Escribe un mensaje...", "Mesaj yaz...", "Napisite poruku..." },
     { "Jos nema poruka.", "No messages yet.", "Сообщений пока нет.", "Aun no hay mensajes.", "Henuz mesaj yok.", "Jos nema poruka." },
-    { "Unesite ime i prezime:", "Enter first and last name:", "Введите имя и фамилию:", "Introduce nombre y apellido:", "Ad ve soyadi girin:", "Unesite ime i prezime:" }
+    { "Unesite ime i prezime:", "Enter first and last name:", "Введите имя и фамилию:", "Introduce nombre y apellido:", "Ad ve soyadi girin:", "Unesite ime i prezime:" },
+    { "Igre", "Games", "Игры", "Juegos", "Oyunlar", "Igre" },
+    { "Predaj", "Resign", "Сдаться", "Rendirse", "Pes et", "Predaj" },
+    { "Nerijeseno!", "Draw!", "Ничья!", "Empate!", "Berabere!", "Nereseno!" },
+    { "Izgubili ste.", "You lost.", "Вы проиграли.", "Has perdido.", "Kaybettiniz.", "Izgubili ste." },
+    { "Igrac trenutno igra.", "That player is already in a game.", "Игрок уже играет.", "Ese jugador ya esta jugando.", "Oyuncu su an oyunda.", "Igrac trenutno igra." },
+    { "~r~Crvena", "~r~Red", "~r~Красный", "~r~Rojo", "~r~Kirmizi", "~r~Crvena" },
+    { "~g~Vas potez", "~g~Your turn", "~g~Ваш ход", "~g~Tu turno", "~g~Sira sizde", "~g~Vas potez" },
+    { "~l~Ceka se protivnik", "~l~Opponent's turn", "~l~Ход соперника", "~l~Turno del rival", "~l~Rakip oynuyor", "~l~Ceka se protivnik" },
+    { "~b~Cetiri u nizu~n~~n~~l~Protivnik:~n~%s~n~~n~Vasa boja:~n~%s~n~~n~%s", "~b~Connect Four~n~~n~~l~Opponent:~n~%s~n~~n~Your colour:~n~%s~n~~n~%s", "~b~Четыре в ряд~n~~n~~l~Соперник:~n~%s~n~~n~Ваш цвет:~n~%s~n~~n~%s", "~b~Cuatro en raya~n~~n~~l~Rival:~n~%s~n~~n~Tu color:~n~%s~n~~n~%s", "~b~Dort Bir Arada~n~~n~~l~Rakip:~n~%s~n~~n~Renginiz:~n~%s~n~~n~%s", "~b~Cetiri u nizu~n~~n~~l~Protivnik:~n~%s~n~~n~Vasa boja:~n~%s~n~~n~%s" },
+    { "~b~%s~n~~l~Trenutno igra", "~b~%s~n~~l~In a game", "~b~%s~n~~l~Сейчас играет", "~b~%s~n~~l~Jugando", "~b~%s~n~~l~Oyunda", "~b~%s~n~~l~Trenutno igra" },
+    { "~b~%s~n~~g~Izaziva vas - kliknite za igru", "~b~%s~n~~g~Challenges you - click to play", "~b~%s~n~~g~Вызывает вас - нажмите, чтобы играть", "~b~%s~n~~g~Te reta - haz clic para jugar", "~b~%s~n~~g~Size meydan okuyor - oynamak icin tiklayin", "~b~%s~n~~g~Izaziva vas - kliknite za igru" },
+    { "~b~%s~n~~l~Izazov poslan...", "~b~%s~n~~l~Challenge sent...", "~b~%s~n~~l~Вызов отправлен...", "~b~%s~n~~l~Reto enviado...", "~b~%s~n~~l~Davet gonderildi...", "~b~%s~n~~l~Izazov poslat..." },
+    { "~b~%s~n~~l~Kliknite za izazov", "~b~%s~n~~l~Click to challenge", "~b~%s~n~~l~Нажмите, чтобы вызвать", "~b~%s~n~~l~Haz clic para retar", "~b~%s~n~~l~Meydan okumak icin tiklayin", "~b~%s~n~~l~Kliknite za izazov" },
+    { "~b~Cetiri u nizu~n~~n~~l~Pobjede: %d~n~Porazi: %d~n~~n~Izazovite igraca~n~koji je za racunalom.", "~b~Connect Four~n~~n~~l~Wins: %d~n~Losses: %d~n~~n~Challenge a player~n~at a computer.", "~b~Четыре в ряд~n~~n~~l~Победы: %d~n~Поражения: %d~n~~n~Вызовите игрока~n~за компьютером.", "~b~Cuatro en raya~n~~n~~l~Victorias: %d~n~Derrotas: %d~n~~n~Reta a un jugador~n~en un ordenador.", "~b~Dort Bir Arada~n~~n~~l~Galibiyet: %d~n~Maglubiyet: %d~n~~n~Bilgisayardaki bir~n~oyuncuya meydan okuyun.", "~b~Cetiri u nizu~n~~n~~l~Pobede: %d~n~Porazi: %d~n~~n~Izazovite igraca~n~koji je za racunarom." },
+    { "~r~Nitko drugi nije~n~za racunalom.", "~r~Nobody else is~n~at a computer.", "~r~Больше никого~n~нет за компьютером.", "~r~No hay nadie mas~n~en un ordenador.", "~r~Bilgisayarda baska~n~kimse yok.", "~r~Niko drugi nije~n~za racunarom." },
+    { "~b~Igre~n~~w~%s je prihvatio izazov. Vi ste na potezu.", "~b~Games~n~~w~%s accepted your challenge. Your turn.", "~b~Игры~n~~w~%s принял вызов. Ваш ход.", "~b~Juegos~n~~w~%s acepto tu reto. Tu turno.", "~b~Oyunlar~n~~w~%s davetinizi kabul etti. Sira sizde.", "~b~Igre~n~~w~%s je prihvatio izazov. Vi ste na potezu." },
+    { "~b~Igre~n~~w~Vi ste na potezu.", "~b~Games~n~~w~It's your turn.", "~b~Игры~n~~w~Ваш ход.", "~b~Juegos~n~~w~Es tu turno.", "~b~Oyunlar~n~~w~Sira sizde.", "~b~Igre~n~~w~Vi ste na potezu." },
+    { "~b~Igre~n~~w~%s vas izaziva na Cetiri u nizu.", "~b~Games~n~~w~%s challenges you to Connect Four.", "~b~Игры~n~~w~%s вызывает вас в Четыре в ряд.", "~b~Juegos~n~~w~%s te reta a Cuatro en raya.", "~b~Oyunlar~n~~w~%s size Dort Bir Arada'da meydan okuyor.", "~b~Igre~n~~w~%s vas izaziva na Cetiri u nizu." },
+    { "Oglas je objavljen na mobitelima (Internet - Oglasi).", "Your ad is now on phones (Internet - Ads).", "Объявление опубликовано в телефонах (Интернет - Объявления).", "Tu anuncio esta en los moviles (Internet - Anuncios).", "Ilaniniz telefonlarda yayinda (Internet - Ilanlar).", "Oglas je objavljen na telefonima (Internet - Oglasi)." },
+    { "Oglasi", "Ads", "Объявления", "Anuncios", "Ilanlar", "Oglasi" },
+    { "Trenutno nema oglasa.", "There are no ads right now.", "Сейчас объявлений нет.", "Ahora no hay anuncios.", "Su an ilan yok.", "Trenutno nema oglasa." },
+    { "Tel.", "Tel.", "Тел.", "Tel.", "Tel.", "Tel." }
 };
 TekstPokreni()
 {
