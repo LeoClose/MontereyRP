@@ -255,6 +255,7 @@ forward bool:UnosOtvori(playerid, dialogid, const naslov[], const info[], const 
 forward bool:UnosChat(playerid, const text[]);
 forward bool:UnosKey(playerid, KEY:newkeys, KEY:oldkeys);
 forward bool:UnosPluginIma(playerid);
+forward bool:UnosUgradjen(playerid);
 forward bool:MobitelPluginUnos(playerid);
 forward bool:MobitelPluginTipka(playerid, tip, znak);
 forward bool:PrRadioNaRamenu(playerid);

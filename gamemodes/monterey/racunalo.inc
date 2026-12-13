@@ -48,7 +48,7 @@
 
 enum { PC_BANKA_POSALJI, PC_BANKA_OTPLATI, PC_OGLAS, PC_KOLICINA, PC_OBJAVA, PC_KOMENTAR, PC_PORUKA, PC_PRIJATELJ, PC_PORUKA_KOME, PC_TRAZI, PC_GRUPA_IME, PC_GRUPA_DODAJ, PC_GRUPA_PORUKA, PC_VIJEST_NASLOV, PC_VIJEST_TEKST, PC_REKLAMA }
 #define LS_GRUPA_IME        24
-enum { LS_FEED, LS_OBJAVA, LS_PRIJATELJI, LS_PORUKE, LS_RAZGOVOR, LS_PROFIL, LS_GRUPE, LS_GRUPA, LS_TRAZI, LS_CLANOVI, LS_DODAJ }
+enum { LS_FEED, LS_OBJAVA, LS_PRIJATELJI, LS_PORUKE, LS_RAZGOVOR, LS_PROFIL, LS_GRUPA, LS_TRAZI, LS_CLANOVI, LS_DODAJ }
 enum { PP_NISTA, PP_OBJAVA, PP_KOMENTAR, PP_GRUPA, PP_CLAN, PP_OGLAS, PP_VIJEST, PP_REKLAMA }
 enum { VI_LISTA, VI_CLANAK, VI_REKLAME }
 enum { LS_NISTA, LS_POSLAO, LS_PRIMIO, LS_PRIJATELJ }
@@ -56,7 +56,7 @@ enum { KT_BOK, KT_LISTIC, KT_TAB, KT_KAT = KT_TAB + 3, KT_LIGA = KT_KAT + 5, KT_
 enum { PCE_POCETNA, PCE_BANKA, PCE_OGLASI, PCE_DIONICE, PCE_LIFESTALKER, PCE_KLADIONICA, PCE_VIJESTI }
 enum { SV_O, SV_H, SV_L, SV_C }
 enum { PTD_START, PTD_TRAKA, PTD_PROZOR = PTD_TRAKA + 7, PTD_NASLOV = PTD_PROZOR + 3, PTD_PROZOR_MIN, PTD_ZATVORI, PTD_SADRZAJ, PTD_START_PANEL, PTD_UGASI = PTD_START_PANEL + 19, PTD_APP,
-    PTD_AKCIJA = PTD_APP + 7, PTD_DIONICA = PTD_AKCIJA + 4, PTD_GRAF = PTD_DIONICA + 5, PTD_TIJELO, PTD_FITILJ = PTD_TIJELO + SVIJECA, PTD_OBJAVA = PTD_FITILJ + SVIJECA, PTD_KOL = PTD_OBJAVA + OBJAVA_REDOVA, PTD_APPIME = PTD_KOL + 3, PTD_LSTAB = PTD_APPIME + 7, PTD_LSAVATAR = PTD_LSTAB + 6, PTD_LSPROFIL = PTD_LSAVATAR + OBJAVA_REDOVA, PTD_LSPOKRIV = PTD_LSPROFIL + 1, PTD_LSINFO = PTD_LSPOKRIV + 8, PTD_LSEMOJI, PTD_KLAD = PTD_LSEMOJI + OBJAVA_REDOVA, PTD_SAT = PTD_KLAD + KLAD_TD, PTD_DATUM, PTD_OBAVIJEST, PTD_OBAVIJEST_TEKST, PTD_JEZIK, PTD_JEZIK_MENI, PTD_KARTICA = PTD_JEZIK_MENI + BROJ_JEZIKA, PTD_MREZA = PTD_KARTICA + 5, PTD_IMENOVANI = PTD_MREZA + 3 }
+    PTD_AKCIJA = PTD_APP + 7, PTD_DIONICA = PTD_AKCIJA + 4, PTD_GRAF = PTD_DIONICA + 5, PTD_TIJELO, PTD_FITILJ = PTD_TIJELO + SVIJECA, PTD_OBJAVA = PTD_FITILJ + SVIJECA, PTD_KOL = PTD_OBJAVA + OBJAVA_REDOVA, PTD_APPIME = PTD_KOL + 3, PTD_LSTAB = PTD_APPIME + 7, PTD_LSAVATAR = PTD_LSTAB + 5, PTD_LSPROFIL = PTD_LSAVATAR + OBJAVA_REDOVA, PTD_LSPOKRIV = PTD_LSPROFIL + 1, PTD_LSINFO = PTD_LSPOKRIV + 8, PTD_LSEMOJI, PTD_KLAD = PTD_LSEMOJI + OBJAVA_REDOVA, PTD_SAT = PTD_KLAD + KLAD_TD, PTD_DATUM, PTD_OBAVIJEST, PTD_OBAVIJEST_TEKST, PTD_JEZIK, PTD_JEZIK_MENI, PTD_KARTICA = PTD_JEZIK_MENI + BROJ_JEZIKA, PTD_MREZA = PTD_KARTICA + 5, PTD_LSIKONA = PTD_MREZA + 3, PTD_LSBIRAJ = PTD_LSIKONA + OBJAVA_REDOVA * 4, PTD_IMENOVANI = PTD_LSBIRAJ + 4 }
 
 static const gDionicaIme[][] = { "Monterey Motors", "LS Nafta", "Vinewood Media", "Pacific Banka", "Grove Tech" };
 static const gDionicaKratko[][] = { "MMOT", "LSNF", "VWMD", "PACB", "GRVT" };
@@ -64,8 +64,8 @@ static const gDionicaPocetna[] = { 12000, 8000, 6000, 15000, 4000 };
 static gDionica[sizeof gDionicaIme], gSvijeca[sizeof gDionicaIme][SVIJECA][4], gSvijecaBroj[sizeof gDionicaIme], gTrenutna[sizeof gDionicaIme][4], gDionicaSat, gDionicaKorak;
 static gPcAkcija[MAX_PLAYERS], gPcDionica[MAX_PLAYERS], gOglasZadnji[MAX_PLAYERS], gObjavaZadnja[MAX_PLAYERS], gPcEkran[MAX_PLAYERS], bool:gPcOtvoren[MAX_PLAYERS], bool:gPcStart[MAX_PLAYERS], gPcObjava[MAX_PLAYERS][OBJAVA_REDOVA], gPcKomadaPamti[MAX_PLAYERS][sizeof gDionicaIme], gPcTrosak[MAX_PLAYERS][sizeof gDionicaIme], gPcGrafN[MAX_PLAYERS], gPcGrafMin[MAX_PLAYERS], gPcGrafMax[MAX_PLAYERS], gPcKolicina[MAX_PLAYERS], gLsPogled[MAX_PLAYERS], gLsCilj[MAX_PLAYERS], gLsOdabran[MAX_PLAYERS], gLsZadnje[MAX_PLAYERS], gLsAvatara[MAX_PLAYERS];
 static gViPogled[MAX_PLAYERS], gViCilj[MAX_PLAYERS], gViOdabran[MAX_PLAYERS], gViNaslov[MAX_PLAYERS][VIJEST_NASLOV + 1], gViTekst[MAX_PLAYERS][VIJEST_TEKST + 1];
-static const gLsTab[][] = { "Objave", "Prijatelji", "Poruke", "Grupe", "Trazi", "Profil" };
-static const gLsTabPogled[] = { LS_FEED, LS_PRIJATELJI, LS_PORUKE, LS_GRUPE, LS_TRAZI, LS_PROFIL };
+static const gLsTab[][] = { "Objave", "Prijatelji", "Poruke", "Trazi", "Profil" };
+static const gLsTabPogled[] = { LS_FEED, LS_PRIJATELJI, LS_PORUKE, LS_TRAZI, LS_PROFIL };
 static gPcPotvrda[MAX_PLAYERS], bool:gPcMojiOglasi[MAX_PLAYERS], gPcOglasOdabran[MAX_PLAYERS], gLsTrazi[MAX_PLAYERS][24], bool:gLsSamoPrijatelji[MAX_PLAYERS];
 static PlayerText:gPcTd[MAX_PLAYERS][PC_TD], gPcBroj[MAX_PLAYERS], PlayerText:gPc[MAX_PLAYERS][PTD_IMENOVANI];
 static gPcLijenOd[MAX_PLAYERS], gPcLijeno[MAX_PLAYERS], gPcLijenSkriven[MAX_PLAYERS][2], gPcOtvorene[MAX_PLAYERS], gPcPozOd[MAX_PLAYERS], gPcPozDo[MAX_PLAYERS], bool:gPcJezikMeni[MAX_PLAYERS], bool:gPcPuno;
@@ -448,10 +448,23 @@ static LsRed(playerid, r, acc, podatak, const tekst[])
     gLsAvatara[playerid] = r + 1;
 }
 
+static LsIkone(playerid, r, lajkova, komentara, bool:svida)
+{
+    new k = PTD_LSIKONA + r * 4, broj[12];
+    PlayerTextDrawColour(playerid, gPc[playerid][k], svida ? 0xFFFFFFFF : 0x9E9E9EFF);
+    PlayerTextDrawShow(playerid, gPc[playerid][k]);
+    PlayerTextDrawColour(playerid, gPc[playerid][k + 1], svida ? 0xE91E63FF : 0x65676BFF);
+    valstr(broj, lajkova);
+    PcPostavi(playerid, k + 1, broj);
+    PlayerTextDrawShow(playerid, gPc[playerid][k + 2]);
+    valstr(broj, komentara);
+    PcPostavi(playerid, k + 3, broj);
+}
+
 static LsObjave(playerid, const uvjet[], od)
 {
-    new red[320], tekst[OBJAVA_LEN + 1], prikaz[OBJAVA_LEN + 40], ime[MAX_PLAYER_NAME + 1], izvor[MAX_PLAYER_NAME + 1], vrijeme[24], upit[640];
-    format(upit, sizeof upit, "SELECT p.id, p.account, IFNULL(o.text, p.text), replace(a.name, '_', ' '), p.created, (SELECT COUNT(*) FROM social_likes WHERE post = p.id), (SELECT COUNT(*) FROM social_comments WHERE post = p.id), IFNULL(replace(oa.name, '_', ' '), '') FROM social_posts p JOIN accounts a ON a.id = p.account LEFT JOIN social_posts o ON o.id = p.shared LEFT JOIN accounts oa ON oa.id = o.account %s ORDER BY p.id DESC LIMIT %d", uvjet, OBJAVA_REDOVA - od);
+    new red[320], tekst[OBJAVA_LEN + 1], prikaz[OBJAVA_LEN + 40], ime[MAX_PLAYER_NAME + 1], izvor[MAX_PLAYER_NAME + 1], vrijeme[24], upit[720];
+    format(upit, sizeof upit, "SELECT p.id, p.account, IFNULL(o.text, p.text), replace(a.name, '_', ' '), p.created, (SELECT COUNT(*) FROM social_likes WHERE post = p.id), (SELECT COUNT(*) FROM social_comments WHERE post = p.id), IFNULL(replace(oa.name, '_', ' '), ''), (SELECT COUNT(*) FROM social_likes WHERE post = p.id AND account = %d) FROM social_posts p JOIN accounts a ON a.id = p.account LEFT JOIN social_posts o ON o.id = p.shared LEFT JOIN accounts oa ON oa.id = o.account %s ORDER BY p.id DESC LIMIT %d", gAccountId[playerid], uvjet, OBJAVA_REDOVA - od);
     new DBResult:res = DB_ExecuteQuery(gDB, upit), n = DB_GetRowCount(res);
     for (new r = 0; r < n; r++, DB_SelectNextRow(res))
     {
@@ -461,8 +474,9 @@ static LsObjave(playerid, const uvjet[], od)
         LsTekstObjave(tekst, izvor, prikaz, sizeof prikaz);
         TdCisti(ime);
         LsPrije(playerid, DB_GetFieldInt(res, 4), vrijeme, sizeof vrijeme);
-        format(red, sizeof red, T(playerid, "~b~%s  ~l~%s   ~r~+%d  ~l~%d komentara~n~~l~%s"), ime, vrijeme, DB_GetFieldInt(res, 5), DB_GetFieldInt(res, 6), prikaz);
+        format(red, sizeof red, "~b~%s  ~l~%s~n~~l~%s", ime, vrijeme, prikaz);
         LsRed(playerid, od + r, DB_GetFieldInt(res, 1), DB_GetFieldInt(res, 0), red);
+        LsIkone(playerid, od + r, DB_GetFieldInt(res, 5), DB_GetFieldInt(res, 6), DB_GetFieldInt(res, 8) > 0);
     }
     DB_FreeResultSet(res);
     return n;
@@ -528,12 +542,27 @@ static LsAkcije(playerid, const prva[], const druga[] = "", const treca[] = "", 
     for (new i = 0; i < 4; i++)
     {
         PcAkcijaPoz(playerid, i, 145.0 + w / 2.0 + float(i) * (w + 6.0), w);
+        PlayerTextDrawBoxColour(playerid, gPc[playerid][PTD_AKCIJA + i], gPcEkran[playerid] == PCE_LIFESTALKER ? 0xE91E63FF : 0x0078D4FF);
+        PlayerTextDrawColour(playerid, gPc[playerid][PTD_AKCIJA + i], 0xFFFFFFFF);
         PlayerTextDrawHide(playerid, gPc[playerid][PTD_AKCIJA + i]);
     }
     PcPostavi(playerid, PTD_AKCIJA, prva, prva[0] != 0);
     PcPostavi(playerid, PTD_AKCIJA + 1, druga, druga[0] != 0);
     PcPostavi(playerid, PTD_AKCIJA + 2, treca, treca[0] != 0);
     PcPostavi(playerid, PTD_AKCIJA + 3, cetvrta, cetvrta[0] != 0);
+}
+
+static LsPisi(playerid, const mjesto[], const druga[] = "", const treca[] = "")
+{
+    new n = (druga[0] ? 1 : 0) + (treca[0] ? 1 : 0), Float:w = 230.0 - float(n) * 66.0;
+    LsAkcije(playerid, "");
+    PcAkcijaPoz(playerid, 0, 145.0 + w / 2.0, w);
+    for (new i = 1; i <= n; i++) PcAkcijaPoz(playerid, i, 145.0 + w + 36.0 + float(i - 1) * 66.0, 60.0);
+    PlayerTextDrawBoxColour(playerid, gPc[playerid][PTD_AKCIJA], 0xF0F2F5FF);
+    PlayerTextDrawColour(playerid, gPc[playerid][PTD_AKCIJA], 0x65676BFF);
+    PcPostavi(playerid, PTD_AKCIJA, mjesto);
+    PcPostavi(playerid, PTD_AKCIJA + 1, druga, druga[0] != 0);
+    PcPostavi(playerid, PTD_AKCIJA + 2, treca, treca[0] != 0);
 }
 
 static bool:PcPotvrdi(playerid, i, kod)
@@ -552,13 +581,13 @@ static LsFeed(playerid)
     new n = LsObjave(playerid, uvjet, 0);
     if (n) PcPostavi(playerid, PTD_SADRZAJ, "_");
     else PcPostavi(playerid, PTD_SADRZAJ, T(playerid, "Jos nema objava. Budite prvi!"));
-    LsAkcije(playerid, T(playerid, "Objavi"), gLsSamoPrijatelji[playerid] ? T(playerid, "Prikaz: prijatelji") : T(playerid, "Prikaz: svi"));
+    LsPisi(playerid, T(playerid, "Sto vam je na umu?"), gLsSamoPrijatelji[playerid] ? T(playerid, "Prikaz: prijatelji") : T(playerid, "Prikaz: svi"));
 }
 
 static LsObjava(playerid)
 {
     new post = gLsCilj[playerid], me = gAccountId[playerid], red[320], tekst[OBJAVA_LEN + 1], prikaz[OBJAVA_LEN + 40], ime[MAX_PLAYER_NAME + 1], izvor[MAX_PLAYER_NAME + 1], vrijeme[24];
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT p.account, IFNULL(o.text, p.text), replace(a.name, '_', ' '), p.created, (SELECT COUNT(*) FROM social_likes WHERE post = p.id), (SELECT COUNT(*) FROM social_likes WHERE post = p.id AND account = %d), IFNULL(replace(oa.name, '_', ' '), '') FROM social_posts p JOIN accounts a ON a.id = p.account LEFT JOIN social_posts o ON o.id = p.shared LEFT JOIN accounts oa ON oa.id = o.account WHERE p.id = %d", me, post);
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT p.account, IFNULL(o.text, p.text), replace(a.name, '_', ' '), p.created, (SELECT COUNT(*) FROM social_likes WHERE post = p.id), (SELECT COUNT(*) FROM social_likes WHERE post = p.id AND account = %d), IFNULL(replace(oa.name, '_', ' '), ''), (SELECT COUNT(*) FROM social_comments WHERE post = p.id) FROM social_posts p JOIN accounts a ON a.id = p.account LEFT JOIN social_posts o ON o.id = p.shared LEFT JOIN accounts oa ON oa.id = o.account WHERE p.id = %d", me, post);
     if (!DB_GetRowCount(res))
     {
         DB_FreeResultSet(res);
@@ -573,9 +602,11 @@ static LsObjava(playerid)
     LsTekstObjave(tekst, izvor, prikaz, sizeof prikaz);
     TdCisti(ime);
     LsPrije(playerid, DB_GetFieldInt(res, 3), vrijeme, sizeof vrijeme);
-    format(red, sizeof red, T(playerid, "~b~%s  ~l~%s   ~r~+%d~n~~l~%s"), ime, vrijeme, DB_GetFieldInt(res, 4), prikaz);
+    format(red, sizeof red, "~b~%s  ~l~%s~n~~l~%s", ime, vrijeme, prikaz);
+    new lajkova = DB_GetFieldInt(res, 4), komentara = DB_GetFieldInt(res, 7);
     DB_FreeResultSet(res);
     LsRed(playerid, 0, autor, autor, red);
+    LsIkone(playerid, 0, lajkova, komentara, svida);
     res = DB_ExecuteQuery(gDB, "SELECT account, text, name, created, id FROM (SELECT c.id, c.account, c.text, replace(a.name, '_', ' ') AS name, c.created FROM social_comments c JOIN accounts a ON a.id = c.account WHERE c.post = %d ORDER BY c.id DESC LIMIT %d) ORDER BY id", post, OBJAVA_REDOVA - 1);
     new n = DB_GetRowCount(res);
     for (new r = 0; r < n; r++, DB_SelectNextRow(res))
@@ -595,7 +626,7 @@ static LsObjava(playerid)
     new brisi[32];
     if (gLsOdabran[playerid]) strcat(brisi, T(playerid, "Obrisi komentar"));
     else if (autor == me) strcat(brisi, T(playerid, "Obrisi objavu"));
-    LsAkcije(playerid, svida ? T(playerid, "Ne svidja mi se") : T(playerid, "Svidja mi se"), T(playerid, "Komentiraj"), T(playerid, "Podijeli"), brisi);
+    LsPisi(playerid, T(playerid, "Napisite komentar..."), T(playerid, "Podijeli"), brisi);
     return 1;
 }
 
@@ -646,11 +677,11 @@ static LsPrijatelji(playerid)
 static LsPoruke(playerid)
 {
     new me = gAccountId[playerid], red[256], ime[MAX_PLAYER_NAME + 1], tekst[48], vrijeme[24], nove[24];
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT m.partner, replace(a.name, '_', ' '), substr(msg.text, 1, 44), msg.created, (SELECT COUNT(*) FROM social_messages WHERE sender = m.partner AND receiver = %d AND seen = 0) FROM (SELECT CASE WHEN sender = %d THEN receiver ELSE sender END AS partner, MAX(id) AS zadnja FROM social_messages WHERE sender = %d OR receiver = %d GROUP BY partner) m JOIN social_messages msg ON msg.id = m.zadnja JOIN accounts a ON a.id = m.partner ORDER BY m.zadnja DESC LIMIT %d", me, me, me, me, OBJAVA_REDOVA);
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT k, ime, txt, vr, nove, av FROM (SELECT m.partner AS k, replace(a.name, '_', ' ') AS ime, substr(msg.text, 1, 44) AS txt, msg.created AS vr, (SELECT COUNT(*) FROM social_messages WHERE sender = m.partner AND receiver = %d AND seen = 0) AS nove, m.partner AS av FROM (SELECT CASE WHEN sender = %d THEN receiver ELSE sender END AS partner, MAX(id) AS zadnja FROM social_messages WHERE sender = %d OR receiver = %d GROUP BY partner) m JOIN social_messages msg ON msg.id = m.zadnja JOIN accounts a ON a.id = m.partner UNION ALL SELECT -g.id, g.name, IFNULL(substr(gm.text, 1, 44), ''), IFNULL(gm.created, g.created), 0, g.owner FROM social_groups g JOIN social_group_members gc ON gc.grp = g.id AND gc.account = %d LEFT JOIN social_group_messages gm ON gm.id = (SELECT MAX(id) FROM social_group_messages WHERE grp = g.id)) ORDER BY vr DESC LIMIT %d", me, me, me, me, me, OBJAVA_REDOVA);
     new n = DB_GetRowCount(res);
     for (new r = 0; r < n; r++, DB_SelectNextRow(res))
     {
-        new acc = DB_GetFieldInt(res, 0), broj = DB_GetFieldInt(res, 4);
+        new k = DB_GetFieldInt(res, 0), broj = DB_GetFieldInt(res, 4);
         DB_GetFieldString(res, 1, ime, sizeof ime);
         DB_GetFieldString(res, 2, tekst, sizeof tekst);
         TdCisti(ime);
@@ -658,13 +689,14 @@ static LsPoruke(playerid)
         LsPrije(playerid, DB_GetFieldInt(res, 3), vrijeme, sizeof vrijeme);
         nove[0] = 0;
         if (broj) format(nove, sizeof nove, T(playerid, "~r~%d novih"), broj);
-        format(red, sizeof red, "~b~%s  ~l~%s  %s~n~~l~%s", ime, vrijeme, nove, tekst);
-        LsRed(playerid, r, acc, acc, red);
+        if (k < 0) format(red, sizeof red, "~p~%s  ~l~%s~n~~l~%s", ime, vrijeme, tekst[0] ? tekst : T(playerid, "Jos nema poruka."));
+        else format(red, sizeof red, "~b~%s  ~l~%s  %s~n~~l~%s", ime, vrijeme, nove, tekst);
+        LsRed(playerid, r, DB_GetFieldInt(res, 5), k, red);
     }
     DB_FreeResultSet(res);
     if (n) PcPostavi(playerid, PTD_SADRZAJ, "_");
     else PcPostavi(playerid, PTD_SADRZAJ, T(playerid, "Jos nemate poruka."));
-    LsAkcije(playerid, T(playerid, "Nova poruka"));
+    LsAkcije(playerid, T(playerid, "Nova poruka"), T(playerid, "Nova grupa"));
 }
 
 static LsRazgovor(playerid)
@@ -687,7 +719,7 @@ static LsRazgovor(playerid)
     DB_FreeResultSet(res);
     format(red, sizeof red, T(playerid, "Razgovor s: %s~n~~n~Jos nema poruka."), on);
     PcPostavi(playerid, PTD_SADRZAJ, n ? ("_") : red);
-    LsAkcije(playerid, T(playerid, "Posalji"), T(playerid, "Profil"));
+    LsPisi(playerid, T(playerid, "Napisite poruku..."), T(playerid, "Profil"));
 }
 
 static LsProfil(playerid)
@@ -721,7 +753,7 @@ static LsProfil(playerid)
     gLsAvatara[playerid] = OBJAVA_REDOVA;
     if (acc == me)
     {
-        LsAkcije(playerid, T(playerid, "Objavi"));
+        LsPisi(playerid, T(playerid, "Sto vam je na umu?"));
         return 1;
     }
     new prijatelj[32];
@@ -745,8 +777,8 @@ static LsDodaj(playerid)
     new grp = gLsCilj[playerid], me = gAccountId[playerid], red[160], ime[MAX_PLAYER_NAME + 1], naziv[LS_GRUPA_IME + 1];
     if (LsGrupaPodaci(grp, naziv, sizeof naziv) != me)
     {
-        gLsPogled[playerid] = LS_GRUPE;
-        LsGrupe(playerid);
+        gLsPogled[playerid] = LS_PORUKE;
+        LsPoruke(playerid);
         return;
     }
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT x.acc, replace(a.name, '_', ' ') FROM (SELECT CASE WHEN a = %d THEN b ELSE a END AS acc FROM social_friends WHERE (a = %d OR b = %d) AND accepted = 1) x JOIN accounts a ON a.id = x.acc WHERE x.acc NOT IN (SELECT account FROM social_group_members WHERE grp = %d) ORDER BY a.name LIMIT %d", me, me, me, grp, OBJAVA_REDOVA);
@@ -783,7 +815,7 @@ static LsGrupaDodaj(playerid, grp, acc)
         new obavijest[144];
         format(obavijest, sizeof obavijest, T(t, "~p~LifeStalker~n~~w~%s vas je dodao u grupu %s."), GetRPIme(playerid), naziv);
         PcObavijest(t, obavijest);
-        if (gPcEkran[t] == PCE_LIFESTALKER && gLsPogled[t] == LS_GRUPE) PcLifeStalker(t);
+        if (gPcEkran[t] == PCE_LIFESTALKER && gLsPogled[t] == LS_PORUKE) PcLifeStalker(t);
     }
     return PcJavi(playerid, false, T(playerid, "Clan je dodan u grupu."));
 }
@@ -793,8 +825,8 @@ static LsClanovi(playerid)
     new grp = gLsCilj[playerid], me = gAccountId[playerid], red[160], ime[MAX_PLAYER_NAME + 1], naziv[LS_GRUPA_IME + 1], vlasnik = LsGrupaPodaci(grp, naziv, sizeof naziv);
     if (!vlasnik || !LsClan(grp, me))
     {
-        gLsPogled[playerid] = LS_GRUPE;
-        LsGrupe(playerid);
+        gLsPogled[playerid] = LS_PORUKE;
+        LsPoruke(playerid);
         return;
     }
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT m.account, replace(a.name, '_', ' ') FROM social_group_members m JOIN accounts a ON a.id = m.account WHERE m.grp = %d ORDER BY m.account = %d DESC, a.name LIMIT %d", grp, vlasnik, OBJAVA_REDOVA);
@@ -817,32 +849,14 @@ static LsClanovi(playerid)
     else LsAkcije(playerid, T(playerid, "Napusti"), T(playerid, "Natrag"));
 }
 
-static LsGrupe(playerid)
-{
-    new me = gAccountId[playerid], red[160], ime[LS_GRUPA_IME + 1];
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT g.id, g.name, (SELECT COUNT(*) FROM social_group_members WHERE grp = g.id), g.owner FROM social_groups g JOIN social_group_members m ON m.grp = g.id AND m.account = %d ORDER BY g.id DESC LIMIT %d", me, OBJAVA_REDOVA);
-    new n = DB_GetRowCount(res);
-    for (new r = 0; r < n; r++, DB_SelectNextRow(res))
-    {
-        DB_GetFieldString(res, 1, ime, sizeof ime);
-        TdCisti(ime);
-        format(red, sizeof red, T(playerid, "~b~%s~n~~l~Clanova: %d"), ime, DB_GetFieldInt(res, 2));
-        LsRed(playerid, r, DB_GetFieldInt(res, 3), DB_GetFieldInt(res, 0), red);
-    }
-    DB_FreeResultSet(res);
-    if (n) PcPostavi(playerid, PTD_SADRZAJ, "_");
-    else PcPostavi(playerid, PTD_SADRZAJ, T(playerid, "Niste ni u jednoj grupi."));
-    LsAkcije(playerid, T(playerid, "Nova grupa"));
-}
-
 static LsGrupa(playerid)
 {
     new grp = gLsCilj[playerid], me = gAccountId[playerid], red[256], tekst[OBJAVA_LEN + 1], ime[MAX_PLAYER_NAME + 1], naziv[LS_GRUPA_IME + 1], vrijeme[24];
     new vlasnik = LsGrupaPodaci(grp, naziv, sizeof naziv);
     if (!vlasnik || !LsClan(grp, me))
     {
-        gLsPogled[playerid] = LS_GRUPE;
-        LsGrupe(playerid);
+        gLsPogled[playerid] = LS_PORUKE;
+        LsPoruke(playerid);
         return;
     }
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT sender, text, created, name FROM (SELECT m.id, m.sender, m.text, m.created, replace(a.name, '_', ' ') AS name FROM social_group_messages m JOIN accounts a ON a.id = m.sender WHERE m.grp = %d ORDER BY m.id DESC LIMIT %d) ORDER BY id", grp, OBJAVA_REDOVA);
@@ -861,7 +875,7 @@ static LsGrupa(playerid)
     DB_FreeResultSet(res);
     format(red, sizeof red, T(playerid, "Grupa: %s~n~~n~Jos nema poruka."), naziv);
     PcPostavi(playerid, PTD_SADRZAJ, n ? ("_") : red);
-    LsAkcije(playerid, T(playerid, "Posalji"), T(playerid, "Clanovi"), vlasnik == me ? ("+") : (""));
+    LsPisi(playerid, T(playerid, "Napisite poruku..."), T(playerid, "Clanovi"), vlasnik == me ? ("+") : (""));
 }
 
 static LsTrazi(playerid)
@@ -902,6 +916,8 @@ static PcLifeStalker(playerid)
         PlayerTextDrawHide(playerid, gPc[playerid][PTD_LSAVATAR + r]);
         PlayerTextDrawHide(playerid, gPc[playerid][PTD_LSEMOJI + r]);
     }
+    PcSakrij(playerid, PTD_LSIKONA, OBJAVA_REDOVA * 4);
+    if (!UnosUgradjen(playerid)) PcSakrij(playerid, PTD_LSBIRAJ, 4);
     PlayerTextDrawHide(playerid, gPc[playerid][PTD_LSPROFIL]);
     PlayerTextDrawHide(playerid, gPc[playerid][PTD_LSINFO]);
     for (new k = 0; k < 8; k++)
@@ -914,7 +930,7 @@ static PcLifeStalker(playerid)
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO social_accounts (account, created) VALUES (%d, %d)", me, gettime()));
     new zahtjeva = LsBroj("SELECT COUNT(*) FROM social_friends WHERE b = %d AND accepted = 0", me);
     new poruka = LsBroj("SELECT COUNT(*) FROM social_messages WHERE receiver = %d AND seen = 0", me);
-    new pogled = gLsPogled[playerid] == LS_OBJAVA ? LS_FEED : gLsPogled[playerid] == LS_RAZGOVOR ? LS_PORUKE : gLsPogled[playerid] == LS_GRUPA || gLsPogled[playerid] == LS_CLANOVI || gLsPogled[playerid] == LS_DODAJ ? LS_GRUPE : gLsPogled[playerid], aktivan = 0;
+    new pogled = gLsPogled[playerid] == LS_OBJAVA ? LS_FEED : gLsPogled[playerid] == LS_RAZGOVOR || gLsPogled[playerid] == LS_GRUPA || gLsPogled[playerid] == LS_CLANOVI || gLsPogled[playerid] == LS_DODAJ ? LS_PORUKE : gLsPogled[playerid], aktivan = 0;
     for (new k = 0; k < sizeof gLsTabPogled; k++) if (gLsTabPogled[k] == pogled) aktivan = k;
     for (new k = 0; k < sizeof gLsTab; k++)
     {
@@ -932,7 +948,6 @@ static PcLifeStalker(playerid)
         case LS_PORUKE: LsPoruke(playerid);
         case LS_RAZGOVOR: LsRazgovor(playerid);
         case LS_PROFIL: LsProfil(playerid);
-        case LS_GRUPE: LsGrupe(playerid);
         case LS_GRUPA: LsGrupa(playerid);
         case LS_TRAZI: LsTrazi(playerid);
         case LS_CLANOVI: LsClanovi(playerid);
@@ -1059,8 +1074,7 @@ static LsKlik(playerid, PlayerText:td)
                 PcLifeStalker(playerid);
                 return 1;
             }
-            case LS_PORUKE: return LsOtvori(playerid, LS_RAZGOVOR, v);
-            case LS_GRUPE: return LsOtvori(playerid, LS_GRUPA, v);
+            case LS_PORUKE: return v > 0 ? LsOtvori(playerid, LS_RAZGOVOR, v) : LsOtvori(playerid, LS_GRUPA, -v);
             case LS_GRUPA, LS_TRAZI: return LsOtvori(playerid, LS_PROFIL, v);
             case LS_DODAJ: return LsGrupaDodaj(playerid, gLsCilj[playerid], v);
             case LS_CLANOVI:
@@ -1093,6 +1107,26 @@ static LsKlik(playerid, PlayerText:td)
         }
         return 1;
     }
+    for (new r = 0; r < OBJAVA_REDOVA; r++)
+    {
+        new k = PTD_LSIKONA + r * 4;
+        if (td != gPc[playerid][k] && td != gPc[playerid][k + 2]) continue;
+        new post = gLsPogled[playerid] == LS_OBJAVA ? gLsCilj[playerid] : gPcObjava[playerid][r];
+        if (post <= 0) return 1;
+        if (td == gPc[playerid][k + 2])
+        {
+            if (gLsPogled[playerid] != LS_OBJAVA) LsOtvori(playerid, LS_OBJAVA, post);
+            return LsUnosKomentara(playerid);
+        }
+        new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM social_likes WHERE post = %d AND account = %d", post, me);
+        new bool:ima = DB_GetRowCount(res) > 0;
+        DB_FreeResultSet(res);
+        if (ima) DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM social_likes WHERE post = %d AND account = %d", post, me));
+        else DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO social_likes (post, account) SELECT id, %d FROM social_posts WHERE id = %d", me, post));
+        PcLifeStalker(playerid);
+        LsOsvjezi(LS_OBJAVA, post, playerid);
+        return 1;
+    }
     for (new i = 0; i < 4; i++)
     {
         if (td != gPc[playerid][PTD_AKCIJA + i]) continue;
@@ -1107,13 +1141,9 @@ static LsKlik(playerid, PlayerText:td)
             }
             case LS_OBJAVA:
             {
-                if (i == 1)
-                {
-                    format(tekst, sizeof tekst, T(playerid, "Vas komentar (najvise %d znakova):"), OBJAVA_LEN);
-                    return PcUnos(playerid, PC_KOMENTAR, tekst);
-                }
-                if (i == 2) return LsPodijeli(playerid, cilj);
-                if (i == 3)
+                if (!i) return LsUnosKomentara(playerid);
+                if (i == 1) return LsPodijeli(playerid, cilj);
+                if (i == 2)
                 {
                     new kom = gLsOdabran[playerid];
                     if (!PcPotvrdi(playerid, i, kom ? PP_KOMENTAR : PP_OBJAVA)) return 1;
@@ -1131,13 +1161,6 @@ static LsKlik(playerid, PlayerText:td)
                     LsOsvjezi(LS_FEED, -1, playerid);
                     return PcJavi(playerid, false, T(playerid, "Komentar je obrisan."));
                 }
-                new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM social_likes WHERE post = %d AND account = %d", cilj, me);
-                new bool:ima = DB_GetRowCount(res) > 0;
-                DB_FreeResultSet(res);
-                if (ima) DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM social_likes WHERE post = %d AND account = %d", cilj, me));
-                else DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO social_likes (post, account) VALUES (%d, %d)", cilj, me));
-                PcLifeStalker(playerid);
-                LsOsvjezi(LS_OBJAVA, cilj, playerid);
             }
             case LS_PRIJATELJI:
             {
@@ -1148,7 +1171,11 @@ static LsKlik(playerid, PlayerText:td)
                 gLsOdabran[playerid] = 0;
                 PcLifeStalker(playerid);
             }
-            case LS_PORUKE: if (!i) return PcUnos(playerid, PC_PORUKA_KOME, T(playerid, "Kome saljete poruku? (ime i prezime)"));
+            case LS_PORUKE:
+            {
+                if (i) return PcUnos(playerid, PC_GRUPA_IME, T(playerid, "Naziv nove grupe (najvise 24 znaka):"));
+                return PcUnos(playerid, PC_PORUKA_KOME, T(playerid, "Kome saljete poruku? (ime i prezime)"));
+            }
             case LS_RAZGOVOR:
             {
                 if (i) return LsOtvori(playerid, LS_PROFIL, cilj);
@@ -1191,7 +1218,6 @@ static LsKlik(playerid, PlayerText:td)
                 }
                 PcLifeStalker(playerid);
             }
-            case LS_GRUPE: if (!i) return PcUnos(playerid, PC_GRUPA_IME, T(playerid, "Naziv nove grupe (najvise 24 znaka):"));
             case LS_GRUPA:
             {
                 if (i == 2) return LsOtvori(playerid, LS_DODAJ, cilj);
@@ -1202,14 +1228,14 @@ static LsKlik(playerid, PlayerText:td)
             case LS_CLANOVI:
             {
                 new naziv[LS_GRUPA_IME + 1], vlasnik = LsGrupaPodaci(cilj, naziv, sizeof naziv);
-                if (!vlasnik || !LsClan(cilj, me)) return LsOtvori(playerid, LS_GRUPE);
+                if (!vlasnik || !LsClan(cilj, me)) return LsOtvori(playerid, LS_PORUKE);
                 if (vlasnik != me)
                 {
                     if (i) return LsOtvori(playerid, LS_GRUPA, cilj);
                     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM social_group_members WHERE grp = %d AND account = %d", cilj, me));
                     LsOsvjezi(LS_CLANOVI, cilj, playerid);
                     PcJavi(playerid, false, T(playerid, "Napustili ste grupu."));
-                    return LsOtvori(playerid, LS_GRUPE);
+                    return LsOtvori(playerid, LS_PORUKE);
                 }
                 new akcija = !i ? 0 : i + 1;
                 switch (akcija)
@@ -1224,7 +1250,7 @@ static LsKlik(playerid, PlayerText:td)
                         LsOsvjezi(LS_GRUPA, cilj, playerid);
                         LsOsvjezi(LS_CLANOVI, cilj, playerid);
                         PcJavi(playerid, false, T(playerid, "Grupa je obrisana."));
-                        return LsOtvori(playerid, LS_GRUPE);
+                        return LsOtvori(playerid, LS_PORUKE);
                     }
                     default: return LsOtvori(playerid, LS_GRUPA, cilj);
                 }
@@ -1292,10 +1318,18 @@ static LsGrupaJavi(grp, playerid, const tekst[])
             PcLifeStalker(t);
             continue;
         }
+        if (gPcEkran[t] == PCE_LIFESTALKER && gLsPogled[t] == LS_PORUKE) PcLifeStalker(t);
         format(obavijest, sizeof obavijest, "~p~%s~n~~w~%s: %s", naziv, GetRPIme(playerid), kratko);
         PcObavijest(t, obavijest);
     }
     DB_FreeResultSet(res);
+}
+
+static LsUnosKomentara(playerid)
+{
+    new tekst[96];
+    format(tekst, sizeof tekst, T(playerid, "Vas komentar (najvise %d znakova):"), OBJAVA_LEN);
+    return PcUnos(playerid, PC_KOMENTAR, tekst);
 }
 
 static LsUnosObjave(playerid)
@@ -1413,6 +1447,7 @@ static PcEkran(playerid, ekran)
     PcSakrij(playerid, PTD_LSTAB, sizeof gLsTab);
     PcSakrij(playerid, PTD_LSAVATAR, PTD_KLAD - PTD_LSAVATAR);
     PcSakrij(playerid, PTD_KLAD, KLAD_TD);
+    PcSakrij(playerid, PTD_LSIKONA, OBJAVA_REDOVA * 4 + 4);
     PcSakrij(playerid, PTD_KARTICA, 5);
     PcSakrij(playerid, PTD_MREZA, 3);
     if (ekran == PCE_POCETNA)
@@ -1424,6 +1459,7 @@ static PcEkran(playerid, ekran)
     for (new i = PTD_PROZOR; i <= PTD_ZATVORI; i++) PlayerTextDrawShow(playerid, gPc[playerid][i]);
     PcPostavi(playerid, PTD_NASLOV, T(playerid, gPcAplikacije[ekran]));
     PlayerTextDrawSetPos(playerid, gPc[playerid][PTD_SADRZAJ], PC_X + PcPX(88.0), PC_Y + PcPY(ekran == PCE_DIONICE ? 52.0 : 42.0));
+    for (new i = 0; i < 4; i++) PlayerTextDrawColour(playerid, gPc[playerid][PTD_AKCIJA + i], 0xFFFFFFFF);
     for (new i = 0; i < 4; i++) PlayerTextDrawBoxColour(playerid, gPc[playerid][PTD_AKCIJA + i], ekran == PCE_DIONICE ? (i ? 0xC62828FF : 0x2E7D32FF) : ekran == PCE_LIFESTALKER ? 0xE91E63FF : 0x0078D4FF);
     switch (ekran)
     {
@@ -1703,6 +1739,7 @@ static PcLijenoNeva(playerid)
     gPc[playerid][PTD_GRAF] = INVALID_PLAYER_TEXT_DRAW;
     for (new i = 0; i < 3; i++) gPc[playerid][PTD_MREZA + i] = INVALID_PLAYER_TEXT_DRAW;
     for (new i = 0; i < SVIJECA; i++) gPc[playerid][PTD_TIJELO + i] = gPc[playerid][PTD_FITILJ + i] = INVALID_PLAYER_TEXT_DRAW;
+    for (new i = PTD_LSIKONA; i < PTD_IMENOVANI; i++) gPc[playerid][i] = INVALID_PLAYER_TEXT_DRAW;
     for (new i = 0; i < KLAD_TD; i++) gPc[playerid][PTD_KLAD + i] = INVALID_PLAYER_TEXT_DRAW;
     gPcLijenSkriven[playerid][0] = 0;
     gPcLijenSkriven[playerid][1] = 0;
@@ -1710,7 +1747,7 @@ static PcLijenoNeva(playerid)
 
 static PcLijenoZa(playerid, ekran)
 {
-    new grupa = ekran == PCE_KLADIONICA || ekran == PCE_DIONICE ? ekran : PCE_POCETNA;
+    new grupa = ekran == PCE_KLADIONICA || ekran == PCE_DIONICE || ekran == PCE_LIFESTALKER ? ekran : PCE_POCETNA;
     if (grupa == gPcLijeno[playerid]) return;
     for (new i = gPcLijenOd[playerid]; i < gPcBroj[playerid]; i++) PlayerTextDrawDestroy(playerid, gPcTd[playerid][i]);
     gPcBroj[playerid] = gPcLijenOd[playerid];
@@ -1719,6 +1756,7 @@ static PcLijenoZa(playerid, ekran)
     if (grupa == PCE_POCETNA) return;
     gPcPuno = true;
     if (grupa == PCE_KLADIONICA) KladStvori(playerid);
+    else if (grupa == PCE_LIFESTALKER) LsStvori(playerid);
     else
     {
         gPc[playerid][PTD_GRAF] = PcKutija(playerid, GRAF_X - 2.0, GRAF_Y - 4.0, SVIJECA * GRAF_SIRINA + 4.0, GRAF_H + 8.0, 0xF5F5F5FF);
@@ -1728,6 +1766,28 @@ static PcLijenoZa(playerid, ekran)
     }
     gPcPuno = false;
     PcObavijestStvori(playerid);
+}
+
+static LsStvori(playerid)
+{
+    for (new r = 0; r < OBJAVA_REDOVA; r++)
+    {
+        new k = PTD_LSIKONA + r * 4, Float:y = LS_RED_Y + float(r) * LS_RED_H;
+        new PlayerText:td = gPc[playerid][k] = PcSlika(playerid, 318.0, y + 0.5, 7.0, 7.0, 0x9E9E9EFF, "hud:radar_girlfriend");
+        PlayerTextDrawSetSelectable(playerid, td, true);
+        gPc[playerid][k + 1] = PcTekst(playerid, 326.5, y, "0", 0x65676BFF, 0.14, 0.7, TEXT_DRAW_FONT_1);
+        td = gPc[playerid][k + 2] = PcTekst(playerid, 340.0, y, "...", 0xFFFFFFFF, 0.13, 0.62, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
+        PlayerTextDrawUseBox(playerid, td, true);
+        PlayerTextDrawBoxColour(playerid, td, 0x90A4AEFF);
+        PlayerTextDrawTextSize(playerid, td, 10.0, PcW(8.0));
+        PlayerTextDrawSetSelectable(playerid, td, true);
+        gPc[playerid][k + 3] = PcTekst(playerid, 346.5, y, "0", 0x65676BFF, 0.14, 0.7, TEXT_DRAW_FONT_1);
+    }
+    for (new e = 0; e < 4; e++)
+    {
+        new PlayerText:td = gPc[playerid][PTD_LSBIRAJ + e] = PcSlika(playerid, 356.0 + float(e % 2) * 10.0, 184.0 + float(e / 2) * 10.0, 9.0, 9.0, 0xFFFFFFFF, gLsEmoji[e][1]);
+        PlayerTextDrawSetSelectable(playerid, td, true);
+    }
 }
 
 static PcLijenoSakrij(playerid, bool:sakrij)
@@ -2019,7 +2079,12 @@ static VijestiObjavi(playerid)
 static PcUnos(playerid, akcija, const tekst[])
 {
     gPcAkcija[playerid] = akcija;
-    return PrikaziDialog(playerid, DLG_PC_UNOS, DIALOG_STYLE_INPUT, T(playerid, gPcAplikacije[gPcEkran[playerid]]), tekst, T(playerid, "Potvrdi"), T(playerid, "Natrag"));
+    new bool:ls = gPcEkran[playerid] == PCE_LIFESTALKER, bool:emoji = ls && (akcija == PC_OBJAVA || akcija == PC_KOMENTAR || akcija == PC_PORUKA || akcija == PC_GRUPA_PORUKA);
+    new Float:lijevo = ls ? 145.0 : 86.0, Float:desno = emoji ? 353.0 : 375.0;
+    UnosUgradi(playerid, PC_X + PcPX(lijevo), PC_Y + PcPY(203.0), (desno - lijevo) * PC_SX, true, 0xFFFFFFFF, 0xF0F2F5FF, 0x202020FF, ls ? 0xE91E63FF : 0x0078D4FF);
+    PrikaziDialog(playerid, DLG_PC_UNOS, DIALOG_STYLE_INPUT, T(playerid, gPcAplikacije[gPcEkran[playerid]]), tekst, T(playerid, "Potvrdi"), T(playerid, "Natrag"));
+    if (emoji && UnosUgradjen(playerid)) for (new e = 0; e < 4; e++) PlayerTextDrawShow(playerid, gPc[playerid][PTD_LSBIRAJ + e]);
+    return 1;
 }
 
 static PcNatrag(playerid)
@@ -2038,6 +2103,17 @@ static PcNatrag(playerid)
 PcKlik(playerid, PlayerText:td)
 {
     if (!gPcOtvoren[playerid]) return 0;
+    if (UnosUgradjen(playerid))
+    {
+        for (new e = 0; e < 4; e++)
+        {
+            if (td != gPc[playerid][PTD_LSBIRAJ + e]) continue;
+            UnosDodaj(playerid, gLsEmoji[e][0]);
+            return 1;
+        }
+        UnosSakrij(playerid);
+        PcSakrij(playerid, PTD_LSBIRAJ, 4);
+    }
     if (!PcBlizu(playerid))
     {
         PcZatvori(playerid);

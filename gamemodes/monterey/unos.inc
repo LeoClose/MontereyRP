@@ -19,6 +19,7 @@ static const gUnosDno[UT_BROJ] = { 0x8AB4F8FF, 0x4FC3F7FF, 0x5B8DBFFF, 0xFFD200F
 static PlayerText:gUnosTd[MAX_PLAYERS][UNOS_TD], bool:gUnosIma[MAX_PLAYERS], gUnosDlg[MAX_PLAYERS], gUnosTimer[MAX_PLAYERS], bool:gUnosKursor[MAX_PLAYERS];
 static gUnosTema[MAX_PLAYERS], gUnosKorak[MAX_PLAYERS], gUnosKoraka[MAX_PLAYERS], gUnosParam[MAX_PLAYERS][UNOS_KORAKA][64];
 static bool:gUnosPlugin[MAX_PLAYERS], bool:gUnosPoslano[MAX_PLAYERS], gUnosUpis[MAX_PLAYERS][UNOS_UPIS + 1];
+static bool:gUnosUgSljedeci[MAX_PLAYERS], bool:gUnosUg[MAX_PLAYERS], Float:gUnosUgX[MAX_PLAYERS], Float:gUnosUgY[MAX_PLAYERS], Float:gUnosUgW[MAX_PLAYERS], bool:gUnosUgDolje[MAX_PLAYERS], gUnosUgBoje[MAX_PLAYERS][4];
 static gUnosNaslov[MAX_PLAYERS][64], gUnosTekst[MAX_PLAYERS][512], gUnosG1[MAX_PLAYERS][32], gUnosG2[MAX_PLAYERS][32], gUnosOdgovor[MAX_PLAYERS][256];
 
 static UnosSlika(playerid, PlayerText:t, boja)
@@ -93,7 +94,7 @@ static UnosTema(dialogid)
     return UT_OBICNO;
 }
 
-static UnosRedova(const tekst[])
+static UnosRedova(const tekst[], znakova = UNOS_ZNAKOVA)
 {
     new redova = 0, duzina = 0;
     for (new i = 0; ; i++)
@@ -103,7 +104,7 @@ static UnosRedova(const tekst[])
             duzina++;
             continue;
         }
-        redova += duzina ? (duzina + UNOS_ZNAKOVA - 1) / UNOS_ZNAKOVA : 1;
+        redova += duzina ? (duzina + znakova - 1) / znakova : 1;
         duzina = 0;
         if (!tekst[i]) break;
         i += 2;
@@ -174,14 +175,89 @@ static UnosPolje(playerid)
     PlayerTextDrawSetString(playerid, gUnosTd[playerid][UTD_KURSOR], prikaz[0] ? prikaz : ("_"));
 }
 
+UnosUgradi(playerid, Float:x, Float:y, Float:sirina, bool:odozdo, pozadina, polje, boja, naglasak)
+{
+    gUnosUgSljedeci[playerid] = true;
+    gUnosUgX[playerid] = x;
+    gUnosUgY[playerid] = y;
+    gUnosUgW[playerid] = sirina;
+    gUnosUgDolje[playerid] = odozdo;
+    gUnosUgBoje[playerid][0] = pozadina;
+    gUnosUgBoje[playerid][1] = polje;
+    gUnosUgBoje[playerid][2] = boja;
+    gUnosUgBoje[playerid][3] = naglasak;
+}
+
+bool:UnosUgradjen(playerid)
+{
+    return gUnosDlg[playerid] != 0 && gUnosUg[playerid];
+}
+
+UnosDodaj(playerid, const dodatak[])
+{
+    if (!gUnosDlg[playerid] || strlen(gUnosUpis[playerid]) + strlen(dodatak) > UNOS_UPIS) return;
+    strcat(gUnosUpis[playerid], dodatak, sizeof gUnosUpis[]);
+    UnosCrtaj(playerid);
+}
+
+static UnosBezBoja(tekst[])
+{
+    new n = 0;
+    for (new i = 0; tekst[i]; i++)
+    {
+        if (tekst[i] == '~' && tekst[i + 1] && tekst[i + 1] != 'n' && tekst[i + 2] == '~')
+        {
+            i += 2;
+            continue;
+        }
+        tekst[n++] = tekst[i];
+    }
+    tekst[n] = EOS;
+}
+
+static UnosNatpisSirina(playerid, Float:desno)
+{
+    for (new i = UTD_KURSOR; i <= UTD_SAVJET; i++) PlayerTextDrawTextSize(playerid, gUnosTd[playerid][i], desno, 0.0);
+}
+
+static UnosCrtajUgradjeno(playerid, const tekst[], const savjet[])
+{
+    new Float:x = gUnosUgX[playerid], Float:w = gUnosUgW[playerid], boja = gUnosUgBoje[playerid][2];
+    new poljeZnakova = floatround((w - 14.0) / 4.4, floatround_floor), tekstZnakova = floatround((w - 8.0) / 4.3, floatround_floor);
+    if (poljeZnakova < 4) poljeZnakova = 4;
+    if (tekstZnakova < 4) tekstZnakova = 4;
+    new redova = (strlen(gUnosUpis[playerid]) + poljeZnakova) / poljeZnakova, Float:visinaPolja = 12.0 + 7.5 * float(redova - 1), Float:visinaTeksta = 7.5 * float(UnosRedova(tekst, tekstZnakova));
+    new Float:ukupno = 4.0 + visinaTeksta + 3.0 + visinaPolja + 3.0 + 10.0, Float:vrh = gUnosUgDolje[playerid] ? gUnosUgY[playerid] - ukupno : gUnosUgY[playerid], Float:polje = vrh + 4.0 + visinaTeksta + 3.0;
+    UnosNatpisSirina(playerid, x + w - 6.0);
+    PlayerTextDrawSetString(playerid, gUnosTd[playerid][UTD_TEKST], tekst);
+    PlayerTextDrawSetString(playerid, gUnosTd[playerid][UTD_SAVJET], savjet);
+    PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_OKVIR], gUnosUgBoje[playerid][0]);
+    PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_GLAVA], gUnosUgBoje[playerid][3]);
+    PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_POLJE], gUnosUgBoje[playerid][1]);
+    PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_TEKST], gUnosUgBoje[playerid][3]);
+    PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_KURSOR], boja);
+    PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_SAVJET], (boja & ~0xFF) | 0x99);
+    UnosPolozi(playerid, gUnosTd[playerid][UTD_OKVIR], x, vrh, w, ukupno);
+    UnosPolozi(playerid, gUnosTd[playerid][UTD_GLAVA], x, vrh, w, 1.5);
+    UnosPolozi(playerid, gUnosTd[playerid][UTD_TEKST], x + 4.0, vrh + 4.0);
+    UnosPolozi(playerid, gUnosTd[playerid][UTD_POLJE], x + 4.0, polje, w - 8.0, visinaPolja);
+    UnosPolozi(playerid, gUnosTd[playerid][UTD_KURSOR], x + 7.0, polje + 1.5);
+    UnosPolozi(playerid, gUnosTd[playerid][UTD_SAVJET], x + 4.0, polje + visinaPolja + 3.0);
+    gUnosKursor[playerid] = true;
+    UnosPolje(playerid);
+    PlayerTextDrawHide(playerid, gUnosTd[playerid][UTD_NASLOV]);
+    PlayerTextDrawHide(playerid, gUnosTd[playerid][UTD_DNO]);
+    for (new i = 0; i < UNOS_TD; i++) if (i != UTD_NASLOV && i != UTD_DNO) PlayerTextDrawShow(playerid, gUnosTd[playerid][i]);
+}
+
 static UnosCrtaj(playerid)
 {
-    new tekst[1024], savjet[192], korak[160], g1[32], g2[32], tema = gUnosTema[playerid];
+    new tekst[1024], savjet[192], korak[160], g1[32], g2[32], tema = gUnosTema[playerid], bool:ug = gUnosUg[playerid];
     UnosTdTekst(gUnosNaslov[playerid], tekst, sizeof tekst);
     PlayerTextDrawSetString(playerid, gUnosTd[playerid][UTD_NASLOV], tekst);
     if (gUnosKoraka[playerid])
     {
-        format(korak, sizeof korak, "~y~%s~w~ (%d/%d)", gUnosParam[playerid][gUnosKorak[playerid]], gUnosKorak[playerid] + 1, gUnosKoraka[playerid]);
+        format(korak, sizeof korak, ug ? ("%s (%d/%d)") : ("~y~%s~w~ (%d/%d)"), gUnosParam[playerid][gUnosKorak[playerid]], gUnosKorak[playerid] + 1, gUnosKoraka[playerid]);
         if (gUnosTekst[playerid][0])
         {
             new napomena[512];
@@ -191,7 +267,7 @@ static UnosCrtaj(playerid)
         else UnosTdTekst(korak, tekst, sizeof tekst);
     }
     else UnosTdTekst(gUnosTekst[playerid], tekst, sizeof tekst);
-    PlayerTextDrawSetString(playerid, gUnosTd[playerid][UTD_TEKST], tekst);
+    if (!ug) PlayerTextDrawSetString(playerid, gUnosTd[playerid][UTD_TEKST], tekst);
     new bool:zadnji = gUnosKorak[playerid] + 1 >= gUnosKoraka[playerid];
     UnosTdTekst(zadnji ? gUnosG1[playerid] : T(playerid, "Dalje"), g1, sizeof g1);
     UnosTdTekst(gUnosG2[playerid], g2, sizeof g2);
@@ -202,7 +278,19 @@ static UnosCrtaj(playerid)
     }
     else if (gUnosG2[playerid][0]) format(savjet, sizeof savjet, T(playerid, "~y~T~w~ chat   ~y~ENTER~w~ %s   ~y~N~w~ %s"), g1, g2);
     else format(savjet, sizeof savjet, T(playerid, "~y~T~w~ chat   ~y~ENTER~w~ %s"), g1);
+    if (ug)
+    {
+        UnosBezBoja(savjet);
+        UnosCrtajUgradjeno(playerid, tekst, savjet);
+        return;
+    }
     PlayerTextDrawSetString(playerid, gUnosTd[playerid][UTD_SAVJET], savjet);
+    UnosNatpisSirina(playerid, UNOS_X + UNOS_SIRINA - 6.0);
+    PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_OKVIR], 0x0F1319F4);
+    PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_POLJE], 0x05070AFF);
+    PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_TEKST], 0xE6EAF0FF);
+    PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_KURSOR], 0xFFFFFFFF);
+    PlayerTextDrawColour(playerid, gUnosTd[playerid][UTD_SAVJET], 0x9AA6B4FF);
     new redova = (strlen(gUnosUpis[playerid]) + UNOS_POLJE_ZNAKOVA) / UNOS_POLJE_ZNAKOVA, Float:visinaPolja = 12.0 + 7.5 * float(redova - 1);
     new Float:glava = 17.0 + 7.5 * float(UnosRedova(tekst)), Float:ukupno = glava + 20.0 + visinaPolja, Float:vrh = 224.0 - ukupno / 2.0, Float:polje = vrh + glava + 5.0;
     UnosPolozi(playerid, gUnosTd[playerid][UTD_OKVIR], UNOS_X, vrh, UNOS_SIRINA, ukupno);
@@ -222,6 +310,8 @@ static UnosCrtaj(playerid)
 
 bool:UnosOtvori(playerid, dialogid, const naslov[], const info[], const gumb1[], const gumb2[])
 {
+    gUnosUg[playerid] = gUnosUgSljedeci[playerid];
+    gUnosUgSljedeci[playerid] = false;
     if (!gUnosIma[playerid]) return false;
     gUnosTema[playerid] = UnosTema(dialogid);
     gUnosKorak[playerid] = 0;
@@ -268,12 +358,17 @@ UnosDisconnect(playerid)
     gUnosDlg[playerid] = 0;
     gUnosPlugin[playerid] = false;
     gUnosPoslano[playerid] = false;
+    gUnosUgSljedeci[playerid] = false;
+    gUnosUg[playerid] = false;
 }
 
 bool:UnosChat(playerid, const text[])
 {
     if (!gUnosDlg[playerid]) return false;
-    UnosPrimi(playerid, text);
+    new upis[UNOS_UPIS + 160];
+    strcat(upis, gUnosUpis[playerid]);
+    strcat(upis, text);
+    UnosPrimi(playerid, upis);
     return true;
 }
 

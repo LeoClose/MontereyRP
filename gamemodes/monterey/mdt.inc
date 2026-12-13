@@ -290,16 +290,12 @@ static MdtPotjernice(playerid)
 
 static MdtOsoba(playerid, const unos[])
 {
-    new racun = 0, trazi[MAX_PLAYER_NAME + 1], target = ProvjeriBroj(unos) ? FindPlayer(unos) : INVALID_PLAYER_ID;
-    if (target != INVALID_PLAYER_ID && gUlogiran[target]) racun = gAccountId[target];
-    else
-    {
-        strcopy(trazi, unos);
-        for (new i = 0; trazi[i]; i++) if (trazi[i] == ' ') trazi[i] = '_';
-        new DBResult:r = DB_ExecuteQuery(gDB, "SELECT id FROM accounts WHERE name = '%q' COLLATE NOCASE", trazi);
-        if (DB_GetRowCount(r)) racun = DB_GetFieldInt(r, 0);
-        DB_FreeResultSet(r);
-    }
+    new racun = 0, trazi[MAX_PLAYER_NAME + 1];
+    strcopy(trazi, unos);
+    for (new i = 0; trazi[i]; i++) if (trazi[i] == ' ') trazi[i] = '_';
+    new DBResult:r = DB_ExecuteQuery(gDB, "SELECT id FROM accounts WHERE name = '%q' COLLATE NOCASE", trazi);
+    if (DB_GetRowCount(r)) racun = DB_GetFieldInt(r, 0);
+    DB_FreeResultSet(r);
     return MdtOsobaRacun(playerid, racun);
 }
 
@@ -432,10 +428,23 @@ static MdtVozilo(playerid, const unos[])
     return 1;
 }
 
+static MdtUgradi(playerid, Float:y)
+{
+    UnosUgradi(playerid, MDT_X + 22.0, MDT_Y + y, 356.0, false, 0x132233FF, 0x0A1420FF, 0xFFFFFFFF, 0x5B8DBFFF);
+}
+
 static MdtTraziDialog(playerid, app)
 {
     MdtStart(playerid, false);
-    if (app == MDT_OSOBA) PrikaziDialog(playerid, DLG_MDT_OSOBA, DIALOG_STYLE_INPUT, T(playerid, "MDT - Osoba"), T(playerid, "Unesite ime i prezime ili ID igraca:"), T(playerid, "Trazi"), T(playerid, "Natrag"));
+    if (gMdtEkran[playerid] != app)
+    {
+        MdtEkran(playerid, app, T(playerid, app == MDT_OSOBA ? ("OSOBA") : ("VOZILO")));
+        MdtPostavi(playerid, MTD_NAZIVI, "_");
+        MdtPostavi(playerid, MTD_VRIJEDNOSTI, "_");
+        MdtPostavi(playerid, MTD_ZAPISI, "_");
+    }
+    MdtUgradi(playerid, 50.0);
+    if (app == MDT_OSOBA) PrikaziDialog(playerid, DLG_MDT_OSOBA, DIALOG_STYLE_INPUT, T(playerid, "MDT - Osoba"), T(playerid, "Unesite ime i prezime:"), T(playerid, "Trazi"), T(playerid, "Natrag"));
     else PrikaziDialog(playerid, DLG_MDT_VOZILO, DIALOG_STYLE_INPUT, T(playerid, "MDT - Vozilo"), T(playerid, "Unesite tablice (npr. LS-0042):"), T(playerid, "Trazi"), T(playerid, "Natrag"));
 }
 
@@ -605,6 +614,7 @@ MdtDisconnect(playerid)
 MdtKlik(playerid, PlayerText:td)
 {
     if (!gMdtOtvoren[playerid]) return 0;
+    if (UnosUgradjen(playerid)) UnosSakrij(playerid);
     if (td == gMdt[playerid][MTD_UGASI])
     {
         MdtZatvori(playerid);
@@ -657,7 +667,11 @@ MdtKlik(playerid, PlayerText:td)
         else if (t != INVALID_PLAYER_ID && IsPlayerConnected(t) && gUlogiran[t] && GetWanted(t)) PolicijaLociraj(playerid, t);
         MdtLocirajGumb(playerid);
     }
-    else if (td == gMdt[playerid][MTD_POTJERNICA]) PrikaziDialog(playerid, DLG_MDT_POTJERNICA, DIALOG_STYLE_INPUT, T(playerid, "MDT - Potjernica"), T(playerid, "Unesite: [razina potjernice 1-6] [razlog]"), T(playerid, "Izdaj"), T(playerid, "Natrag"));
+    else if (td == gMdt[playerid][MTD_POTJERNICA])
+    {
+        MdtUgradi(playerid, 134.0);
+        PrikaziDialog(playerid, DLG_MDT_POTJERNICA, DIALOG_STYLE_INPUT, T(playerid, "MDT - Potjernica"), T(playerid, "Unesite: [razina potjernice 1-6] [razlog]"), T(playerid, "Izdaj"), T(playerid, "Natrag"));
+    }
     else if (td == gMdt[playerid][MTD_VEZA] || td == gMdt[playerid][MTD_VEZA2])
     {
         new veza = gMdtVeza[playerid][td == gMdt[playerid][MTD_VEZA2] ? 1 : 0], unos[8];
