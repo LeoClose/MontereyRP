@@ -401,7 +401,6 @@ public OnGameModeInit()
     InitPijaca();
     InitOpstina();
     InitHeli();
-    VlakUkloni(INVALID_PLAYER_ID);
     InitVlakovi();
     InitAvioni();
     InitPlaca();
