@@ -351,6 +351,8 @@ public OnGameModeInit()
     MapaEvergreen();
     MapaPershingSquareUkloni(INVALID_PLAYER_ID);
     MapaPershingSquare();
+    KoloUkloni(INVALID_PLAYER_ID);
+    KoloStvori();
     MapaVidljivo();
     MapaFlatsIntUkloni(INVALID_PLAYER_ID);
     MapaGlenParkFlatsInt();
@@ -497,7 +499,6 @@ public Sekunda()
     PrijevozTick();
     MapaKamionDepoTick();
     CivilVozilaTick();
-    VlakTick();
     BankaTick();
     RacunaloTick();
     VijestiTick();
@@ -655,6 +656,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_idlewood_stack.inc"
 #include "monterey/mape/mapa_evergreen.inc"
 #include "monterey/mape/mapa_pershing_square.inc"
+#include "monterey/kolo.inc"
 #include "monterey/brodovi_rute.inc"
 #include "monterey/brodovi.inc"
 #include "monterey/brod.inc"

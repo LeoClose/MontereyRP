@@ -540,19 +540,17 @@ static MobitelPrikazi(playerid)
     }
     if (ekran == MOBITEL_OGLAS)
     {
-        new tekst[OGLAS_LEN + 1], ime[MAX_PLAYER_NAME + 1], tel[MOBITEL_BROJ], poruka[OGLAS_LEN + 48];
-        new DBResult:res = DB_ExecuteQuery(gDB, "SELECT o.text, replace(a.name, '_', ' '), IFNULL((SELECT number FROM phone_numbers WHERE account = o.account), '-') FROM ads o JOIN accounts a ON a.id = o.account WHERE o.id = %d", gMobitelOglasi[playerid][gMobitelOglasCitam[playerid]]);
+        new tekst[OGLAS_LEN + 1], tel[MOBITEL_BROJ], poruka[OGLAS_LEN + 48];
+        new DBResult:res = DB_ExecuteQuery(gDB, "SELECT o.text, IFNULL((SELECT number FROM phone_numbers WHERE account = o.account), '-') FROM ads o WHERE o.id = %d", gMobitelOglasi[playerid][gMobitelOglasCitam[playerid]]);
         if (DB_GetRowCount(res))
         {
             DB_GetFieldString(res, 0, tekst, sizeof tekst);
-            DB_GetFieldString(res, 1, ime, sizeof ime);
-            DB_GetFieldString(res, 2, tel, sizeof tel);
+            DB_GetFieldString(res, 1, tel, sizeof tel);
         }
         DB_FreeResultSet(res);
         TdCisti(tekst);
-        TdCisti(ime);
         format(poruka, sizeof poruka, "%s~n~~n~%s %s", tekst[0] ? tekst : ("-"), T(playerid, "Tel."), tel[0] ? tel : ("-"));
-        MobitelEkranPoruke(playerid, ime[0] ? ime : T(playerid, "Oglasi"), poruka, T(playerid, "Natrag"), "_");
+        MobitelEkranPoruke(playerid, T(playerid, "Oglasi"), poruka, T(playerid, "Natrag"), "_");
         return;
     }
     if (ekran == MOBITEL_BANKA)
