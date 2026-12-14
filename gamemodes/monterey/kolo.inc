@@ -7,7 +7,7 @@
 #define KOLO_DOMET      700.0
 #define KOLO_ZAKRET     90.0
 
-static const Float:gKoloSrediste[3] = { 389.7734, -2028.4688, 23.07 };
+static const Float:gKoloSrediste[3] = { 389.7734, -2028.4688, 21.8 };
 static const Float:gKoloKabine[KOLO_SJEDALA][3] = {
     { 0.0699, 0.0600, -11.7500 },
     { -6.9100, -0.0899, -9.5000 },
