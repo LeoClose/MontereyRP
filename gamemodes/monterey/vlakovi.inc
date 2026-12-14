@@ -21,9 +21,8 @@ static const Float:gVlakStart[VLAK_BROJ][4] = {
 static const gVlakOd[VLAK_BROJ] = { 0, 123200, 246500, 369700, 493000, 616300, 739500, 862800, 986000, 1109300 };
 
 #define VLAK_RAMPA          968
-#define VLAK_RAMPA_POSTOLJE 966
-#define VLAK_SVJETLO        1373
 #define VLAK_RAMPA_S        2.5
+#define VLAK_VANILIJA       14
 #define VLAK_PRILAZ         200.0
 #define VLAK_NA_PRIJELAZU   25.0
 #define VLAK_PROSAO         100.0
@@ -86,45 +85,28 @@ static const Float:gVlakRampe[][4] = {
     { 2394.17, 2685.03, 11.25, 180.0 },
     { 2757.98, 907.60, 11.16, 90.0 },
     { 2773.31, 920.84, 10.87, 270.0 },
-    { 2208.92, -1727.25, 13.32, -90.0 },
-    { 2196.92, -1737.25, 13.32, 90.0 },
-    { 2294.95, -1144.50, 26.70, -90.0 },
-    { 2282.95, -1154.50, 26.70, 90.0 },
-    { -816.10, 1075.06, 34.35, -143.7 },
-    { -831.26, 1078.81, 34.35, 36.3 },
-    { 2222.14, -1644.48, 15.20, -105.5 },
-    { 2207.91, -1650.92, 15.20, 74.5 },
-    { 2290.90, -1379.00, 23.95, -90.0 },
-    { 2278.90, -1389.00, 23.95, 90.0 },
-    { 2279.37, -1478.88, 22.45, -90.0 },
-    { 2267.09, -1488.88, 22.45, 90.0 },
-    { 1956.62, -1947.83, 13.70, -0.0 },
-    { 1966.62, -1959.84, 13.70, 180.0 }
+    { 2208.92, -1727.75, 13.32, -90.0 },
+    { 2196.92, -1736.75, 13.32, 90.0 },
+    { 2294.95, -1145.00, 26.70, -90.0 },
+    { 2282.95, -1154.00, 26.70, 90.0 },
+    { -816.50, 1074.77, 34.35, -143.7 },
+    { -830.86, 1079.11, 34.35, 36.3 },
+    { 2222.01, -1644.96, 15.20, -105.5 },
+    { 2208.04, -1650.44, 15.20, 74.5 },
+    { 2290.90, -1379.50, 23.95, -90.0 },
+    { 2278.90, -1388.50, 23.95, 90.0 },
+    { 2279.37, -1479.38, 22.45, -90.0 },
+    { 2267.09, -1488.38, 22.45, 90.0 },
+    { 1957.12, -1947.83, 13.70, -0.0 },
+    { 1966.12, -1959.84, 13.70, 180.0 }
 };
-static const Float:gVlakSvjetla[][4] = {
-    { 2209.58, -1728.84, 14.54, -180.0 },
-    { 2196.26, -1735.66, 14.54, 0.0 },
-    { 2295.61, -1146.09, 27.91, -180.0 },
-    { 2282.29, -1152.91, 27.91, 0.0 },
-    { -816.99, 1073.59, 35.56, -233.7 },
-    { -830.37, 1080.29, 35.56, -53.7 },
-    { 2222.36, -1646.19, 16.41, -195.5 },
-    { 2207.70, -1649.21, 16.41, -15.5 },
-    { 2291.56, -1380.59, 25.16, -180.0 },
-    { 2278.24, -1387.41, 25.16, 0.0 },
-    { 2280.03, -1480.46, 23.66, -180.0 },
-    { 2266.43, -1487.29, 23.66, 0.0 },
-    { 1958.21, -1947.17, 14.91, -90.0 },
-    { 1965.04, -1960.50, 14.91, 90.0 }
-};
-
 static bool:gVlakAktivan[VLAK_BROJ], gVlakNpc[VLAK_BROJ], gVlakVozilo[VLAK_BROJ], gVlakEpoha;
 static Float:gVlakZadnje[VLAK_BROJ][3], Float:gVlakUdalj[VLAK_BROJ][sizeof gVlakPrijelaz], gVlakTrubaDo[VLAK_BROJ];
 static gVlakRampa[sizeof gVlakRampe] = { -1, ... }, bool:gVlakSpusteno[sizeof gVlakPrijelaz], gVlakZvono[sizeof gVlakPrijelaz];
 
 VlakUkloni(playerid)
 {
-    RemoveBuildingForPlayer(playerid, 1374, 0.0, 0.0, 0.0, 6000.0);
+    for (new j = 0; j < VLAK_VANILIJA * 2; j++) RemoveBuildingForPlayer(playerid, 1374, gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2], 1.0);
 }
 
 static VlakRampaPomakni(k, bool:dolje)
@@ -194,11 +176,7 @@ InitVlakovi()
 {
     gVlakEpoha = GetTickCount();
     for (new j = 0; j < sizeof gVlakRampe; j++)
-    {
         gVlakRampa[j] = Objekt_Stvori(VLAK_RAMPA, gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2], 0.0, 5.0, gVlakRampe[j][3], 0, 0, -1, 300.0, 1);
-        Objekt_Stvori(VLAK_RAMPA_POSTOLJE, gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2] - 0.86, 0.0, 0.0, gVlakRampe[j][3] - 180.0, 0, 0, -1, 300.0);
-    }
-    for (new j = 0; j < sizeof gVlakSvjetla; j++) Objekt_Stvori(VLAK_SVJETLO, gVlakSvjetla[j][0], gVlakSvjetla[j][1], gVlakSvjetla[j][2], 0.0, 0.0, gVlakSvjetla[j][3], 0, 0, -1, 300.0);
     for (new i = 0; i < VLAK_BROJ; i++) for (new k = 0; k < sizeof gVlakPrijelaz; k++) gVlakUdalj[i][k] = 99999.0;
     for (new i = 0; i < VLAK_BROJ; i++)
     {
