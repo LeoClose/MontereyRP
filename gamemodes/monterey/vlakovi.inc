@@ -187,7 +187,7 @@ VlakTick()
 InitVlakovi()
 {
     gVlakEpoha = GetTickCount();
-    for (new j = 0; j < sizeof gVlakSvjetla; j++) Objekt_Stvori(VLAK_SVJETLO, gVlakSvjetla[j][0], gVlakSvjetla[j][1], gVlakSvjetla[j][2], 0.0, 0.0, gVlakSvjetla[j][3], 0, 0, -1, 300.0);
+    for (new j = 0; j < sizeof gVlakSvjetla; j++) CreateObject(VLAK_SVJETLO, gVlakSvjetla[j][0], gVlakSvjetla[j][1], gVlakSvjetla[j][2], 0.0, 0.0, gVlakSvjetla[j][3], 300.0);
     for (new j = 0; j < sizeof gVlakRampe; j++) gVlakRampa[j] = Objekt_Stvori(VLAK_RAMPA, gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2], 0.0, 5.0, gVlakRampe[j][3], 0, 0, -1, 300.0, 1);
     for (new i = 0; i < VLAK_BROJ; i++) for (new k = 0; k < sizeof gVlakPrijelaz; k++) gVlakUdalj[i][k] = 99999.0;
     for (new i = 0; i < VLAK_BROJ; i++)
