@@ -5,9 +5,9 @@
 #define KOLO_KORAK      6.0
 #define KOLO_KORAK_S    2.0
 #define KOLO_DOMET      700.0
-#define KOLO_ZAKRET     -90.0
+#define KOLO_ZAKRET     90.0
 
-static const Float:gKoloSrediste[3] = { 389.7734, -2028.4688, 20.8 };
+static const Float:gKoloSrediste[3] = { 389.7734, -2028.4688, 23.07 };
 static const Float:gKoloKabine[KOLO_SJEDALA][3] = {
     { 0.0699, 0.0600, -11.7500 },
     { -6.9100, -0.0899, -9.5000 },
@@ -33,10 +33,10 @@ KoloUkloni(playerid)
 
 static KoloKabinaPoz(k, Float:kut, &Float:x, &Float:y, &Float:z)
 {
-    new Float:py = -gKoloKabine[k][0], Float:pz = gKoloKabine[k][2], Float:c = floatcos(kut, degrees), Float:s = floatsin(kut, degrees);
-    x = gKoloSrediste[0] + gKoloKabine[k][1];
-    y = gKoloSrediste[1] + py * c - pz * s;
-    z = gKoloSrediste[2] + py * s + pz * c;
+    new Float:py = gKoloKabine[k][0], Float:pz = gKoloKabine[k][2], Float:c = floatcos(kut, degrees), Float:s = floatsin(kut, degrees);
+    x = gKoloSrediste[0] - gKoloKabine[k][1];
+    y = gKoloSrediste[1] + py * c + pz * s;
+    z = gKoloSrediste[2] - py * s + pz * c;
 }
 
 static KoloKorak()

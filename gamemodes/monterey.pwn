@@ -401,6 +401,7 @@ public OnGameModeInit()
     InitPijaca();
     InitOpstina();
     InitHeli();
+    VlakUkloni(INVALID_PLAYER_ID);
     InitVlakovi();
     InitAvioni();
     InitPlaca();
@@ -499,6 +500,7 @@ public Sekunda()
     PrijevozTick();
     MapaKamionDepoTick();
     CivilVozilaTick();
+    VlakTick();
     BankaTick();
     RacunaloTick();
     VijestiTick();
