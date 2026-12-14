@@ -22,12 +22,7 @@ static const gVlakOd[VLAK_BROJ] = { 0, 123200, 246500, 369700, 493000, 616300, 7
 
 #define VLAK_RAMPA          968
 #define VLAK_RAMPA_S        2.5
-#define VLAK_STUP           19089
-#define VLAK_ZNAK           19477
-#define VLAK_LAMPA          19478
-#define VLAK_ZARULJA        19282
-#define VLAK_TREPTAJ_MS     500
-#define VLAK_SKRIVENO       60.0
+#define VLAK_SVJETLO        1373
 #define VLAK_PRILAZ         200.0
 #define VLAK_NA_PRIJELAZU   25.0
 #define VLAK_PROSAO         100.0
@@ -125,51 +120,6 @@ static const Float:gVlakSvjetla[][5] = {
 static bool:gVlakAktivan[VLAK_BROJ], gVlakNpc[VLAK_BROJ], gVlakVozilo[VLAK_BROJ], gVlakEpoha;
 static Float:gVlakZadnje[VLAK_BROJ][3], Float:gVlakUdalj[VLAK_BROJ][sizeof gVlakPrijelaz], gVlakTrubaDo[VLAK_BROJ];
 static gVlakRampa[sizeof gVlakRampe] = { -1, ... }, bool:gVlakSpusteno[sizeof gVlakPrijelaz], gVlakZvono[sizeof gVlakPrijelaz];
-static gVlakZarulja[sizeof gVlakSvjetla][2], bool:gVlakUpaljena[sizeof gVlakSvjetla][2], bool:gVlakTreptaj;
-
-static VlakLokalno(j, Float:lx, Float:ly, &Float:x, &Float:y)
-{
-    new Float:c = floatcos(gVlakSvjetla[j][3], degrees), Float:s = floatsin(gVlakSvjetla[j][3], degrees);
-    x = gVlakSvjetla[j][0] + lx * c - ly * s;
-    y = gVlakSvjetla[j][1] + lx * s + ly * c;
-}
-
-static VlakSvjetloStvori(j)
-{
-    new Float:z = gVlakSvjetla[j][2] - 2.16, Float:rz = gVlakSvjetla[j][3], Float:x, Float:y, o;
-    o = Objekt_Stvori(VLAK_STUP, gVlakSvjetla[j][0], gVlakSvjetla[j][1], z + 4.3, 0.0, 0.0, rz, 0, 0, -1, 300.0);
-    Objekt_Materijal(o, 0, 1373, "traincross", "alumox64");
-    VlakLokalno(j, 0.05, 0.0, x, y);
-    o = Objekt_Stvori(VLAK_ZNAK, x, y, z + 3.6, 0.0, 0.0, rz, 0, 0, -1, 300.0);
-    Objekt_Materijal(o, 0, 1373, "traincross", "railxing");
-    for (new k = 0; k < 2; k++)
-    {
-        VlakLokalno(j, 0.08, k ? 0.45 : -0.45, x, y);
-        o = Objekt_Stvori(VLAK_LAMPA, x, y, z + 2.6, 0.0, 0.0, rz, 0, 0, -1, 300.0);
-        Objekt_Materijal(o, 0, 1373, "traincross", "trainwarninglight");
-        VlakLokalno(j, 0.25, k ? 0.45 : -0.45, x, y);
-        gVlakZarulja[j][k] = Objekt_Stvori(VLAK_ZARULJA, x, y, z + 2.6 - VLAK_SKRIVENO, 0.0, 0.0, rz, 0, 0, -1, 300.0);
-    }
-}
-
-forward VlakTrepni();
-public VlakTrepni()
-{
-    gVlakTreptaj = !gVlakTreptaj;
-    for (new j = 0; j < sizeof gVlakSvjetla; j++)
-    {
-        new bool:dolje = gVlakSpusteno[floatround(gVlakSvjetla[j][4])];
-        for (new k = 0; k < 2; k++)
-        {
-            new bool:upali = dolje && (k == 0) == gVlakTreptaj;
-            if (upali == gVlakUpaljena[j][k]) continue;
-            gVlakUpaljena[j][k] = upali;
-            new Float:x, Float:y, Float:z;
-            Objekt_Poz(gVlakZarulja[j][k], x, y, z);
-            Objekt_PostaviPoz(gVlakZarulja[j][k], x, y, z + (upali ? VLAK_SKRIVENO : -VLAK_SKRIVENO));
-        }
-    }
-}
 
 static VlakRampaPomakni(k, bool:dolje)
 {
@@ -237,8 +187,7 @@ VlakTick()
 InitVlakovi()
 {
     gVlakEpoha = GetTickCount();
-    for (new j = 0; j < sizeof gVlakSvjetla; j++) VlakSvjetloStvori(j);
-    SetTimer("VlakTrepni", VLAK_TREPTAJ_MS, true);
+    for (new j = 0; j < sizeof gVlakSvjetla; j++) Objekt_Stvori(VLAK_SVJETLO, gVlakSvjetla[j][0], gVlakSvjetla[j][1], gVlakSvjetla[j][2], 0.0, 0.0, gVlakSvjetla[j][3], 0, 0, -1, 300.0);
     for (new j = 0; j < sizeof gVlakRampe; j++) gVlakRampa[j] = Objekt_Stvori(VLAK_RAMPA, gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2], 0.0, 5.0, gVlakRampe[j][3], 0, 0, -1, 300.0, 1);
     for (new i = 0; i < VLAK_BROJ; i++) for (new k = 0; k < sizeof gVlakPrijelaz; k++) gVlakUdalj[i][k] = 99999.0;
     for (new i = 0; i < VLAK_BROJ; i++)
