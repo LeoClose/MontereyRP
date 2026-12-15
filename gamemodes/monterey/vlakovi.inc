@@ -25,7 +25,8 @@ static const gVlakOd[VLAK_BROJ] = { 0, 123200, 246500, 369700, 493000, 616300, 7
 #define VLAK_RAMPA_S        2.5
 #define VLAK_DIO_METAL      0
 #define VLAK_DIO_LAMPA      1
-#define VLAK_DIO_X          2
+#define VLAK_DIO_CRVENA     2
+#define VLAK_DIO_BIJELA     3
 #define VLAK_LAMPE          4
 #define VLAK_PRILAZ         200.0
 #define VLAK_NA_PRIJELAZU   25.0
@@ -110,34 +111,47 @@ static const Float:gVlakRampe[][4] = {
 };
 
 static const gVlakDioModel[][2] = {
-    { 1308, VLAK_DIO_METAL },
+    { 19087, VLAK_DIO_METAL },
+    { 19087, VLAK_DIO_METAL },
+    { 19087, VLAK_DIO_METAL },
+    { 19087, VLAK_DIO_METAL },
     { 1238, VLAK_DIO_METAL },
-    { 19087, VLAK_DIO_METAL },
-    { 19087, VLAK_DIO_METAL },
-    { 19087, VLAK_DIO_METAL },
-    { 19087, VLAK_DIO_METAL },
-    { 19476, VLAK_DIO_X },
-    { 19476, VLAK_DIO_X },
+    { 1308, VLAK_DIO_METAL },
+    { 19478, VLAK_DIO_CRVENA },
+    { 19478, VLAK_DIO_BIJELA },
+    { 19478, VLAK_DIO_CRVENA },
+    { 19478, VLAK_DIO_BIJELA },
+    { 19478, VLAK_DIO_CRVENA },
+    { 19478, VLAK_DIO_CRVENA },
+    { 19478, VLAK_DIO_BIJELA },
+    { 19478, VLAK_DIO_BIJELA },
+    { 19478, VLAK_DIO_CRVENA },
     { 19143, VLAK_DIO_LAMPA },
     { 19143, VLAK_DIO_LAMPA },
     { 19143, VLAK_DIO_LAMPA },
     { 19143, VLAK_DIO_LAMPA }
 };
 static const Float:gVlakDio[][6] = {
-    { -0.170, 0.039, 3.436, 180.0, 0.0, 0.0 },
-    { -0.245, -0.025, -1.080, 0.0, 0.0, 0.0 },
-    { -0.240, 0.090, 3.190, 90.0, 0.0, 0.0 },
-    { -0.240, 2.040, 3.190, 90.0, 0.0, 0.0 },
-    { -0.240, 0.090, 3.700, 82.41, 0.0, 0.0 },
-    { -0.240, 1.976, 3.465, 82.41, 0.0, 0.0 },
-    { -0.370, -0.010, 2.050, 45.0, 0.0, 0.0 },
-    { -0.360, -0.010, 2.050, -45.0, 0.0, 0.0 },
-    { -0.290, -0.095, 0.872, 0.0, 90.0, 70.0 },
-    { -0.290, 0.106, 0.872, 0.0, -90.0, 110.0 },
-    { -0.290, 3.940, 3.380, 20.0, 0.0, 90.0 },
-    { -0.290, 4.340, 3.380, 20.0, 0.0, 90.0 }
+    { -0.240, -0.010, 3.190, 90.00, 0.00, 0.00 },
+    { -0.240, 1.478, 3.190, 90.00, 0.00, 0.00 },
+    { -0.240, -0.010, 3.700, 82.64, 0.00, 0.00 },
+    { -0.240, 1.498, 3.505, 82.64, 0.00, 0.00 },
+    { -0.245, -0.025, -1.080, 0.00, 0.00, 0.00 },
+    { -0.170, 0.039, 3.436, -180.00, 0.00, 0.00 },
+    { -0.375, -0.293, 1.767, 45.00, 0.00, 0.00 },
+    { -0.375, -0.151, 1.909, 45.00, 0.00, 0.00 },
+    { -0.375, -0.010, 2.050, 45.00, 0.00, 0.00 },
+    { -0.375, 0.131, 2.191, 45.00, 0.00, 0.00 },
+    { -0.375, 0.273, 2.333, 45.00, 0.00, 0.00 },
+    { -0.370, -0.293, 2.333, -45.00, 0.00, 0.00 },
+    { -0.370, -0.151, 2.191, -45.00, 0.00, 0.00 },
+    { -0.370, 0.131, 1.909, -45.00, 0.00, 0.00 },
+    { -0.370, 0.273, 1.767, -45.00, 0.00, 0.00 },
+    { -0.290, -0.095, 0.872, 0.00, 90.00, 70.00 },
+    { -0.290, 0.106, 0.872, 0.00, -90.00, 110.00 },
+    { -0.290, 3.940, 3.380, 20.00, 0.00, 90.00 },
+    { -0.290, 4.210, 3.380, 20.00, 0.00, 90.00 }
 };
-static const gVlakDioTekst[][] = { "RAILROAD", "CROSSING" };
 
 static bool:gVlakAktivan[VLAK_BROJ], gVlakNpc[VLAK_BROJ], gVlakVozilo[VLAK_BROJ], gVlakEpoha;
 static Float:gVlakZadnje[VLAK_BROJ][3], Float:gVlakUdalj[VLAK_BROJ][sizeof gVlakPrijelaz], gVlakTrubaDo[VLAK_BROJ];
@@ -164,14 +178,15 @@ static VlakLampe(k, faza)
 
 static VlakPrijelazStvori(j)
 {
-    new Float:a = gVlakRampe[j][3] - 90.0, Float:c = floatcos(a, degrees), Float:sn = floatsin(a, degrees), l = 0, x = 0;
+    new Float:a = gVlakRampe[j][3] - 90.0, Float:c = floatcos(a, degrees), Float:sn = floatsin(a, degrees), l = 0;
     for (new d = 0; d < sizeof gVlakDio; d++)
     {
         new o = Objekt_Stvori(gVlakDioModel[d][0], gVlakRampe[j][0] + gVlakDio[d][0] * c - gVlakDio[d][1] * sn, gVlakRampe[j][1] + gVlakDio[d][0] * sn + gVlakDio[d][1] * c, gVlakRampe[j][2] + gVlakDio[d][2], gVlakDio[d][3], gVlakDio[d][4], gVlakDio[d][5] + a, 0, 0, -1, 300.0, 1);
         switch (gVlakDioModel[d][1])
         {
-            case VLAK_DIO_METAL: for (new m = 0; m < 5; m++) Objekt_Materijal(o, m, VLAK_RAMPA, "traincross", "alumox64", 0);
-            case VLAK_DIO_X: Objekt_MaterijalTekst(o, 0, gVlakDioTekst[x++], OBJECT_MATERIAL_SIZE_256x64, "Arial", 34, 1, 0xFF000000, 0xFFFFFFFF, _:OBJECT_MATERIAL_TEXT_ALIGN_CENTRE);
+            case VLAK_DIO_METAL: for (new m = 0, n = gVlakDioModel[d][0] == 1308 ? 5 : 1; m < n; m++) Objekt_Materijal(o, m, VLAK_RAMPA, "traincross", "alumox64", 0xFFFFFFFF);
+            case VLAK_DIO_CRVENA: Objekt_MaterijalTekst(o, 0, " ", OBJECT_MATERIAL_SIZE_32x32, "Arial", 8, 0, 0, 0xFFB01010, _:OBJECT_MATERIAL_TEXT_ALIGN_CENTRE);
+            case VLAK_DIO_BIJELA: Objekt_MaterijalTekst(o, 0, " ", OBJECT_MATERIAL_SIZE_32x32, "Arial", 8, 0, 0, 0xFFF0F0F0, _:OBJECT_MATERIAL_TEXT_ALIGN_CENTRE);
             case VLAK_DIO_LAMPA: gVlakLampa[j][l++] = o;
         }
     }
