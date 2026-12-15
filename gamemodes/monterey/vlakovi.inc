@@ -20,12 +20,13 @@ static const Float:gVlakStart[VLAK_BROJ][4] = {
 };
 static const gVlakOd[VLAK_BROJ] = { 0, 123200, 246500, 369700, 493000, 616300, 739500, 862800, 986000, 1109300 };
 
-#define VLAK_RAMPA          968
+#define VLAK_RAMPA          1374
+#define VLAK_VANILIJA       14
 #define VLAK_RAMPA_S        2.5
 #define VLAK_PRILAZ         200.0
 #define VLAK_NA_PRIJELAZU   25.0
 #define VLAK_PROSAO         100.0
-#define VLAK_ZVONO_S        3
+#define VLAK_ZVONO_S        6
 #define VLAK_TRUBA_DALEKO   220.0
 #define VLAK_TRUBA_BLIZU    60.0
 #define VLAK_ISPRED         200.0
@@ -107,8 +108,9 @@ static gVlakRampa[sizeof gVlakRampe] = { -1, ... }, bool:gVlakSpusteno[sizeof gV
 static VlakRampaPomakni(k, bool:dolje)
 {
     gVlakSpusteno[k] = dolje;
+    if (k < VLAK_VANILIJA) return;
     for (new j = k * 2; j < k * 2 + 2; j++)
-        ObjektPomakni(gVlakRampa[j], gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2], 0.0, dolje ? 90.0 : 5.0, gVlakRampe[j][3], VLAK_RAMPA_S);
+        ObjektPomakni(gVlakRampa[j], gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2], dolje ? 0.0 : 85.0, 0.0, gVlakRampe[j][3] - 90.0, VLAK_RAMPA_S);
 }
 
 static VlakTrubi(i, ms)
@@ -163,14 +165,14 @@ VlakTick()
             gVlakZvono[k] = 0;
             continue;
         }
-        if (gVlakZvono[k]++ % VLAK_ZVONO_S == 0) ZvukTocka(gVlakPrijelaz[k][0], gVlakPrijelaz[k][1], gVlakPrijelaz[k][2], 0, 0, "rampa_zvono", 70.0);
+        if (gVlakZvono[k]++ % VLAK_ZVONO_S == 0) ZvukTocka(gVlakPrijelaz[k][0], gVlakPrijelaz[k][1], gVlakPrijelaz[k][2], 0, 0, "rampa_zvono", 60.0, 0.35);
     }
 }
 
 InitVlakovi()
 {
     gVlakEpoha = GetTickCount();
-    for (new j = 0; j < sizeof gVlakRampe; j++) gVlakRampa[j] = Objekt_Stvori(VLAK_RAMPA, gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2], 0.0, 5.0, gVlakRampe[j][3], 0, 0, -1, 300.0, 1);
+    for (new j = VLAK_VANILIJA * 2; j < sizeof gVlakRampe; j++) gVlakRampa[j] = Objekt_Stvori(VLAK_RAMPA, gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2], 85.0, 0.0, gVlakRampe[j][3] - 90.0, 0, 0, -1, 300.0, 1);
     for (new i = 0; i < VLAK_BROJ; i++) for (new k = 0; k < sizeof gVlakPrijelaz; k++) gVlakUdalj[i][k] = 99999.0;
     for (new i = 0; i < VLAK_BROJ; i++)
     {
