@@ -23,6 +23,10 @@ static const gVlakOd[VLAK_BROJ] = { 0, 123200, 246500, 369700, 493000, 616300, 7
 #define VLAK_RAMPA          1374
 #define VLAK_VANILIJA       14
 #define VLAK_RAMPA_S        2.5
+#define VLAK_STUP            3440
+#define VLAK_PODNOZJE        18762
+#define VLAK_STUP_POMAK      0.45
+#define VLAK_RAMPA_VISINA    1.35
 #define VLAK_PRILAZ         200.0
 #define VLAK_NA_PRIJELAZU   25.0
 #define VLAK_PROSAO         100.0
@@ -34,6 +38,8 @@ static const gVlakOd[VLAK_BROJ] = { 0, 123200, 246500, 369700, 493000, 616300, 7
 #define VLAK_ISPRED         200.0
 #define VLAK_ISPRED_SIRINA  5.0
 #define VLAK_TRUBA_PAUZA    4
+#define VLAK_TRUBA_DOMET    300.0
+#define VLAK_TRUBA_JACINA   0.7
 
 static const Float:gVlakPrijelaz[][3] = {
     { -1982.18, -580.10, 26.24 },
@@ -126,6 +132,7 @@ static VlakTrubi(i, ms)
     if (sad < gVlakTrubaDo[i]) return;
     gVlakTrubaDo[i] = sad + VLAK_TRUBA_PAUZA;
     Lik_Trubi(gVlakNpc[i], ms);
+    ZvukTocka(gVlakZadnje[i][0], gVlakZadnje[i][1], gVlakZadnje[i][2], 0, 0, ms > 2000 ? "vlak_truba_duga" : "vlak_truba_kratka", VLAK_TRUBA_DOMET, VLAK_TRUBA_JACINA);
 }
 
 VlakTick()
@@ -188,6 +195,12 @@ VlakTick()
 InitVlakovi()
 {
     gVlakEpoha = GetTickCount();
+    for (new j = VLAK_VANILIJA * 2; j < sizeof gVlakRampe; j++)
+    {
+        new Float:a = gVlakRampe[j][3] - 90.0, Float:x = gVlakRampe[j][0] - VLAK_STUP_POMAK * floatcos(a, degrees), Float:y = gVlakRampe[j][1] - VLAK_STUP_POMAK * floatsin(a, degrees), Float:tlo = gVlakRampe[j][2] - VLAK_RAMPA_VISINA;
+        Objekt_Stvori(VLAK_PODNOZJE, x, y, tlo - 2.25, 0.0, 0.0, a, 0, 0, -1, 300.0, 1);
+        Objekt_Stvori(VLAK_STUP, x, y, tlo + 1.12, 0.0, 0.0, a, 0, 0, -1, 300.0, 1);
+    }
     for (new j = VLAK_VANILIJA * 2; j < sizeof gVlakRampe; j++) gVlakRampa[j] = Objekt_Stvori(VLAK_RAMPA, gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2], 85.0, 0.0, gVlakRampe[j][3] - 90.0, 0, 0, -1, 300.0, 1);
     for (new i = 0; i < VLAK_BROJ; i++) for (new k = 0; k < sizeof gVlakPrijelaz; k++) gVlakUdalj[i][k] = 99999.0;
     for (new i = 0; i < VLAK_BROJ; i++)
