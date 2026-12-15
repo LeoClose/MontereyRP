@@ -23,10 +23,10 @@ static const gVlakOd[VLAK_BROJ] = { 0, 123200, 246500, 369700, 493000, 616300, 7
 #define VLAK_RAMPA          1374
 #define VLAK_VANILIJA       14
 #define VLAK_RAMPA_S        2.5
-#define VLAK_STUP            3440
-#define VLAK_PODNOZJE        18762
-#define VLAK_STUP_POMAK      0.45
-#define VLAK_RAMPA_VISINA    1.35
+#define VLAK_DIO_METAL      0
+#define VLAK_DIO_LAMPA      1
+#define VLAK_DIO_X          2
+#define VLAK_LAMPE          4
 #define VLAK_PRILAZ         200.0
 #define VLAK_NA_PRIJELAZU   25.0
 #define VLAK_PROSAO         100.0
@@ -109,9 +109,39 @@ static const Float:gVlakRampe[][4] = {
     { 1966.14, -1960.04, 14.10, 180.0 }
 };
 
+static const gVlakDioModel[][2] = {
+    { 1308, VLAK_DIO_METAL },
+    { 1238, VLAK_DIO_METAL },
+    { 19087, VLAK_DIO_METAL },
+    { 19087, VLAK_DIO_METAL },
+    { 19087, VLAK_DIO_METAL },
+    { 19087, VLAK_DIO_METAL },
+    { 19476, VLAK_DIO_X },
+    { 19476, VLAK_DIO_X },
+    { 19143, VLAK_DIO_LAMPA },
+    { 19143, VLAK_DIO_LAMPA },
+    { 19143, VLAK_DIO_LAMPA },
+    { 19143, VLAK_DIO_LAMPA }
+};
+static const Float:gVlakDio[][6] = {
+    { -0.170, 0.039, 3.436, 180.0, 0.0, 0.0 },
+    { -0.245, -0.025, -1.080, 0.0, 0.0, 0.0 },
+    { -0.240, 0.090, 3.190, 90.0, 0.0, 0.0 },
+    { -0.240, 2.040, 3.190, 90.0, 0.0, 0.0 },
+    { -0.240, 0.090, 3.700, 82.41, 0.0, 0.0 },
+    { -0.240, 1.976, 3.465, 82.41, 0.0, 0.0 },
+    { -0.370, -0.010, 2.050, 45.0, 0.0, 0.0 },
+    { -0.360, -0.010, 2.050, -45.0, 0.0, 0.0 },
+    { -0.290, -0.095, 0.872, 0.0, 90.0, 70.0 },
+    { -0.290, 0.106, 0.872, 0.0, -90.0, 110.0 },
+    { -0.290, 3.940, 3.380, 20.0, 0.0, 90.0 },
+    { -0.290, 4.340, 3.380, 20.0, 0.0, 90.0 }
+};
+static const gVlakDioTekst[][] = { "RAILROAD", "CROSSING" };
+
 static bool:gVlakAktivan[VLAK_BROJ], gVlakNpc[VLAK_BROJ], gVlakVozilo[VLAK_BROJ], gVlakEpoha;
 static Float:gVlakZadnje[VLAK_BROJ][3], Float:gVlakUdalj[VLAK_BROJ][sizeof gVlakPrijelaz], gVlakTrubaDo[VLAK_BROJ];
-static gVlakRampa[sizeof gVlakRampe] = { -1, ... }, bool:gVlakSpusteno[sizeof gVlakPrijelaz], gVlakZvono[sizeof gVlakPrijelaz];
+static gVlakRampa[sizeof gVlakRampe] = { -1, ... }, bool:gVlakSpusteno[sizeof gVlakPrijelaz], gVlakZvono[sizeof gVlakPrijelaz], gVlakLampa[sizeof gVlakRampe][VLAK_LAMPE];
 
 static VlakRampaPomakni(k, bool:dolje)
 {
@@ -119,6 +149,32 @@ static VlakRampaPomakni(k, bool:dolje)
     if (k < VLAK_VANILIJA) return;
     for (new j = k * 2; j < k * 2 + 2; j++)
         ObjektPomakni(gVlakRampa[j], gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2], dolje ? 0.0 : 85.0, 0.0, gVlakRampe[j][3] - 90.0, VLAK_RAMPA_S);
+}
+
+static VlakLampe(k, faza)
+{
+    if (k < VLAK_VANILIJA) return;
+    for (new j = k * 2; j < k * 2 + 2; j++)
+        for (new l = 0; l < VLAK_LAMPE; l++)
+        {
+            if (faza == l % 2) Objekt_Materijal(gVlakLampa[j][l], 1, 19143, "pinspotlights", "lighton", 0xFFFF2020);
+            else Objekt_Materijal(gVlakLampa[j][l], 1, VLAK_RAMPA, "traincross", "trainwarninglight", 0);
+        }
+}
+
+static VlakPrijelazStvori(j)
+{
+    new Float:a = gVlakRampe[j][3] - 90.0, Float:c = floatcos(a, degrees), Float:sn = floatsin(a, degrees), l = 0, x = 0;
+    for (new d = 0; d < sizeof gVlakDio; d++)
+    {
+        new o = Objekt_Stvori(gVlakDioModel[d][0], gVlakRampe[j][0] + gVlakDio[d][0] * c - gVlakDio[d][1] * sn, gVlakRampe[j][1] + gVlakDio[d][0] * sn + gVlakDio[d][1] * c, gVlakRampe[j][2] + gVlakDio[d][2], gVlakDio[d][3], gVlakDio[d][4], gVlakDio[d][5] + a, 0, 0, -1, 300.0, 1);
+        switch (gVlakDioModel[d][1])
+        {
+            case VLAK_DIO_METAL: for (new m = 0; m < 5; m++) Objekt_Materijal(o, m, VLAK_RAMPA, "traincross", "alumox64", 0);
+            case VLAK_DIO_X: Objekt_MaterijalTekst(o, 0, gVlakDioTekst[x++], OBJECT_MATERIAL_SIZE_256x64, "Arial", 34, 1, 0xFF000000, 0xFFFFFFFF, _:OBJECT_MATERIAL_TEXT_ALIGN_CENTRE);
+            case VLAK_DIO_LAMPA: gVlakLampa[j][l++] = o;
+        }
+    }
 }
 
 static VlakZvono(k, const klip[])
@@ -173,9 +229,14 @@ VlakTick()
     }
     for (new k = 0; k < sizeof gVlakPrijelaz; k++)
     {
-        if (dolje[k] != gVlakSpusteno[k]) VlakRampaPomakni(k, dolje[k]);
+        if (dolje[k] != gVlakSpusteno[k])
+        {
+            VlakRampaPomakni(k, dolje[k]);
+            if (!dolje[k]) VlakLampe(k, -1);
+        }
         if (dolje[k])
         {
+            VlakLampe(k, gVlakZvono[k] % 2);
             if (!gVlakZvono[k]) VlakZvono(k, "rampa_zvono_pocetak");
             else if (gVlakZvono[k] % VLAK_ZVONO_S == 0) VlakZvono(k, "rampa_zvono_petlja");
             gVlakZvono[k]++;
@@ -197,9 +258,8 @@ InitVlakovi()
     gVlakEpoha = GetTickCount();
     for (new j = VLAK_VANILIJA * 2; j < sizeof gVlakRampe; j++)
     {
-        new Float:a = gVlakRampe[j][3] - 90.0, Float:x = gVlakRampe[j][0] - VLAK_STUP_POMAK * floatcos(a, degrees), Float:y = gVlakRampe[j][1] - VLAK_STUP_POMAK * floatsin(a, degrees), Float:tlo = gVlakRampe[j][2] - VLAK_RAMPA_VISINA;
-        Objekt_Stvori(VLAK_PODNOZJE, x, y, tlo - 2.25, 0.0, 0.0, a, 0, 0, -1, 300.0, 1);
-        Objekt_Stvori(VLAK_STUP, x, y, tlo + 1.12, 0.0, 0.0, a, 0, 0, -1, 300.0, 1);
+        VlakPrijelazStvori(j);
+        for (new l = 0; l < VLAK_LAMPE; l++) Objekt_Materijal(gVlakLampa[j][l], 1, VLAK_RAMPA, "traincross", "trainwarninglight", 0);
     }
     for (new j = VLAK_VANILIJA * 2; j < sizeof gVlakRampe; j++) gVlakRampa[j] = Objekt_Stvori(VLAK_RAMPA, gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2], 85.0, 0.0, gVlakRampe[j][3] - 90.0, 0, 0, -1, 300.0, 1);
     for (new i = 0; i < VLAK_BROJ; i++) for (new k = 0; k < sizeof gVlakPrijelaz; k++) gVlakUdalj[i][k] = 99999.0;
