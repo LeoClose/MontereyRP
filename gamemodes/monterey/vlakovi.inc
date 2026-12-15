@@ -26,7 +26,9 @@ static const gVlakOd[VLAK_BROJ] = { 0, 123200, 246500, 369700, 493000, 616300, 7
 #define VLAK_PRILAZ         200.0
 #define VLAK_NA_PRIJELAZU   25.0
 #define VLAK_PROSAO         100.0
-#define VLAK_ZVONO_S        6
+#define VLAK_ZVONO_S        5
+#define VLAK_ZVONO_DOMET    60.0
+#define VLAK_ZVONO_JACINA   0.35
 #define VLAK_TRUBA_DALEKO   220.0
 #define VLAK_TRUBA_BLIZU    60.0
 #define VLAK_ISPRED         200.0
@@ -113,6 +115,11 @@ static VlakRampaPomakni(k, bool:dolje)
         ObjektPomakni(gVlakRampa[j], gVlakRampe[j][0], gVlakRampe[j][1], gVlakRampe[j][2], dolje ? 0.0 : 85.0, 0.0, gVlakRampe[j][3] - 90.0, VLAK_RAMPA_S);
 }
 
+static VlakZvono(k, const klip[])
+{
+    ZvukTocka(gVlakPrijelaz[k][0], gVlakPrijelaz[k][1], gVlakPrijelaz[k][2], 0, 0, klip, VLAK_ZVONO_DOMET, VLAK_ZVONO_JACINA);
+}
+
 static VlakTrubi(i, ms)
 {
     new sad = gettime();
@@ -160,12 +167,21 @@ VlakTick()
     for (new k = 0; k < sizeof gVlakPrijelaz; k++)
     {
         if (dolje[k] != gVlakSpusteno[k]) VlakRampaPomakni(k, dolje[k]);
-        if (!dolje[k])
+        if (dolje[k])
         {
-            gVlakZvono[k] = 0;
-            continue;
+            if (!gVlakZvono[k]) VlakZvono(k, "rampa_zvono_pocetak");
+            else if (gVlakZvono[k] % VLAK_ZVONO_S == 0) VlakZvono(k, "rampa_zvono_petlja");
+            gVlakZvono[k]++;
         }
-        if (gVlakZvono[k]++ % VLAK_ZVONO_S == 0) ZvukTocka(gVlakPrijelaz[k][0], gVlakPrijelaz[k][1], gVlakPrijelaz[k][2], 0, 0, "rampa_zvono", 60.0, 0.35);
+        else if (gVlakZvono[k])
+        {
+            if (gVlakZvono[k] % VLAK_ZVONO_S == 0)
+            {
+                VlakZvono(k, "rampa_zvono_kraj");
+                gVlakZvono[k] = 0;
+            }
+            else gVlakZvono[k]++;
+        }
     }
 }
 
