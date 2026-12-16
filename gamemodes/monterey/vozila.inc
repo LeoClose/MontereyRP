@@ -42,7 +42,7 @@ public GepekKameraPrikaci(playerid, v)
     if (gInGepek[playerid] != v || !gGepekKamObj[playerid][1]) return;
     Objekt_Kamera(playerid, gGepekKamObj[playerid][1]);
 }
-static bool:gGepekLeaving[MAX_PLAYERS], Float:gGepekIzlaz[MAX_PLAYERS][3], Float:gGepekZdravlje[MAX_PLAYERS][2];
+static bool:gGepekLeaving[MAX_PLAYERS], gGepekSvijet[MAX_PLAYERS][2], Float:gGepekIzlaz[MAX_PLAYERS][3], Float:gGepekZdravlje[MAX_PLAYERS][2];
 
 InitGepek()
 {
@@ -417,20 +417,25 @@ KickFromGepek(v)
     SplitGepek(t);
     GepekKameraMakni(t);
     GepekIza(v, gGepekIzlaz[t][0], gGepekIzlaz[t][1], gGepekIzlaz[t][2]);
+    gGepekSvijet[t][0] = GetVehicleInterior(v);
+    gGepekSvijet[t][1] = GetVehicleVirtualWorld(v);
     gGepekLeaving[t] = true;
     TogglePlayerSpectating(t, false);
 }
 
-GepekSpawn(playerid)
+bool:GepekSpawn(playerid)
 {
-    if (!gGepekLeaving[playerid]) return;
+    if (!gGepekLeaving[playerid]) return false;
     gGepekLeaving[playerid] = false;
+    SetPlayerInterior(playerid, gGepekSvijet[playerid][0]);
+    SetPlayerVirtualWorld(playerid, gGepekSvijet[playerid][1]);
     SetPlayerPos(playerid, gGepekIzlaz[playerid][0], gGepekIzlaz[playerid][1], gGepekIzlaz[playerid][2]);
     SetPlayerHealth(playerid, gGepekZdravlje[playerid][0]);
     SetPlayerArmour(playerid, gGepekZdravlje[playerid][1]);
     VratiLisice(playerid);
     BlackScreen(playerid, false);
     SetCameraBehindPlayer(playerid);
+    return true;
 }
 
 GepekDisconnect(playerid)

@@ -12,6 +12,10 @@
 #define ST_PX               306.0
 #define ST_DIJELOVA         120
 #define ST_OBRUB            1.4
+#define ST_BOX_X            2.0
+#define ST_BOX_Y            2.58
+#define ST_BOX_H            5.16
+#define ST_BOX_K            8.55
 #define ST_SLOTOVA          32
 #define ST_POZ              0x263D1CFF
 #define ST_PANEL_BOJA       0x1B2C14FF
@@ -83,6 +87,19 @@ static SahSpremi(playerid)
 static PlayerText:StKutija(playerid, i, Float:x, Float:y, Float:w, Float:h, boja, bool:klik = false, const slika[] = "LD_SPAC:white")
 {
     new PlayerText:td = gSt[playerid][i] = TdSlika(playerid, x, y, w, h, boja, slika);
+    if (klik) PlayerTextDrawSetSelectable(playerid, td, true);
+    return td;
+}
+
+static PlayerText:StBox(playerid, i, Float:x, Float:y, Float:w, Float:h, boja, bool:klik = false)
+{
+    new PlayerText:td = gSt[playerid][i] = CreatePlayerTextDraw(playerid, x + ST_BOX_X, y + ST_BOX_Y, "_");
+    PlayerTextDrawFont(playerid, td, TEXT_DRAW_FONT_1);
+    PlayerTextDrawLetterSize(playerid, td, 0.0, (h - ST_BOX_H) / ST_BOX_K);
+    PlayerTextDrawUseBox(playerid, td, true);
+    PlayerTextDrawBoxColour(playerid, td, boja);
+    PlayerTextDrawTextSize(playerid, td, x + w - ST_BOX_X, h);
+    PlayerTextDrawSetShadow(playerid, td, 0);
     if (klik) PlayerTextDrawSetSelectable(playerid, td, true);
     return td;
 }
@@ -585,10 +602,10 @@ static StIgra(playerid)
 {
     StOcisti(playerid);
     gStEkran[playerid] = 1;
-    for (new i = 0; i < 64; i++) StKutija(playerid, SG_POLJE + i, ST_X + float(i % 8) * ST_S, ST_Y + float(i / 8) * ST_S, ST_S, ST_S, ST_SVIJETLO, true);
+    for (new i = 0; i < 64; i++) StBox(playerid, SG_POLJE + i, ST_X + float(i % 8) * ST_S, ST_Y + float(i / 8) * ST_S, ST_S, ST_S, ST_SVIJETLO, true);
     for (new i = 0; i < ST_DIJELOVA; i++) StKutija(playerid, SG_FIGURA + i, ST_X, ST_Y, 1.0, 1.0, 0xFFFFFFFF);
-    StKutija(playerid, SG_MODAL, ST_X + 10.0, ST_Y + 40.0, 140.0, 84.0, 0x1B2C14F6);
-    StKutija(playerid, SG_MODAL + 1, ST_X + 10.0, ST_Y + 40.0, 140.0, 24.0, ST_ZELENO);
+    StBox(playerid, SG_MODAL, ST_X + 10.0, ST_Y + 40.0, 140.0, 84.0, 0x1B2C14F6);
+    StBox(playerid, SG_MODAL + 1, ST_X + 10.0, ST_Y + 40.0, 140.0, 24.0, ST_ZELENO);
     StTekst(playerid, SG_MODAL + 2, ST_X + 80.0, ST_Y + 44.0, "_", 0xFFFFFFFF, 0.26, 1.15, TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN_CENTER);
     StTekst(playerid, SG_MODAL + 3, ST_X + 80.0, ST_Y + 70.0, "_", ST_TEKST, 0.15, 0.7, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
     StGumb(playerid, SG_MODAL + 4, ST_X + 46.0, ST_Y + 108.0, 62.0, ST_ZELENO, "_");
@@ -597,7 +614,7 @@ static StIgra(playerid)
     StTekst(playerid, SG_IME + 1, ST_X, ST_Y + 8.0 * ST_S + 2.0, "_", ST_TEKST, 0.15, 0.68);
     StKutija(playerid, SG_OCJENA, ST_X - 9.0, ST_Y, 6.0, 8.0 * ST_S, 0x403D39FF);
     StKutija(playerid, SG_OCJENA + 1, ST_X - 9.0, ST_Y, 6.0, 1.0, 0xFFFFFFFF);
-    StKutija(playerid, SG_PANEL, ST_PX, 104.0, 204.0, 196.0, ST_PANEL_BOJA);
+    StBox(playerid, SG_PANEL, ST_PX, 104.0, 204.0, 196.0, ST_PANEL_BOJA);
     StPanelTekst(playerid, SG_PANEL_NASLOV, 108.0, ST_TEKST, 0.17, 0.78);
     StPanelTekst(playerid, SG_POTEZI, 128.0, ST_TEKST, 0.16, 0.72);
     StPanelTekst(playerid, SG_KLASA, 174.0, 0xFFFFFFFF, 0.16, 0.72);
@@ -646,7 +663,7 @@ static StPolja(playerid, s, const ploca[64], bool:okreni)
         if (sq == zadnjiOd || sq == zadnjiDo || sq == od) boja = svijetlo ? 0xF5F682FF : 0xB9CA43FF;
         if (od != -1 && SahImaPotez(s, od, sq)) boja = ploca[sq] ? (svijetlo ? 0xF2E14CFF : 0xCDBB2EFF) : (svijetlo ? 0xF8F8A6FF : 0xCBD563FF);
         if (sq == kralj) boja = svijetlo ? 0xEB7B6AFF : 0xD9534AFF;
-        StBoja(playerid, SG_POLJE + i, boja);
+        StPozadina(playerid, SG_POLJE + i, boja);
     }
 }
 
@@ -661,10 +678,39 @@ static StSlotPusti(playerid, slot)
     gStSlotBroj[playerid][slot] = 0;
 }
 
+static StDio(playerid, PlayerText:td, v, oblik, Float:o, Float:x, Float:y, boja, bool:postavi)
+{
+    new Float:m = ST_S / 36.0, Float:px = x + (gStOblik[v][oblik][0] - o) * m, Float:py = y + (gStOblik[v][oblik][1] - o) * m, Float:w = (gStOblik[v][oblik][2] + o * 2.0) * m, Float:h = (gStOblik[v][oblik][3] + o * 2.0) * m;
+    if (gStOblik[v][oblik][4] == 1.0 || w < 4.5 || h < 6.5)
+    {
+        if (postavi)
+        {
+            PlayerTextDrawFont(playerid, td, TEXT_DRAW_FONT_SPRITE_DRAW);
+            PlayerTextDrawUseBox(playerid, td, false);
+            TdTekstAko(playerid, td, gStOblik[v][oblik][4] == 1.0 ? ("LD_BEAT:chit") : ("LD_SPAC:white"));
+            PlayerTextDrawTextSize(playerid, td, w, h);
+            PlayerTextDrawColour(playerid, td, boja);
+        }
+        PlayerTextDrawSetPos(playerid, td, px, py);
+        return;
+    }
+    if (postavi)
+    {
+        PlayerTextDrawFont(playerid, td, TEXT_DRAW_FONT_1);
+        TdTekstAko(playerid, td, "_");
+        PlayerTextDrawLetterSize(playerid, td, 0.0, (h - ST_BOX_H) / ST_BOX_K);
+        PlayerTextDrawUseBox(playerid, td, true);
+        PlayerTextDrawBoxColour(playerid, td, boja);
+        PlayerTextDrawSetShadow(playerid, td, 0);
+    }
+    PlayerTextDrawSetPos(playerid, td, px + ST_BOX_X, py + ST_BOX_Y);
+    PlayerTextDrawTextSize(playerid, td, px + w - ST_BOX_X, h);
+}
+
 static StSlot(playerid, slot, z, polje)
 {
-    new v = SahVrsta(z), bool:crna = z >= 'a', Float:x = ST_X + float(polje % 8) * ST_S, Float:y = ST_Y + float(polje / 8) * ST_S, Float:m = ST_S / 36.0, n = gStOblikBroj[v], ukupno = crna ? n : n * 2;
-    if (gStSlotZ[playerid][slot] != z)
+    new v = SahVrsta(z), bool:crna = z >= 'a', Float:x = ST_X + float(polje % 8) * ST_S, Float:y = ST_Y + float(polje / 8) * ST_S, n = gStOblikBroj[v], ukupno = crna ? n : n * 2, bool:novo = gStSlotZ[playerid][slot] != z;
+    if (novo)
     {
         StSlotPusti(playerid, slot);
         for (new k = 0; k < ST_DIJELOVA && gStSlotBroj[playerid][slot] < ukupno; k++)
@@ -673,19 +719,12 @@ static StSlot(playerid, slot, z, polje)
             gStDioZauzet[playerid][k] = true;
             gStSlotDio[playerid][slot][gStSlotBroj[playerid][slot]++] = k;
         }
-        for (new d = 0; d < gStSlotBroj[playerid][slot]; d++)
-        {
-            new PlayerText:td = gSt[playerid][SG_FIGURA + gStSlotDio[playerid][slot][d]], oblik = crna ? d : d % n, bool:obrub = !crna && d < n, Float:o = obrub ? ST_OBRUB : 0.0;
-            PlayerTextDrawTextSize(playerid, td, (gStOblik[v][oblik][2] + o * 2.0) * m, (gStOblik[v][oblik][3] + o * 2.0) * m);
-            TdTekstAko(playerid, td, gStOblik[v][oblik][4] == 1.0 ? ("LD_BEAT:chit") : ("LD_SPAC:white"));
-            PlayerTextDrawColour(playerid, td, crna ? 0x2F2C29FF : obrub ? 0x3D3A37FF : 0xFFFFFFFF);
-        }
         gStSlotZ[playerid][slot] = z;
     }
     for (new d = 0; d < gStSlotBroj[playerid][slot]; d++)
     {
-        new PlayerText:td = gSt[playerid][SG_FIGURA + gStSlotDio[playerid][slot][d]], oblik = crna ? d : d % n, Float:o = !crna && d < n ? ST_OBRUB : 0.0;
-        PlayerTextDrawSetPos(playerid, td, x + (gStOblik[v][oblik][0] - o) * m, y + (gStOblik[v][oblik][1] - o) * m);
+        new PlayerText:td = gSt[playerid][SG_FIGURA + gStSlotDio[playerid][slot][d]], bool:obrub = !crna && d < n;
+        StDio(playerid, td, v, crna ? d : d % n, obrub ? ST_OBRUB : 0.0, x, y, crna ? 0x2F2C29FF : obrub ? 0x3D3A37FF : 0xFFFFFFFF, novo);
         PlayerTextDrawShow(playerid, td);
     }
 }
@@ -902,7 +941,7 @@ static StModal(playerid, s, strana)
     if (gSah[s][shRazina] < 0) format(opis, sizeof opis, T(playerid, "%s~n~~n~~w~Rejting: %d (%s%d)"), razlog, gSahRejting[playerid], gSah[s][shPromjena][strana] >= 0 ? ("+") : (""), gSah[s][shPromjena][strana]);
     else strcopy(opis, razlog);
     PlayerTextDrawShow(playerid, gSt[playerid][SG_MODAL]);
-    StBoja(playerid, SG_MODAL + 1, pobjeda == 1 ? ST_ZELENO : pobjeda == 0 ? 0xC33F3AFF : ST_SIVO);
+    StPozadina(playerid, SG_MODAL + 1, pobjeda == 1 ? ST_ZELENO : pobjeda == 0 ? 0xC33F3AFF : ST_SIVO);
     PlayerTextDrawShow(playerid, gSt[playerid][SG_MODAL + 1]);
     StPostavi(playerid, SG_MODAL + 2, naslov);
     StPostavi(playerid, SG_MODAL + 3, opis);

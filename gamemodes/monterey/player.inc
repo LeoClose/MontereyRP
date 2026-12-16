@@ -214,8 +214,7 @@ public OnPlayerSpawn(playerid)
     AnimPreload(playerid);
     OruzjeIkoneUcitaj(playerid);
     PolicijaSpawn(playerid);
-    GepekSpawn(playerid);
-    if (!RanjenBolnicaCeka(playerid)) SettingsSpawn(playerid);
+    if (!GepekSpawn(playerid) && !RanjenBolnicaCeka(playerid)) SettingsSpawn(playerid);
     PovratakSpawn(playerid);
     KaznaSpawn(playerid);
     RanjenSpawn(playerid);
