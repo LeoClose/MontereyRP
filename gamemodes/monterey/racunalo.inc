@@ -19,6 +19,24 @@
 #define IGRA_STUPACA        7
 #define IGRA_REDAKA         6
 #define IGRA_POLJA          42
+#define IGRA_TD             64
+#define IGRA_PLOCA_X        88.0
+#define IGRA_PLOCA_Y        40.0
+#define IGRA_POLJE          18.0
+#define MIN_BROJ            10
+#define MIN_MINA            1
+#define MIN_OTVORENO        2
+#define MIN_ZASTAVA         4
+#define PAS_STUPAC          20
+#define PAS_W               28.0
+#define PAS_H               38.0
+#define PAS_X               88.0
+#define PAS_GORE            38.0
+#define PAS_DOLJE           80.0
+#define PAS_RAZMAK          42.0
+#define PAS_VISINA          106.0
+#define PAS_PRAZNO          0x00000022
+#define PAS_ODABRANO        0xFFF59DFF
 #define PC_OBAVIJEST_MS     6000
 #define KLAD_RED            5
 #define KLAD_NAVY           0x0E2A47FF
@@ -60,7 +78,7 @@ enum { KT_BOK, KT_LISTIC, KT_TAB, KT_KAT = KT_TAB + 3, KT_LIGA = KT_KAT + 5, KT_
 enum { PCE_POCETNA, PCE_BANKA, PCE_OGLASI, PCE_DIONICE, PCE_LIFESTALKER, PCE_KLADIONICA, PCE_VIJESTI, PCE_IGRE }
 enum { SV_O, SV_H, SV_L, SV_C }
 enum { PTD_START, PTD_TRAKA, PTD_PROZOR = PTD_TRAKA + PC_APLIKACIJA, PTD_NASLOV = PTD_PROZOR + 3, PTD_PROZOR_MIN, PTD_ZATVORI, PTD_SADRZAJ, PTD_START_PANEL, PTD_UGASI = PTD_START_PANEL + 5 + 2 * PC_APLIKACIJA, PTD_APP,
-    PTD_AKCIJA = PTD_APP + PC_APLIKACIJA, PTD_DIONICA = PTD_AKCIJA + 4, PTD_GRAF = PTD_DIONICA + 5, PTD_TIJELO, PTD_FITILJ = PTD_TIJELO + SVIJECA, PTD_OBJAVA = PTD_FITILJ + SVIJECA, PTD_KOL = PTD_OBJAVA + OBJAVA_REDOVA, PTD_APPIME = PTD_KOL + 3, PTD_LSTAB = PTD_APPIME + PC_APLIKACIJA, PTD_LSAVATAR = PTD_LSTAB + 5, PTD_LSPROFIL = PTD_LSAVATAR + OBJAVA_REDOVA, PTD_LSPOKRIV = PTD_LSPROFIL + 1, PTD_LSINFO = PTD_LSPOKRIV + 8, PTD_LSEMOJI, PTD_KLAD = PTD_LSEMOJI + OBJAVA_REDOVA, PTD_SAT = PTD_KLAD + KLAD_TD, PTD_DATUM, PTD_OBAVIJEST, PTD_OBAVIJEST_TEKST, PTD_JEZIK, PTD_JEZIK_MENI, PTD_KARTICA = PTD_JEZIK_MENI + BROJ_JEZIKA, PTD_MREZA = PTD_KARTICA + 5, PTD_LSIKONA = PTD_MREZA + 3, PTD_LSBIRAJ = PTD_LSIKONA + OBJAVA_REDOVA * 4, PTD_IGRA = PTD_LSBIRAJ + 4, PTD_IMENOVANI = PTD_IGRA + 1 + IGRA_POLJA }
+    PTD_AKCIJA = PTD_APP + PC_APLIKACIJA, PTD_DIONICA = PTD_AKCIJA + 4, PTD_GRAF = PTD_DIONICA + 5, PTD_TIJELO, PTD_FITILJ = PTD_TIJELO + SVIJECA, PTD_OBJAVA = PTD_FITILJ + SVIJECA, PTD_KOL = PTD_OBJAVA + OBJAVA_REDOVA, PTD_APPIME = PTD_KOL + 3, PTD_LSTAB = PTD_APPIME + PC_APLIKACIJA, PTD_LSAVATAR = PTD_LSTAB + 5, PTD_LSPROFIL = PTD_LSAVATAR + OBJAVA_REDOVA, PTD_LSPOKRIV = PTD_LSPROFIL + 1, PTD_LSINFO = PTD_LSPOKRIV + 8, PTD_LSEMOJI, PTD_KLAD = PTD_LSEMOJI + OBJAVA_REDOVA, PTD_SAT = PTD_KLAD + KLAD_TD, PTD_DATUM, PTD_OBAVIJEST, PTD_OBAVIJEST_TEKST, PTD_JEZIK, PTD_JEZIK_MENI, PTD_KARTICA = PTD_JEZIK_MENI + BROJ_JEZIKA, PTD_MREZA = PTD_KARTICA + 5, PTD_LSIKONA = PTD_MREZA + 3, PTD_LSBIRAJ = PTD_LSIKONA + OBJAVA_REDOVA * 4, PTD_IGRA = PTD_LSBIRAJ + 4, PTD_IMENOVANI = PTD_IGRA + IGRA_TD }
 
 static const gDionicaIme[][] = { "Monterey Motors", "LS Nafta", "Vinewood Media", "Pacific Banka", "Grove Tech" };
 static const gDionicaKratko[][] = { "MMOT", "LSNF", "VWMD", "PACB", "GRVT" };
@@ -89,6 +107,14 @@ static const gPcIkonaDio[][E_PC_IKONA] = {
 static PlayerText:gPcIkonaTd[MAX_PLAYERS][sizeof gPcIkonaDio];
 static const gPcIkonaBoja[] = { 0, 0x2E7D32FF, 0xEF6C00FF, 0x6A1B9AFF, 0xE91E63FF, 0x00897BFF, 0xC62828FF, 0x3949ABFF };
 static gIgraProtivnik[MAX_PLAYERS] = { INVALID_PLAYER_ID, ... }, gIgraIzazov[MAX_PLAYERS] = { INVALID_PLAYER_ID, ... }, gIgraBoja[MAX_PLAYERS], gIgraPotez[MAX_PLAYERS], gIgraPloca[MAX_PLAYERS][IGRA_POLJA char];
+enum { MS_NOVA, MS_IGRA, MS_IZGUBIO, MS_POBIJEDIO }
+enum { PT_OTPAD = 7, PT_TEMELJ = 8, PT_SPIL = 12 }
+enum { IM_IZBOR, IM_MINE, IM_PASIJANS, IM_LOBI_CETIRI }
+enum { IGR_NISTA, IGR_CETIRI, IGR_POLJA, IGR_KARTE }
+static const gPasBoje[] = "cdhs";
+static gIgraMod[MAX_PLAYERS], gIgraGrupa[MAX_PLAYERS];
+static gMin[MAX_PLAYERS][64 char], gMinStanje[MAX_PLAYERS], bool:gMinZastava[MAX_PLAYERS], gMinPocetak[MAX_PLAYERS], gMinVrijeme[MAX_PLAYERS];
+static gPasStup[MAX_PLAYERS][7][PAS_STUPAC], gPasN[MAX_PLAYERS][7], gPasSkriveno[MAX_PLAYERS][7], gPasSpil[MAX_PLAYERS][24], gPasSpilN[MAX_PLAYERS], gPasOtpad[MAX_PLAYERS][24], gPasOtpadN[MAX_PLAYERS], gPasTemelj[MAX_PLAYERS][4], gPasOdabir[MAX_PLAYERS], gPasPoteza[MAX_PLAYERS], bool:gPasIma[MAX_PLAYERS], gPasTdCilj[MAX_PLAYERS][IGRA_TD];
 static gKladPar[MAX_PLAYERS][KLAD_PAROVA][16], gKladTip[MAX_PLAYERS][KLAD_PAROVA], gKladKoefPar[MAX_PLAYERS][KLAD_PAROVA], gKladN[MAX_PLAYERS], gKladStr[MAX_PLAYERS], bool:gKladIma[MAX_PLAYERS], gKladRed[MAX_PLAYERS][KLAD_RED][16], gKladSat;
 static gPcObavijestDo[MAX_PLAYERS], gKladLiga[MAX_PLAYERS] = { -1, ... }, gKladMecId[MAX_PLAYERS][16], gKladMecLin[MAX_PLAYERS][3], gKladLin[MAX_PLAYERS][KLAD_PAROVA], gKladTab[MAX_PLAYERS], gKladKat[MAX_PLAYERS], gKladUlog[MAX_PLAYERS], gKladDetalj[MAX_PLAYERS], gKladRedKoef[MAX_PLAYERS][KLAD_RED][3], gKladRedIme[MAX_PLAYERS][KLAD_RED][24], gKladParIme[MAX_PLAYERS][KLAD_PAROVA][24], gKladRedListic[MAX_PLAYERS][KLAD_RED];
 static const gKladTabovi[][] = { "Ponuda", "U igri", "Zavrseni" };
@@ -1434,14 +1460,48 @@ static LsUnos(playerid, akcija, const inputtext[])
     return 1;
 }
 
+static IgraGrupa(playerid, grupa)
+{
+    if (gIgraGrupa[playerid] == grupa) return;
+    for (new i = gPcLijenOd[playerid]; i < gPcBroj[playerid]; i++) PlayerTextDrawDestroy(playerid, gPcTd[playerid][i]);
+    gPcBroj[playerid] = gPcLijenOd[playerid];
+    for (new i = 0; i < IGRA_TD; i++) gPc[playerid][PTD_IGRA + i] = INVALID_PLAYER_TEXT_DRAW;
+    gIgraGrupa[playerid] = grupa;
+    gPcPuno = true;
+    switch (grupa)
+    {
+        case IGR_CETIRI:
+        {
+            gPc[playerid][PTD_IGRA] = PcKutija(playerid, 162.0, 40.0, float(IGRA_STUPACA) * 24.0 + 4.0, float(IGRA_REDAKA) * 22.0 + 4.0, 0x1E4FB8FF);
+            for (new i = 0; i < IGRA_POLJA; i++)
+            {
+                new PlayerText:td = gPc[playerid][PTD_IGRA + 1 + i] = PcSlika(playerid, 167.0 + float(i % IGRA_STUPACA) * 24.0, 43.5 + float(i / IGRA_STUPACA) * 22.0, 17.0, 19.0, 0xFFFFFFFF, "LD_POOL:ball");
+                PlayerTextDrawSetSelectable(playerid, td, true);
+            }
+        }
+        case IGR_POLJA:
+        {
+            for (new i = 0; i < 64; i++)
+            {
+                new PlayerText:td = gPc[playerid][PTD_IGRA + i] = PcTekst(playerid, IGRA_PLOCA_X + float(i % 8) * IGRA_POLJE + IGRA_POLJE / 2.0, IGRA_PLOCA_Y + float(i / 8) * IGRA_POLJE, "_", 0xFFFFFFFF, 0.55, 1.95, TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN_CENTER);
+                PlayerTextDrawUseBox(playerid, td, true);
+                PlayerTextDrawBoxColour(playerid, td, 0x9E9E9EFF);
+                PlayerTextDrawTextSize(playerid, td, 10.0, PcW(IGRA_POLJE - 1.0));
+                PlayerTextDrawSetSelectable(playerid, td, true);
+            }
+        }
+        case IGR_KARTE:
+        {
+            for (new i = 0; i < IGRA_TD; i++) gPc[playerid][PTD_IGRA + i] = PcSlika(playerid, 88.0, 38.0, PAS_W, PAS_H, 0xFFFFFFFF, "LD_CARD:cdback");
+        }
+    }
+    gPcPuno = false;
+    PcObavijestStvori(playerid);
+}
+
 static IgraStvori(playerid)
 {
-    gPc[playerid][PTD_IGRA] = PcKutija(playerid, 162.0, 40.0, float(IGRA_STUPACA) * 24.0 + 4.0, float(IGRA_REDAKA) * 22.0 + 4.0, 0x1E4FB8FF);
-    for (new i = 0; i < IGRA_POLJA; i++)
-    {
-        new PlayerText:td = gPc[playerid][PTD_IGRA + 1 + i] = PcSlika(playerid, 167.0 + float(i % IGRA_STUPACA) * 24.0, 43.5 + float(i / IGRA_STUPACA) * 22.0, 17.0, 19.0, 0xFFFFFFFF, "LD_POOL:ball");
-        PlayerTextDrawSetSelectable(playerid, td, true);
-    }
+    gIgraGrupa[playerid] = IGR_NISTA;
 }
 
 static IgraStat(racun, bool:pobjeda)
@@ -1451,38 +1511,372 @@ static IgraStat(racun, bool:pobjeda)
     else DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE game_stats SET losses = losses + 1 WHERE account = %d", racun));
 }
 
-static IgraEkran(playerid)
+static IgraRedovi(playerid, const r0[] = "", const r1[] = "", const r2[] = "", const r3[] = "", const r4[] = "")
 {
-    new tekst[320], red[160], t = gIgraProtivnik[playerid];
     for (new r = 0; r < OBJAVA_REDOVA; r++)
     {
         gPcObjava[playerid][r] = 0;
         PlayerTextDrawHide(playerid, gPc[playerid][PTD_OBJAVA + r]);
     }
-    PlayerTextDrawSetPos(playerid, gPc[playerid][PTD_SADRZAJ], PC_X + PcPX(88.0), PC_Y + PcPY(42.0));
-    if (t != INVALID_PLAYER_ID)
-    {
-        format(tekst, sizeof tekst, T(playerid, "~b~Cetiri u nizu~n~~n~~l~Protivnik:~n~%s~n~~n~Vasa boja:~n~%s~n~~n~%s"), GetRPIme(t), gIgraBoja[playerid] == 1 ? T(playerid, "~r~Crvena") : T(playerid, "Zuta"), gIgraPotez[playerid] == gIgraBoja[playerid] ? T(playerid, "~g~Vas potez") : T(playerid, "~l~Ceka se protivnik"));
-        PcPostavi(playerid, PTD_SADRZAJ, tekst);
-        PlayerTextDrawShow(playerid, gPc[playerid][PTD_IGRA]);
-        for (new i = 0; i < IGRA_POLJA; i++)
+    if (r0[0]) { gPcObjava[playerid][0] = 1; PcPostavi(playerid, PTD_OBJAVA, r0); }
+    if (r1[0]) { gPcObjava[playerid][1] = 2; PcPostavi(playerid, PTD_OBJAVA + 1, r1); }
+    if (r2[0]) { gPcObjava[playerid][2] = 3; PcPostavi(playerid, PTD_OBJAVA + 2, r2); }
+    if (r3[0]) { gPcObjava[playerid][3] = 4; PcPostavi(playerid, PTD_OBJAVA + 3, r3); }
+    if (r4[0]) { gPcObjava[playerid][4] = 5; PcPostavi(playerid, PTD_OBJAVA + 4, r4); }
+}
+
+static IgraRed(playerid, const naslov[], const opis[], out[], size)
+{
+    format(out, size, "~b~%s~n~~l~%s", T(playerid, naslov), T(playerid, opis));
+}
+
+static IgraSadrzaj(playerid, Float:x, Float:y, const tekst[])
+{
+    PlayerTextDrawSetPos(playerid, gPc[playerid][PTD_SADRZAJ], PC_X + PcPX(x), PC_Y + PcPY(y));
+    PcPostavi(playerid, PTD_SADRZAJ, tekst);
+}
+
+static IgraPolje(playerid, i, const tekst[], boja, pozadina, bool:obrub = false)
+{
+    new PlayerText:td = gPc[playerid][PTD_IGRA + i];
+    PlayerTextDrawSetString(playerid, td, tekst[0] ? tekst : "_");
+    PlayerTextDrawColour(playerid, td, boja);
+    PlayerTextDrawBoxColour(playerid, td, pozadina);
+    PlayerTextDrawSetOutline(playerid, td, obrub ? 1 : 0);
+    PlayerTextDrawBackgroundColour(playerid, td, 0x000000FF);
+    PlayerTextDrawShow(playerid, td);
+}
+
+static MinSusjedi(i, susjedi[8])
+{
+    new n = 0, r = i / 8, c = i % 8;
+    for (new dr = -1; dr <= 1; dr++)
+        for (new dc = -1; dc <= 1; dc++)
         {
-            new c = gIgraPloca[playerid]{i};
-            PlayerTextDrawColour(playerid, gPc[playerid][PTD_IGRA + 1 + i], c == 1 ? 0xE53935FF : c == 2 ? 0xFDD835FF : 0xFFFFFFFF);
-            PlayerTextDrawShow(playerid, gPc[playerid][PTD_IGRA + 1 + i]);
+            if ((!dr && !dc) || r + dr < 0 || r + dr > 7 || c + dc < 0 || c + dc > 7) continue;
+            susjedi[n++] = (r + dr) * 8 + c + dc;
         }
-        LsAkcije(playerid, T(playerid, "Predaj"));
-        return;
-    }
-    PcSakrij(playerid, PTD_IGRA, 1 + IGRA_POLJA);
-    PcSakrij(playerid, PTD_AKCIJA, 4);
-    new pobjeda = 0, poraza = 0, n = 0, DBResult:res = DB_ExecuteQuery(gDB, "SELECT wins, losses FROM game_stats WHERE account = %d", gAccountId[playerid]);
-    if (DB_GetRowCount(res))
+    return n;
+}
+
+static MinBroj(playerid, i)
+{
+    new susjedi[8], n = MinSusjedi(i, susjedi), b = 0;
+    for (new k = 0; k < n; k++) if (gMin[playerid]{susjedi[k]} & MIN_MINA) b++;
+    return b;
+}
+
+static MinNova(playerid)
+{
+    for (new i = 0; i < 64; i++) gMin[playerid]{i} = 0;
+    gMinStanje[playerid] = MS_NOVA;
+    gMinVrijeme[playerid] = 0;
+}
+
+static MinPostavi(playerid, prvi)
+{
+    new susjedi[8], n = MinSusjedi(prvi, susjedi), postavljeno = 0;
+    while (postavljeno < MIN_BROJ)
     {
-        pobjeda = DB_GetFieldInt(res, 0);
-        poraza = DB_GetFieldInt(res, 1);
+        new i = random(64), bool:blizu = i == prvi;
+        for (new k = 0; k < n; k++) if (susjedi[k] == i) blizu = true;
+        if (blizu || gMin[playerid]{i} & MIN_MINA) continue;
+        gMin[playerid]{i} |= MIN_MINA;
+        postavljeno++;
     }
-    DB_FreeResultSet(res);
+}
+
+static MinOtvori(playerid, i)
+{
+    new stog[64], n = 0;
+    stog[n++] = i;
+    while (n)
+    {
+        new p = stog[--n];
+        if (gMin[playerid]{p} & (MIN_OTVORENO | MIN_ZASTAVA)) continue;
+        gMin[playerid]{p} |= MIN_OTVORENO;
+        if (MinBroj(playerid, p)) continue;
+        new susjedi[8], s = MinSusjedi(p, susjedi);
+        for (new k = 0; k < s; k++) if (!(gMin[playerid]{susjedi[k]} & MIN_OTVORENO) && n < sizeof stog) stog[n++] = susjedi[k];
+    }
+}
+
+static MinEkran(playerid)
+{
+    static const boje[] = { 0x202020FF, 0x1565C0FF, 0x2E7D32FF, 0xC62828FF, 0x283593FF, 0x6D1B1BFF, 0x00838FFF, 0x000000FF, 0x616161FF };
+    new zastava = 0, stanje = gMinStanje[playerid], s[8];
+    for (new i = 0; i < 64; i++)
+    {
+        new c = gMin[playerid]{i};
+        if (c & MIN_ZASTAVA) zastava++;
+        if (c & MIN_OTVORENO)
+        {
+            if (c & MIN_MINA) IgraPolje(playerid, i, "X", 0x000000FF, 0xE53935FF);
+            else
+            {
+                new b = MinBroj(playerid, i);
+                format(s, sizeof s, "%d", b);
+                IgraPolje(playerid, i, b ? s : "_", boje[b], 0xE8ECEFFF);
+            }
+        }
+        else if (stanje == MS_IZGUBIO && c & MIN_MINA) IgraPolje(playerid, i, "X", 0x000000FF, 0xBDBDBDFF);
+        else if (c & MIN_ZASTAVA) IgraPolje(playerid, i, "F", 0xD32F2FFF, 0x8E9AA6FF);
+        else IgraPolje(playerid, i, "_", 0xFFFFFFFF, 0x8E9AA6FF);
+    }
+    new sekundi = stanje == MS_IGRA ? (GetTickCount() - gMinPocetak[playerid]) / 1000 : gMinVrijeme[playerid], tekst[320];
+    format(tekst, sizeof tekst, T(playerid, "~b~Minesweeper~n~~n~~l~Mine: %d~n~Vrijeme: %d s"), MIN_BROJ - zastava, sekundi);
+    if (gMinZastava[playerid])
+    {
+        strcat(tekst, "~n~~n~");
+        strcat(tekst, T(playerid, "~r~Postavljate zastavice"));
+    }
+    if (stanje == MS_IZGUBIO)
+    {
+        strcat(tekst, "~n~~n~");
+        strcat(tekst, T(playerid, "~r~Nagazili ste minu!"));
+    }
+    else if (stanje == MS_POBIJEDIO)
+    {
+        strcat(tekst, "~n~~n~");
+        strcat(tekst, T(playerid, "~g~Pobijedili ste!"));
+    }
+    IgraSadrzaj(playerid, IGRA_PLOCA_X + 8.0 * IGRA_POLJE + 8.0, 42.0, tekst);
+    LsAkcije(playerid, T(playerid, "Zastavica"), T(playerid, "Nova igra"), T(playerid, "Natrag"));
+}
+
+static MinKlik(playerid, i)
+{
+    new stanje = gMinStanje[playerid];
+    if (stanje == MS_IZGUBIO || stanje == MS_POBIJEDIO) return 1;
+    if (gMin[playerid]{i} & MIN_OTVORENO) return 1;
+    if (gMinZastava[playerid])
+    {
+        gMin[playerid]{i} ^= MIN_ZASTAVA;
+        MinEkran(playerid);
+        return 1;
+    }
+    if (gMin[playerid]{i} & MIN_ZASTAVA) return 1;
+    if (stanje == MS_NOVA)
+    {
+        MinPostavi(playerid, i);
+        gMinStanje[playerid] = MS_IGRA;
+        gMinPocetak[playerid] = GetTickCount();
+    }
+    if (gMin[playerid]{i} & MIN_MINA)
+    {
+        gMin[playerid]{i} |= MIN_OTVORENO;
+        gMinStanje[playerid] = MS_IZGUBIO;
+        gMinVrijeme[playerid] = (GetTickCount() - gMinPocetak[playerid]) / 1000;
+        PlayerPlaySound(playerid, 1053, 0.0, 0.0, 0.0);
+        MinEkran(playerid);
+        return 1;
+    }
+    MinOtvori(playerid, i);
+    new otvoreno = 0;
+    for (new k = 0; k < 64; k++) if (gMin[playerid]{k} & MIN_OTVORENO) otvoreno++;
+    if (otvoreno == 64 - MIN_BROJ)
+    {
+        gMinStanje[playerid] = MS_POBIJEDIO;
+        gMinVrijeme[playerid] = (GetTickCount() - gMinPocetak[playerid]) / 1000;
+        PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
+    }
+    MinEkran(playerid);
+    return 1;
+}
+
+static PasNova(playerid)
+{
+    new spil[52];
+    for (new i = 0; i < 52; i++) spil[i] = i;
+    for (new i = 51; i > 0; i--)
+    {
+        new j = random(i + 1), t = spil[i];
+        spil[i] = spil[j];
+        spil[j] = t;
+    }
+    new k = 0;
+    for (new c = 0; c < 7; c++)
+    {
+        for (new n = 0; n <= c; n++) gPasStup[playerid][c][n] = spil[k++];
+        gPasN[playerid][c] = c + 1;
+        gPasSkriveno[playerid][c] = c;
+    }
+    gPasSpilN[playerid] = 0;
+    while (k < 52) gPasSpil[playerid][gPasSpilN[playerid]++] = spil[k++];
+    gPasOtpadN[playerid] = 0;
+    for (new f = 0; f < 4; f++) gPasTemelj[playerid][f] = 0;
+    gPasOdabir[playerid] = -1;
+    gPasPoteza[playerid] = 0;
+    gPasIma[playerid] = true;
+}
+
+static bool:PasCrvena(karta)
+{
+    new b = karta / 13;
+    return b == 1 || b == 2;
+}
+
+static PasVrh(playerid, izvor)
+{
+    if (izvor < PT_OTPAD) return gPasN[playerid][izvor] > gPasSkriveno[playerid][izvor] ? gPasStup[playerid][izvor][gPasN[playerid][izvor] - 1] : -1;
+    if (izvor == PT_OTPAD) return gPasOtpadN[playerid] ? gPasOtpad[playerid][gPasOtpadN[playerid] - 1] : -1;
+    new f = izvor - PT_TEMELJ;
+    return gPasTemelj[playerid][f] ? f * 13 + gPasTemelj[playerid][f] - 1 : -1;
+}
+
+static PasSkini(playerid, izvor, broj = 1)
+{
+    if (izvor < PT_OTPAD)
+    {
+        gPasN[playerid][izvor] -= broj;
+        if (gPasN[playerid][izvor] && gPasN[playerid][izvor] == gPasSkriveno[playerid][izvor]) gPasSkriveno[playerid][izvor]--;
+    }
+    else if (izvor == PT_OTPAD) gPasOtpadN[playerid]--;
+    else gPasTemelj[playerid][izvor - PT_TEMELJ]--;
+}
+
+static bool:PasNaStupac(playerid, karta, c)
+{
+    new n = gPasN[playerid][c];
+    if (!n) return karta % 13 == 12;
+    new vrh = gPasStup[playerid][c][n - 1];
+    return karta % 13 == vrh % 13 - 1 && PasCrvena(karta) != PasCrvena(vrh);
+}
+
+static bool:PasPomakni(playerid, izvor, cilj)
+{
+    if (cilj >= PT_TEMELJ)
+    {
+        new karta = PasVrh(playerid, izvor);
+        if (karta == -1 || izvor >= PT_TEMELJ || gPasTemelj[playerid][karta / 13] != karta % 13) return false;
+        PasSkini(playerid, izvor);
+        gPasTemelj[playerid][karta / 13]++;
+        return true;
+    }
+    if (cilj >= PT_OTPAD || gPasN[playerid][cilj] >= PAS_STUPAC) return false;
+    if (izvor < PT_OTPAD)
+    {
+        for (new k = gPasSkriveno[playerid][izvor]; k < gPasN[playerid][izvor]; k++)
+        {
+            new broj = gPasN[playerid][izvor] - k;
+            if (!PasNaStupac(playerid, gPasStup[playerid][izvor][k], cilj) || gPasN[playerid][cilj] + broj > PAS_STUPAC) continue;
+            for (new m = 0; m < broj; m++) gPasStup[playerid][cilj][gPasN[playerid][cilj]++] = gPasStup[playerid][izvor][k + m];
+            PasSkini(playerid, izvor, broj);
+            return true;
+        }
+        return false;
+    }
+    new karta = PasVrh(playerid, izvor);
+    if (karta == -1 || !PasNaStupac(playerid, karta, cilj)) return false;
+    PasSkini(playerid, izvor);
+    gPasStup[playerid][cilj][gPasN[playerid][cilj]++] = karta;
+    return true;
+}
+
+static PasKarta(playerid, &k, Float:x, Float:y, const slika[], boja, cilj)
+{
+    if (k >= IGRA_TD) return;
+    new PlayerText:td = gPc[playerid][PTD_IGRA + k];
+    PlayerTextDrawSetPos(playerid, td, PC_X + PcPX(x), PC_Y + PcPY(y));
+    PlayerTextDrawTextSize(playerid, td, PAS_W * PC_SX, PAS_H * PC_SY);
+    PlayerTextDrawSetString(playerid, td, slika);
+    PlayerTextDrawColour(playerid, td, boja);
+    PlayerTextDrawSetSelectable(playerid, td, cilj != -1);
+    gPasTdCilj[playerid][k] = cilj;
+    PlayerTextDrawShow(playerid, td);
+    k++;
+}
+
+static PasSlika(karta, slika[], size)
+{
+    if (karta < 0) format(slika, size, "LD_SPAC:white");
+    else format(slika, size, "LD_CARD:cd%d%c", karta % 13 + 1, gPasBoje[karta / 13]);
+}
+
+static PasEkran(playerid)
+{
+    new k = 0, slika[24], odabir = gPasOdabir[playerid];
+    if (gPasSpilN[playerid]) PasKarta(playerid, k, PAS_X, PAS_GORE, "LD_CARD:cdback", 0xFFFFFFFF, PT_SPIL);
+    else PasKarta(playerid, k, PAS_X, PAS_GORE, "LD_SPAC:white", PAS_PRAZNO, PT_SPIL);
+    PasSlika(PasVrh(playerid, PT_OTPAD), slika, sizeof slika);
+    PasKarta(playerid, k, PAS_X + 32.0, PAS_GORE, slika, !gPasOtpadN[playerid] ? PAS_PRAZNO : odabir == PT_OTPAD ? PAS_ODABRANO : 0xFFFFFFFF, PT_OTPAD);
+    for (new f = 0; f < 4; f++)
+    {
+        new karta = PasVrh(playerid, PT_TEMELJ + f);
+        PasSlika(karta, slika, sizeof slika);
+        PasKarta(playerid, k, PAS_X + 160.0 + float(f) * 32.0, PAS_GORE, slika, karta == -1 ? PAS_PRAZNO : odabir == PT_TEMELJ + f ? PAS_ODABRANO : 0xFFFFFFFF, PT_TEMELJ + f);
+    }
+    for (new c = 0; c < 7; c++)
+    {
+        new n = gPasN[playerid][c], skriveno = gPasSkriveno[playerid][c], Float:x = PAS_X + float(c) * PAS_RAZMAK, Float:y = PAS_DOLJE;
+        if (!n)
+        {
+            PasKarta(playerid, k, x, y, "LD_SPAC:white", PAS_PRAZNO, c);
+            continue;
+        }
+        new Float:gore = n - skriveno > 1 ? (PAS_VISINA - PAS_H - float(skriveno) * 3.0) / float(n - skriveno - 1) : 10.0;
+        if (gore > 10.0) gore = 10.0;
+        if (gore < 3.0) gore = 3.0;
+        for (new i = 0; i < n; i++)
+        {
+            new bool:zadnja = i == n - 1;
+            if (i < skriveno) PasKarta(playerid, k, x, y, "LD_CARD:cdback", 0xFFFFFFFF, zadnja ? c : -1);
+            else
+            {
+                PasSlika(gPasStup[playerid][c][i], slika, sizeof slika);
+                PasKarta(playerid, k, x, y, slika, odabir == c ? PAS_ODABRANO : 0xFFFFFFFF, zadnja ? c : -1);
+            }
+            y += i < skriveno ? 3.0 : gore;
+        }
+    }
+    for (new i = k; i < IGRA_TD; i++) PlayerTextDrawHide(playerid, gPc[playerid][PTD_IGRA + i]);
+    new tekst[160], temelja = 0;
+    for (new f = 0; f < 4; f++) temelja += gPasTemelj[playerid][f];
+    format(tekst, sizeof tekst, T(playerid, "~b~Pasijans~n~~l~Potezi: %d"), gPasPoteza[playerid]);
+    if (temelja == 52)
+    {
+        strcat(tekst, "~n~");
+        strcat(tekst, T(playerid, "~g~Pobijedili ste!"));
+    }
+    IgraSadrzaj(playerid, PAS_X + 66.0, PAS_GORE + 4.0, tekst);
+    LsAkcije(playerid, T(playerid, "Nova igra"), T(playerid, "Natrag"));
+}
+
+static PasKlik(playerid, cilj)
+{
+    new odabir = gPasOdabir[playerid];
+    if (cilj == PT_SPIL)
+    {
+        gPasOdabir[playerid] = -1;
+        if (gPasSpilN[playerid]) gPasOtpad[playerid][gPasOtpadN[playerid]++] = gPasSpil[playerid][--gPasSpilN[playerid]];
+        else while (gPasOtpadN[playerid]) gPasSpil[playerid][gPasSpilN[playerid]++] = gPasOtpad[playerid][--gPasOtpadN[playerid]];
+        gPasPoteza[playerid]++;
+    }
+    else if (odabir == -1 || odabir == cilj)
+    {
+        gPasOdabir[playerid] = odabir == -1 && PasVrh(playerid, cilj) != -1 ? cilj : -1;
+    }
+    else if (PasPomakni(playerid, odabir, cilj))
+    {
+        gPasOdabir[playerid] = -1;
+        gPasPoteza[playerid]++;
+        new temelja = 0;
+        for (new f = 0; f < 4; f++) temelja += gPasTemelj[playerid][f];
+        if (temelja == 52) PlayerPlaySound(playerid, 1058, 0.0, 0.0, 0.0);
+    }
+    else gPasOdabir[playerid] = PasVrh(playerid, cilj) != -1 ? cilj : -1;
+    PasEkran(playerid);
+    return 1;
+}
+
+static IgraLobi(playerid)
+{
+    new tekst[320], red[160], n = 0;
+    for (new r = 0; r < OBJAVA_REDOVA; r++)
+    {
+        gPcObjava[playerid][r] = 0;
+        PlayerTextDrawHide(playerid, gPc[playerid][PTD_OBJAVA + r]);
+    }
     for (new prolaz = 0; prolaz < 2; prolaz++)
     {
         for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji && n < OBJAVA_REDOVA; i++)
@@ -1497,13 +1891,76 @@ static IgraEkran(playerid)
             n++;
         }
     }
-    format(tekst, sizeof tekst, T(playerid, "~b~Cetiri u nizu~n~~n~~l~Pobjede: %d~n~Porazi: %d~n~~n~Izazovite igraca~n~koji je za racunalom."), pobjeda, poraza);
+    new pobjeda = 0, poraza = 0, DBResult:res = DB_ExecuteQuery(gDB, "SELECT wins, losses FROM game_stats WHERE account = %d", gAccountId[playerid]);
+    if (DB_GetRowCount(res))
+    {
+        pobjeda = DB_GetFieldInt(res, 0);
+        poraza = DB_GetFieldInt(res, 1);
+    }
+    DB_FreeResultSet(res);
+    format(tekst, sizeof tekst, T(playerid, "~b~%s~n~~n~~l~Pobjede: %d~n~Porazi: %d~n~~n~Izazovite igraca~n~koji je za racunalom."), T(playerid, "Cetiri u nizu"), pobjeda, poraza);
     if (!n)
     {
         strcat(tekst, "~n~~n~");
         strcat(tekst, T(playerid, "~r~Nitko drugi nije~n~za racunalom."));
     }
-    PcPostavi(playerid, PTD_SADRZAJ, tekst);
+    IgraSadrzaj(playerid, 88.0, 42.0, tekst);
+    LsAkcije(playerid, T(playerid, "Natrag"));
+}
+
+static IgraEkran(playerid)
+{
+    new tekst[320], t = gIgraProtivnik[playerid];
+    if (t != INVALID_PLAYER_ID)
+    {
+        IgraGrupa(playerid, IGR_CETIRI);
+        IgraRedovi(playerid);
+        format(tekst, sizeof tekst, T(playerid, "~b~Cetiri u nizu~n~~n~~l~Protivnik:~n~%s~n~~n~Vasa boja:~n~%s~n~~n~%s"), GetRPIme(t), gIgraBoja[playerid] == 1 ? T(playerid, "~r~Crvena") : T(playerid, "Zuta"), gIgraPotez[playerid] == gIgraBoja[playerid] ? T(playerid, "~g~Vas potez") : T(playerid, "~l~Ceka se protivnik"));
+        IgraSadrzaj(playerid, 88.0, 42.0, tekst);
+        PlayerTextDrawShow(playerid, gPc[playerid][PTD_IGRA]);
+        for (new i = 0; i < IGRA_POLJA; i++)
+        {
+            new c = gIgraPloca[playerid]{i};
+            PlayerTextDrawColour(playerid, gPc[playerid][PTD_IGRA + 1 + i], c == 1 ? 0xE53935FF : c == 2 ? 0xFDD835FF : 0xFFFFFFFF);
+            PlayerTextDrawShow(playerid, gPc[playerid][PTD_IGRA + 1 + i]);
+        }
+        LsAkcije(playerid, T(playerid, "Predaj"));
+        return;
+    }
+    switch (gIgraMod[playerid])
+    {
+        case IM_MINE:
+        {
+            IgraGrupa(playerid, IGR_POLJA);
+            IgraRedovi(playerid);
+            MinEkran(playerid);
+            return;
+        }
+        case IM_PASIJANS:
+        {
+            IgraGrupa(playerid, IGR_KARTE);
+            IgraRedovi(playerid);
+            PasEkran(playerid);
+            return;
+        }
+    }
+    IgraGrupa(playerid, IGR_NISTA);
+    switch (gIgraMod[playerid])
+    {
+        case IM_LOBI_CETIRI:
+        {
+            IgraLobi(playerid);
+            return;
+        }
+    }
+    new r[4][96];
+    IgraRed(playerid, "Minesweeper", "Pronadite sve mine", r[0], sizeof r[]);
+    IgraRed(playerid, "Pasijans", "Klasicni Klondike", r[1], sizeof r[]);
+    IgraRed(playerid, "Sah", "Racunalo ili online protivnici", r[2], sizeof r[]);
+    IgraRed(playerid, "Cetiri u nizu", "Izazovite drugog igraca", r[3], sizeof r[]);
+    IgraRedovi(playerid, r[0], r[1], r[2], r[3]);
+    IgraSadrzaj(playerid, 88.0, 42.0, T(playerid, "~b~Igre~n~~n~~l~Odaberite igru."));
+    PcSakrij(playerid, PTD_AKCIJA, 4);
 }
 
 static IgraOsvjezi(playerid)
@@ -1514,7 +1971,7 @@ static IgraOsvjezi(playerid)
 static IgraLobiSvi(osim = INVALID_PLAYER_ID)
 {
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-        if (i != osim && gIgraProtivnik[i] == INVALID_PLAYER_ID) IgraOsvjezi(i);
+        if (i != osim && gIgraProtivnik[i] == INVALID_PLAYER_ID && gIgraMod[i] == IM_LOBI_CETIRI) IgraOsvjezi(i);
 }
 
 static IgraKraj(pobjednik, gubitnik, bool:nerijeseno = false)
@@ -1528,6 +1985,8 @@ static IgraKraj(pobjednik, gubitnik, bool:nerijeseno = false)
     }
     PcJavi(pobjednik, false, nerijeseno ? T(pobjednik, "Nerijeseno!") : T(pobjednik, "Pobijedili ste!"));
     PcJavi(gubitnik, !nerijeseno, nerijeseno ? T(gubitnik, "Nerijeseno!") : T(gubitnik, "Izgubili ste."));
+    IgraOsvjezi(pobjednik);
+    IgraOsvjezi(gubitnik);
     IgraLobiSvi();
     return 1;
 }
@@ -1547,6 +2006,8 @@ static IgraPocni(a, b)
     gIgraBoja[b] = 2;
     gIgraPotez[a] = 1;
     gIgraPotez[b] = 1;
+    gIgraMod[a] = IM_LOBI_CETIRI;
+    gIgraMod[b] = IM_LOBI_CETIRI;
     new s[144];
     format(s, sizeof s, T(a, "~b~Igre~n~~w~%s je prihvatio izazov. Vi ste na potezu."), GetRPIme(b));
     PcObavijest(a, s);
@@ -1554,6 +2015,99 @@ static IgraPocni(a, b)
     IgraOsvjezi(b);
     IgraLobiSvi();
     return 1;
+}
+
+static IgraKlik(playerid, PlayerText:td)
+{
+    new t = gIgraProtivnik[playerid];
+    if (t != INVALID_PLAYER_ID)
+    {
+        if (td == gPc[playerid][PTD_AKCIJA]) return IgraKraj(t, playerid);
+        for (new i = 0; i < IGRA_POLJA; i++) if (td == gPc[playerid][PTD_IGRA + 1 + i]) return IgraPotez(playerid, i % IGRA_STUPACA);
+        return 1;
+    }
+    new akcija = -1, red = -1;
+    for (new a = 0; a < 4; a++) if (td == gPc[playerid][PTD_AKCIJA + a]) akcija = a;
+    for (new r = 0; r < OBJAVA_REDOVA; r++) if (td == gPc[playerid][PTD_OBJAVA + r] && gPcObjava[playerid][r]) red = r;
+    switch (gIgraMod[playerid])
+    {
+        case IM_MINE:
+        {
+            for (new i = 0; i < 64; i++) if (td == gPc[playerid][PTD_IGRA + i]) return MinKlik(playerid, i);
+            if (akcija == 0) gMinZastava[playerid] = !gMinZastava[playerid];
+            else if (akcija == 1) MinNova(playerid);
+            else if (akcija == 2) gIgraMod[playerid] = IM_IZBOR;
+            else return 1;
+            IgraEkran(playerid);
+            return 1;
+        }
+        case IM_PASIJANS:
+        {
+            for (new k = 0; k < IGRA_TD; k++) if (td == gPc[playerid][PTD_IGRA + k] && gPasTdCilj[playerid][k] != -1) return PasKlik(playerid, gPasTdCilj[playerid][k]);
+            if (akcija == 0) PasNova(playerid);
+            else if (akcija == 1) gIgraMod[playerid] = IM_IZBOR;
+            else return 1;
+            IgraEkran(playerid);
+            return 1;
+        }
+        case IM_LOBI_CETIRI:
+        {
+            if (akcija == 0)
+            {
+                gIgraIzazov[playerid] = INVALID_PLAYER_ID;
+                gIgraMod[playerid] = IM_IZBOR;
+                IgraEkran(playerid);
+                IgraLobiSvi(playerid);
+                return 1;
+            }
+            if (red == -1) return 1;
+            new o = gPcObjava[playerid][red] - 1;
+            if (!IsPlayerConnected(o) || !gPcOtvoren[o])
+            {
+                IgraEkran(playerid);
+                return 1;
+            }
+            if (gIgraProtivnik[o] != INVALID_PLAYER_ID) return PcJavi(playerid, true, T(playerid, "Igrac trenutno igra."));
+            if (gIgraIzazov[o] == playerid) return IgraPocni(o, playerid);
+            gIgraIzazov[playerid] = o;
+            new s[144];
+            format(s, sizeof s, T(o, "~b~Igre~n~~w~%s vas izaziva na Cetiri u nizu."), GetRPIme(playerid));
+            PcObavijest(o, s);
+            IgraOsvjezi(o);
+            IgraEkran(playerid);
+            return 1;
+        }
+    }
+    if (red == -1) return 1;
+    switch (red)
+    {
+        case 0: gIgraMod[playerid] = IM_MINE;
+        case 1:
+        {
+            if (!gPasIma[playerid]) PasNova(playerid);
+            gIgraMod[playerid] = IM_PASIJANS;
+        }
+        case 2:
+        {
+            PcZatvori(playerid, false);
+            SahUiOtvori(playerid);
+            return 1;
+        }
+        case 3: gIgraMod[playerid] = IM_LOBI_CETIRI;
+    }
+    IgraEkran(playerid);
+    IgraLobiSvi(playerid);
+    return 1;
+}
+
+static IgraPrekini(playerid)
+{
+    new t = gIgraProtivnik[playerid];
+    if (t != INVALID_PLAYER_ID) IgraKraj(t, playerid);
+    gIgraIzazov[playerid] = INVALID_PLAYER_ID;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gIgraIzazov[i] == playerid) gIgraIzazov[i] = INVALID_PLAYER_ID;
+    if (gIgraMod[playerid] != IM_MINE && gIgraMod[playerid] != IM_PASIJANS) gIgraMod[playerid] = IM_IZBOR;
+    IgraLobiSvi(playerid);
 }
 
 static bool:IgraCetiri(playerid, red, stupac, b)
@@ -1599,46 +2153,6 @@ static IgraPotez(playerid, stupac)
     IgraOsvjezi(t);
     if (gPcEkran[t] != PCE_IGRE) PcObavijest(t, T(t, "~b~Igre~n~~w~Vi ste na potezu."));
     return 1;
-}
-
-static IgraKlik(playerid, PlayerText:td)
-{
-    new t = gIgraProtivnik[playerid];
-    if (t != INVALID_PLAYER_ID)
-    {
-        if (td == gPc[playerid][PTD_AKCIJA]) return IgraKraj(t, playerid);
-        for (new i = 0; i < IGRA_POLJA; i++) if (td == gPc[playerid][PTD_IGRA + 1 + i]) return IgraPotez(playerid, i % IGRA_STUPACA);
-        return 1;
-    }
-    for (new r = 0; r < OBJAVA_REDOVA; r++)
-    {
-        if (td != gPc[playerid][PTD_OBJAVA + r] || !gPcObjava[playerid][r]) continue;
-        new o = gPcObjava[playerid][r] - 1;
-        if (!IsPlayerConnected(o) || !gPcOtvoren[o])
-        {
-            IgraEkran(playerid);
-            return 1;
-        }
-        if (gIgraProtivnik[o] != INVALID_PLAYER_ID) return PcJavi(playerid, true, T(playerid, "Igrac trenutno igra."));
-        if (gIgraIzazov[o] == playerid) return IgraPocni(o, playerid);
-        gIgraIzazov[playerid] = o;
-        new s[144];
-        format(s, sizeof s, T(o, "~b~Igre~n~~w~%s vas izaziva na Cetiri u nizu."), GetRPIme(playerid));
-        PcObavijest(o, s);
-        IgraOsvjezi(o);
-        IgraEkran(playerid);
-        return 1;
-    }
-    return 1;
-}
-
-static IgraPrekini(playerid)
-{
-    new t = gIgraProtivnik[playerid];
-    if (t != INVALID_PLAYER_ID) IgraKraj(t, playerid);
-    gIgraIzazov[playerid] = INVALID_PLAYER_ID;
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gIgraIzazov[i] == playerid) gIgraIzazov[i] = INVALID_PLAYER_ID;
-    IgraLobiSvi(playerid);
 }
 
 static PcEkran(playerid, ekran)
@@ -2047,7 +2561,7 @@ bool:PcOtvoren(playerid)
     return gPcOtvoren[playerid];
 }
 
-PcZatvori(playerid)
+PcZatvori(playerid, bool:odznaci = true)
 {
     if (!gPcOtvoren[playerid]) return;
     gPcOtvoren[playerid] = false;
@@ -2057,7 +2571,20 @@ PcZatvori(playerid)
     PlayerTextDrawDestroy(playerid, gPc[playerid][PTD_OBAVIJEST]);
     PlayerTextDrawDestroy(playerid, gPc[playerid][PTD_OBAVIJEST_TEKST]);
     gPcLijeno[playerid] = PCE_POCETNA;
-    CancelSelectTextDraw(playerid);
+    if (odznaci) CancelSelectTextDraw(playerid);
+}
+
+bool:RacunaloKodPc(playerid)
+{
+    return PcBlizu(playerid);
+}
+
+bool:RacunaloIgreOtvori(playerid)
+{
+    if (gPcOtvoren[playerid] || !PcBlizu(playerid)) return false;
+    PcOtvori(playerid);
+    PcEkran(playerid, PCE_IGRE);
+    return true;
 }
 
 RacunaloKaficIstek(playerid)
@@ -2074,6 +2601,10 @@ PcDisconnect(playerid)
         gPcOtvoren[playerid] = false;
         IgraPrekini(playerid);
     }
+    gIgraMod[playerid] = IM_IZBOR;
+    gPasIma[playerid] = false;
+    gMinZastava[playerid] = false;
+    MinNova(playerid);
     gPcLijeno[playerid] = PCE_POCETNA;
     gPcBroj[playerid] = 0;
 }

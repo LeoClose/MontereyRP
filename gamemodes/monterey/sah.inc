@@ -1,0 +1,894 @@
+#define SAH_IGARA           64
+#define SAH_POTEZA          1400
+#define SAH_SAN             12
+#define SAH_URL             "127.0.0.1:7790/"
+#define SAH_POCETAK         "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+#define SAH_REJTING         1200
+#define SAH_K               32.0
+#define ST_X                60.0
+#define ST_Y                82.0
+#define ST_S                36.0
+#define ST_PX               366.0
+#define ST_DIJELOVA         100
+#define ST_POZ              0x302E2BFF
+#define ST_PANEL_BOJA       0x262522FF
+#define ST_SVIJETLO         0xEBECD0FF
+#define ST_TAMNO            0x739552FF
+#define ST_ZELENO           0x81B64CFF
+#define ST_SIVO             0x3C3A37FF
+#define ST_TEKST            0xBABABAFF
+#define ST_GRESKA           0xC0392BE6
+
+enum { SS_IGRA, SS_MAT, SS_PAT, SS_REMI, SS_PREDAJA, SS_NAPUSTIO, SS_DOGOVOR, SS_GRESKA }
+enum E_SAH { bool:shAktivna, shBijeli, shCrni, shRazina, shRbr, bool:shCeka, shStatus, bool:shSah, shRemi, shRevans, shPly, shPobjednik, shPromjena[2], shZadnji[6], shFen[96], shPotezi[SAH_POTEZA] }
+enum { ST_POZADINA, ST_LOGO, ST_ZATVORI, ST_DIO,
+    SH_NASLOV = ST_DIO, SH_PROFIL, SH_PROFIL_TEKST, SH_BOT_NASLOV, SH_BOT, SH_ONLINE_NASLOV = SH_BOT + 4, SH_TRAZI, SH_TRAZI_TEKST, SH_IGRACI, SH_KRAJ = SH_IGRACI + 8,
+    SG_POLJE = ST_DIO, SG_FIGURA = SG_POLJE + 64, SG_KOORD = SG_FIGURA + ST_DIJELOVA, SG_AVATAR = SG_KOORD + 16, SG_IME = SG_AVATAR + 2, SG_ZAROBLJENO = SG_IME + 2, SG_PANEL = SG_ZAROBLJENO + 2, SG_PANEL_NASLOV, SG_POTEZI, SG_STATUS, SG_GUMB, SG_MODAL = SG_GUMB + 3, SG_KRAJ = SG_MODAL + 6,
+    ST_MAX = SG_KRAJ }
+
+static gSah[SAH_IGARA][E_SAH], gSahSan[SAH_IGARA][SAH_SAN][8];
+static gSahSlot[MAX_PLAYERS], gSahOdabir[MAX_PLAYERS], bool:gSahTrazi[MAX_PLAYERS], gSahIzazov[MAX_PLAYERS] = { INVALID_PLAYER_ID, ... };
+static gSahRejting[MAX_PLAYERS], gSahPobjede[MAX_PLAYERS], gSahPorazi[MAX_PLAYERS], gSahRemiji[MAX_PLAYERS];
+static PlayerText:gSt[MAX_PLAYERS][ST_MAX], bool:gStOtvoren[MAX_PLAYERS], gStEkran[MAX_PLAYERS], bool:gStOkreni[MAX_PLAYERS], bool:gStModal[MAX_PLAYERS], gStRedovi[MAX_PLAYERS][8];
+static const gSahBot[][] = { "Pero", "Ana", "Viktor", "Monterey Stroj" };
+static const gSahBotRejting[] = { 600, 1200, 1800, 2800 };
+static const gSahBotSkin[] = { 7, 12, 17, 295 };
+static const gSahVrijednost[] = { 1, 3, 3, 5, 9, 0 };
+static const gSahSlova[] = "PNBRQK";
+static const Float:gStOblik[6][4][5] = {
+    { { 9.0, 28.0, 18.0, 5.0, 2.0 }, { 14.0, 17.0, 8.0, 12.0, 0.0 }, { 11.0, 6.0, 14.0, 14.0, 1.0 }, { 0.0, 0.0, 0.0, 0.0, -1.0 } },
+    { { 7.0, 28.0, 22.0, 5.0, 2.0 }, { 15.0, 13.0, 11.0, 16.0, 0.0 }, { 7.0, 6.0, 18.0, 10.0, 0.0 }, { 0.0, 0.0, 0.0, 0.0, -1.0 } },
+    { { 8.0, 28.0, 20.0, 5.0, 2.0 }, { 13.0, 18.0, 10.0, 11.0, 0.0 }, { 11.0, 3.0, 14.0, 18.0, 1.0 }, { 0.0, 0.0, 0.0, 0.0, -1.0 } },
+    { { 7.0, 28.0, 22.0, 5.0, 2.0 }, { 11.0, 14.0, 14.0, 15.0, 0.0 }, { 8.0, 6.0, 20.0, 9.0, 0.0 }, { 0.0, 0.0, 0.0, 0.0, -1.0 } },
+    { { 7.0, 28.0, 22.0, 5.0, 2.0 }, { 11.0, 15.0, 14.0, 14.0, 0.0 }, { 8.0, 3.0, 20.0, 14.0, 1.0 }, { 0.0, 0.0, 0.0, 0.0, -1.0 } },
+    { { 7.0, 28.0, 22.0, 5.0, 2.0 }, { 11.0, 14.0, 14.0, 15.0, 0.0 }, { 16.0, 1.0, 4.0, 14.0, 0.0 }, { 12.0, 4.0, 12.0, 4.0, 0.0 } }
+};
+
+InitSah()
+{
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS chess_rating (account INTEGER PRIMARY KEY, rating INTEGER NOT NULL DEFAULT 1200, wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0, draws INTEGER NOT NULL DEFAULT 0)"));
+}
+
+bool:SahUiOtvoren(playerid)
+{
+    return gStOtvoren[playerid];
+}
+
+static SahUcitaj(playerid)
+{
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT rating, wins, losses, draws FROM chess_rating WHERE account = %d", gAccountId[playerid]);
+    gSahRejting[playerid] = SAH_REJTING;
+    gSahPobjede[playerid] = gSahPorazi[playerid] = gSahRemiji[playerid] = 0;
+    if (DB_GetRowCount(res))
+    {
+        gSahRejting[playerid] = DB_GetFieldInt(res, 0);
+        gSahPobjede[playerid] = DB_GetFieldInt(res, 1);
+        gSahPorazi[playerid] = DB_GetFieldInt(res, 2);
+        gSahRemiji[playerid] = DB_GetFieldInt(res, 3);
+    }
+    DB_FreeResultSet(res);
+}
+
+static SahSpremi(playerid)
+{
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO chess_rating (account, rating, wins, losses, draws) VALUES (%d, %d, %d, %d, %d)", gAccountId[playerid], gSahRejting[playerid], gSahPobjede[playerid], gSahPorazi[playerid], gSahRemiji[playerid]));
+}
+
+static PlayerText:StKutija(playerid, i, Float:x, Float:y, Float:w, Float:h, boja, bool:klik = false, const slika[] = "LD_SPAC:white")
+{
+    new PlayerText:td = gSt[playerid][i] = TdSlika(playerid, x, y, w, h, boja, slika);
+    if (klik) PlayerTextDrawSetSelectable(playerid, td, true);
+    return td;
+}
+
+static PlayerText:StTekst(playerid, i, Float:x, Float:y, const tekst[], boja, Float:lx, Float:ly, TEXT_DRAW_FONT:font = TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN:poravnanje = TEXT_DRAW_ALIGN_LEFT)
+{
+    new PlayerText:td = gSt[playerid][i] = TdTekst(playerid, x, y, tekst, boja, lx, ly, font, poravnanje);
+    PlayerTextDrawSetProportional(playerid, td, true);
+    return td;
+}
+
+static PlayerText:StGumb(playerid, i, Float:x, Float:y, Float:w, boja, const tekst[], Float:ly = 1.0)
+{
+    new PlayerText:td = StTekst(playerid, i, x, y, tekst, 0xFFFFFFFF, 0.24, ly, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawUseBox(playerid, td, true);
+    PlayerTextDrawBoxColour(playerid, td, boja);
+    PlayerTextDrawTextSize(playerid, td, 12.0, w);
+    PlayerTextDrawSetSelectable(playerid, td, true);
+    return td;
+}
+
+static StAvatar(playerid, i, Float:x, Float:y, Float:w)
+{
+    new PlayerText:td = gSt[playerid][i] = CreatePlayerTextDraw(playerid, x, y, "_");
+    PlayerTextDrawFont(playerid, td, TEXT_DRAW_FONT_MODEL_PREVIEW);
+    PlayerTextDrawTextSize(playerid, td, w, w);
+    PlayerTextDrawBackgroundColour(playerid, td, 0x4A4744FF);
+    PlayerTextDrawSetPreviewModel(playerid, td, 0);
+    PlayerTextDrawSetPreviewRot(playerid, td, 0.0, 0.0, 0.0, 1.0);
+}
+
+static StPostavi(playerid, i, const tekst[])
+{
+    TdTekstAko(playerid, gSt[playerid][i], tekst[0] ? tekst : "_");
+    PlayerTextDrawShow(playerid, gSt[playerid][i]);
+}
+
+static StOcisti(playerid)
+{
+    for (new i = ST_DIO; i < ST_MAX; i++)
+    {
+        if (gSt[playerid][i] != INVALID_PLAYER_TEXT_DRAW) PlayerTextDrawDestroy(playerid, gSt[playerid][i]);
+        gSt[playerid][i] = INVALID_PLAYER_TEXT_DRAW;
+    }
+}
+
+static SahPolje(sq, ime[])
+{
+    ime[0] = 'a' + sq % 8;
+    ime[1] = '1' + sq / 8;
+    ime[2] = EOS;
+}
+
+static bool:SahImaPotez(s, od, cilj)
+{
+    new trazi[8], a[3], b[3];
+    SahPolje(od, a);
+    SahPolje(cilj, b);
+    format(trazi, sizeof trazi, " %s%s", a, b);
+    return strfind(gSah[s][shPotezi], trazi) != -1;
+}
+
+static bool:SahImaOd(s, od)
+{
+    new trazi[4], a[3];
+    SahPolje(od, a);
+    format(trazi, sizeof trazi, " %s", a);
+    return strfind(gSah[s][shPotezi], trazi) != -1;
+}
+
+static SahPloca(const fen[], ploca[64])
+{
+    new r = 7, c = 0;
+    for (new i = 0; i < 64; i++) ploca[i] = 0;
+    for (new i = 0; fen[i] && fen[i] != ' '; i++)
+    {
+        new z = fen[i];
+        if (z == '/') { r--; c = 0; }
+        else if (z >= '1' && z <= '8') c += z - '0';
+        else if (r >= 0 && c < 8) ploca[r * 8 + c++] = z;
+    }
+}
+
+static SahStrana(s)
+{
+    new i = strfind(gSah[s][shFen], " ");
+    return i != -1 && gSah[s][shFen][i + 1] == 'b';
+}
+
+static SahMojaStrana(s, playerid)
+{
+    return gSah[s][shCrni] == playerid;
+}
+
+static SahIgrac(s, strana)
+{
+    return strana ? gSah[s][shCrni] : gSah[s][shBijeli];
+}
+
+static SahVrsta(z)
+{
+    for (new i = 0; i < 6; i++) if (gSahSlova[i] == toupper(z)) return i;
+    return 0;
+}
+
+static SahZahtjev(s, const put[], const tijelo[])
+{
+    new url[48];
+    gSah[s][shRbr] = (gSah[s][shRbr] + 1) & 0xFFFFFF;
+    gSah[s][shCeka] = true;
+    format(url, sizeof url, "%s%s", SAH_URL, put);
+    if (HTTP(s | (gSah[s][shRbr] << 8), HTTP_POST, url, tijelo, "SahOdgovor")) return;
+    gSah[s][shCeka] = false;
+    gSah[s][shStatus] = SS_GRESKA;
+}
+
+static StOsvjezi(playerid)
+{
+    if (!gStOtvoren[playerid]) return;
+    if (gStEkran[playerid]) StIgraCrtaj(playerid);
+    else StPocetnaCrtaj(playerid);
+}
+
+static SahOsvjezi(s)
+{
+    for (new k = 0; k < 2; k++)
+    {
+        new p = SahIgrac(s, k);
+        if (p != INVALID_PLAYER_ID && gSahSlot[p] == s + 1) StOsvjezi(p);
+    }
+}
+
+static SahOsvjeziPocetne()
+{
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gStOtvoren[i] && !gStEkran[i]) StPocetnaCrtaj(i);
+}
+
+static SahOslobodi(s)
+{
+    for (new k = 0; k < 2; k++)
+    {
+        new p = SahIgrac(s, k);
+        if (p != INVALID_PLAYER_ID && gSahSlot[p] == s + 1) return;
+    }
+    gSah[s][shAktivna] = false;
+}
+
+static SahKraj(s, strana, status)
+{
+    gSah[s][shStatus] = status;
+    gSah[s][shPobjednik] = strana;
+    gSah[s][shRevans] = 0;
+    gSah[s][shPromjena][0] = gSah[s][shPromjena][1] = 0;
+    if (gSah[s][shRazina] < 0)
+    {
+        new b = gSah[s][shBijeli], c = gSah[s][shCrni];
+        SahUcitaj(b);
+        SahUcitaj(c);
+        new Float:ocekivano = 1.0 / (1.0 + floatpower(10.0, float(gSahRejting[c] - gSahRejting[b]) / 400.0)), Float:rez = strana == -1 ? 0.5 : strana == 0 ? 1.0 : 0.0;
+        new d = floatround(SAH_K * (rez - ocekivano));
+        gSah[s][shPromjena][0] = d;
+        gSah[s][shPromjena][1] = -d;
+        gSahRejting[b] += d;
+        gSahRejting[c] -= d;
+        if (strana == -1) { gSahRemiji[b]++; gSahRemiji[c]++; }
+        else if (strana == 0) { gSahPobjede[b]++; gSahPorazi[c]++; }
+        else { gSahPobjede[c]++; gSahPorazi[b]++; }
+        SahSpremi(b);
+        SahSpremi(c);
+    }
+    for (new k = 0; k < 2; k++)
+    {
+        new p = SahIgrac(s, k);
+        if (p == INVALID_PLAYER_ID || gSahSlot[p] != s + 1) continue;
+        gStModal[p] = true;
+        if (!gStOtvoren[p]) IgraObavijest(p, T(p, "Sah"), ST_ZELENO, strana == -1 ? T(p, "Remi.") : strana == k ? T(p, "Pobijedili ste!") : T(p, "Izgubili ste."));
+        PlayerPlaySound(p, strana == k ? 1058 : 1053, 0.0, 0.0, 0.0);
+    }
+}
+
+static SahZapisi(s, const stara[64])
+{
+    if (strlen(gSah[s][shZadnji]) < 4) return;
+    new od = (gSah[s][shZadnji][1] - '1') * 8 + gSah[s][shZadnji][0] - 'a', cilj = (gSah[s][shZadnji][3] - '1') * 8 + gSah[s][shZadnji][2] - 'a';
+    if (od < 0 || od > 63 || cilj < 0 || cilj > 63) return;
+    new san[12], ime[3], v = SahVrsta(stara[od]), bool:uzima = stara[cilj] != 0 || (v == 0 && od % 8 != cilj % 8);
+    SahPolje(cilj, ime);
+    if (v == 5 && cilj % 8 - od % 8 == 2) strcopy(san, "O-O");
+    else if (v == 5 && od % 8 - cilj % 8 == 2) strcopy(san, "O-O-O");
+    else if (v == 0) format(san, sizeof san, "%s%s%s%s", uzima ? "?x" : "", ime, gSah[s][shZadnji][4] ? "=" : "", gSah[s][shZadnji][4] ? "Q" : "");
+    else format(san, sizeof san, "%c%s%s", gSahSlova[v], uzima ? "x" : "", ime);
+    if (v == 0 && uzima) san[0] = 'a' + od % 8;
+    if (gSah[s][shStatus] == SS_MAT) strcat(san, "#");
+    else if (gSah[s][shSah]) strcat(san, "+");
+    strcopy(gSahSan[s][gSah[s][shPly] % SAH_SAN], san, 8);
+    gSah[s][shPly]++;
+}
+
+static bool:SahProcitaj(s, const data[])
+{
+    new a = strfind(data, "|");
+    if (a <= 0) return false;
+    new b = strfind(data, "|", false, a + 1), c = b == -1 ? -1 : strfind(data, "|", false, b + 1), d = c == -1 ? -1 : strfind(data, "|", false, c + 1);
+    if (d == -1 || b - a - 1 >= 96) return false;
+    new status[8];
+    strmid(status, data, 0, a);
+    if (!strcmp(status, "igra")) gSah[s][shStatus] = SS_IGRA;
+    else if (!strcmp(status, "mat")) gSah[s][shStatus] = SS_MAT;
+    else if (!strcmp(status, "pat")) gSah[s][shStatus] = SS_PAT;
+    else if (!strcmp(status, "remi")) gSah[s][shStatus] = SS_REMI;
+    else return false;
+    strmid(gSah[s][shFen], data, a + 1, b, 96);
+    gSah[s][shSah] = data[b + 1] == '1';
+    strmid(gSah[s][shZadnji], data, c + 1, d, 6);
+    if (gSah[s][shZadnji][0] == '-') gSah[s][shZadnji][0] = EOS;
+    format(gSah[s][shPotezi], SAH_POTEZA, " %s ", data[d + 1]);
+    return true;
+}
+
+forward SahOdgovor(index, response_code, const data[]);
+public SahOdgovor(index, response_code, const data[])
+{
+    new s = index & 0xFF;
+    if (s >= SAH_IGARA || !gSah[s][shAktivna] || (index >>> 8) != gSah[s][shRbr]) return 1;
+    gSah[s][shCeka] = false;
+    if (gSah[s][shStatus] != SS_IGRA) return 1;
+    new stara[64];
+    SahPloca(gSah[s][shFen], stara);
+    if (response_code != 200 || !SahProcitaj(s, data))
+    {
+        gSah[s][shStatus] = SS_GRESKA;
+        SahOsvjezi(s);
+        return 1;
+    }
+    if (gSah[s][shZadnji][0])
+    {
+        SahZapisi(s, stara);
+        gSah[s][shRemi] = 0;
+    }
+    switch (gSah[s][shStatus])
+    {
+        case SS_MAT: SahKraj(s, !SahStrana(s), SS_MAT);
+        case SS_PAT: SahKraj(s, -1, SS_PAT);
+        case SS_REMI: SahKraj(s, -1, SS_REMI);
+        default:
+        {
+            new p = SahIgrac(s, SahStrana(s));
+            if (gSah[s][shRazina] >= 0 && p == INVALID_PLAYER_ID)
+            {
+                new tijelo[112];
+                format(tijelo, sizeof tijelo, "%s\n%d", gSah[s][shFen], gSah[s][shRazina]);
+                SahZahtjev(s, "stroj", tijelo);
+            }
+            else if (p != INVALID_PLAYER_ID && !gStOtvoren[p]) IgraObavijest(p, T(p, "Sah"), ST_ZELENO, T(p, "Vi ste na potezu."));
+        }
+    }
+    SahOsvjezi(s);
+    return 1;
+}
+
+static SahPocni(bijeli, crni, razina)
+{
+    new s = -1;
+    for (new i = 0; i < SAH_IGARA; i++) if (!gSah[i][shAktivna]) { s = i; break; }
+    if (s == -1)
+    {
+        IgraObavijest(bijeli, T(bijeli, "Sah"), ST_GRESKA, T(bijeli, "Trenutno nema slobodnih sahovskih ploca."));
+        return 0;
+    }
+    gSah[s][shAktivna] = true;
+    gSah[s][shBijeli] = bijeli;
+    gSah[s][shCrni] = crni;
+    gSah[s][shRazina] = razina;
+    gSah[s][shStatus] = SS_IGRA;
+    gSah[s][shSah] = false;
+    gSah[s][shRemi] = 0;
+    gSah[s][shRevans] = 0;
+    gSah[s][shPly] = 0;
+    gSah[s][shZadnji][0] = EOS;
+    gSah[s][shPotezi][0] = EOS;
+    strcopy(gSah[s][shFen], SAH_POCETAK, 96);
+    for (new k = 0; k < 2; k++)
+    {
+        new p = SahIgrac(s, k);
+        if (p == INVALID_PLAYER_ID) continue;
+        gSahSlot[p] = s + 1;
+        gSahOdabir[p] = -1;
+        gSahTrazi[p] = false;
+        gSahIzazov[p] = INVALID_PLAYER_ID;
+        gStModal[p] = false;
+        gStOkreni[p] = false;
+        if (gStOtvoren[p]) StIgra(p);
+    }
+    SahZahtjev(s, "stanje", SAH_POCETAK);
+    SahOsvjezi(s);
+    SahOsvjeziPocetne();
+    return 1;
+}
+
+static SahNapusti(playerid)
+{
+    new s = gSahSlot[playerid] - 1;
+    if (s < 0) return;
+    if (gSah[s][shStatus] == SS_IGRA)
+    {
+        if (gSah[s][shRazina] < 0) SahKraj(s, !SahMojaStrana(s, playerid), SS_NAPUSTIO);
+        else gSah[s][shStatus] = SS_NAPUSTIO;
+    }
+    gSah[s][shRevans] = 0;
+    gSahSlot[playerid] = 0;
+    SahOsvjezi(s);
+    SahOslobodi(s);
+}
+
+static StKoordinate(playerid, bool:okreni)
+{
+    new z[2];
+    for (new k = 0; k < 8; k++)
+    {
+        z[0] = okreni ? 'h' - k : 'a' + k;
+        z[1] = EOS;
+        PlayerTextDrawColour(playerid, gSt[playerid][SG_KOORD + k], k % 2 ? ST_TAMNO : ST_SVIJETLO);
+        StPostavi(playerid, SG_KOORD + k, z);
+        z[0] = okreni ? '1' + k : '8' - k;
+        PlayerTextDrawColour(playerid, gSt[playerid][SG_KOORD + 8 + k], k % 2 ? ST_SVIJETLO : ST_TAMNO);
+        StPostavi(playerid, SG_KOORD + 8 + k, z);
+    }
+}
+
+static StPocetna(playerid)
+{
+    StOcisti(playerid);
+    gStEkran[playerid] = 0;
+    StTekst(playerid, SH_NASLOV, 140.0, 46.0, "_", 0xFFFFFFFF, 0.5, 2.0, TEXT_DRAW_FONT_2);
+    StAvatar(playerid, SH_PROFIL, 140.0, 84.0, 56.0);
+    StTekst(playerid, SH_PROFIL_TEKST, 206.0, 88.0, "_", ST_TEKST, 0.24, 1.1);
+    StTekst(playerid, SH_BOT_NASLOV, 140.0, 156.0, "_", 0xFFFFFFFF, 0.28, 1.25, TEXT_DRAW_FONT_2);
+    for (new k = 0; k < 4; k++) StGumb(playerid, SH_BOT + k, 186.0 + float(k) * 92.0, 176.0, 86.0, ST_SIVO, "_");
+    StTekst(playerid, SH_ONLINE_NASLOV, 140.0, 224.0, "_", 0xFFFFFFFF, 0.28, 1.25, TEXT_DRAW_FONT_2);
+    StGumb(playerid, SH_TRAZI, 230.0, 244.0, 180.0, ST_ZELENO, "_", 1.2);
+    StTekst(playerid, SH_TRAZI_TEKST, 330.0, 246.0, "_", ST_TEKST, 0.22, 1.0);
+    for (new r = 0; r < 8; r++)
+    {
+        new PlayerText:td = StTekst(playerid, SH_IGRACI + r, 140.0, 272.0 + float(r) * 17.0, "_", 0xFFFFFFFF, 0.22, 1.05);
+        PlayerTextDrawUseBox(playerid, td, true);
+        PlayerTextDrawBoxColour(playerid, td, ST_PANEL_BOJA);
+        PlayerTextDrawTextSize(playerid, td, 500.0, 12.0);
+        PlayerTextDrawSetSelectable(playerid, td, true);
+    }
+    StPocetnaCrtaj(playerid);
+}
+
+static StPocetnaCrtaj(playerid)
+{
+    new tekst[256], n = 0;
+    StPostavi(playerid, SH_NASLOV, T(playerid, "Igraj sah"));
+    PlayerTextDrawSetPreviewModel(playerid, gSt[playerid][SH_PROFIL], GetPlayerSkin(playerid));
+    PlayerTextDrawShow(playerid, gSt[playerid][SH_PROFIL]);
+    format(tekst, sizeof tekst, T(playerid, "~w~%s~n~~n~~g~Rejting: %d~n~~l~Pobjede: %d  Porazi: %d  Remiji: %d"), GetRPIme(playerid), gSahRejting[playerid], gSahPobjede[playerid], gSahPorazi[playerid], gSahRemiji[playerid]);
+    StPostavi(playerid, SH_PROFIL_TEKST, tekst);
+    StPostavi(playerid, SH_BOT_NASLOV, T(playerid, "Igraj protiv racunala"));
+    for (new k = 0; k < 4; k++)
+    {
+        format(tekst, sizeof tekst, "~w~%s~n~~l~%d", gSahBot[k], gSahBotRejting[k]);
+        StPostavi(playerid, SH_BOT + k, tekst);
+    }
+    StPostavi(playerid, SH_ONLINE_NASLOV, T(playerid, "Igraj online"));
+    PlayerTextDrawBoxColour(playerid, gSt[playerid][SH_TRAZI], gSahTrazi[playerid] ? ST_SIVO : ST_ZELENO);
+    StPostavi(playerid, SH_TRAZI, gSahTrazi[playerid] ? T(playerid, "Odustani") : T(playerid, "Trazi protivnika"));
+    StPostavi(playerid, SH_TRAZI_TEKST, gSahTrazi[playerid] ? T(playerid, "~y~Trazim protivnika...") : T(playerid, "~l~ili izazovite igraca ispod"));
+    for (new prolaz = 0; prolaz < 2; prolaz++)
+    {
+        for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji && n < 8; i++)
+        {
+            if (i == playerid || !gStOtvoren[i] || (gSahIzazov[i] == playerid) != (prolaz == 0)) continue;
+            if (gSahSlot[i]) format(tekst, sizeof tekst, T(playerid, "~w~%s ~l~(%d)  -  u partiji"), GetRPIme(i), gSahRejting[i]);
+            else if (gSahIzazov[i] == playerid) format(tekst, sizeof tekst, T(playerid, "~w~%s ~l~(%d)  -  ~g~izaziva vas, kliknite za igru"), GetRPIme(i), gSahRejting[i]);
+            else if (gSahIzazov[playerid] == i) format(tekst, sizeof tekst, T(playerid, "~w~%s ~l~(%d)  -  izazov poslan..."), GetRPIme(i), gSahRejting[i]);
+            else format(tekst, sizeof tekst, T(playerid, "~w~%s ~l~(%d)  -  kliknite za izazov"), GetRPIme(i), gSahRejting[i]);
+            gStRedovi[playerid][n] = i + 1;
+            StPostavi(playerid, SH_IGRACI + n, tekst);
+            n++;
+        }
+    }
+    if (!n)
+    {
+        gStRedovi[playerid][0] = 0;
+        StPostavi(playerid, SH_IGRACI, T(playerid, "~l~Nema drugih igraca u sahu."));
+        n = 1;
+    }
+    for (new r = n; r < 8; r++)
+    {
+        gStRedovi[playerid][r] = 0;
+        PlayerTextDrawHide(playerid, gSt[playerid][SH_IGRACI + r]);
+    }
+}
+
+static StIgra(playerid)
+{
+    StOcisti(playerid);
+    gStEkran[playerid] = 1;
+    for (new i = 0; i < 64; i++) StKutija(playerid, SG_POLJE + i, ST_X + float(i % 8) * ST_S, ST_Y + float(i / 8) * ST_S, ST_S, ST_S, ST_SVIJETLO, true);
+    for (new i = 0; i < ST_DIJELOVA; i++) StKutija(playerid, SG_FIGURA + i, ST_X, ST_Y, 1.0, 1.0, 0xFFFFFFFF);
+    for (new k = 0; k < 8; k++)
+    {
+        StTekst(playerid, SG_KOORD + k, ST_X + float(k) * ST_S + ST_S - 6.0, ST_Y + 8.0 * ST_S - 10.0, "_", ST_TAMNO, 0.2, 0.85, TEXT_DRAW_FONT_2);
+        StTekst(playerid, SG_KOORD + 8 + k, ST_X + 2.0, ST_Y + float(k) * ST_S + 1.0, "_", ST_TAMNO, 0.2, 0.85, TEXT_DRAW_FONT_2);
+    }
+    StAvatar(playerid, SG_AVATAR, ST_X, ST_Y - 34.0, 30.0);
+    StAvatar(playerid, SG_AVATAR + 1, ST_X, ST_Y + 8.0 * ST_S + 4.0, 30.0);
+    StTekst(playerid, SG_IME, ST_X + 36.0, ST_Y - 34.0, "_", 0xFFFFFFFF, 0.24, 1.1, TEXT_DRAW_FONT_2);
+    StTekst(playerid, SG_IME + 1, ST_X + 36.0, ST_Y + 8.0 * ST_S + 4.0, "_", 0xFFFFFFFF, 0.24, 1.1, TEXT_DRAW_FONT_2);
+    StTekst(playerid, SG_ZAROBLJENO, ST_X + 36.0, ST_Y - 20.0, "_", ST_TEKST, 0.2, 0.9);
+    StTekst(playerid, SG_ZAROBLJENO + 1, ST_X + 36.0, ST_Y + 8.0 * ST_S + 18.0, "_", ST_TEKST, 0.2, 0.9);
+    StKutija(playerid, SG_PANEL, ST_PX, ST_Y - 34.0, 224.0, 8.0 * ST_S + 68.0, ST_PANEL_BOJA);
+    StTekst(playerid, SG_PANEL_NASLOV, ST_PX + 12.0, ST_Y - 26.0, "_", 0xFFFFFFFF, 0.26, 1.2, TEXT_DRAW_FONT_2);
+    StTekst(playerid, SG_POTEZI, ST_PX + 12.0, ST_Y, "_", ST_TEKST, 0.24, 1.15);
+    StTekst(playerid, SG_STATUS, ST_PX + 12.0, ST_Y + 220.0, "_", 0xFFFFFFFF, 0.24, 1.15);
+    for (new k = 0; k < 3; k++) StGumb(playerid, SG_GUMB + k, ST_PX + 40.0 + float(k) * 74.0, ST_Y + 8.0 * ST_S + 6.0, 68.0, ST_SIVO, "_");
+    StKutija(playerid, SG_MODAL, ST_X + 44.0, ST_Y + 66.0, 200.0, 156.0, 0x262522F6);
+    StKutija(playerid, SG_MODAL + 1, ST_X + 44.0, ST_Y + 66.0, 200.0, 44.0, ST_ZELENO);
+    StTekst(playerid, SG_MODAL + 2, ST_X + 144.0, ST_Y + 74.0, "_", 0xFFFFFFFF, 0.4, 1.7, TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN_CENTER);
+    StTekst(playerid, SG_MODAL + 3, ST_X + 144.0, ST_Y + 120.0, "_", ST_TEKST, 0.24, 1.15, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
+    StGumb(playerid, SG_MODAL + 4, ST_X + 98.0, ST_Y + 188.0, 88.0, ST_ZELENO, "_", 1.2);
+    StGumb(playerid, SG_MODAL + 5, ST_X + 190.0, ST_Y + 188.0, 88.0, ST_SIVO, "_", 1.2);
+    StIgraCrtaj(playerid);
+}
+
+static SahMaterijal(const ploca[64], strana, out[], size, &bodovi)
+{
+    new broj[6], pocetak[6] = { 8, 2, 2, 2, 1, 1 };
+    bodovi = 0;
+    out[0] = EOS;
+    for (new i = 0; i < 64; i++)
+    {
+        new z = ploca[i];
+        if (!z) continue;
+        new v = SahVrsta(z);
+        if ((z >= 'a') == (strana == 1)) bodovi += gSahVrijednost[v];
+        else broj[v]++;
+    }
+    for (new v = 4; v >= 0; v--)
+    {
+        for (new k = broj[v]; k < pocetak[v]; k++)
+        {
+            new z[3];
+            format(z, sizeof z, "%c ", gSahSlova[v]);
+            strcat(out, z, size);
+        }
+    }
+}
+
+static StPolja(playerid, s, const ploca[64], bool:okreni)
+{
+    new od = gSahOdabir[playerid], zadnjiOd = -1, zadnjiDo = -1, kralj = -1;
+    if (strlen(gSah[s][shZadnji]) >= 4)
+    {
+        zadnjiOd = (gSah[s][shZadnji][1] - '1') * 8 + gSah[s][shZadnji][0] - 'a';
+        zadnjiDo = (gSah[s][shZadnji][3] - '1') * 8 + gSah[s][shZadnji][2] - 'a';
+    }
+    if (gSah[s][shSah]) for (new i = 0; i < 64; i++) if (ploca[i] == (SahStrana(s) ? 'k' : 'K')) kralj = i;
+    for (new i = 0; i < 64; i++)
+    {
+        new r = i / 8, c = i % 8, sq = okreni ? r * 8 + 7 - c : (7 - r) * 8 + c, bool:svijetlo = (sq / 8 + sq % 8) % 2 == 1, boja = svijetlo ? ST_SVIJETLO : ST_TAMNO;
+        if (sq == zadnjiOd || sq == zadnjiDo || sq == od) boja = svijetlo ? 0xF5F682FF : 0xB9CA43FF;
+        if (od != -1 && SahImaPotez(s, od, sq)) boja = ploca[sq] ? 0xE0806EFF : svijetlo ? 0xD2D3B6FF : 0x627F45FF;
+        if (sq == kralj) boja = 0xE5534BFF;
+        PlayerTextDrawColour(playerid, gSt[playerid][SG_POLJE + i], boja);
+        PlayerTextDrawShow(playerid, gSt[playerid][SG_POLJE + i]);
+    }
+}
+
+static StFigure(playerid, const ploca[64], bool:okreni)
+{
+    new k = 0;
+    for (new i = 0; i < 64 && k < ST_DIJELOVA; i++)
+    {
+        new r = i / 8, c = i % 8, sq = okreni ? r * 8 + 7 - c : (7 - r) * 8 + c, z = ploca[sq];
+        if (!z) continue;
+        new v = SahVrsta(z), bool:crna = z >= 'a', Float:x = ST_X + float(c) * ST_S, Float:y = ST_Y + float(r) * ST_S, Float:m = ST_S / 36.0;
+        for (new d = 0; d < 4 && k < ST_DIJELOVA; d++)
+        {
+            new Float:tip = gStOblik[v][d][4];
+            if (tip < 0.0) break;
+            new PlayerText:td = gSt[playerid][SG_FIGURA + k++];
+            PlayerTextDrawSetPos(playerid, td, x + gStOblik[v][d][0] * m, y + gStOblik[v][d][1] * m);
+            PlayerTextDrawTextSize(playerid, td, gStOblik[v][d][2] * m, gStOblik[v][d][3] * m);
+            TdTekstAko(playerid, td, tip == 1.0 ? ("LD_POOL:ball") : ("LD_SPAC:white"));
+            PlayerTextDrawColour(playerid, td, tip == 2.0 ? (crna ? 0x5C5955FF : 0x8F8C88FF) : (crna ? 0x2B2927FF : 0xF9F9F9FF));
+            PlayerTextDrawShow(playerid, td);
+        }
+    }
+    for (; k < ST_DIJELOVA; k++) PlayerTextDrawHide(playerid, gSt[playerid][SG_FIGURA + k]);
+}
+
+static StIgraCrtaj(playerid)
+{
+    new s = gSahSlot[playerid] - 1;
+    if (s < 0) return;
+    new ploca[64], strana = SahMojaStrana(s, playerid), bool:okreni = (strana == 1) != gStOkreni[playerid], naPotezu = SahStrana(s), tekst[512], red[64];
+    SahPloca(gSah[s][shFen], ploca);
+    StPolja(playerid, s, ploca, okreni);
+    StFigure(playerid, ploca, okreni);
+    StKoordinate(playerid, okreni);
+    new protivnik = strana ? gSah[s][shBijeli] : gSah[s][shCrni], bodovi[2], zarobljeno[2][48];
+    SahMaterijal(ploca, strana, zarobljeno[1], 48, bodovi[1]);
+    SahMaterijal(ploca, !strana, zarobljeno[0], 48, bodovi[0]);
+    for (new kut = 0; kut < 2; kut++)
+    {
+        new tko = (kut == 0) != gStOkreni[playerid] ? protivnik : playerid;
+        if (tko == playerid) format(red, sizeof red, "%s ~l~(%d)", GetRPIme(playerid), gSahRejting[playerid]);
+        else if (gSah[s][shRazina] >= 0) format(red, sizeof red, "%s ~l~(%d)", gSahBot[gSah[s][shRazina]], gSahBotRejting[gSah[s][shRazina]]);
+        else format(red, sizeof red, "%s ~l~(%d)", IsPlayerConnected(tko) ? GetRPIme(tko) : ("?"), IsPlayerConnected(tko) ? gSahRejting[tko] : 0);
+        StPostavi(playerid, SG_IME + kut, red);
+        new ja = tko == playerid, razlika = bodovi[ja] - bodovi[!ja];
+        if (razlika > 0) format(red, sizeof red, "%s~w~+%d", zarobljeno[ja], razlika);
+        else format(red, sizeof red, "%s", zarobljeno[ja]);
+        StPostavi(playerid, SG_ZAROBLJENO + kut, red);
+        PlayerTextDrawSetPreviewModel(playerid, gSt[playerid][SG_AVATAR + kut], tko == playerid ? GetPlayerSkin(playerid) : gSah[s][shRazina] >= 0 ? gSahBotSkin[gSah[s][shRazina]] : IsPlayerConnected(tko) ? GetPlayerSkin(tko) : 0);
+        PlayerTextDrawShow(playerid, gSt[playerid][SG_AVATAR + kut]);
+    }
+    PlayerTextDrawShow(playerid, gSt[playerid][SG_PANEL]);
+    if (gSah[s][shRazina] >= 0) format(red, sizeof red, "%s - %s", T(playerid, "Racunalo"), T(playerid, "Sah"));
+    else format(red, sizeof red, "%s - %s", T(playerid, "Online"), T(playerid, "Sah"));
+    StPostavi(playerid, SG_PANEL_NASLOV, red);
+    new ply = gSah[s][shPly], prvi = ply - SAH_SAN;
+    if (prvi < 0) prvi = 0;
+    if (prvi % 2) prvi++;
+    tekst[0] = EOS;
+    for (new p = prvi; p < ply; p += 2)
+    {
+        format(red, sizeof red, "~l~%d.  ~w~%s", p / 2 + 1, gSahSan[s][p % SAH_SAN]);
+        strcat(tekst, red);
+        if (p + 1 < ply)
+        {
+            format(red, sizeof red, "     %s", gSahSan[s][(p + 1) % SAH_SAN]);
+            strcat(tekst, red);
+        }
+        strcat(tekst, "~n~");
+    }
+    if (!ply) strcopy(tekst, T(playerid, "~l~Potezi ce se pojaviti ovdje."));
+    StPostavi(playerid, SG_POTEZI, tekst);
+    switch (gSah[s][shStatus])
+    {
+        case SS_IGRA:
+        {
+            if (gSah[s][shCeka]) strcopy(tekst, naPotezu != strana && gSah[s][shRazina] >= 0 ? T(playerid, "~l~Racunalo razmislja...") : T(playerid, "~l~Pricekajte..."));
+            else if (naPotezu == strana) strcopy(tekst, gSah[s][shSah] ? T(playerid, "~r~Sah! ~g~Vas potez") : T(playerid, "~g~Vas potez"));
+            else strcopy(tekst, T(playerid, "~l~Ceka se protivnik"));
+            if (gSah[s][shRemi] && !(gSah[s][shRemi] & (1 << strana)))
+            {
+                strcat(tekst, "~n~");
+                strcat(tekst, T(playerid, "~y~Protivnik nudi remi."));
+            }
+        }
+        case SS_GRESKA: strcopy(tekst, T(playerid, "~r~Sahovski posluzitelj nije dostupan."));
+        default: strcopy(tekst, T(playerid, "~l~Partija je zavrsena."));
+    }
+    StPostavi(playerid, SG_STATUS, tekst);
+    new bool:gotovo = gSah[s][shStatus] != SS_IGRA;
+    PlayerTextDrawBoxColour(playerid, gSt[playerid][SG_GUMB], gotovo ? ST_ZELENO : ST_SIVO);
+    StPostavi(playerid, SG_GUMB, gotovo ? T(playerid, "Nova igra") : T(playerid, "Predaj"));
+    if (gSah[s][shRazina] < 0 && !gotovo) StPostavi(playerid, SG_GUMB + 1, gSah[s][shRemi] && !(gSah[s][shRemi] & (1 << strana)) ? T(playerid, "Prihvati remi") : T(playerid, "Ponudi remi"));
+    else PlayerTextDrawHide(playerid, gSt[playerid][SG_GUMB + 1]);
+    StPostavi(playerid, SG_GUMB + 2, T(playerid, "Okreni plocu"));
+    StModal(playerid, s, strana);
+}
+
+static StModal(playerid, s, strana)
+{
+    if (!gStModal[playerid] || gSah[s][shStatus] == SS_IGRA || gSah[s][shStatus] == SS_GRESKA)
+    {
+        for (new k = 0; k < 6; k++) PlayerTextDrawHide(playerid, gSt[playerid][SG_MODAL + k]);
+        return;
+    }
+    new status = gSah[s][shStatus], pobjeda = gSah[s][shPobjednik] == -1 ? -1 : gSah[s][shPobjednik] == strana ? 1 : 0, naslov[48], opis[160], razlog[64];
+    switch (status)
+    {
+        case SS_MAT: strcopy(razlog, T(playerid, "sah-matom"));
+        case SS_PAT: strcopy(razlog, T(playerid, "patom"));
+        case SS_REMI: strcopy(razlog, T(playerid, "nedovoljno materijala ili 50 poteza"));
+        case SS_DOGOVOR: strcopy(razlog, T(playerid, "dogovorom"));
+        case SS_PREDAJA: strcopy(razlog, T(playerid, "predajom"));
+        default: strcopy(razlog, T(playerid, "napustanjem partije"));
+    }
+    strcopy(naslov, pobjeda == 1 ? T(playerid, "Pobijedili ste!") : pobjeda == 0 ? T(playerid, "Izgubili ste") : T(playerid, "Remi"));
+    if (gSah[s][shRazina] < 0) format(opis, sizeof opis, T(playerid, "%s~n~~n~~w~Rejting: %d (%s%d)"), razlog, gSahRejting[playerid], gSah[s][shPromjena][strana] >= 0 ? ("+") : (""), gSah[s][shPromjena][strana]);
+    else strcopy(opis, razlog);
+    PlayerTextDrawShow(playerid, gSt[playerid][SG_MODAL]);
+    PlayerTextDrawColour(playerid, gSt[playerid][SG_MODAL + 1], pobjeda == 1 ? ST_ZELENO : pobjeda == 0 ? 0xC33F3AFF : ST_SIVO);
+    PlayerTextDrawShow(playerid, gSt[playerid][SG_MODAL + 1]);
+    StPostavi(playerid, SG_MODAL + 2, naslov);
+    StPostavi(playerid, SG_MODAL + 3, opis);
+    new bool:ceka = gSah[s][shRazina] < 0 && gSah[s][shRevans] & (1 << strana);
+    StPostavi(playerid, SG_MODAL + 4, ceka ? T(playerid, "Ceka se...") : gSah[s][shRazina] < 0 && gSah[s][shRevans] ? T(playerid, "Prihvati revans") : T(playerid, "Revans"));
+    StPostavi(playerid, SG_MODAL + 5, T(playerid, "Nova igra"));
+}
+
+static SahKlikPolje(playerid, i)
+{
+    new s = gSahSlot[playerid] - 1, strana = SahMojaStrana(s, playerid);
+    if (gSah[s][shStatus] != SS_IGRA || gSah[s][shCeka] || SahStrana(s) != strana) return 1;
+    new bool:okreni = (strana == 1) != gStOkreni[playerid], r = i / 8, c = i % 8, sq = okreni ? r * 8 + 7 - c : (7 - r) * 8 + c, ploca[64], od = gSahOdabir[playerid];
+    SahPloca(gSah[s][shFen], ploca);
+    new bool:moja = ploca[sq] && (ploca[sq] >= 'a') == (strana == 1);
+    if (od != -1 && sq != od && !moja && SahImaPotez(s, od, sq))
+    {
+        new tijelo[112], a[3], b[3];
+        SahPolje(od, a);
+        SahPolje(sq, b);
+        format(tijelo, sizeof tijelo, "%s\n%s%s", gSah[s][shFen], a, b);
+        gSahOdabir[playerid] = -1;
+        SahZahtjev(s, "potez", tijelo);
+        PlayerPlaySound(playerid, 1052, 0.0, 0.0, 0.0);
+        SahOsvjezi(s);
+        return 1;
+    }
+    gSahOdabir[playerid] = moja && sq != od && SahImaOd(s, sq) ? sq : -1;
+    StIgraCrtaj(playerid);
+    return 1;
+}
+
+static SahNova(playerid)
+{
+    new s = gSahSlot[playerid] - 1, razina = s >= 0 ? gSah[s][shRazina] : -1;
+    SahNapusti(playerid);
+    gStModal[playerid] = false;
+    if (razina >= 0) return SahPocni(playerid, INVALID_PLAYER_ID, razina);
+    StPocetna(playerid);
+    return 1;
+}
+
+static SahRevans(playerid)
+{
+    new s = gSahSlot[playerid] - 1;
+    if (gSah[s][shRazina] >= 0) return SahNova(playerid);
+    new strana = SahMojaStrana(s, playerid), t = SahIgrac(s, !strana);
+    if (t == INVALID_PLAYER_ID || gSahSlot[t] != s + 1)
+    {
+        IgraObavijest(playerid, T(playerid, "Sah"), ST_GRESKA, T(playerid, "Protivnik je napustio partiju."));
+        return 1;
+    }
+    gSah[s][shRevans] |= 1 << strana;
+    if (gSah[s][shRevans] != 3)
+    {
+        SahOsvjezi(s);
+        return 1;
+    }
+    gSahSlot[playerid] = 0;
+    gSahSlot[t] = 0;
+    gSah[s][shAktivna] = false;
+    return SahPocni(strana ? playerid : t, strana ? t : playerid, -1);
+}
+
+static SahGumb(playerid, k)
+{
+    new s = gSahSlot[playerid] - 1, strana = SahMojaStrana(s, playerid);
+    if (k == 2)
+    {
+        gStOkreni[playerid] = !gStOkreni[playerid];
+        gSahOdabir[playerid] = -1;
+        StIgraCrtaj(playerid);
+        return 1;
+    }
+    if (gSah[s][shStatus] != SS_IGRA)
+    {
+        if (k == 0) return SahNova(playerid);
+        return 1;
+    }
+    if (k == 0)
+    {
+        if (gSah[s][shRazina] >= 0)
+        {
+            gSah[s][shStatus] = SS_PREDAJA;
+            gSah[s][shPobjednik] = !strana;
+        }
+        else SahKraj(s, !strana, SS_PREDAJA);
+        gStModal[playerid] = true;
+        SahOsvjezi(s);
+        return 1;
+    }
+    if (gSah[s][shRazina] >= 0) return 1;
+    gSah[s][shRemi] |= 1 << strana;
+    if (gSah[s][shRemi] == 3) SahKraj(s, -1, SS_DOGOVOR);
+    SahOsvjezi(s);
+    return 1;
+}
+
+static SahTraziKlik(playerid)
+{
+    if (gSahTrazi[playerid])
+    {
+        gSahTrazi[playerid] = false;
+        StPocetnaCrtaj(playerid);
+        return 1;
+    }
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+    {
+        if (i == playerid || !gSahTrazi[i] || !gStOtvoren[i] || gSahSlot[i]) continue;
+        if (random(2)) return SahPocni(i, playerid, -1);
+        return SahPocni(playerid, i, -1);
+    }
+    gSahTrazi[playerid] = true;
+    StPocetnaCrtaj(playerid);
+    return 1;
+}
+
+static SahIzazovi(playerid, o)
+{
+    if (!IsPlayerConnected(o) || !gStOtvoren[o])
+    {
+        StPocetnaCrtaj(playerid);
+        return 1;
+    }
+    if (gSahSlot[o]) return IgraObavijest(playerid, T(playerid, "Sah"), ST_GRESKA, T(playerid, "Igrac trenutno igra."));
+    if (gSahIzazov[o] == playerid) return random(2) ? SahPocni(o, playerid, -1) : SahPocni(playerid, o, -1);
+    gSahIzazov[playerid] = o;
+    new s[144];
+    format(s, sizeof s, T(o, "%s vas izaziva na sah."), GetRPIme(playerid));
+    IgraObavijest(o, T(o, "Sah"), ST_ZELENO, s);
+    SahOsvjeziPocetne();
+    return 1;
+}
+
+SahUiOtvori(playerid)
+{
+    if (gStOtvoren[playerid]) return;
+    gStOtvoren[playerid] = true;
+    SahUcitaj(playerid);
+    for (new i = 0; i < ST_MAX; i++) gSt[playerid][i] = INVALID_PLAYER_TEXT_DRAW;
+    StKutija(playerid, ST_POZADINA, 0.0, 0.0, 640.0, 448.0, ST_POZ);
+    StTekst(playerid, ST_LOGO, 24.0, 12.0, "MONTEREY ~g~SAH", 0xFFFFFFFF, 0.3, 1.4, TEXT_DRAW_FONT_2);
+    StGumb(playerid, ST_ZATVORI, 612.0, 12.0, 20.0, 0xC33F3AFF, "X");
+    for (new i = 0; i < ST_DIO; i++) PlayerTextDrawShow(playerid, gSt[playerid][i]);
+    if (gSahSlot[playerid]) StIgra(playerid);
+    else StPocetna(playerid);
+    SelectTextDraw(playerid, ST_ZELENO);
+    SahOsvjeziPocetne();
+}
+
+SahUiZatvori(playerid, bool:naPc)
+{
+    if (!gStOtvoren[playerid]) return;
+    SahNapusti(playerid);
+    gSahTrazi[playerid] = false;
+    gSahIzazov[playerid] = INVALID_PLAYER_ID;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gSahIzazov[i] == playerid) gSahIzazov[i] = INVALID_PLAYER_ID;
+    StOcisti(playerid);
+    for (new i = 0; i < ST_DIO; i++) if (gSt[playerid][i] != INVALID_PLAYER_TEXT_DRAW) PlayerTextDrawDestroy(playerid, gSt[playerid][i]);
+    gStOtvoren[playerid] = false;
+    SahOsvjeziPocetne();
+    if (naPc && RacunaloIgreOtvori(playerid)) return;
+    CancelSelectTextDraw(playerid);
+}
+
+SahUiEsc(playerid)
+{
+    if (!gStOtvoren[playerid]) return;
+    if (gStEkran[playerid] && gSahSlot[playerid] && gSah[gSahSlot[playerid] - 1][shStatus] == SS_IGRA)
+    {
+        SelectTextDraw(playerid, ST_ZELENO);
+        return;
+    }
+    SahUiZatvori(playerid, true);
+}
+
+bool:SahUiKlik(playerid, PlayerText:td)
+{
+    if (!gStOtvoren[playerid]) return false;
+    if (td == gSt[playerid][ST_ZATVORI])
+    {
+        SahUiZatvori(playerid, true);
+        return true;
+    }
+    if (!RacunaloKodPc(playerid))
+    {
+        SahUiZatvori(playerid, false);
+        return true;
+    }
+    if (!gStEkran[playerid])
+    {
+        for (new k = 0; k < 4; k++) if (td == gSt[playerid][SH_BOT + k]) return SahPocni(playerid, INVALID_PLAYER_ID, k), true;
+        if (td == gSt[playerid][SH_TRAZI]) return SahTraziKlik(playerid), true;
+        for (new r = 0; r < 8; r++) if (td == gSt[playerid][SH_IGRACI + r] && gStRedovi[playerid][r]) return SahIzazovi(playerid, gStRedovi[playerid][r] - 1), true;
+        return true;
+    }
+    if (!gSahSlot[playerid])
+    {
+        StPocetna(playerid);
+        return true;
+    }
+    if (gStModal[playerid] && gSah[gSahSlot[playerid] - 1][shStatus] != SS_IGRA)
+    {
+        if (td == gSt[playerid][SG_MODAL + 4]) return SahRevans(playerid), true;
+        if (td == gSt[playerid][SG_MODAL + 5]) return SahNova(playerid), true;
+    }
+    for (new i = 0; i < 64; i++) if (td == gSt[playerid][SG_POLJE + i]) return SahKlikPolje(playerid, i), true;
+    for (new k = 0; k < 3; k++) if (td == gSt[playerid][SG_GUMB + k]) return SahGumb(playerid, k), true;
+    return true;
+}
+
+SahDisconnect(playerid)
+{
+    if (gStOtvoren[playerid])
+    {
+        SahNapusti(playerid);
+        gStOtvoren[playerid] = false;
+    }
+    else SahNapusti(playerid);
+    gSahTrazi[playerid] = false;
+    gSahIzazov[playerid] = INVALID_PLAYER_ID;
+    gStModal[playerid] = false;
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gSahIzazov[i] == playerid) gSahIzazov[i] = INVALID_PLAYER_ID;
+    SahOsvjeziPocetne();
+}

@@ -373,6 +373,7 @@ public OnGameModeInit()
     InitKazino();
     InitBanka();
     InitRacunalo();
+    InitSah();
     InitVijesti();
     InitKafic();
     InitUtrke();
@@ -584,6 +585,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/banka.inc"
 #include "monterey/vijesti.inc"
 #include "monterey/racunalo.inc"
+#include "monterey/sah.inc"
 #include "monterey/kafic.inc"
 #include "monterey/oklada.inc"
 #include "monterey/obavijest.inc"

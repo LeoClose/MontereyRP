@@ -2,11 +2,13 @@
 #define OBAVIJEST_SPOJI_MS  1200
 #define OBAVIJEST_GRESKA    0xC0392BE6
 #define OBAVIJEST_ZVUK      1085
+#define OBAVIJEST_VRH       18
 
 forward bool:DrogaKuha(playerid);
 forward bool:KazinoAktivan(playerid);
 forward bool:PokerAktivan(playerid);
 forward bool:PcOtvoren(playerid);
+forward bool:SahUiOtvoren(playerid);
 
 static gObBoja[MAX_PLAYERS];
 static bool:gObDesno[MAX_PLAYERS], PlayerText:gObTd[MAX_PLAYERS][2], bool:gObVidi[MAX_PLAYERS], gObZadnji[MAX_PLAYERS][256], bool:gObIma[MAX_PLAYERS], gObToken[MAX_PLAYERS], gObOd[MAX_PLAYERS], gObTekst[MAX_PLAYERS][256];
@@ -24,6 +26,48 @@ IgraObavijestConnect(playerid)
     gObZadnji[playerid][0] = EOS;
     gObToken[playerid]++;
     gObOd[playerid] = 0;
+    if (IsPlayerNPC(playerid)) return;
+    new PlayerText:punilo[_:MAX_PLAYER_TEXT_DRAWS], n = 0, k = 0, od = _:MAX_PLAYER_TEXT_DRAWS - OBAVIJEST_VRH;
+    while (k < 2)
+    {
+        new PlayerText:t = CreatePlayerTextDraw(playerid, -20.0, -20.0, "_");
+        if (t == INVALID_PLAYER_TEXT_DRAW) break;
+        if (_:t < od)
+        {
+            punilo[n++] = t;
+            continue;
+        }
+        gObTd[playerid][k++] = t;
+    }
+    while (n) PlayerTextDrawDestroy(playerid, punilo[--n]);
+    if (k < 2)
+    {
+        while (k) PlayerTextDrawDestroy(playerid, gObTd[playerid][--k]);
+        return;
+    }
+    ObStil(playerid);
+    gObIma[playerid] = true;
+}
+
+static ObStil(playerid)
+{
+    PlayerTextDrawSetPos(playerid, gObTd[playerid][0], 24.0, 150.0);
+    PlayerTextDrawFont(playerid, gObTd[playerid][0], TEXT_DRAW_FONT_2);
+    PlayerTextDrawLetterSize(playerid, gObTd[playerid][0], 0.24, 1.1);
+    PlayerTextDrawTextSize(playerid, gObTd[playerid][0], 176.0, 0.0);
+    PlayerTextDrawUseBox(playerid, gObTd[playerid][0], true);
+    PlayerTextDrawColour(playerid, gObTd[playerid][0], 0xFFFFFFFF);
+    PlayerTextDrawSetShadow(playerid, gObTd[playerid][0], 0);
+    PlayerTextDrawSetOutline(playerid, gObTd[playerid][0], 0);
+    PlayerTextDrawSetPos(playerid, gObTd[playerid][1], 24.0, 165.0);
+    PlayerTextDrawFont(playerid, gObTd[playerid][1], TEXT_DRAW_FONT_1);
+    PlayerTextDrawLetterSize(playerid, gObTd[playerid][1], 0.22, 1.05);
+    PlayerTextDrawTextSize(playerid, gObTd[playerid][1], 176.0, 0.0);
+    PlayerTextDrawUseBox(playerid, gObTd[playerid][1], true);
+    PlayerTextDrawBoxColour(playerid, gObTd[playerid][1], 0x000000B4);
+    PlayerTextDrawColour(playerid, gObTd[playerid][1], 0xF0F0F0FF);
+    PlayerTextDrawSetShadow(playerid, gObTd[playerid][1], 0);
+    PlayerTextDrawSetOutline(playerid, gObTd[playerid][1], 1);
 }
 
 IgraObavijest(playerid, const naslov[], boja, const tekst[], ms = OBAVIJEST_MS)
@@ -111,22 +155,8 @@ static ObPrikazi(playerid, const naslov[], boja, const tekst[])
     {
         gObIma[playerid] = true;
         gObTd[playerid][0] = CreatePlayerTextDraw(playerid, 24.0, 150.0, "_");
-        PlayerTextDrawFont(playerid, gObTd[playerid][0], TEXT_DRAW_FONT_2);
-        PlayerTextDrawLetterSize(playerid, gObTd[playerid][0], 0.24, 1.1);
-        PlayerTextDrawTextSize(playerid, gObTd[playerid][0], 176.0, 0.0);
-        PlayerTextDrawUseBox(playerid, gObTd[playerid][0], true);
-        PlayerTextDrawColour(playerid, gObTd[playerid][0], 0xFFFFFFFF);
-        PlayerTextDrawSetShadow(playerid, gObTd[playerid][0], 0);
-        PlayerTextDrawSetOutline(playerid, gObTd[playerid][0], 0);
         gObTd[playerid][1] = CreatePlayerTextDraw(playerid, 24.0, 165.0, "_");
-        PlayerTextDrawFont(playerid, gObTd[playerid][1], TEXT_DRAW_FONT_1);
-        PlayerTextDrawLetterSize(playerid, gObTd[playerid][1], 0.22, 1.05);
-        PlayerTextDrawTextSize(playerid, gObTd[playerid][1], 176.0, 0.0);
-        PlayerTextDrawUseBox(playerid, gObTd[playerid][1], true);
-        PlayerTextDrawBoxColour(playerid, gObTd[playerid][1], 0x000000B4);
-        PlayerTextDrawColour(playerid, gObTd[playerid][1], 0xF0F0F0FF);
-        PlayerTextDrawSetShadow(playerid, gObTd[playerid][1], 0);
-        PlayerTextDrawSetOutline(playerid, gObTd[playerid][1], 1);
+        ObStil(playerid);
     }
     ObPozicija(playerid);
     TdTekstAko(playerid, gObTd[playerid][0], n);
@@ -146,7 +176,7 @@ static ObPrikazi(playerid, const naslov[], boja, const tekst[])
 ObPozicija(playerid)
 {
     if (!gObIma[playerid]) return;
-    new bool:desno = TuningAktivan(playerid) || PrijevozMeniAktivan(playerid) || AtcNaSmjeni(playerid) || MdtOtvoren(playerid) || KazinoAktivan(playerid) || PokerAktivan(playerid) || PcOtvoren(playerid) || DrogaKuha(playerid) || MeniPanelOtvoren(playerid) != 0;
+    new bool:desno = TuningAktivan(playerid) || PrijevozMeniAktivan(playerid) || AtcNaSmjeni(playerid) || MdtOtvoren(playerid) || KazinoAktivan(playerid) || PokerAktivan(playerid) || PcOtvoren(playerid) || SahUiOtvoren(playerid) || DrogaKuha(playerid) || MeniPanelOtvoren(playerid) != 0;
     if (desno == gObDesno[playerid]) return;
     gObDesno[playerid] = desno;
     new Float:od = desno ? 464.0 : 24.0;
