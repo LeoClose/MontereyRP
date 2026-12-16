@@ -527,7 +527,7 @@ DLG:salon_kupi(playerid, response)
 public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
 {
     AfkAktivan(playerid);
-    if (SreckaKlik(playerid, playertextid) || AtcKlik(playerid, playertextid) || OruzarnicaKlik(playerid, playertextid) || TrgovinaKlik(playerid, playertextid) || RestoranKlik(playerid, playertextid) || StandKlik(playerid, playertextid) || NamjestajKlik(playerid, playertextid) || OdjecaKlik(playerid, playertextid) || MdtKlik(playerid, playertextid) || TuningKlik(playerid, playertextid) || PrijevozKlik(playerid, playertextid) || KazinoKlik(playerid, playertextid) || ArkadaKlik(playerid, playertextid) || PokerKlik(playerid, playertextid) || PcKlik(playerid, playertextid) || SahUiKlik(playerid, playertextid)) return 1;
+    if (SreckaKlik(playerid, playertextid) || AtcKlik(playerid, playertextid) || OruzarnicaKlik(playerid, playertextid) || TrgovinaKlik(playerid, playertextid) || RestoranKlik(playerid, playertextid) || StandKlik(playerid, playertextid) || NamjestajKlik(playerid, playertextid) || OdjecaKlik(playerid, playertextid) || MdtKlik(playerid, playertextid) || TuningKlik(playerid, playertextid) || PrijevozKlik(playerid, playertextid) || KazinoKlik(playerid, playertextid) || ArkadaKlik(playerid, playertextid) || PokerKlik(playerid, playertextid) || PcKlik(playerid, playertextid) || SahUiKlik(playerid, playertextid) || PcIgraKlik(playerid, playertextid)) return 1;
     new s = gUSalonu[playerid];
     if (s == -1) return 0;
     if (playertextid == gSalonTd[playerid][STD_LIJEVO] || playertextid == gSalonTd[playerid][STD_DESNO])
@@ -564,6 +564,7 @@ public OnPlayerClickTextDraw(playerid, Text:clickedid)
         KazinoZatvori(playerid);
         PcZatvori(playerid);
         SahUiEsc(playerid);
+        PcIgraEsc(playerid);
         ArkadaEsc(playerid, true);
         PokerEsc(playerid);
     }

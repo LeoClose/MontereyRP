@@ -318,6 +318,17 @@ Placa(playerid)
         else DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO fines (account, amount, reason, officer, created) VALUES (%d, %d, 'Porez na imovinu', 'Opstina', %d)", racun, imovina, gettime()));
     }
     format(poruka, sizeof poruka, T(playerid, "Placa: $%d (porez $%d). Porez na imovinu: $%d."), neto, porez, imovina);
+    new iseljen = 0, istekao = 0, najam = KucaNaplati(playerid, iseljen) + MotelNaplati(playerid, istekao), dodatak[96];
+    if (najam)
+    {
+        format(dodatak, sizeof dodatak, T(playerid, " Najam: $%d."), najam);
+        strcat(poruka, dodatak);
+    }
+    if (iseljen || istekao)
+    {
+        strcat(poruka, " ");
+        strcat(poruka, T(playerid, "Najam nije placen - iseljeni ste."));
+    }
     MobitelPrimiPoruku(gAccountId[playerid], MOBITEL_BANKA_BROJ, poruka);
 }
 

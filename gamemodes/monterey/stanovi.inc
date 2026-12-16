@@ -406,7 +406,7 @@ StanUpit(playerid, j, bool:da)
     new ime[MAX_PLAYER_NAME + 1];
     GetPlayerName(playerid, ime, sizeof ime);
     JedPostaviVlasnika(j, gAccountId[playerid], ime, motel ? gettime() + MOTEL_DAN : 0);
-    if (motel) ObavijestInfo(playerid, T(playerid, "Motel"), T(playerid, "Iznajmili ste sobu. Najam se automatski placa svaki dan."));
+    if (motel) ObavijestInfo(playerid, T(playerid, "Motel"), T(playerid, "Iznajmili ste sobu. Najam se placa na dan isplate place."));
     else ObavijestInfo(playerid, T(playerid, "Stan"), T(playerid, "Kupili ste stan."));
     JedUdi(playerid, j);
     return 1;
@@ -469,8 +469,7 @@ public MoteliNaplata()
     {
         if (!gJed[j][jeIma] || !gJed[j][jeVlasnik] || !JedMotel(j) || gJed[j][jeDo] > sad) continue;
         new i = IgracRacuna(gJed[j][jeVlasnik]), bool:placeno = false;
-        if (i != INVALID_PLAYER_ID) placeno = DajNovac(i, -gJed[j][jeCijena]);
-        else
+        if (i != INVALID_PLAYER_ID) continue;
         {
             DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET novac = novac - %d WHERE id = %d AND novac >= %d", gJed[j][jeCijena], gJed[j][jeVlasnik], gJed[j][jeCijena]));
             new DBResult:res = DB_ExecuteQuery(gDB, "SELECT changes()");
@@ -482,11 +481,31 @@ public MoteliNaplata()
             gJed[j][jeDo] += MOTEL_DAN;
             if (gJed[j][jeDo] <= sad) gJed[j][jeDo] = sad + MOTEL_DAN;
             DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE apartment_units SET paid = %d WHERE id = %d", gJed[j][jeDo], gJed[j][jeDb]));
-            if (i != INVALID_PLAYER_ID) ObavijestInfo(i, T(i, "Motel"), T(i, "Platili ste najam motelske sobe za jos jedan dan."));
             continue;
         }
         JedIsprazni(j);
         JedPostaviVlasnika(j, 0, "", 0);
-        if (i != INVALID_PLAYER_ID) ObavijestGreska(i, T(i, "Najam motelske sobe je istekao."));
     }
+}
+
+MotelNaplati(playerid, &istekao)
+{
+    new sad = gettime(), placeno = 0;
+    for (new j = 0; j < JEDINICA_MAX; j++)
+    {
+        if (!gJed[j][jeIma] || gJed[j][jeVlasnik] != gAccountId[playerid] || !JedMotel(j) || gJed[j][jeDo] > sad) continue;
+        new cijena = gJed[j][jeCijena];
+        if (BankaUplati(gAccountId[playerid], -cijena, "Najam motela") || DajNovac(playerid, -cijena))
+        {
+            gJed[j][jeDo] += MOTEL_DAN;
+            if (gJed[j][jeDo] <= sad) gJed[j][jeDo] = sad + MOTEL_DAN;
+            DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE apartment_units SET paid = %d WHERE id = %d", gJed[j][jeDo], gJed[j][jeDb]));
+            placeno += cijena;
+            continue;
+        }
+        JedIsprazni(j);
+        JedPostaviVlasnika(j, 0, "", 0);
+        istekao++;
+    }
+    return placeno;
 }

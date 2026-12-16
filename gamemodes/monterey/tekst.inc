@@ -3291,7 +3291,13 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "~w~%s~n~~n~~g~Rejting: %d~n~~l~Pobjede: %d  Porazi: %d  Remiji: %d", "~w~%s~n~~n~~g~Rating: %d~n~~l~Wins: %d  Losses: %d  Draws: %d", "~w~%s~n~~n~~g~Рейтинг: %d~n~~l~Победы: %d  Поражения: %d  Ничьи: %d", "~w~%s~n~~n~~g~Puntuacion: %d~n~~l~Victorias: %d  Derrotas: %d  Tablas: %d", "~w~%s~n~~n~~g~Puan: %d~n~~l~Galibiyet: %d  Maglubiyet: %d  Berabere: %d", "~w~%s~n~~n~~g~Rejting: %d~n~~l~Pobede: %d  Porazi: %d  Remiji: %d" },
     { "~y~Trazim protivnika...", "~y~Looking for an opponent...", "~y~Ищу соперника...", "~y~Buscando rival...", "~y~Rakip araniyor...", "~y~Trazim protivnika..." },
     { "Oklada", "Bet", "Ставка", "Apuesta", "Bahis", "Opklada" },
-    { "Propusteni poziv.", "Missed call.", "Пропущенный звонок.", "Llamada perdida.", "Cevapsiz arama.", "Propusten poziv." }
+    { "Propusteni poziv.", "Missed call.", "Пропущенный звонок.", "Llamada perdida.", "Cevapsiz arama.", "Propusten poziv." },
+    { "Kralj je u sahu. Ta figura ga ne moze zastititi.", "Your king is in check. That piece cannot protect it.", "Вашему королю шах. Эта фигура не может его защитить.", "Tu rey esta en jaque. Esa pieza no puede protegerlo.", "Sahiniz tehdit altinda. Bu tas onu koruyamaz.", "Kralj je u sahu. Ta figura ga ne moze zastititi." },
+    { "Ta figura nema dozvoljenih poteza.", "That piece has no legal moves.", "У этой фигуры нет допустимых ходов.", "Esa pieza no tiene movimientos legales.", "Bu tasin gecerli hamlesi yok.", "Ta figura nema dozvoljenih poteza." },
+    { "Bodovi: %d   Vrijeme: %d", "Score: %d   Time: %d", "Очки: %d   Время: %d", "Puntos: %d   Tiempo: %d", "Puan: %d   Sure: %d", "Bodovi: %d   Vreme: %d" },
+    { "Iznajmili ste sobu. Najam se placa na dan isplate place.", "You rented the room. Rent is paid on payday.", "Вы сняли комнату. Аренда оплачивается в день зарплаты.", "Alquilaste la habitacion. El alquiler se paga el dia de pago.", "Odayi kiraladiniz. Kira maas gununde odenir.", "Iznajmili ste sobu. Zakup se placa na dan isplate plate." },
+    { " Najam: $%d.", " Rent: $%d.", " Аренда: $%d.", " Alquiler: $%d.", " Kira: $%d.", " Zakup: $%d." },
+    { "Najam nije placen - iseljeni ste.", "Rent was not paid - you have been evicted.", "Аренда не оплачена - вас выселили.", "No se pago el alquiler - has sido desalojado.", "Kira odenmedi - tahliye edildiniz.", "Zakup nije placen - iseljeni ste." }
 };
 TekstPokreni()
 {

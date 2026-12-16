@@ -8,7 +8,6 @@
 #define KUCA_MAX_CIJENA     100000000
 #define KUCA_SVIJET         20000
 #define KUCA_DAN            86400
-#define KUCA_NAJAM_MS       600000
 #define KUCA_OTKUP_POSTO    50
 #define KUCA_MAX_NAJAM      100000
 
@@ -82,7 +81,6 @@ InitKuce()
         DB_SelectNextRow(res);
     }
     DB_FreeResultSet(res);
-    SetTimer("KuceNajam", KUCA_NAJAM_MS, true);
 }
 
 static KucaZadaniInt(vel, cijena)
@@ -647,21 +645,21 @@ DLG:kuca_najmi(playerid, response)
     KucaIsplati(gKuca[k][kuVlasnik], gKuca[k][kuNajam]);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO house_renters (house, account, paid) VALUES (%d, %d, %d)", gKuca[k][kuDb], gAccountId[playerid], gettime()));
     KucaUdi(playerid, k);
-    return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Iznajmili ste sobu. Sljedeca naplata za 24 sata."));
+    return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Iznajmili ste sobu. Najam se placa na dan isplate place."));
 }
 
-static KucaNaplati(playerid)
+KucaNaplati(playerid, &iselio)
 {
-    new sad = gettime(), DBResult:res = DB_ExecuteQuery(gDB, "SELECT r.house, h.rent, h.owner, r.paid FROM house_renters r JOIN houses h ON h.id = r.house WHERE r.account = %d", gAccountId[playerid]);
+    new sad = gettime(), placeno = 0, DBResult:res = DB_ExecuteQuery(gDB, "SELECT r.house, h.rent, h.owner, r.paid FROM house_renters r JOIN houses h ON h.id = r.house WHERE r.account = %d", gAccountId[playerid]);
     for (new n = DB_GetRowCount(res), i = 0; i < n; i++, DB_SelectNextRow(res))
     {
         new kuca = DB_GetFieldInt(res, 0), najam = DB_GetFieldInt(res, 1), vlasnik = DB_GetFieldInt(res, 2), dana = (sad - DB_GetFieldInt(res, 3)) / KUCA_DAN;
         if (dana <= 0) continue;
-        if (najam && vlasnik && DajNovac(playerid, -najam * dana))
+        if (najam && vlasnik && (BankaUplati(gAccountId[playerid], -najam * dana, "Najam kuce") || DajNovac(playerid, -najam * dana)))
         {
             KucaIsplati(vlasnik, najam * dana);
             DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE house_renters SET paid = paid + %d WHERE house = %d AND account = %d", dana * KUCA_DAN, kuca, gAccountId[playerid]));
-            SendClientMessage(playerid, COLOR_INFO, T(playerid, "Platili ste najam: $%d."), najam * dana);
+            placeno += najam * dana;
             continue;
         }
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM house_renters WHERE house = %d AND account = %d", kuca, gAccountId[playerid]));
@@ -672,15 +670,10 @@ static KucaNaplati(playerid)
         }
         new k = KucaPoDb(kuca);
         if (k != -1 && KucaIgraca(playerid) == k) KucaVani(playerid, k);
-        SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Iselili ste se iz iznajmljene kuce."));
+        iselio++;
     }
     DB_FreeResultSet(res);
-}
-
-forward KuceNajam();
-public KuceNajam()
-{
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (IsPlayerConnected(i) && !IsPlayerNPC(i) && gUlogiran[i]) KucaNaplati(i);
+    return placeno;
 }
 
 KucaPrijava(playerid)
@@ -688,7 +681,6 @@ KucaPrijava(playerid)
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT house FROM player_spawn WHERE account = %d", gAccountId[playerid]);
     gKucaSpawn[playerid] = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
     DB_FreeResultSet(res);
-    KucaNaplati(playerid);
 }
 
 KucaSpawn(playerid)

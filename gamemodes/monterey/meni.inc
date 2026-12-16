@@ -7,7 +7,7 @@
 static gMpBoja[MAX_PLAYERS];
 static PlayerText:gMpTd[MAX_PLAYERS][3], bool:gMpIma[MAX_PLAYERS], bool:gMpVidi[MAX_PLAYERS];
 static gMeniVratiDo[MAX_PLAYERS], gMeniVratiSjedalo[MAX_PLAYERS];
-static bool:gMdVozilo[MAX_PLAYERS], bool:gMdPoruka[MAX_PLAYERS];
+static bool:gMdVozilo[MAX_PLAYERS], bool:gMdPoruka[MAX_PLAYERS], bool:gMdSmrznut[MAX_PLAYERS];
 static gMdDlg[MAX_PLAYERS], gMdOdabir[MAX_PLAYERS], gMdBroj[MAX_PLAYERS], gMdStrelica[MAX_PLAYERS], gMdNaslov[MAX_PLAYERS][64], gMdVrh[MAX_PLAYERS];
 static bool:gMdKolone[MAX_PLAYERS], gMdZaglavlje[MAX_PLAYERS][2][32], gMdTekst[MAX_PLAYERS][MENI_INFO], gMdRed[MAX_PLAYERS][MENI_MAX], gMdKraj[MAX_PLAYERS][MENI_MAX];
 
@@ -213,7 +213,7 @@ MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info
                 else gMdTekst[playerid][k++] = ' ';
                 continue;
             }
-            gMdTekst[playerid][k++] = c;
+            gMdTekst[playerid][k++] = c == '~' ? '-' : c;
             continue;
         }
         if (k > gMdRed[playerid][r] || c)
@@ -236,13 +236,14 @@ MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info
     GetPlayerKeys(playerid, keys, ud, lr);
     gMdStrelica[playerid] = ud;
     gMdVozilo[playerid] = GetPlayerState(playerid) != PLAYER_STATE_ONFOOT;
-    if (!gMdVozilo[playerid]) TogglePlayerControllable(playerid, false);
+    gMdSmrznut[playerid] = !gMdVozilo[playerid] && !gMdPoruka[playerid];
+    if (gMdSmrznut[playerid]) TogglePlayerControllable(playerid, false);
     MeniDlgCrtaj(playerid);
     new savjet[192];
     if (gMdPoruka[playerid])
     {
         if (gumb[0]) format(savjet, sizeof savjet, "~y~ENTER ~w~%s~n~~y~%s ~w~%s", gumb1[0] ? gumb1 : T(playerid, "Zatvori"), gMdVozilo[playerid] ? ("N") : ("ALT"), gumb);
-        else format(savjet, sizeof savjet, "~y~ENTER ~w~%s", gumb1[0] ? gumb1 : T(playerid, "Zatvori"));
+        else format(savjet, sizeof savjet, "~y~ENTER~w~/~y~%s ~w~%s", gMdVozilo[playerid] ? ("N") : ("ALT"), gumb1[0] ? gumb1 : T(playerid, "Zatvori"));
         if (r > MENI_VIDLJIVO) format(savjet, sizeof savjet, "~y~~u~/~d~ ~w~%s~n~%s", T(playerid, "pomicanje"), savjet);
     }
     else format(savjet, sizeof savjet, "%s~n~~y~%s ~w~%s", T(playerid, "~y~~u~/~d~ ~w~odabir~n~~y~ENTER ~w~potvrdi"), gMdVozilo[playerid] ? ("N") : ("ALT"), gumb[0] ? gumb : T(playerid, "Zatvori"));
@@ -260,6 +261,19 @@ static MeniDlgStavka(playerid, r, izlaz[], size, bool:desno = false)
     }
     for (; i < kraj && n < size - 1 && gMdTekst[playerid][i] != 1; i++) izlaz[n++] = gMdTekst[playerid][i];
     izlaz[n] = EOS;
+    MeniTilde(izlaz);
+}
+
+static MeniTilde(tekst[])
+{
+    new n = 0, zadnja = -1;
+    for (new i = 0; tekst[i]; i++)
+    {
+        if (tekst[i] != '~') continue;
+        n++;
+        zadnja = i;
+    }
+    if (n % 2) tekst[zadnja] = EOS;
 }
 
 static MeniDlgCrtaj(playerid)
@@ -296,6 +310,8 @@ static MeniDlgCrtaj(playerid)
         strcat(desno, red[0] ? red : (" "));
     }
     if (kraj < gMdBroj[playerid]) strcat(tekst, "~n~~b~~d~");
+    MeniTilde(tekst);
+    MeniTilde(desno);
     MeniPanelPrikazi(playerid, gMdNaslov[playerid], MENI_BOJA, tekst, gMdKolone[playerid] ? desno : (""));
 }
 
@@ -305,7 +321,8 @@ MeniDlgZatvori(playerid)
     gMdDlg[playerid] = 0;
     MeniPanelSkrij(playerid);
     SavjetMakni(playerid);
-    if (!gMdVozilo[playerid] && !Zaustavljen(playerid)) TogglePlayerControllable(playerid, true);
+    if (gMdSmrznut[playerid] && !Zaustavljen(playerid)) TogglePlayerControllable(playerid, true);
+    gMdSmrznut[playerid] = false;
 }
 
 MeniDlgUpdate(playerid)

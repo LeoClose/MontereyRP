@@ -9,6 +9,7 @@ forward bool:KazinoAktivan(playerid);
 forward bool:PokerAktivan(playerid);
 forward bool:PcOtvoren(playerid);
 forward bool:SahUiOtvoren(playerid);
+forward bool:PcIgraOtvorena(playerid);
 
 static gObBoja[MAX_PLAYERS];
 static bool:gObDesno[MAX_PLAYERS], PlayerText:gObTd[MAX_PLAYERS][2], bool:gObVidi[MAX_PLAYERS], gObZadnji[MAX_PLAYERS][256], bool:gObIma[MAX_PLAYERS], gObToken[MAX_PLAYERS], gObOd[MAX_PLAYERS], gObTekst[MAX_PLAYERS][800];
@@ -176,7 +177,7 @@ static ObPrikazi(playerid, const naslov[], boja, const tekst[])
 ObPozicija(playerid)
 {
     if (!gObIma[playerid]) return;
-    new bool:desno = TuningAktivan(playerid) || PrijevozMeniAktivan(playerid) || AtcNaSmjeni(playerid) || MdtOtvoren(playerid) || KazinoAktivan(playerid) || PokerAktivan(playerid) || PcOtvoren(playerid) || SahUiOtvoren(playerid) || DrogaKuha(playerid) || MeniPanelOtvoren(playerid) != 0;
+    new bool:desno = TuningAktivan(playerid) || PrijevozMeniAktivan(playerid) || AtcNaSmjeni(playerid) || MdtOtvoren(playerid) || KazinoAktivan(playerid) || PokerAktivan(playerid) || PcOtvoren(playerid) || SahUiOtvoren(playerid) || PcIgraOtvorena(playerid) || DrogaKuha(playerid) || MeniPanelOtvoren(playerid) != 0;
     if (desno == gObDesno[playerid]) return;
     gObDesno[playerid] = desno;
     new Float:od = desno ? 464.0 : 24.0;

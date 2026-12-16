@@ -164,6 +164,7 @@ public OnPlayerDisconnect(playerid, reason)
     KazinoDisconnect(playerid);
     PcDisconnect(playerid);
     SahDisconnect(playerid);
+    PcIgraDisconnect(playerid);
     ZlataraDisconnect(playerid);
     KucaDisconnect(playerid);
     MobitelDisconnect(playerid);
