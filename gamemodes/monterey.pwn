@@ -351,6 +351,8 @@ public OnGameModeInit()
     MapaEvergreen();
     MapaPershingSquareUkloni(INVALID_PLAYER_ID);
     MapaPershingSquare();
+    MapaPershingBlokUkloni(INVALID_PLAYER_ID);
+    MapaPershingBlok();
     KoloUkloni(INVALID_PLAYER_ID);
     KoloStvori();
     MapaVidljivo();
@@ -661,6 +663,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_idlewood_stack.inc"
 #include "monterey/mape/mapa_evergreen.inc"
 #include "monterey/mape/mapa_pershing_square.inc"
+#include "monterey/mape/mapa_pershing_blok.inc"
 #include "monterey/kolo.inc"
 #include "monterey/brodovi_rute.inc"
 #include "monterey/brodovi.inc"
