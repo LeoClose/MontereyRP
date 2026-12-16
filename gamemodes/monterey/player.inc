@@ -617,6 +617,7 @@ AnimKey(playerid, KEY:newkeys, KEY:oldkeys)
 CMD:anim(playerid, params[])
 {
     if (!gUlogiran[playerid]) return 1;
+    if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Morate biti pjeske."));
     if (params[0])
     {
         new n = strval(params);

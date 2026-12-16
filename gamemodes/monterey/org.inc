@@ -339,6 +339,7 @@ ShowOrgPanel(playerid)
             on ? T(playerid, "{33CC33}online") : T(playerid, "{777777}offline"));
     } while (DodajStupac(list, len, row) && DB_SelectNextRow(res));
     DB_FreeResultSet(res);
+    GetOrgKratica(gOrg[playerid], orgname, sizeof orgname);
     format(title, sizeof title, T(playerid, "%s - %s"), orgname, gOrgRank[playerid]);
     SlucajNaslov(playerid, title, sizeof title);
     return PrikaziDialog(playerid, DLG_ORG_PANEL, DIALOG_STYLE_TABLIST_HEADERS, title, list, T(playerid, "Odaberi"), T(playerid, "Zatvori"));

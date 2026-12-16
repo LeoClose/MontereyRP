@@ -103,6 +103,47 @@ MeniPanelSkrij(playerid)
     ObPozicija(playerid);
 }
 
+static MeniHex(c)
+{
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return 0;
+}
+
+static MeniBojaOznaka(const info[], i, oznaka[12])
+{
+    static const paleta[][3] = { { 180, 25, 29 }, { 54, 104, 44 }, { 50, 60, 127 }, { 226, 192, 99 }, { 168, 110, 252 } };
+    static const slova[] = "rgbyp";
+    new r = MeniHex(info[i]) * 16 + MeniHex(info[i + 1]), g = MeniHex(info[i + 2]) * 16 + MeniHex(info[i + 3]), b = MeniHex(info[i + 4]) * 16 + MeniHex(info[i + 5]);
+    new najvise = r > g ? (r > b ? r : b) : (g > b ? g : b), najmanje = r < g ? (r < b ? r : b) : (g < b ? g : b);
+    if (najvise - najmanje < 40)
+    {
+        strcopy(oznaka, "~w~");
+        return;
+    }
+    new najbolje = -1, odabir = 0, svjetlije = 0;
+    for (new p = 0; p < sizeof paleta; p++)
+    {
+        new pr = paleta[p][0], pg = paleta[p][1], pb = paleta[p][2];
+        for (new h = 0; h < 3; h++)
+        {
+            new d = (pr - r) * (pr - r) + (pg - g) * (pg - g) + (pb - b) * (pb - b);
+            if (najbolje == -1 || d < najbolje)
+            {
+                najbolje = d;
+                odabir = p;
+                svjetlije = h;
+            }
+            pr += (255 - pr) * 2 / 5;
+            pg += (255 - pg) * 2 / 5;
+            pb += (255 - pb) * 2 / 5;
+        }
+    }
+    format(oznaka, 12, "~%c~", slova[odabir]);
+    for (new h = 0; h < svjetlije; h++) strcat(oznaka, "~h~", 12);
+}
+
 bool:DlgUMeni(dialogid, DIALOG_STYLE:style, const info[])
 {
     if (DlgAdmin(dialogid) || (style != DIALOG_STYLE_LIST && style != DIALOG_STYLE_TABLIST && style != DIALOG_STYLE_TABLIST_HEADERS && style != DIALOG_STYLE_MSGBOX)) return false;
@@ -156,12 +197,9 @@ MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info
             if (k >= MENI_INFO - 5) continue;
             if (c == '{' && info[i + 7] == '}')
             {
-                if (info[i + 1] == 'F' && info[i + 2] == 'F' && info[i + 3] <= '7')
-                {
-                    gMdTekst[playerid][k++] = '~';
-                    gMdTekst[playerid][k++] = 'r';
-                    gMdTekst[playerid][k++] = '~';
-                }
+                new oznaka[12];
+                MeniBojaOznaka(info, i + 1, oznaka);
+                for (new o = 0; oznaka[o] && k < MENI_INFO - 5; o++) gMdTekst[playerid][k++] = oznaka[o];
                 i += 7;
                 continue;
             }
