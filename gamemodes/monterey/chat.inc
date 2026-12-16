@@ -259,7 +259,7 @@ CMD:setme(playerid, params[])
     if (strlen(params) > MAX_OPIS) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Opis moze imati najvise %d znakova."), MAX_OPIS);
     RemoveBoje(params);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET opis = '%q' WHERE id = %d", params, gAccountId[playerid]));
-    SendClientMessage(playerid, COLOR_ME, T(playerid, "Opis spremljen: %s"), params);
+    SendClientMessage(playerid, COLOR_INFO, T(playerid, "Opis spremljen: %s"), params);
     return 1;
 }
 
@@ -289,7 +289,7 @@ CMD:showme(playerid, params[])
         if (target == playerid) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Nemate opis. Postavite ga s /setme [opis]."));
         return SendClientMessage(playerid, COLOR_INFO, T(playerid, "%s nema postavljen opis."), GetRPIme(target));
     }
-    SendClientMessage(playerid, COLOR_ME, T(playerid, "* Opis (%s): %s"), GetRPIme(target), opis);
+    SendClientMessage(playerid, COLOR_INFO, T(playerid, "* Opis (%s): %s"), GetRPIme(target), opis);
     return 1;
 }
 
@@ -381,7 +381,7 @@ JezikPromijeni(playerid, jezik)
     gJezik[playerid] = jezik;
     OznakeIgrac(playerid);
     SpremiJezik(playerid);
-    SendClientMessage(playerid, COLOR_ME, T(playerid, "Jezik je promijenjen: %s."), gJezikName[jezik]);
+    SendClientMessage(playerid, COLOR_INFO, T(playerid, "Jezik je promijenjen: %s."), gJezikName[jezik]);
 }
 
 static ChatDostavi(playerid, const text[], vrsta, dodatak)

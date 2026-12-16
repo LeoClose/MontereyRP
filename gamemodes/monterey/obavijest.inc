@@ -11,7 +11,7 @@ forward bool:PcOtvoren(playerid);
 forward bool:SahUiOtvoren(playerid);
 
 static gObBoja[MAX_PLAYERS];
-static bool:gObDesno[MAX_PLAYERS], PlayerText:gObTd[MAX_PLAYERS][2], bool:gObVidi[MAX_PLAYERS], gObZadnji[MAX_PLAYERS][256], bool:gObIma[MAX_PLAYERS], gObToken[MAX_PLAYERS], gObOd[MAX_PLAYERS], gObTekst[MAX_PLAYERS][256];
+static bool:gObDesno[MAX_PLAYERS], PlayerText:gObTd[MAX_PLAYERS][2], bool:gObVidi[MAX_PLAYERS], gObZadnji[MAX_PLAYERS][256], bool:gObIma[MAX_PLAYERS], gObToken[MAX_PLAYERS], gObOd[MAX_PLAYERS], gObTekst[MAX_PLAYERS][800];
 
 bool:ObavijestStane(playerid, const tekst[])
 {
@@ -148,7 +148,7 @@ ObTd(const ulaz[], izlaz[], size)
 
 static ObPrikazi(playerid, const naslov[], boja, const tekst[])
 {
-    new n[64], t[512];
+    new n[64], t[1024];
     ObTd(naslov, n, sizeof n);
     ObTd(tekst, t, sizeof t);
     if (!gObIma[playerid])

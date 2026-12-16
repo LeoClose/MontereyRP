@@ -3289,7 +3289,9 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "~w~%s ~l~(%d)  -  u partiji", "~w~%s ~l~(%d)  -  in a game", "~w~%s ~l~(%d)  -  в партии", "~w~%s ~l~(%d)  -  en partida", "~w~%s ~l~(%d)  -  oyunda", "~w~%s ~l~(%d)  -  u partiji" },
     { "~w~%s ~l~(%d)  -  ~g~izaziva vas, kliknite za igru", "~w~%s ~l~(%d)  -  ~g~challenges you, click to play", "~w~%s ~l~(%d)  -  ~g~вызывает вас, нажмите для игры", "~w~%s ~l~(%d)  -  ~g~te desafia, haz clic para jugar", "~w~%s ~l~(%d)  -  ~g~sizi davet ediyor, oynamak icin tiklayin", "~w~%s ~l~(%d)  -  ~g~izaziva vas, kliknite za igru" },
     { "~w~%s~n~~n~~g~Rejting: %d~n~~l~Pobjede: %d  Porazi: %d  Remiji: %d", "~w~%s~n~~n~~g~Rating: %d~n~~l~Wins: %d  Losses: %d  Draws: %d", "~w~%s~n~~n~~g~Рейтинг: %d~n~~l~Победы: %d  Поражения: %d  Ничьи: %d", "~w~%s~n~~n~~g~Puntuacion: %d~n~~l~Victorias: %d  Derrotas: %d  Tablas: %d", "~w~%s~n~~n~~g~Puan: %d~n~~l~Galibiyet: %d  Maglubiyet: %d  Berabere: %d", "~w~%s~n~~n~~g~Rejting: %d~n~~l~Pobede: %d  Porazi: %d  Remiji: %d" },
-    { "~y~Trazim protivnika...", "~y~Looking for an opponent...", "~y~Ищу соперника...", "~y~Buscando rival...", "~y~Rakip araniyor...", "~y~Trazim protivnika..." }
+    { "~y~Trazim protivnika...", "~y~Looking for an opponent...", "~y~Ищу соперника...", "~y~Buscando rival...", "~y~Rakip araniyor...", "~y~Trazim protivnika..." },
+    { "Oklada", "Bet", "Ставка", "Apuesta", "Bahis", "Opklada" },
+    { "Propusteni poziv.", "Missed call.", "Пропущенный звонок.", "Llamada perdida.", "Cevapsiz arama.", "Propusten poziv." }
 };
 TekstPokreni()
 {

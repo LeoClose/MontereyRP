@@ -748,8 +748,11 @@ MobitelZatvori(playerid)
     }
     gMobitelURuci[playerid] = false;
     if (drugi == INVALID_PLAYER_ID || gMobitelDrugi[drugi] != playerid) return;
-    SendClientMessage(drugi, COLOR_SMS, T(drugi, "Poziv je zavrsen."));
+    new moj[MOBITEL_BROJ], tko[MOBITEL_IME];
+    MobitelMojBroj(playerid, moj);
+    MobitelImeBroja(drugi, moj, tko);
     MobitelZatvori(drugi);
+    MobitelSms(drugi, tko, T(drugi, "Poziv je zavrsen."));
 }
 
 static bool:MobitelZauzetIgrom(playerid)
@@ -811,8 +814,7 @@ static MobitelNazovi(playerid, const broj[])
         new moj[MOBITEL_BROJ], tko[MOBITEL_IME];
         MobitelMojBroj(playerid, moj);
         MobitelImeBroja(drugi, moj, tko);
-        MobitelObavijestZvuk(drugi);
-        SendClientMessage(drugi, COLOR_SMS, T(drugi, "Propusteni poziv od %s."), tko);
+        MobitelPrimiPoruku(gAccountId[drugi], moj, T(drugi, "Propusteni poziv."));
         drugi = INVALID_PLAYER_ID;
     }
     if (drugi == INVALID_PLAYER_ID || !MobitelDostupan(drugi))

@@ -3,7 +3,7 @@
 #define ORG_KRATICE         128
 #define ORG_RANK_LEN        32
 #define ORG_VEH_RESPAWN     600
-#define COLOR_ORG           0x8AB4F8FF
+#define COLOR_ORG           0x8AB4F9FF
 #define COLOR_ORG_RADIO     0x3A5A9AFF
 #define ORG_LEGALNA         2
 #define ORG_PANEL_FIXED     4

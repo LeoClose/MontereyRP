@@ -192,8 +192,8 @@ static PokerPoruka(s, const tekst[], igrac = INVALID_PLAYER_ID, a = 0)
     {
         new p = gPo[s][poIgrac][m];
         if (p == INVALID_PLAYER_ID) continue;
-        if (igrac != INVALID_PLAYER_ID) SendClientMessage(p, 0x2DD9A9FF, T(p, tekst), GetRPIme(igrac), a);
-        else SendClientMessage(p, 0x2DD9A9FF, T(p, tekst));
+        if (igrac != INVALID_PLAYER_ID) SendClientMessage(p, 0x2DD9AAFF, T(p, tekst), GetRPIme(igrac), a);
+        else SendClientMessage(p, 0x2DD9AAFF, T(p, tekst));
     }
 }
 
@@ -590,7 +590,7 @@ static PokerObracun(s)
         for (new k = 0; k < POKER_MJESTA; k++)
         {
             new q = gPo[s][poIgrac][k];
-            if (q != INVALID_PLAYER_ID) SendClientMessage(q, 0x2DD9A9FF, T(q, "[Poker] %s: %s %s - %s"), GetRPIme(gPo[s][poIgrac][m]), ime[0], ime[1], T(q, gPokerKat[ocjena[m] / 1048576]));
+            if (q != INVALID_PLAYER_ID) SendClientMessage(q, 0x2DD9AAFF, T(q, "[Poker] %s: %s %s - %s"), GetRPIme(gPo[s][poIgrac][m]), ime[0], ime[1], T(q, gPokerKat[ocjena[m] / 1048576]));
         }
     }
     for (;;)

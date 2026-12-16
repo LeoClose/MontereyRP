@@ -724,7 +724,7 @@ DLG:registracija(playerid, response, const inputtext[])
     gAccountId[playerid] = DB_GetFieldInt(res, 0);
     DB_FreeResultSet(res);
 
-    SendClientMessage(playerid, 0x33CC33FF, T(playerid, "Racun je registriran. Dobrodosli na Monterey RolePlay!"));
+    SendClientMessage(playerid, COLOR_INFO, T(playerid, "Racun je registriran. Dobrodosli na Monterey RolePlay!"));
     return ZavrsiLogin(playerid);
 }
 
@@ -758,7 +758,7 @@ PrijavaUspjela(playerid, id)
 {
     gAccountId[playerid] = id;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET last_login = %d WHERE id = %d", gettime(), id));
-    SendClientMessage(playerid, 0x1E5AA8FF, T(playerid, "Uspjesno ste se prijavili. Dobrodosli natrag!"));
+    SendClientMessage(playerid, COLOR_INFO, T(playerid, "Uspjesno ste se prijavili. Dobrodosli natrag!"));
     return ZavrsiLogin(playerid);
 }
 

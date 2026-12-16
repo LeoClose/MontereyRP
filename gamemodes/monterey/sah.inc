@@ -5,10 +5,10 @@
 #define SAH_POCETAK         "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 #define SAH_REJTING         1200
 #define SAH_K               32.0
-#define ST_X                60.0
-#define ST_Y                82.0
-#define ST_S                36.0
-#define ST_PX               366.0
+#define ST_X                136.0
+#define ST_Y                122.0
+#define ST_S                20.0
+#define ST_PX               306.0
 #define ST_DIJELOVA         98
 #define ST_SLOTOVA          32
 #define ST_POZ              0x302E2BFF
@@ -22,7 +22,7 @@
 
 enum { SS_IGRA, SS_MAT, SS_PAT, SS_REMI, SS_PREDAJA, SS_NAPUSTIO, SS_DOGOVOR, SS_GRESKA }
 enum E_SAH { bool:shAktivna, shBijeli, shCrni, shRazina, shRbr, bool:shCeka, shStatus, bool:shSah, shRemi, shRevans, shPly, shPobjednik, shPromjena[2], shZadnji[6], shFen[96], shPotezi[SAH_POTEZA] }
-enum { ST_POZADINA, ST_LOGO, ST_ZATVORI, ST_DIO,
+enum { ST_OKVIR, ST_STALAK, ST_STALAK2, ST_POZADINA, ST_NASLOVNA, ST_LOGO, ST_ZATVORI, ST_TRAKA, ST_DIO,
     SH_NASLOV = ST_DIO, SH_PROFIL, SH_PROFIL_TEKST, SH_BOT_NASLOV, SH_BOT, SH_ONLINE_NASLOV = SH_BOT + 4, SH_TRAZI, SH_TRAZI_TEKST, SH_IGRACI, SH_KRAJ = SH_IGRACI + 8,
     SG_POLJE = ST_DIO, SG_FIGURA = SG_POLJE + 64, SG_KOORD = SG_FIGURA + ST_DIJELOVA, SG_AVATAR = SG_KOORD + 16, SG_IME = SG_AVATAR + 2, SG_ZAROBLJENO = SG_IME + 2, SG_PANEL = SG_ZAROBLJENO + 2, SG_PANEL_NASLOV, SG_POTEZI, SG_STATUS, SG_GUMB, SG_MODAL = SG_GUMB + 3, SG_KRAJ = SG_MODAL + 6,
     ST_MAX = SG_KRAJ }
@@ -90,12 +90,12 @@ static PlayerText:StTekst(playerid, i, Float:x, Float:y, const tekst[], boja, Fl
     return td;
 }
 
-static PlayerText:StGumb(playerid, i, Float:x, Float:y, Float:w, boja, const tekst[], Float:ly = 1.0)
+static PlayerText:StGumb(playerid, i, Float:x, Float:y, Float:w, boja, const tekst[], Float:ly = 0.8, Float:lx = 0.17)
 {
-    new PlayerText:td = StTekst(playerid, i, x, y, tekst, 0xFFFFFFFF, 0.24, ly, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
+    new PlayerText:td = StTekst(playerid, i, x, y, tekst, 0xFFFFFFFF, lx, ly, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
     PlayerTextDrawUseBox(playerid, td, true);
     PlayerTextDrawBoxColour(playerid, td, boja);
-    PlayerTextDrawTextSize(playerid, td, 12.0, w);
+    PlayerTextDrawTextSize(playerid, td, 10.0, w);
     PlayerTextDrawSetSelectable(playerid, td, true);
     return td;
 }
@@ -442,20 +442,20 @@ static StPocetna(playerid)
 {
     StOcisti(playerid);
     gStEkran[playerid] = 0;
-    StTekst(playerid, SH_NASLOV, 140.0, 46.0, "_", 0xFFFFFFFF, 0.5, 2.0, TEXT_DRAW_FONT_2);
-    StAvatar(playerid, SH_PROFIL, 140.0, 84.0, 56.0);
-    StTekst(playerid, SH_PROFIL_TEKST, 206.0, 88.0, "_", ST_TEKST, 0.24, 1.1);
-    StTekst(playerid, SH_BOT_NASLOV, 140.0, 156.0, "_", 0xFFFFFFFF, 0.28, 1.25, TEXT_DRAW_FONT_2);
-    for (new k = 0; k < 4; k++) StGumb(playerid, SH_BOT + k, 186.0 + float(k) * 92.0, 176.0, 86.0, ST_SIVO, "_");
-    StTekst(playerid, SH_ONLINE_NASLOV, 140.0, 224.0, "_", 0xFFFFFFFF, 0.28, 1.25, TEXT_DRAW_FONT_2);
-    StGumb(playerid, SH_TRAZI, 230.0, 244.0, 180.0, ST_ZELENO, "_", 1.2);
-    StTekst(playerid, SH_TRAZI_TEKST, 330.0, 246.0, "_", ST_TEKST, 0.22, 1.0);
+    StTekst(playerid, SH_NASLOV, 136.0, 106.0, "_", 0xFFFFFFFF, 0.3, 1.3, TEXT_DRAW_FONT_2);
+    StAvatar(playerid, SH_PROFIL, 136.0, 124.0, 38.0);
+    StTekst(playerid, SH_PROFIL_TEKST, 180.0, 126.0, "_", ST_TEKST, 0.16, 0.75);
+    StTekst(playerid, SH_BOT_NASLOV, 136.0, 170.0, "_", 0xFFFFFFFF, 0.2, 0.95, TEXT_DRAW_FONT_2);
+    for (new k = 0; k < 4; k++) StGumb(playerid, SH_BOT + k, 176.0 + float(k % 2) * 80.0, 186.0 + float(k / 2) * 30.0, 74.0, ST_SIVO, "_");
+    StTekst(playerid, SH_ONLINE_NASLOV, 320.0, 106.0, "_", 0xFFFFFFFF, 0.2, 0.95, TEXT_DRAW_FONT_2);
+    StGumb(playerid, SH_TRAZI, 412.0, 124.0, 184.0, ST_ZELENO, "_", 0.9, 0.19);
+    StTekst(playerid, SH_TRAZI_TEKST, 320.0, 140.0, "_", ST_TEKST, 0.16, 0.75);
     for (new r = 0; r < 8; r++)
     {
-        new PlayerText:td = StTekst(playerid, SH_IGRACI + r, 140.0, 272.0 + float(r) * 17.0, "_", 0xFFFFFFFF, 0.22, 1.05);
+        new PlayerText:td = StTekst(playerid, SH_IGRACI + r, 322.0, 156.0 + float(r) * 17.5, "_", 0xFFFFFFFF, 0.16, 0.8);
         PlayerTextDrawUseBox(playerid, td, true);
         PlayerTextDrawBoxColour(playerid, td, ST_PANEL_BOJA);
-        PlayerTextDrawTextSize(playerid, td, 500.0, 12.0);
+        PlayerTextDrawTextSize(playerid, td, 506.0, 10.0);
         PlayerTextDrawSetSelectable(playerid, td, true);
     }
     StPocetnaCrtaj(playerid);
@@ -513,26 +513,26 @@ static StIgra(playerid)
     for (new i = 0; i < ST_DIJELOVA; i++) StKutija(playerid, SG_FIGURA + i, ST_X, ST_Y, 1.0, 1.0, 0xFFFFFFFF);
     for (new k = 0; k < 8; k++)
     {
-        StTekst(playerid, SG_KOORD + k, ST_X + float(k) * ST_S + ST_S - 6.0, ST_Y + 8.0 * ST_S - 10.0, "_", ST_TAMNO, 0.2, 0.85, TEXT_DRAW_FONT_2);
-        StTekst(playerid, SG_KOORD + 8 + k, ST_X + 2.0, ST_Y + float(k) * ST_S + 1.0, "_", ST_TAMNO, 0.2, 0.85, TEXT_DRAW_FONT_2);
+        StTekst(playerid, SG_KOORD + k, ST_X + float(k) * ST_S + ST_S - 4.0, ST_Y + 8.0 * ST_S - 6.5, "_", ST_TAMNO, 0.12, 0.5, TEXT_DRAW_FONT_2);
+        StTekst(playerid, SG_KOORD + 8 + k, ST_X + 1.0, ST_Y + float(k) * ST_S + 0.5, "_", ST_TAMNO, 0.12, 0.5, TEXT_DRAW_FONT_2);
     }
-    StAvatar(playerid, SG_AVATAR, ST_X, ST_Y - 34.0, 30.0);
-    StAvatar(playerid, SG_AVATAR + 1, ST_X, ST_Y + 8.0 * ST_S + 4.0, 30.0);
-    StTekst(playerid, SG_IME, ST_X + 36.0, ST_Y - 34.0, "_", 0xFFFFFFFF, 0.24, 1.1, TEXT_DRAW_FONT_2);
-    StTekst(playerid, SG_IME + 1, ST_X + 36.0, ST_Y + 8.0 * ST_S + 4.0, "_", 0xFFFFFFFF, 0.24, 1.1, TEXT_DRAW_FONT_2);
-    StTekst(playerid, SG_ZAROBLJENO, ST_X + 36.0, ST_Y - 20.0, "_", ST_TEKST, 0.2, 0.9);
-    StTekst(playerid, SG_ZAROBLJENO + 1, ST_X + 36.0, ST_Y + 8.0 * ST_S + 18.0, "_", ST_TEKST, 0.2, 0.9);
-    StKutija(playerid, SG_PANEL, ST_PX, ST_Y - 34.0, 224.0, 8.0 * ST_S + 68.0, ST_PANEL_BOJA);
-    StTekst(playerid, SG_PANEL_NASLOV, ST_PX + 12.0, ST_Y - 26.0, "_", 0xFFFFFFFF, 0.26, 1.2, TEXT_DRAW_FONT_2);
-    StTekst(playerid, SG_POTEZI, ST_PX + 12.0, ST_Y, "_", ST_TEKST, 0.24, 1.15);
-    StTekst(playerid, SG_STATUS, ST_PX + 12.0, ST_Y + 220.0, "_", 0xFFFFFFFF, 0.24, 1.15);
-    for (new k = 0; k < 3; k++) StGumb(playerid, SG_GUMB + k, ST_PX + 40.0 + float(k) * 74.0, ST_Y + 8.0 * ST_S + 6.0, 68.0, ST_SIVO, "_");
-    StKutija(playerid, SG_MODAL, ST_X + 44.0, ST_Y + 66.0, 200.0, 156.0, 0x262522F6);
-    StKutija(playerid, SG_MODAL + 1, ST_X + 44.0, ST_Y + 66.0, 200.0, 44.0, ST_ZELENO);
-    StTekst(playerid, SG_MODAL + 2, ST_X + 144.0, ST_Y + 74.0, "_", 0xFFFFFFFF, 0.4, 1.7, TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN_CENTER);
-    StTekst(playerid, SG_MODAL + 3, ST_X + 144.0, ST_Y + 120.0, "_", ST_TEKST, 0.24, 1.15, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
-    StGumb(playerid, SG_MODAL + 4, ST_X + 98.0, ST_Y + 188.0, 88.0, ST_ZELENO, "_", 1.2);
-    StGumb(playerid, SG_MODAL + 5, ST_X + 190.0, ST_Y + 188.0, 88.0, ST_SIVO, "_", 1.2);
+    StAvatar(playerid, SG_AVATAR, ST_X, ST_Y - 17.0, 15.0);
+    StAvatar(playerid, SG_AVATAR + 1, ST_X, ST_Y + 8.0 * ST_S + 2.0, 15.0);
+    StTekst(playerid, SG_IME, ST_X + 18.0, ST_Y - 18.0, "_", 0xFFFFFFFF, 0.15, 0.7, TEXT_DRAW_FONT_2);
+    StTekst(playerid, SG_IME + 1, ST_X + 18.0, ST_Y + 8.0 * ST_S + 1.0, "_", 0xFFFFFFFF, 0.15, 0.7, TEXT_DRAW_FONT_2);
+    StTekst(playerid, SG_ZAROBLJENO, ST_X + 18.0, ST_Y - 10.0, "_", ST_TEKST, 0.13, 0.6);
+    StTekst(playerid, SG_ZAROBLJENO + 1, ST_X + 18.0, ST_Y + 8.0 * ST_S + 9.0, "_", ST_TEKST, 0.13, 0.6);
+    StKutija(playerid, SG_PANEL, ST_PX, 104.0, 204.0, 196.0, ST_PANEL_BOJA);
+    StTekst(playerid, SG_PANEL_NASLOV, ST_PX + 8.0, 108.0, "_", 0xFFFFFFFF, 0.18, 0.85, TEXT_DRAW_FONT_2);
+    StTekst(playerid, SG_POTEZI, ST_PX + 8.0, 124.0, "_", ST_TEKST, 0.16, 0.72);
+    StTekst(playerid, SG_STATUS, ST_PX + 8.0, 236.0, "_", 0xFFFFFFFF, 0.16, 0.75);
+    for (new k = 0; k < 3; k++) StGumb(playerid, SG_GUMB + k, ST_PX + 36.0 + float(k) * 66.0, 282.0, 62.0, ST_SIVO, "_");
+    StKutija(playerid, SG_MODAL, ST_X + 10.0, ST_Y + 40.0, 140.0, 84.0, 0x262522F6);
+    StKutija(playerid, SG_MODAL + 1, ST_X + 10.0, ST_Y + 40.0, 140.0, 24.0, ST_ZELENO);
+    StTekst(playerid, SG_MODAL + 2, ST_X + 80.0, ST_Y + 44.0, "_", 0xFFFFFFFF, 0.26, 1.15, TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN_CENTER);
+    StTekst(playerid, SG_MODAL + 3, ST_X + 80.0, ST_Y + 70.0, "_", ST_TEKST, 0.15, 0.7, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
+    StGumb(playerid, SG_MODAL + 4, ST_X + 46.0, ST_Y + 108.0, 62.0, ST_ZELENO, "_");
+    StGumb(playerid, SG_MODAL + 5, ST_X + 114.0, ST_Y + 108.0, 62.0, ST_SIVO, "_");
     StIgraCrtaj(playerid);
 }
 
@@ -874,9 +874,14 @@ SahUiOtvori(playerid)
     gStOtvoren[playerid] = true;
     SahUcitaj(playerid);
     for (new i = 0; i < ST_MAX; i++) gSt[playerid][i] = INVALID_PLAYER_TEXT_DRAW;
-    StKutija(playerid, ST_POZADINA, 0.0, 0.0, 640.0, 448.0, ST_POZ);
-    StTekst(playerid, ST_LOGO, 24.0, 12.0, "MONTEREY ~g~SAH", 0xFFFFFFFF, 0.3, 1.4, TEXT_DRAW_FONT_2);
-    StGumb(playerid, ST_ZATVORI, 612.0, 12.0, 20.0, 0xC33F3AFF, "X");
+    StKutija(playerid, ST_OKVIR, 120.0, 80.0, 400.0, 248.0, 0x111111FF);
+    StKutija(playerid, ST_STALAK, 300.0, 328.0, 40.0, 8.0, 0x222222FF);
+    StKutija(playerid, ST_STALAK2, 260.0, 336.0, 120.0, 4.0, 0x222222FF);
+    StKutija(playerid, ST_POZADINA, 124.0, 84.0, 392.0, 220.0, ST_POZ);
+    StKutija(playerid, ST_NASLOVNA, 124.0, 84.0, 392.0, 18.0, 0x1E1D1BFF);
+    StTekst(playerid, ST_LOGO, 130.0, 87.0, "Sah", 0xFFFFFFFF, 0.18, 0.85, TEXT_DRAW_FONT_1);
+    StGumb(playerid, ST_ZATVORI, 506.0, 87.0, 18.0, 0xE81123FF, "X");
+    StKutija(playerid, ST_TRAKA, 124.0, 304.0, 392.0, 20.0, 0x0D141CF2);
     for (new i = 0; i < ST_DIO; i++) PlayerTextDrawShow(playerid, gSt[playerid][i]);
     if (gSahSlot[playerid]) StIgra(playerid);
     else StPocetna(playerid);
