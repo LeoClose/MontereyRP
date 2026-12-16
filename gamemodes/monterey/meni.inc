@@ -1,13 +1,13 @@
-#define MENI_MAX            48
+#define MENI_MAX            128
 #define MENI_VIDLJIVO       10
-#define MENI_INFO           1152
+#define MENI_INFO           4096
 #define MENI_BOJA           0x1E5AA8E6
 #define MENI_SAVJET_MS      600000
 
 static gMpBoja[MAX_PLAYERS];
 static PlayerText:gMpTd[MAX_PLAYERS][3], bool:gMpIma[MAX_PLAYERS], bool:gMpVidi[MAX_PLAYERS];
 static gMeniVratiDo[MAX_PLAYERS], gMeniVratiSjedalo[MAX_PLAYERS];
-static bool:gMdVozilo[MAX_PLAYERS];
+static bool:gMdVozilo[MAX_PLAYERS], bool:gMdPoruka[MAX_PLAYERS];
 static gMdDlg[MAX_PLAYERS], gMdOdabir[MAX_PLAYERS], gMdBroj[MAX_PLAYERS], gMdStrelica[MAX_PLAYERS], gMdNaslov[MAX_PLAYERS][64], gMdVrh[MAX_PLAYERS];
 static bool:gMdKolone[MAX_PLAYERS], gMdZaglavlje[MAX_PLAYERS][2][32], gMdTekst[MAX_PLAYERS][MENI_INFO], gMdRed[MAX_PLAYERS][MENI_MAX], gMdKraj[MAX_PLAYERS][MENI_MAX];
 
@@ -105,12 +105,7 @@ MeniPanelSkrij(playerid)
 
 bool:DlgUMeni(dialogid, DIALOG_STYLE:style, const info[])
 {
-    switch (dialogid)
-    {
-        case DLG_INVENTAR, DLG_GEPEK: if (style != DIALOG_STYLE_TABLIST_HEADERS) return false;
-        case DLG_VOZILO_MENI, DLG_VOZILO_RADIO, DLG_FRISK_LISTA, DLG_BANKA, DLG_FIRMA, DLG_KAFIC, DLG_KAMP, DLG_KAZINO_BLAGAJNA, DLG_OPSTINA, DLG_PD_SALTER, DLG_MEHANICAR, DLG_BOLNICA, DLG_STAND, DLG_ZLATARA, DLG_INVENTAR_PREDMET, DLG_GEPEK_STAVI, DLG_PRIJENOSNI_RADIO: if (style != DIALOG_STYLE_LIST) return false;
-        default: return false;
-    }
+    if (DlgAdmin(dialogid) || (style != DIALOG_STYLE_LIST && style != DIALOG_STYLE_TABLIST && style != DIALOG_STYLE_TABLIST_HEADERS && style != DIALOG_STYLE_MSGBOX)) return false;
     new redova = 1, n = strlen(info), tabova = 0;
     while (n > 0 && info[n - 1] == '\n') n--;
     for (new i = 0; i < n; i++)
@@ -128,9 +123,10 @@ MeniDlgAktivan(playerid)
     return gMdDlg[playerid];
 }
 
-MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info[], const gumb[] = "")
+MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info[], const gumb[] = "", const gumb1[] = "")
 {
     new i = 0, k = 0, r = 0, bool:tab = false;
+    gMdPoruka[playerid] = style == DIALOG_STYLE_MSGBOX;
     gMdKolone[playerid] = style == DIALOG_STYLE_TABLIST || style == DIALOG_STYLE_TABLIST_HEADERS;
     gMdZaglavlje[playerid][0][0] = EOS;
     gMdZaglavlje[playerid][1][0] = EOS;
@@ -204,8 +200,14 @@ MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info
     gMdVozilo[playerid] = GetPlayerState(playerid) != PLAYER_STATE_ONFOOT;
     if (!gMdVozilo[playerid]) TogglePlayerControllable(playerid, false);
     MeniDlgCrtaj(playerid);
-    new savjet[160];
-    format(savjet, sizeof savjet, "%s~n~~y~%s ~w~%s", T(playerid, "~y~~u~/~d~ ~w~odabir~n~~y~ENTER ~w~potvrdi"), gMdVozilo[playerid] ? ("N") : ("ALT"), gumb[0] ? gumb : T(playerid, "Zatvori"));
+    new savjet[192];
+    if (gMdPoruka[playerid])
+    {
+        if (gumb[0]) format(savjet, sizeof savjet, "~y~ENTER ~w~%s~n~~y~%s ~w~%s", gumb1[0] ? gumb1 : T(playerid, "Zatvori"), gMdVozilo[playerid] ? ("N") : ("ALT"), gumb);
+        else format(savjet, sizeof savjet, "~y~ENTER ~w~%s", gumb1[0] ? gumb1 : T(playerid, "Zatvori"));
+        if (r > MENI_VIDLJIVO) format(savjet, sizeof savjet, "~y~~u~/~d~ ~w~%s~n~%s", T(playerid, "pomicanje"), savjet);
+    }
+    else format(savjet, sizeof savjet, "%s~n~~y~%s ~w~%s", T(playerid, "~y~~u~/~d~ ~w~odabir~n~~y~ENTER ~w~potvrdi"), gMdVozilo[playerid] ? ("N") : ("ALT"), gumb[0] ? gumb : T(playerid, "Zatvori"));
     Savjet(playerid, savjet, MENI_SAVJET_MS);
     return 1;
 }
@@ -224,8 +226,9 @@ static MeniDlgStavka(playerid, r, izlaz[], size, bool:desno = false)
 
 static MeniDlgCrtaj(playerid)
 {
-    new tekst[1024], desno[512], red[96], odabir = gMdOdabir[playerid];
-    if (odabir < gMdVrh[playerid]) gMdVrh[playerid] = odabir;
+    new tekst[1024], desno[512], red[192], odabir = gMdPoruka[playerid] ? -1 : gMdOdabir[playerid];
+    if (odabir == -1) {}
+    else if (odabir < gMdVrh[playerid]) gMdVrh[playerid] = odabir;
     else if (odabir >= gMdVrh[playerid] + MENI_VIDLJIVO) gMdVrh[playerid] = odabir - MENI_VIDLJIVO + 1;
     new vrh = gMdVrh[playerid], kraj = vrh + MENI_VIDLJIVO;
     if (kraj > gMdBroj[playerid]) kraj = gMdBroj[playerid];
@@ -281,6 +284,16 @@ MeniDlgUpdate(playerid)
     if (ud == gMdStrelica[playerid]) return;
     gMdStrelica[playerid] = ud;
     if (!ud || gMdBroj[playerid] < 2) return;
+    if (gMdPoruka[playerid])
+    {
+        new vrh = gMdVrh[playerid] + (ud < 0 ? -1 : 1), dno = gMdBroj[playerid] - MENI_VIDLJIVO;
+        if (vrh > dno) vrh = dno;
+        if (vrh < 0) vrh = 0;
+        if (vrh == gMdVrh[playerid]) return;
+        gMdVrh[playerid] = vrh;
+        MeniDlgCrtaj(playerid);
+        return;
+    }
     gMdOdabir[playerid] = (gMdOdabir[playerid] + (ud < 0 ? gMdBroj[playerid] - 1 : 1)) % gMdBroj[playerid];
     MeniDlgCrtaj(playerid);
 }
@@ -292,8 +305,8 @@ bool:MeniDlgKey(playerid, KEY:newkeys, KEY:oldkeys)
     if ((newkeys & KEY_SECONDARY_ATTACK) && !(oldkeys & KEY_SECONDARY_ATTACK))
     {
         if (gMdVozilo[playerid]) MeniBlokirajIzlaz(playerid);
-        new odabir = gMdOdabir[playerid], tekst[96];
-        MeniDlgStavka(playerid, odabir, tekst, sizeof tekst);
+        new odabir = gMdPoruka[playerid] ? -1 : gMdOdabir[playerid], tekst[96];
+        if (odabir >= 0) MeniDlgStavka(playerid, odabir, tekst, sizeof tekst);
         MeniDlgZatvori(playerid);
         OnDialogResponse(playerid, id, 1, odabir, tekst);
         return true;

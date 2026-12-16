@@ -3208,7 +3208,10 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Oglas je objavljen na mobitelima (Internet - Oglasi).", "Your ad is now on phones (Internet - Ads).", "Объявление опубликовано в телефонах (Интернет - Объявления).", "Tu anuncio esta en los moviles (Internet - Anuncios).", "Ilaniniz telefonlarda yayinda (Internet - Ilanlar).", "Oglas je objavljen na telefonima (Internet - Oglasi)." },
     { "Oglasi", "Ads", "Объявления", "Anuncios", "Ilanlar", "Oglasi" },
     { "Trenutno nema oglasa.", "There are no ads right now.", "Сейчас объявлений нет.", "Ahora no hay anuncios.", "Su an ilan yok.", "Trenutno nema oglasa." },
-    { "Tel.", "Tel.", "Тел.", "Tel.", "Tel.", "Tel." }
+    { "Tel.", "Tel.", "Тел.", "Tel.", "Tel.", "Tel." },
+    { "Oduzeti ilegalne predmete?", "Confiscate illegal items?", "Изъять незаконные предметы?", "Confiscar objetos ilegales?", "Yasadisi esyalara el konulsun mu?", "Oduzeti ilegalne predmete?" },
+    { "Maknite se od vrata vozila.", "Move away from the vehicle door.", "Отойдите от двери машины.", "Apartate de la puerta del vehiculo.", "Arac kapisindan uzaklasin.", "Maknite se od vrata vozila." },
+    { "pomicanje", "scroll", "прокрутка", "desplazar", "kaydir", "pomeranje" }
 };
 TekstPokreni()
 {

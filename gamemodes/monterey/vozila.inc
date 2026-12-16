@@ -472,22 +472,23 @@ public GepekPretresEnd(playerid, racun, v, otvorio)
     if (!gUlogiran[playerid] || gAccountId[playerid] != racun) return;
     ClearAnimations(playerid);
     if (!BlizuKraja(playerid, v, -1.0)) return;
-    new list[1024], row[80], len = 0, vlasnik = VoziloVlasnikRacun(v), bool:dozvola = vlasnik <= 0 || DozvolaRacun(vlasnik);
+    new tekst[256], row[96], vlasnik = VoziloVlasnikRacun(v), bool:dozvola = vlasnik <= 0 || DozvolaRacun(vlasnik);
     if (gGepekPlayer[v])
     {
         new osoba[80];
         format(osoba, sizeof osoba, T(playerid, "Osoba u prtljazniku: %s"), GetRPIme(gGepekPlayer[v] - 1));
-        format(row, sizeof row, "{FF6347}%s", osoba);
-        DodajStupac(list, len, row);
+        format(row, sizeof row, "~r~%s~w~", osoba);
+        FriskRed(tekst, sizeof tekst, row);
     }
     for (new i = 0; i < BROJ_ITEMA; i++)
     {
         if (!gGepek[v][i]) continue;
-        format(row, sizeof row, "%s%s - %d %s", PredmetIlegalan(i, dozvola) ? ("{FF6347}") : (""), T(playerid, gItems[i][ITEM_NAME]), gGepek[v][i], T(playerid, gItems[i][ITEM_UNIT]));
-        DodajStupac(list, len, row);
+        new bool:los = PredmetIlegalan(i, dozvola);
+        format(row, sizeof row, "%s%s - %d %s%s", los ? ("~r~") : (""), T(playerid, gItems[i][ITEM_NAME]), gGepek[v][i], T(playerid, gItems[i][ITEM_UNIT]), los ? ("~w~") : (""));
+        FriskRed(tekst, sizeof tekst, row);
     }
-    if (!len) ObavijestInfo(playerid, T(playerid, "Pretres prtljaznika"), T(playerid, "Nista nije pronadeno."));
-    else PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Pretres prtljaznika"), list, T(playerid, "Zatvori"));
+    if (!tekst[0]) ObavijestInfo(playerid, T(playerid, "Pretres prtljaznika"), T(playerid, "Nista nije pronadeno."));
+    else IgraObavijest(playerid, T(playerid, "Pretres prtljaznika"), 0x27AE60E6, tekst, 10000);
 }
 
 static GepekUbaci(playerid, t, v)

@@ -225,8 +225,10 @@ static gInvCount[MAX_PLAYERS];
 static gInvItem[MAX_PLAYERS];
 static gItemUsedAt[MAX_PLAYERS];
 forward bool:PolicajacNaDuznosti(playerid);
-static bool:gInvSpremi[MAX_PLAYERS], gFriskOd[MAX_PLAYERS], gFriskMeta[MAX_PLAYERS], gFriskRacun[MAX_PLAYERS], gFriskAkcija[MAX_PLAYERS][BROJ_ITEMA + 2], gFriskBroj[MAX_PLAYERS];
+static bool:gInvSpremi[MAX_PLAYERS];
 #define FRISK_MS            5000
+#define FRISK_OBAVIJEST_MS  10000
+#define FRISK_TEKST         190
 
 InitInventar()
 {
@@ -240,7 +242,6 @@ InventarConnect(playerid)
 {
     for (new i = 0; i < BROJ_ITEMA; i++) gInv[playerid][i] = 0;
     gItemUsedAt[playerid] = GetTickCount() - KORISTENJE_COOLDOWN;
-    gFriskOd[playerid] = 0;
 }
 
 LoadInventar(playerid)
@@ -570,18 +571,16 @@ CMD:frisk(playerid, params[])
     new target = ProvjetiBlizinuIgraca(playerid, p1);
     if (target == INVALID_PLAYER_ID) return 1;
     if (target == playerid) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ne mozete to napraviti sami sebi."));
-    gFriskOd[target] = playerid + 1;
     format(body, sizeof body, T(target, "%s vas zeli pretresti. Dopustate li?"), GetRPIme(playerid));
-    PrikaziDialog(target, DLG_FRISK, DIALOG_STYLE_MSGBOX, T(target, "Pretres"), body, T(target, "Prihvati"), T(target, "Odbij"));
+    UpitDaNe(target, UPIT_FRISK, playerid, gAccountId[playerid], T(target, "Pretres"), body);
     SendClientMessage(playerid, COLOR_INFO, T(playerid, "Zahtjev za pretres poslan igracu %s."), GetRPIme(target));
     return 1;
 }
 
-DLG:frisk(playerid, response)
+FriskUpit(playerid, p, racun, bool:response)
 {
-    new p = gFriskOd[playerid] - 1, Float:x, Float:y, Float:z, Float:px, Float:py, Float:pz;
-    gFriskOd[playerid] = 0;
-    if (p < 0 || !gUlogiran[p]) return 1;
+    new Float:x, Float:y, Float:z, Float:px, Float:py, Float:pz;
+    if (p < 0 || p >= MAX_PLAYERS || !gUlogiran[p] || gAccountId[p] != racun) return 1;
     if (!response) return SendClientMessage(p, COLOR_ERROR, T(p, "%s je odbio pretres."), GetRPIme(playerid));
     GetPlayerPos(playerid, x, y, z);
     if (GetPlayerDistanceFromPoint(p, x, y, z) > CHAT_RANGE) return SendClientMessage(p, COLOR_ERROR, T(p, "Igrac nije u vasoj blizini."));
@@ -601,13 +600,10 @@ public FriskEnd(p, playerid, racunP, racun)
     ClearAnimations(p);
     ClearAnimations(playerid);
     VratiLisice(playerid);
-    gFriskMeta[p] = playerid;
-    gFriskRacun[p] = racun;
     return FriskPrikazi(p, playerid);
 }
 
 static const gDroge[] = { ITEM_MARIHUANA, ITEM_KOKAIN, ITEM_SJEME, ITEM_METH, ITEM_KOKA, ITEM_KEMIKALIJE };
-enum { FA_VRECA = 1, FA_PREDMET = 100 }
 
 static bool:FriskVatreno(item)
 {
@@ -639,58 +635,70 @@ bool:PredmetIlegalan(item, bool:dozvola)
     return FriskJeDroga(item) || (FriskVatreno(item) && !dozvola);
 }
 
+bool:FriskRed(tekst[], size, const red[])
+{
+    if (strlen(tekst) + strlen(red) + 3 > FRISK_TEKST)
+    {
+        if (strfind(tekst, "~n~...") == -1) strcat(tekst, "~n~...", size);
+        return false;
+    }
+    if (tekst[0]) strcat(tekst, "~n~", size);
+    strcat(tekst, red, size);
+    return true;
+}
+
 static FriskPrikazi(p, playerid)
 {
-    new list[1536], row[96], title[64], len = 0, n = 0, bool:policija = PolicajacNaDuznosti(p), bool:dozvola = policija && DozvolaOruzje(playerid);
+    new tekst[256], row[96], title[64], bool:policija = PolicajacNaDuznosti(p), bool:dozvola = policija && DozvolaOruzje(playerid), bool:ilegalno = false;
     if (BankaVrecaIznos(playerid))
     {
-        format(row, sizeof row, policija ? T(p, "{FF6347}Vreca novca ($%d)") : T(p, "Vreca novca ($%d)"), BankaVrecaIznos(playerid));
-        DodajStupac(list, len, row);
-        gFriskAkcija[p][n++] = policija ? FA_VRECA : 0;
+        new vreca[64];
+        format(vreca, sizeof vreca, T(p, "Vreca novca ($%d)"), BankaVrecaIznos(playerid));
+        format(row, sizeof row, "%s%s%s", policija ? ("~r~") : (""), vreca, policija ? ("~w~") : (""));
+        FriskRed(tekst, sizeof tekst, row);
+        ilegalno = policija;
     }
     for (new i = 0; i < BROJ_ITEMA; i++)
     {
         if (!gInv[playerid][i]) continue;
-        new bool:ilegalno = policija && (FriskJeDroga(i) || (FriskVatreno(i) && !dozvola));
-        format(row, sizeof row, "%s%s - %d %s", ilegalno ? ("{FF6347}") : (""), T(p, gItems[i][ITEM_NAME]), gInv[playerid][i], T(p, gItems[i][ITEM_UNIT]));
-        DodajStupac(list, len, row);
-        gFriskAkcija[p][n++] = ilegalno ? FA_PREDMET + i : 0;
+        new bool:los = policija && (FriskJeDroga(i) || (FriskVatreno(i) && !dozvola));
+        format(row, sizeof row, "%s%s - %d %s%s", los ? ("~r~") : (""), T(p, gItems[i][ITEM_NAME]), gInv[playerid][i], T(p, gItems[i][ITEM_UNIT]), los ? ("~w~") : (""));
+        FriskRed(tekst, sizeof tekst, row);
+        if (los) ilegalno = true;
     }
-    gFriskBroj[p] = n;
-    if (!n) return ObavijestInfo(p, T(p, "Pretres"), T(p, "Nista nije pronadeno."));
+    if (!tekst[0]) return ObavijestInfo(p, T(p, "Pretres"), T(p, "Nista nije pronadeno."));
     format(title, sizeof title, T(p, "Pretres: %s"), GetRPIme(playerid));
-    return PrikaziDialog(p, DLG_FRISK_LISTA, DIALOG_STYLE_LIST, title, list, T(p, "Oduzmi"), T(p, "Zatvori"));
+    if (!ilegalno) return IgraObavijest(p, title, 0x27AE60E6, tekst, FRISK_OBAVIJEST_MS);
+    strcat(tekst, "~n~");
+    strcat(tekst, T(p, "Oduzeti ilegalne predmete?"));
+    return UpitDaNe(p, UPIT_FRISK_ODUZMI, playerid, gAccountId[playerid], title, tekst);
 }
 
-DLG:frisk_lista(playerid, response, listitem)
+FriskOduzmiUpit(playerid, t, racun, bool:da)
 {
-    new t = gFriskMeta[playerid], Float:x, Float:y, Float:z;
-    if (!response || t < 0 || t >= MAX_PLAYERS || !gUlogiran[t] || gAccountId[t] != gFriskRacun[playerid]) return 1;
-    if (listitem < 0 || listitem >= gFriskBroj[playerid] || !gFriskAkcija[playerid][listitem] || !PolicajacNaDuznosti(playerid)) return FriskPrikazi(playerid, t);
+    new Float:x, Float:y, Float:z, tekst[96];
+    if (!da || t < 0 || t >= MAX_PLAYERS || !gUlogiran[t] || gAccountId[t] != racun || !PolicajacNaDuznosti(playerid)) return 1;
     GetPlayerPos(t, x, y, z);
     if (!IsPlayerInRangeOfPoint(playerid, 3.0, x, y, z)) return ObavijestGreska(playerid, T(playerid, "Igrac nije u vasoj blizini.")), 1;
-    new akcija = gFriskAkcija[playerid][listitem], tekst[96];
-    if (akcija == FA_VRECA)
+    new iznos = BankaVrecaIznos(t) ? BankaVrecaOduzmi(t, playerid) : 0;
+    if (iznos)
     {
-        new iznos = BankaVrecaOduzmi(t, playerid);
-        if (iznos)
-        {
-            format(tekst, sizeof tekst, T(playerid, "Oduzeli ste vrecu novca ($%d)."), iznos);
-            ObavijestInfo(playerid, T(playerid, "Pretres"), tekst);
-            ObavijestGreska(t, T(t, "Policija vam je oduzela vrecu novca."));
-        }
-        return FriskPrikazi(playerid, t);
+        format(tekst, sizeof tekst, T(playerid, "Oduzeli ste vrecu novca ($%d)."), iznos);
+        ObavijestInfo(playerid, T(playerid, "Pretres"), tekst);
+        ObavijestGreska(t, T(t, "Policija vam je oduzela vrecu novca."));
     }
-    new item = akcija - FA_PREDMET;
-    if (item < 0 || item >= BROJ_ITEMA || !gInv[t][item]) return FriskPrikazi(playerid, t);
-    if (!FriskJeDroga(item) && (!FriskVatreno(item) || DozvolaOruzje(t))) return FriskPrikazi(playerid, t);
-    if (FriskVatreno(item)) OruzjeSpremiVatreno(t);
-    GiveItem(t, item, -gInv[t][item]);
-    format(tekst, sizeof tekst, T(playerid, "Oduzeli ste: %s."), T(playerid, gItems[item][ITEM_NAME]));
-    ObavijestInfo(playerid, T(playerid, "Pretres"), tekst);
-    format(tekst, sizeof tekst, T(t, "Policija vam je oduzela: %s."), T(t, gItems[item][ITEM_NAME]));
-    ObavijestGreska(t, tekst);
-    return FriskPrikazi(playerid, t);
+    new bool:dozvola = DozvolaOruzje(t);
+    for (new item = 0; item < BROJ_ITEMA; item++)
+    {
+        if (!gInv[t][item] || (!FriskJeDroga(item) && (!FriskVatreno(item) || dozvola))) continue;
+        if (FriskVatreno(item)) OruzjeSpremiVatreno(t);
+        GiveItem(t, item, -gInv[t][item]);
+        format(tekst, sizeof tekst, T(playerid, "Oduzeli ste: %s."), T(playerid, gItems[item][ITEM_NAME]));
+        ObavijestInfo(playerid, T(playerid, "Pretres"), tekst);
+        format(tekst, sizeof tekst, T(t, "Policija vam je oduzela: %s."), T(t, gItems[item][ITEM_NAME]));
+        ObavijestGreska(t, tekst);
+    }
+    return 1;
 }
 
 CMD:inventar(playerid, params[])

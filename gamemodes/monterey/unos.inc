@@ -20,7 +20,7 @@ static PlayerText:gUnosTd[MAX_PLAYERS][UNOS_TD], bool:gUnosIma[MAX_PLAYERS], gUn
 static gUnosTema[MAX_PLAYERS], gUnosKorak[MAX_PLAYERS], gUnosKoraka[MAX_PLAYERS], gUnosParam[MAX_PLAYERS][UNOS_KORAKA][64];
 static bool:gUnosPlugin[MAX_PLAYERS], bool:gUnosPoslano[MAX_PLAYERS], gUnosUpis[MAX_PLAYERS][UNOS_UPIS + 1];
 static bool:gUnosUgSljedeci[MAX_PLAYERS], bool:gUnosUg[MAX_PLAYERS], Float:gUnosUgX[MAX_PLAYERS], Float:gUnosUgY[MAX_PLAYERS], Float:gUnosUgW[MAX_PLAYERS], bool:gUnosUgDolje[MAX_PLAYERS], gUnosUgBoje[MAX_PLAYERS][4];
-static gUnosNaslov[MAX_PLAYERS][64], gUnosTekst[MAX_PLAYERS][512], gUnosG1[MAX_PLAYERS][32], gUnosG2[MAX_PLAYERS][32], gUnosOdgovor[MAX_PLAYERS][256];
+static bool:gUnosLozinka[MAX_PLAYERS], gUnosNaslov[MAX_PLAYERS][64], gUnosTekst[MAX_PLAYERS][512], gUnosG1[MAX_PLAYERS][32], gUnosG2[MAX_PLAYERS][32], gUnosOdgovor[MAX_PLAYERS][256];
 
 static UnosSlika(playerid, PlayerText:t, boja)
 {
@@ -170,7 +170,8 @@ UnosPluginOsvjezi(playerid)
 static UnosPolje(playerid)
 {
     new prikaz[UNOS_UPIS + 8];
-    strcat(prikaz, gUnosUpis[playerid]);
+    if (gUnosLozinka[playerid]) for (new i = 0, n = strlen(gUnosUpis[playerid]); i < n; i++) prikaz[i] = '*';
+    else strcat(prikaz, gUnosUpis[playerid]);
     if (gUnosKursor[playerid]) strcat(prikaz, "I");
     PlayerTextDrawSetString(playerid, gUnosTd[playerid][UTD_KURSOR], prikaz[0] ? prikaz : ("_"));
 }
@@ -308,8 +309,9 @@ static UnosCrtaj(playerid)
     for (new i = 0; i < UNOS_TD; i++) PlayerTextDrawShow(playerid, gUnosTd[playerid][i]);
 }
 
-bool:UnosOtvori(playerid, dialogid, const naslov[], const info[], const gumb1[], const gumb2[])
+bool:UnosOtvori(playerid, dialogid, const naslov[], const info[], const gumb1[], const gumb2[], bool:lozinka = false)
 {
+    gUnosLozinka[playerid] = lozinka;
     gUnosUg[playerid] = gUnosUgSljedeci[playerid];
     gUnosUgSljedeci[playerid] = false;
     if (!gUnosIma[playerid]) return false;
