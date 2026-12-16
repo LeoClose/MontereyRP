@@ -9,7 +9,7 @@ enum { GEPEK_OK, GEPEK_NEMA, GEPEK_PUN }
 static gGepek[MAX_VEHICLES][BROJ_ITEMA];
 static gGepekV[MAX_PLAYERS], gGepekItem[MAX_PLAYERS], gGepekRed[MAX_PLAYERS][BROJ_ITEMA], gGepekBroj[MAX_PLAYERS], bool:gGepekPut[MAX_PLAYERS];
 
-static gGepekPlayer[MAX_VEHICLES], gInGepek[MAX_PLAYERS], gGepekGleda[MAX_VEHICLES], bool:gGepekDrzi[MAX_VEHICLES], gGepekAkcija[MAX_PLAYERS];
+static bool:gGepekSam[MAX_PLAYERS], gGepekPlayer[MAX_VEHICLES], gInGepek[MAX_PLAYERS], gGepekGleda[MAX_VEHICLES], bool:gGepekDrzi[MAX_VEHICLES], gGepekAkcija[MAX_PLAYERS];
 static gGepekKamObj[MAX_PLAYERS][2];
 
 static GepekKameraMakni(playerid)
@@ -397,7 +397,17 @@ static SplitGepek(playerid)
 {
     new v = gInGepek[playerid];
     gInGepek[playerid] = 0;
+    gGepekSam[playerid] = false;
     gGepekPlayer[v] = 0;
+}
+
+GepekAltIzlaz(playerid, KEY:newkeys, KEY:oldkeys)
+{
+    new v = gInGepek[playerid];
+    if (!v || !gGepekSam[playerid] || !(newkeys & KEY_WALK) || (oldkeys & KEY_WALK)) return 0;
+    OpenGepek(v);
+    KickFromGepek(v);
+    return 1;
 }
 
 KickFromGepek(v)
@@ -489,6 +499,7 @@ static GepekUbaci(playerid, t, v)
     GetPlayerArmour(t, gGepekZdravlje[t][1]);
     gGepekPlayer[v] = t + 1;
     gInGepek[t] = v;
+    gGepekSam[t] = t == playerid;
     if (t == playerid) PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s ulazi u prtljaznik.", GetRPIme(playerid), "", 1);
     else PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s stavlja %s u prtljaznik.", GetRPIme(playerid), GetRPIme(t), 1);
     BlackScreen(t, !GepekOtvoren(v));
