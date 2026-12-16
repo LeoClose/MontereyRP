@@ -47,7 +47,6 @@ public OnPlayerConnect(playerid)
     MapaPershingSquareUkloni(playerid);
     KoloUkloni(playerid);
     BrodUkloni(playerid);
-    PlakatiUkloni(playerid);
     if (IsPlayerNPC(playerid)) return 1;
     gHudSavjetIma[playerid] = false;
     SetPlayerColor(playerid, 0xFFFFFFFF);
