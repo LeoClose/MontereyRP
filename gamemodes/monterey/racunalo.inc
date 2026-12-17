@@ -190,12 +190,18 @@ static Float:PcH(Float:h) return gPcPuno ? h * PC_SY : h;
 
 static PlayerText:PcSlika(playerid, Float:x, Float:y, Float:w, Float:h, boja, const slika[] = "LD_SPAC:white")
 {
+    if (!strcmp(slika, "LD_SPAC:white")) return gPcTd[playerid][gPcBroj[playerid]++] = TdKutija(playerid, PC_X + PcX(x), PC_Y + PcY(y), PcW(w), PcH(h), boja);
     return gPcTd[playerid][gPcBroj[playerid]++] = TdSlika(playerid, PC_X + PcX(x), PC_Y + PcY(y), PcW(w), PcH(h), boja, slika);
 }
 
 static PlayerText:PcKutija(playerid, Float:x, Float:y, Float:w, Float:h, boja)
 {
     return PcSlika(playerid, x, y, w, h, boja);
+}
+
+static PlayerText:PcPlatno(playerid, Float:x, Float:y, Float:w, Float:h, boja)
+{
+    return gPcTd[playerid][gPcBroj[playerid]++] = TdSlika(playerid, PC_X + PcX(x), PC_Y + PcY(y), PcW(w), PcH(h), boja);
 }
 
 static PlayerText:PcTekst(playerid, Float:x, Float:y, const tekst[], boja, Float:sirina, Float:visina, TEXT_DRAW_FONT:font = TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN:poravnanje = TEXT_DRAW_ALIGN_LEFT)
@@ -1805,7 +1811,7 @@ static PcEkran(playerid, ekran)
         for (new i = PTD_PROZOR; i <= PTD_SADRZAJ; i++) PlayerTextDrawHide(playerid, gPc[playerid][i]);
         return;
     }
-    PlayerTextDrawColour(playerid, gPc[playerid][PTD_PROZOR + 2], gPcIkonaBoja[ekran]);
+    TdBoja(playerid, gPc[playerid][PTD_PROZOR + 2], gPcIkonaBoja[ekran]);
     for (new i = PTD_PROZOR; i <= PTD_ZATVORI; i++) PlayerTextDrawShow(playerid, gPc[playerid][i]);
     PcPostavi(playerid, PTD_NASLOV, T(playerid, gPcAplikacije[ekran]));
     PlayerTextDrawSetPos(playerid, gPc[playerid][PTD_SADRZAJ], PC_X + PcPX(88.0), PC_Y + PcPY(ekran == PCE_DIONICE ? 52.0 : 42.0));
@@ -1995,6 +2001,7 @@ static PcOtvori(playerid)
     gPc[playerid][PTD_JEZIK] = PcGumb(playerid, 346.0, 229.5, 16.0, 0xFFFFFF01, T(playerid, "HR"));
     gPc[playerid][PTD_SAT] = PcTekst(playerid, 390.0, 226.0, vrijeme, 0xFFFFFFFF, 0.16, 0.75, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_RIGHT);
     gPc[playerid][PTD_DATUM] = PcTekst(playerid, 390.0, 234.0, datum, 0xFFFFFFFF, 0.16, 0.75, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_RIGHT);
+    new povrsina = gPcBroj[playerid];
     gPcPuno = true;
     gPc[playerid][PTD_PROZOR] = PcKutija(playerid, 80.0, 20.0, 300.0, 186.0, 0x00000000);
     gPc[playerid][PTD_PROZOR + 1] = PcKutija(playerid, 80.0, 20.0, 300.0, 186.0, 0xFFFFFFFF);
@@ -2015,7 +2022,7 @@ static PcOtvori(playerid)
     gPc[playerid][PTD_LSPOKRIV + 4] = PcKutija(playerid, 140.0, 36.0, LS_PR_X - 25.0 - 140.0, 170.0, 0xFFFFFFFF);
     gPc[playerid][PTD_LSPOKRIV + 5] = PcKutija(playerid, LS_PR_X + 25.0, 36.0, LS_PR_S / 2.0 - 25.0, 60.0, 0xFFFFFFFF);
     gPc[playerid][PTD_LSPOKRIV + 6] = PcKutija(playerid, 140.0, 96.0, LS_PR_X + LS_PR_S / 2.0 - 140.0, 110.0, 0xFFFFFFFF);
-    gPc[playerid][PTD_LSPOKRIV + 7] = PcKutija(playerid, 140.0, 36.0, 52.0, 170.0, 0xFFFFFFFF);
+    gPc[playerid][PTD_LSPOKRIV + 7] = PcPlatno(playerid, 140.0, 36.0, 52.0, 170.0, 0xFFFFFFFF);
     gPc[playerid][PTD_LSINFO] = PcTekst(playerid, LS_PR_X + 32.0, 46.0, "_", 0x202020FF, 0.18, 0.95, TEXT_DRAW_FONT_1);
     for (new r = 0; r < OBJAVA_REDOVA; r++) gPc[playerid][PTD_OBJAVA + r] = PcRed(playerid, LS_SLOT_X + 10.0, LS_RED_Y + float(r) * LS_RED_H, 360.0 - LS_SLOT_X - 10.0);
     for (new r = 0; r < OBJAVA_REDOVA; r++) gPc[playerid][PTD_LSEMOJI + r] = PcSlika(playerid, 362.0, LS_RED_Y + float(r) * LS_RED_H + 1.0, 10.0, 10.0, 0xFFFFFFFF, "LD_CHAT:goodcha");
@@ -2049,7 +2056,7 @@ static PcOtvori(playerid)
     }
     gPc[playerid][PTD_START_PANEL + 4 + 2 * PC_APLIKACIJA] = PcKutija(playerid, 8.0, 206.0, 142.0, 0.6, 0x3A4656FF);
     gPc[playerid][PTD_UGASI] = PcGumb(playerid, 115.0, 211.0, 66.0, 0xC62828FF, T(playerid, "Ugasi"));
-    for (new i = 0; i < gPcBroj[playerid]; i++) PlayerTextDrawShow(playerid, gPcTd[playerid][i]);
+    for (new i = 0; i < povrsina; i++) PlayerTextDrawShow(playerid, gPcTd[playerid][i]);
     gPcLijenOd[playerid] = gPcBroj[playerid];
     gPcLijeno[playerid] = PCE_POCETNA;
     PcLijenoNeva(playerid);

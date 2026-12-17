@@ -12,10 +12,6 @@
 #define ST_PX               306.0
 #define ST_DIJELOVA         120
 #define ST_OBRUB            1.4
-#define ST_BOX_X            2.0
-#define ST_BOX_Y            2.58
-#define ST_BOX_H            5.16
-#define ST_BOX_K            8.55
 #define ST_SLOTOVA          32
 #define ST_POZ              0x263D1CFF
 #define ST_PANEL_BOJA       0x1B2C14FF
@@ -93,13 +89,7 @@ static PlayerText:StKutija(playerid, i, Float:x, Float:y, Float:w, Float:h, boja
 
 static PlayerText:StBox(playerid, i, Float:x, Float:y, Float:w, Float:h, boja, bool:klik = false)
 {
-    new PlayerText:td = gSt[playerid][i] = CreatePlayerTextDraw(playerid, x + ST_BOX_X, y + ST_BOX_Y, "_");
-    PlayerTextDrawFont(playerid, td, TEXT_DRAW_FONT_1);
-    PlayerTextDrawLetterSize(playerid, td, 0.0, (h - ST_BOX_H) / ST_BOX_K);
-    PlayerTextDrawUseBox(playerid, td, true);
-    PlayerTextDrawBoxColour(playerid, td, boja);
-    PlayerTextDrawTextSize(playerid, td, x + w - ST_BOX_X, h);
-    PlayerTextDrawSetShadow(playerid, td, 0);
+    new PlayerText:td = gSt[playerid][i] = TdKutija(playerid, x, y, w, h, boja);
     if (klik) PlayerTextDrawSetSelectable(playerid, td, true);
     return td;
 }
@@ -698,13 +688,13 @@ static StDio(playerid, PlayerText:td, v, oblik, Float:o, Float:x, Float:y, boja,
     {
         PlayerTextDrawFont(playerid, td, TEXT_DRAW_FONT_1);
         TdTekstAko(playerid, td, "_");
-        PlayerTextDrawLetterSize(playerid, td, 0.0, (h - ST_BOX_H) / ST_BOX_K);
+        PlayerTextDrawLetterSize(playerid, td, 0.0, (h - TD_BOX_H) / TD_BOX_K);
         PlayerTextDrawUseBox(playerid, td, true);
         PlayerTextDrawBoxColour(playerid, td, boja);
         PlayerTextDrawSetShadow(playerid, td, 0);
     }
-    PlayerTextDrawSetPos(playerid, td, px + ST_BOX_X, py + ST_BOX_Y);
-    PlayerTextDrawTextSize(playerid, td, px + w - ST_BOX_X, h);
+    PlayerTextDrawSetPos(playerid, td, px + TD_BOX_X, py + TD_BOX_Y);
+    PlayerTextDrawTextSize(playerid, td, px + w - TD_BOX_X, h);
 }
 
 static StSlot(playerid, slot, z, polje)

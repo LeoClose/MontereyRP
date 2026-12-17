@@ -3316,7 +3316,20 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "~y~%s nudi remi.", "~y~%s offers a draw.", "~y~%s предлагает ничью.", "~y~%s ofrece tablas.", "~y~%s beraberlik teklif ediyor.", "~y~%s nudi remi." },
     { "~y~%s pobjeduje %s.", "~y~%s won by %s.", "~y~%s победил (%s).", "~y~%s gano por %s.", "~y~%s kazandi (%s).", "~y~%s pobeduje %s." },
     { "~y~NOVA IGRA: ~w~%s ~s~vs. ~w~%s", "~y~NEW GAME: ~w~%s ~s~vs. ~w~%s", "~y~НОВАЯ ИГРА: ~w~%s ~s~vs. ~w~%s", "~y~NUEVA PARTIDA: ~w~%s ~s~vs. ~w~%s", "~y~YENI OYUN: ~w~%s ~s~vs. ~w~%s", "~y~NOVA IGRA: ~w~%s ~s~vs. ~w~%s" },
-    { "~y~Remi (%s).", "~y~Game drawn (%s).", "~y~Ничья (%s).", "~y~Tablas (%s).", "~y~Berabere (%s).", "~y~Remi (%s)." }
+    { "~y~Remi (%s).", "~y~Game drawn (%s).", "~y~Ничья (%s).", "~y~Tablas (%s).", "~y~Berabere (%s).", "~y~Remi (%s)." },
+    { "DATUM", "DATE", "ДАТА", "FECHA", "TARIH", "DATUM" },
+    { "VRSTA", "TYPE", "ТИП", "TIPO", "TUR", "VRSTA" },
+    { "OPIS", "DESCRIPTION", "ОПИСАНИЕ", "DESCRIPCION", "ACIKLAMA", "OPIS" },
+    { "SLUZBENIK", "OFFICER", "СОТРУДНИК", "AGENTE", "MEMUR", "SLUZBENIK" },
+    { "TRAZENE OSOBE", "WANTED PERSONS", "РАЗЫСКИВАЕМЫЕ", "PERSONAS BUSCADAS", "ARANAN KISILER", "TRAZENE OSOBE" },
+    { "RAZINA", "LEVEL", "УРОВЕНЬ", "NIVEL", "SEVIYE", "NIVO" },
+    { "IME", "NAME", "ИМЯ", "NOMBRE", "AD", "IME" },
+    { "RAZLOG", "REASON", "ПРИЧИНА", "MOTIVO", "SEBEP", "RAZLOG" },
+    { "IZDAO", "ISSUED BY", "ВЫДАЛ", "EMITIDA POR", "VEREN", "IZDAO" },
+    { "PREGLED", "OVERVIEW", "ОБЗОР", "RESUMEN", "GENEL BAKIS", "PREGLED" },
+    { "AKCIJE", "ACTIONS", "ДЕЙСТВИЯ", "ACCIONES", "EYLEMLER", "AKCIJE" },
+    { "DOSJE VLASNIKA", "OWNER RECORD", "ДОСЬЕ ВЛАДЕЛЬЦА", "HISTORIAL DEL DUENO", "SAHIP KAYDI", "DOSIJE VLASNIKA" },
+    { "%d TRAZENIH", "%d WANTED", "В РОЗЫСКЕ: %d", "%d BUSCADOS", "%d ARANAN", "%d TRAZENIH" }
 };
 TekstPokreni()
 {

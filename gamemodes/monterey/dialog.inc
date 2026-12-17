@@ -1,5 +1,11 @@
 #define DLG:%0(%1)          Dlg_%0(%1)
 #define TD_MAX              256
+#define TD_BOX_X            2.0
+#define TD_BOX_Y            2.58
+#define TD_BOX_H            5.16
+#define TD_BOX_K            8.55
+#define TD_BOX_MIN_W        4.5
+#define TD_BOX_MIN_H        6.0
 
 native bool:TdNativUnisti(playerid, PlayerText:textid) = PlayerTextDrawDestroy;
 native bool:TdNativPokazi(playerid, PlayerText:textid) = PlayerTextDrawShow;
@@ -549,6 +555,26 @@ PlayerText:TdSlika(playerid, Float:x, Float:y, Float:w, Float:h, boja, const sli
     PlayerTextDrawTextSize(playerid, td, w, h);
     PlayerTextDrawColour(playerid, td, boja);
     return td;
+}
+
+PlayerText:TdKutija(playerid, Float:x, Float:y, Float:w, Float:h, boja)
+{
+    if (w < TD_BOX_MIN_W || h < TD_BOX_MIN_H) return TdSlika(playerid, x, y, w, h, boja);
+    new PlayerText:td = CreatePlayerTextDraw(playerid, x + TD_BOX_X, y + TD_BOX_Y, "_");
+    PlayerTextDrawFont(playerid, td, TEXT_DRAW_FONT_1);
+    PlayerTextDrawLetterSize(playerid, td, 0.0, (h - TD_BOX_H) / TD_BOX_K);
+    PlayerTextDrawUseBox(playerid, td, true);
+    PlayerTextDrawBoxColour(playerid, td, boja);
+    PlayerTextDrawColour(playerid, td, boja);
+    PlayerTextDrawTextSize(playerid, td, x + w - TD_BOX_X, h);
+    PlayerTextDrawSetShadow(playerid, td, 0);
+    return td;
+}
+
+TdBoja(playerid, PlayerText:td, boja)
+{
+    PlayerTextDrawColour(playerid, td, boja);
+    PlayerTextDrawBoxColour(playerid, td, boja);
 }
 
 PlayerText:TdTekst(playerid, Float:x, Float:y, const tekst[], boja, Float:sirina, Float:visina, TEXT_DRAW_FONT:font = TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN:poravnanje = TEXT_DRAW_ALIGN_LEFT, obrub = 0)
