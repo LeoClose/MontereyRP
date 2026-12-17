@@ -589,6 +589,200 @@ PlayerText:TdTekst(playerid, Float:x, Float:y, const tekst[], boja, Float:sirina
     return td;
 }
 
+#define TRAKA_GUMBA         8
+#define TRAKA_W             392.0
+#define TRAKA_H             14.0
+#define TRAKA_GUMB_W        36.0
+#define TRAKA_START         -2
+#define TRAKA_JEZIK         -3
+#define TRAKA_VRH           18
+
+enum { TK_POZADINA, TK_START, TK_LOGO, TK_GUMB = TK_LOGO + 4, TK_OZNAKA = TK_GUMB + TRAKA_GUMBA, TK_JEZIK, TK_SAT, TK_DATUM, TK_BROJ }
+enum { TRAKA_NISTA, TRAKA_PC, TRAKA_MDT, TRAKA_IGRA }
+new PlayerText:gTraka[MAX_PLAYERS][TK_BROJ], bool:gTrakaIma[MAX_PLAYERS], gTrakaGumba[MAX_PLAYERS], gTrakaVlasnik[MAX_PLAYERS], gTrakaPodatak[MAX_PLAYERS][TRAKA_GUMBA], gTrakaBoja[MAX_PLAYERS], Float:gTrakaX[MAX_PLAYERS], Float:gTrakaY[MAX_PLAYERS];
+
+TrakaConnect(playerid)
+{
+    gTrakaIma[playerid] = false;
+    gTrakaVlasnik[playerid] = TRAKA_NISTA;
+}
+
+static TrakaRezerviraj(playerid, k, PlayerText:t)
+{
+    gTraka[playerid][k] = t;
+    PlayerTextDrawSetShadow(playerid, t, 0);
+    if (k == TK_OZNAKA || (k >= TK_LOGO && k < TK_GUMB))
+    {
+        PlayerTextDrawFont(playerid, t, TEXT_DRAW_FONT_SPRITE_DRAW);
+        PlayerTextDrawSetString(playerid, t, "LD_SPAC:white");
+        return;
+    }
+    PlayerTextDrawFont(playerid, t, TEXT_DRAW_FONT_1);
+    PlayerTextDrawSetProportional(playerid, t, true);
+    if (k == TK_POZADINA || k == TK_START)
+    {
+        PlayerTextDrawUseBox(playerid, t, true);
+        if (k == TK_START) PlayerTextDrawSetSelectable(playerid, t, true);
+        return;
+    }
+    if (k == TK_SAT || k == TK_DATUM)
+    {
+        PlayerTextDrawAlignment(playerid, t, TEXT_DRAW_ALIGN_RIGHT);
+        PlayerTextDrawLetterSize(playerid, t, k == TK_SAT ? 0.15 : 0.12, k == TK_SAT ? 0.62 : 0.5);
+        PlayerTextDrawColour(playerid, t, k == TK_SAT ? 0xFFFFFFFF : 0x9FB0C2FF);
+        return;
+    }
+    PlayerTextDrawAlignment(playerid, t, TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawLetterSize(playerid, t, 0.14, 0.66);
+    PlayerTextDrawColour(playerid, t, 0xFFFFFFFF);
+    PlayerTextDrawUseBox(playerid, t, true);
+    PlayerTextDrawSetSelectable(playerid, t, true);
+}
+
+static TrakaKutija(playerid, k, Float:x, Float:y, Float:w, Float:h, boja)
+{
+    new PlayerText:t = gTraka[playerid][k];
+    PlayerTextDrawSetPos(playerid, t, x + TD_BOX_X, y + TD_BOX_Y);
+    PlayerTextDrawLetterSize(playerid, t, 0.0, (h - TD_BOX_H) / TD_BOX_K);
+    PlayerTextDrawTextSize(playerid, t, x + w - TD_BOX_X, h);
+    PlayerTextDrawBoxColour(playerid, t, boja);
+    PlayerTextDrawColour(playerid, t, boja);
+    PlayerTextDrawShow(playerid, t);
+}
+
+static TrakaSlika(playerid, k, Float:x, Float:y, Float:w, Float:h, boja)
+{
+    new PlayerText:t = gTraka[playerid][k];
+    PlayerTextDrawSetPos(playerid, t, x, y);
+    PlayerTextDrawTextSize(playerid, t, w, h);
+    PlayerTextDrawColour(playerid, t, boja);
+    PlayerTextDrawShow(playerid, t);
+}
+
+static TrakaUnisti(playerid)
+{
+    if (!gTrakaIma[playerid]) return;
+    gTrakaIma[playerid] = false;
+    for (new k = 0; k < TK_BROJ; k++) if (gTraka[playerid][k] != INVALID_PLAYER_TEXT_DRAW) PlayerTextDrawDestroy(playerid, gTraka[playerid][k]);
+}
+
+static bool:TrakaTreba(k, gumbi, bool:jezik)
+{
+    if (k >= TK_GUMB && k < TK_GUMB + TRAKA_GUMBA) return k - TK_GUMB < gumbi;
+    return k != TK_JEZIK || jezik;
+}
+
+static bool:TrakaStvori(playerid, gumbi, bool:jezik)
+{
+    TrakaUnisti(playerid);
+    new PlayerText:punilo[_:MAX_PLAYER_TEXT_DRAWS], n = 0, k = 0, potrebno = 0;
+    for (new i = 0; i < TK_BROJ; i++) if (TrakaTreba(i, gumbi, jezik)) potrebno++;
+    new od = _:MAX_PLAYER_TEXT_DRAWS - TRAKA_VRH - potrebno;
+    while (k < TK_BROJ)
+    {
+        if (!TrakaTreba(k, gumbi, jezik))
+        {
+            gTraka[playerid][k++] = INVALID_PLAYER_TEXT_DRAW;
+            continue;
+        }
+        new PlayerText:t = CreatePlayerTextDraw(playerid, -20.0, -20.0, "_");
+        if (t == INVALID_PLAYER_TEXT_DRAW) break;
+        if (_:t < od)
+        {
+            punilo[n++] = t;
+            continue;
+        }
+        TrakaRezerviraj(playerid, k++, t);
+    }
+    while (n) PlayerTextDrawDestroy(playerid, punilo[--n]);
+    if (k < TK_BROJ)
+    {
+        while (k) if (gTraka[playerid][--k] != INVALID_PLAYER_TEXT_DRAW) PlayerTextDrawDestroy(playerid, gTraka[playerid][k]);
+        return false;
+    }
+    gTrakaIma[playerid] = true;
+    gTrakaGumba[playerid] = gumbi;
+    return true;
+}
+
+TrakaPokazi(playerid, vlasnik, Float:x, Float:y, boja, gumbi, bool:jezik)
+{
+    gTrakaVlasnik[playerid] = TRAKA_NISTA;
+    if (IsPlayerNPC(playerid) || !TrakaStvori(playerid, gumbi, jezik)) return;
+    new g, m, d, sat, minuta, tekst[12];
+    gTrakaVlasnik[playerid] = vlasnik;
+    gTrakaX[playerid] = x;
+    gTrakaY[playerid] = y;
+    gTrakaBoja[playerid] = boja;
+    TrakaKutija(playerid, TK_POZADINA, x, y, TRAKA_W, TRAKA_H, 0x111922FF);
+    TrakaKutija(playerid, TK_START, x + 3.0, y + 1.0, 13.0, 12.0, 0xFFFFFF01);
+    for (new i = 0; i < 4; i++) TrakaSlika(playerid, TK_LOGO + i, x + 5.4 + float(i % 2) * 4.7, y + 2.6 + float(i / 2) * 4.7, 4.1, 4.1, boja);
+    new PlayerText:t = gTraka[playerid][TK_JEZIK];
+    if (jezik)
+    {
+        PlayerTextDrawSetPos(playerid, t, x + 344.0, y + 3.6);
+        PlayerTextDrawTextSize(playerid, t, 10.0, 16.0);
+        PlayerTextDrawBoxColour(playerid, t, 0xFFFFFF01);
+        TdTekstAko(playerid, t, T(playerid, "HR"));
+        PlayerTextDrawShow(playerid, t);
+    }
+    VrijemeLokalno(g, m, d, sat, minuta);
+    format(tekst, sizeof tekst, "%02d:%02d", sat, minuta);
+    PlayerTextDrawSetPos(playerid, gTraka[playerid][TK_SAT], x + 388.0, y + 1.2);
+    TdTekstAko(playerid, gTraka[playerid][TK_SAT], tekst);
+    PlayerTextDrawShow(playerid, gTraka[playerid][TK_SAT]);
+    format(tekst, sizeof tekst, "%02d.%02d.%d", d, m, g);
+    PlayerTextDrawSetPos(playerid, gTraka[playerid][TK_DATUM], x + 388.0, y + 7.4);
+    TdTekstAko(playerid, gTraka[playerid][TK_DATUM], tekst);
+    PlayerTextDrawShow(playerid, gTraka[playerid][TK_DATUM]);
+}
+
+TrakaGumbi(playerid, broj, aktivni = -1)
+{
+    if (gTrakaVlasnik[playerid] == TRAKA_NISTA) return;
+    for (new i = broj; i < gTrakaGumba[playerid]; i++) PlayerTextDrawHide(playerid, gTraka[playerid][TK_GUMB + i]);
+    if (aktivni < 0 || aktivni >= broj || aktivni >= gTrakaGumba[playerid]) PlayerTextDrawHide(playerid, gTraka[playerid][TK_OZNAKA]);
+    else TrakaSlika(playerid, TK_OZNAKA, gTrakaX[playerid] + 31.0 + float(aktivni) * (TRAKA_GUMB_W + 2.0), gTrakaY[playerid] + 12.2, 14.0, 1.2, gTrakaBoja[playerid]);
+}
+
+TrakaGumb(playerid, k, const tekst[], bool:aktivan, podatak)
+{
+    if (gTrakaVlasnik[playerid] == TRAKA_NISTA || k < 0 || k >= gTrakaGumba[playerid]) return;
+    new PlayerText:t = gTraka[playerid][TK_GUMB + k], Float:cx = gTrakaX[playerid] + 38.0 + float(k) * (TRAKA_GUMB_W + 2.0);
+    gTrakaPodatak[playerid][k] = podatak;
+    PlayerTextDrawSetPos(playerid, t, cx, gTrakaY[playerid] + 3.6);
+    PlayerTextDrawTextSize(playerid, t, 10.0, TRAKA_GUMB_W);
+    PlayerTextDrawBoxColour(playerid, t, aktivan ? 0xFFFFFF30 : 0xFFFFFF0E);
+    TdTekstAko(playerid, t, tekst);
+    PlayerTextDrawShow(playerid, t);
+}
+
+TrakaSakrij(playerid, vlasnik)
+{
+    if (gTrakaVlasnik[playerid] != vlasnik || vlasnik == TRAKA_NISTA) return;
+    gTrakaVlasnik[playerid] = TRAKA_NISTA;
+    TrakaUnisti(playerid);
+}
+
+TrakaKlik(playerid, vlasnik, PlayerText:td)
+{
+    if (gTrakaVlasnik[playerid] != vlasnik || vlasnik == TRAKA_NISTA) return -1;
+    if (td == gTraka[playerid][TK_START]) return TRAKA_START;
+    if (td == gTraka[playerid][TK_JEZIK]) return TRAKA_JEZIK;
+    for (new k = 0; k < gTrakaGumba[playerid]; k++) if (td == gTraka[playerid][TK_GUMB + k]) return gTrakaPodatak[playerid][k];
+    return -1;
+}
+
+TrakaSat(const vrijeme[], const datum[])
+{
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+    {
+        if (gTrakaVlasnik[i] == TRAKA_NISTA) continue;
+        TdTekstAko(i, gTraka[i][TK_SAT], vrijeme);
+        TdTekstAko(i, gTraka[i][TK_DATUM], datum);
+    }
+}
+
 #define IGRA_TRAKA_X        210.0
 #define IGRA_TRAKA_W        220.0
 

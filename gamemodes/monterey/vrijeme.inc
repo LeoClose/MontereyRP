@@ -43,9 +43,8 @@ SatTick()
     zadnja = minuta;
     format(vrijeme, sizeof vrijeme, "%02d:%02d", sat, minuta);
     format(datum, sizeof datum, "%02d.%02d.%d", d, m, g);
-    RacunaloSat(vrijeme, datum);
+    TrakaSat(vrijeme, datum);
     MobitelSat(vrijeme);
-    MdtSat(vrijeme, datum);
 }
 
 VrijemeLokalno(&g, &m, &d, &sat, &minuta)

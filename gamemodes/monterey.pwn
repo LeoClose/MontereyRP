@@ -69,6 +69,10 @@ public PrenosOdmrzni(playerid, token, Float:x, Float:y, Float:z, zadnji, korak)
     new n = Objekt_Vidljivih(playerid);
     if (korak < PRENOS_MAX && (korak < (GetPlayerInterior(playerid) ? PRENOS_MIN_INT : PRENOS_MIN) + n / 100 || n != zadnji))
     {
+        new Float:px, Float:py, Float:pz;
+        GetPlayerPos(playerid, px, py, pz);
+        if (VectorSize(px - x, py - y, pz - z) > 3.0) SetPlayerPos(playerid, x, y, z);
+        Objekt_Ucitaj(playerid, x, y, z, gPrenosSvijet[playerid] != -1 ? gPrenosSvijet[playerid] : GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
         SetTimerEx("PrenosOdmrzni", PRENOS_MS, false, "ddfffdd", playerid, token, x, y, z, n, korak + 1);
         return;
     }

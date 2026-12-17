@@ -407,6 +407,7 @@ static TaksiSms(p, const tekst[])
 
 FadeConnect(playerid)
 {
+    TrakaConnect(playerid);
     if (IsPlayerNPC(playerid)) return;
     new PlayerText:punilo[_:MAX_PLAYER_TEXT_DRAWS], n = 0, k = 0;
     while (k < FADE_SLOJEVA)

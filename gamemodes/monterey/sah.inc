@@ -10,7 +10,7 @@
 #define ST_Y                122.0
 #define ST_S                20.0
 #define ST_PX               306.0
-#define ST_DIJELOVA         120
+#define ST_DIJELOVA         116
 #define ST_OBRUB            1.4
 #define ST_SLOTOVA          32
 #define ST_POZ              0x263D1CFF
@@ -595,8 +595,10 @@ static StIgra(playerid)
     for (new i = 0; i < 64; i++) StBox(playerid, SG_POLJE + i, ST_X + float(i % 8) * ST_S, ST_Y + float(i / 8) * ST_S, ST_S, ST_S, ST_SVIJETLO, true);
     for (new i = 0; i < ST_DIJELOVA; i++) StKutija(playerid, SG_FIGURA + i, ST_X, ST_Y, 1.0, 1.0, 0xFFFFFFFF);
     StBox(playerid, SG_MODAL, ST_X + 10.0, ST_Y + 40.0, 140.0, 84.0, 0x1B2C14F6);
-    StBox(playerid, SG_MODAL + 1, ST_X + 10.0, ST_Y + 40.0, 140.0, 24.0, ST_ZELENO);
-    StTekst(playerid, SG_MODAL + 2, ST_X + 80.0, ST_Y + 44.0, "_", 0xFFFFFFFF, 0.26, 1.15, TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN_CENTER);
+    gSt[playerid][SG_MODAL + 1] = INVALID_PLAYER_TEXT_DRAW;
+    StGumb(playerid, SG_MODAL + 2, ST_X + 80.0, ST_Y + 45.0, 136.0, ST_ZELENO, "_", 1.15, 0.26);
+    PlayerTextDrawFont(playerid, gSt[playerid][SG_MODAL + 2], TEXT_DRAW_FONT_2);
+    PlayerTextDrawSetSelectable(playerid, gSt[playerid][SG_MODAL + 2], false);
     StTekst(playerid, SG_MODAL + 3, ST_X + 80.0, ST_Y + 70.0, "_", ST_TEKST, 0.15, 0.7, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
     StGumb(playerid, SG_MODAL + 4, ST_X + 46.0, ST_Y + 108.0, 62.0, ST_ZELENO, "_");
     StGumb(playerid, SG_MODAL + 5, ST_X + 114.0, ST_Y + 108.0, 62.0, ST_SIVO, "_");
@@ -931,8 +933,7 @@ static StModal(playerid, s, strana)
     if (gSah[s][shRazina] < 0) format(opis, sizeof opis, T(playerid, "%s~n~~n~~w~Rejting: %d (%s%d)"), razlog, gSahRejting[playerid], gSah[s][shPromjena][strana] >= 0 ? ("+") : (""), gSah[s][shPromjena][strana]);
     else strcopy(opis, razlog);
     PlayerTextDrawShow(playerid, gSt[playerid][SG_MODAL]);
-    StPozadina(playerid, SG_MODAL + 1, pobjeda == 1 ? ST_ZELENO : pobjeda == 0 ? 0xC33F3AFF : ST_SIVO);
-    PlayerTextDrawShow(playerid, gSt[playerid][SG_MODAL + 1]);
+    StPozadina(playerid, SG_MODAL + 2, pobjeda == 1 ? ST_ZELENO : pobjeda == 0 ? 0xC33F3AFF : ST_SIVO);
     StPostavi(playerid, SG_MODAL + 2, naslov);
     StPostavi(playerid, SG_MODAL + 3, opis);
     new bool:ceka = gSah[s][shRazina] < 0 && gSah[s][shRevans] & (1 << strana);
@@ -1069,7 +1070,7 @@ SahUiOtvori(playerid)
     gStOtvoren[playerid] = true;
     SahUcitaj(playerid);
     for (new i = 0; i < ST_MAX; i++) gSt[playerid][i] = INVALID_PLAYER_TEXT_DRAW;
-    PcIgreOkvir(playerid, gSt[playerid], "Chess  -  Monterey", ST_POZ, 0x16240FFF, 0xFFFFFFFF, 0xC42B1CFF);
+    PcIgreOkvir(playerid, gSt[playerid], "Chess  -  Monterey", T(playerid, "Sah"), ST_POZ, 0x16240FFF, 0xFFFFFFFF, 0xC42B1CFF);
     if (gSahSlot[playerid]) StIgra(playerid);
     else StPocetna(playerid);
     SelectTextDraw(playerid, ST_ZELENO);
@@ -1087,6 +1088,7 @@ SahUiZatvori(playerid, bool:naPc)
     StOcisti(playerid);
     for (new i = 0; i < ST_DIO; i++) if (gSt[playerid][i] != INVALID_PLAYER_TEXT_DRAW) PlayerTextDrawDestroy(playerid, gSt[playerid][i]);
     gStOtvoren[playerid] = false;
+    TrakaSakrij(playerid, TRAKA_IGRA);
     SahOsvjeziPocetne();
     if (naPc && RacunaloIgreOtvori(playerid)) return;
     CancelSelectTextDraw(playerid);
@@ -1113,9 +1115,11 @@ bool:SahUiKlik(playerid, PlayerText:td)
 {
     if (!gStOtvoren[playerid]) return false;
     if (UnosUgradjen(playerid)) UnosSakrij(playerid);
-    if (td == gSt[playerid][ST_ZATVORI])
+    new bool:start;
+    if (td == gSt[playerid][ST_ZATVORI] || PcIgreTrakaKlik(playerid, td, start))
     {
         SahUiZatvori(playerid, true);
+        if (start) RacunaloStartMeni(playerid);
         return true;
     }
     if (!RacunaloKodPc(playerid))

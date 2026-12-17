@@ -1,7 +1,7 @@
 #define PA_X                124.0
 #define PA_Y                84.0
 #define PA_W                392.0
-#define PA_H                220.0
+#define PA_H                226.0
 #define PA_NASLOVNA         18.0
 #define MN_X                244.0
 #define MN_Y                144.0
@@ -36,13 +36,13 @@ static gMin[MAX_PLAYERS][64 char], gMinStanje[MAX_PLAYERS], bool:gMinZastava[MAX
 static gPasStup[MAX_PLAYERS][7][PS_STUPAC], gPasN[MAX_PLAYERS][7], gPasSkriveno[MAX_PLAYERS][7], gPasSpil[MAX_PLAYERS][24], gPasSpilN[MAX_PLAYERS], gPasOtpad[MAX_PLAYERS][24], gPasOtpadN[MAX_PLAYERS], gPasTemelj[MAX_PLAYERS][4], gPasOdabir[MAX_PLAYERS], gPasBodovi[MAX_PLAYERS], gPasPocetak[MAX_PLAYERS], gPasVrijeme[MAX_PLAYERS], bool:gPasIma[MAX_PLAYERS], bool:gPasGotovo[MAX_PLAYERS], gPasCilj[MAX_PLAYERS][PS_KARATA];
 static const gPasBoje[] = "cdhs";
 
-PcIgreOkvir(playerid, PlayerText:td[], const naslov[], pozadina, naslovna, naslovBoja, gumbBoja)
+PcIgreOkvir(playerid, PlayerText:td[], const naslov[], const gumb[], pozadina, naslovna, naslovBoja, gumbBoja)
 {
-    td[0] = TdSlika(playerid, 120.0, 80.0, 400.0, 248.0, 0x111111FF);
-    td[1] = TdSlika(playerid, 300.0, 328.0, 40.0, 8.0, 0x222222FF);
+    td[0] = TdKutija(playerid, 120.0, 80.0, 400.0, 248.0, 0x111111FF);
+    td[1] = TdKutija(playerid, 300.0, 328.0, 40.0, 8.0, 0x222222FF);
     td[2] = TdSlika(playerid, 260.0, 336.0, 120.0, 4.0, 0x222222FF);
-    td[3] = TdSlika(playerid, PA_X, PA_Y, PA_W, PA_H, pozadina);
-    td[4] = TdSlika(playerid, PA_X, PA_Y, PA_W, PA_NASLOVNA, naslovna);
+    td[3] = TdKutija(playerid, PA_X, PA_Y, PA_W, PA_H, pozadina);
+    td[4] = TdKutija(playerid, PA_X, PA_Y, PA_W, PA_NASLOVNA, naslovna);
     td[5] = TdTekst(playerid, PA_X + 6.0, PA_Y + 3.0, naslov, naslovBoja, 0.18, 0.85, TEXT_DRAW_FONT_1);
     PlayerTextDrawSetProportional(playerid, td[5], true);
     td[6] = TdTekst(playerid, PA_X + PA_W - 10.0, PA_Y + 3.0, "X", 0xFFFFFFFF, 0.18, 0.85, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
@@ -50,8 +50,19 @@ PcIgreOkvir(playerid, PlayerText:td[], const naslov[], pozadina, naslovna, naslo
     PlayerTextDrawBoxColour(playerid, td[6], gumbBoja);
     PlayerTextDrawTextSize(playerid, td[6], 10.0, 18.0);
     PlayerTextDrawSetSelectable(playerid, td[6], true);
-    td[7] = TdSlika(playerid, PA_X, PA_Y + PA_H, PA_W, 20.0, 0x0D141CF2);
-    for (new i = 0; i < 8; i++) PlayerTextDrawShow(playerid, td[i]);
+    td[7] = INVALID_PLAYER_TEXT_DRAW;
+    for (new i = 0; i < 7; i++) PlayerTextDrawShow(playerid, td[i]);
+    TrakaPokazi(playerid, TRAKA_IGRA, PA_X, PA_Y + PA_H, 0x4FC3F7FF, 2, false);
+    TrakaGumb(playerid, 0, T(playerid, "Igre"), false, 0);
+    TrakaGumb(playerid, 1, gumb, true, 1);
+    TrakaGumbi(playerid, 2, 1);
+}
+
+bool:PcIgreTrakaKlik(playerid, PlayerText:td, &bool:start)
+{
+    new traka = TrakaKlik(playerid, TRAKA_IGRA, td);
+    start = traka == TRAKA_START;
+    return traka == 0 || start;
 }
 
 bool:PcIgraOtvorena(playerid)
@@ -93,6 +104,35 @@ static PaTekst(playerid, i, const tekst[])
 {
     TdTekstAko(playerid, gPa[playerid][i], tekst[0] ? tekst : "_");
     PlayerTextDrawShow(playerid, gPa[playerid][i]);
+}
+
+static PlayerText:PaKutija(playerid, i, Float:x, Float:y, Float:w, Float:h, boja, bool:klik = false)
+{
+    new PlayerText:td = gPa[playerid][i] = TdKutija(playerid, x, y, w, h, boja);
+    if (klik) PlayerTextDrawSetSelectable(playerid, td, true);
+    gPaVrijednost[playerid][i] = boja;
+    gPaX[playerid][i] = x;
+    gPaY[playerid][i] = y;
+    return td;
+}
+
+static PaKutijaPoz(playerid, i, Float:x, Float:y, Float:w, Float:h, boja)
+{
+    new PlayerText:td = gPa[playerid][i];
+    if (gPaX[playerid][i] != x || gPaY[playerid][i] != y)
+    {
+        gPaX[playerid][i] = x;
+        gPaY[playerid][i] = y;
+        PlayerTextDrawSetPos(playerid, td, x + TD_BOX_X, y + TD_BOX_Y);
+        PlayerTextDrawLetterSize(playerid, td, 0.0, (h - TD_BOX_H) / TD_BOX_K);
+        PlayerTextDrawTextSize(playerid, td, x + w - TD_BOX_X, h);
+    }
+    if (gPaVrijednost[playerid][i] != boja)
+    {
+        gPaVrijednost[playerid][i] = boja;
+        TdBoja(playerid, td, boja);
+    }
+    PlayerTextDrawShow(playerid, td);
 }
 
 static PlayerText:PaSlika(playerid, i, Float:x, Float:y, Float:w, Float:h, boja, const slika[] = "LD_SPAC:white", bool:klik = false)
@@ -178,14 +218,12 @@ static MinZnak(playerid, i, stanje)
     static const boje[] = { 0, 0x0000FFFF, 0x008000FF, 0xFF0000FF, 0x000080FF, 0x800000FF, 0x008080FF, 0x000000FF, 0x808080FF };
     if (gMinPrikaz[playerid][i] == stanje) return;
     gMinPrikaz[playerid][i] = stanje;
-    new Float:x = MN_X + float(i % 8) * MN_S, Float:y = MN_Y + float(i / 8) * MN_S, PlayerText:izb = gPa[playerid][MN_IZBOCENJE + i], PlayerText:lice = gPa[playerid][MN_LICE_POLJA + i], PlayerText:znak = gPa[playerid][MN_ZNAK + i];
+    new Float:x = MN_X + float(i % 8) * MN_S, Float:y = MN_Y + float(i / 8) * MN_S, PlayerText:izb = gPa[playerid][MN_IZBOCENJE + i], PlayerText:znak = gPa[playerid][MN_ZNAK + i];
     new bool:otvoreno = stanje >= 100 || stanje == 3 || stanje == 4;
     if (otvoreno) PlayerTextDrawHide(playerid, izb);
     else PlayerTextDrawShow(playerid, izb);
-    if (otvoreno) PaPoz(playerid, MN_LICE_POLJA + i, x + 1.0, y + 1.0, MN_S - 1.0, MN_S - 1.0);
-    else PaPoz(playerid, MN_LICE_POLJA + i, x + 2.0, y + 2.0, MN_S - 4.0, MN_S - 4.0);
-    PaBoja(playerid, MN_LICE_POLJA + i, stanje == 4 ? 0xFF0000FF : MN_SIVO);
-    PlayerTextDrawShow(playerid, lice);
+    if (otvoreno) PaKutijaPoz(playerid, MN_LICE_POLJA + i, x + 1.0, y + 1.0, MN_S - 1.0, MN_S - 1.0, stanje == 4 ? 0xFF0000FF : MN_SIVO);
+    else PaKutijaPoz(playerid, MN_LICE_POLJA + i, x + 2.0, y + 2.0, MN_S - 4.0, MN_S - 4.0, MN_SIVO);
     PlayerTextDrawHide(playerid, znak);
     if (stanje == 0 || stanje == 100) return;
     if (stanje == 1 || stanje == 3 || stanje == 4)
@@ -234,8 +272,8 @@ static MinCrtaj(playerid)
 
 static MinOtvoriApp(playerid)
 {
-    PcIgreOkvir(playerid, gPa[playerid], "Minesweeper", MN_SIVO, 0xF3F3F3FF, 0x202020FF, 0xC42B1CFF);
-    PaSlika(playerid, MN_ZAGLAVLJE, MN_X - 4.0, PA_Y + 24.0, 8.0 * MN_S + 8.0, 32.0, MN_TAMNO);
+    PcIgreOkvir(playerid, gPa[playerid], "Minesweeper", T(playerid, "Minesweeper"), MN_SIVO, 0xF3F3F3FF, 0x202020FF, 0xC42B1CFF);
+    PaKutija(playerid, MN_ZAGLAVLJE, MN_X - 4.0, PA_Y + 24.0, 8.0 * MN_S + 8.0, 32.0, MN_TAMNO);
     new PlayerText:td = PaNatpis(playerid, MN_BROJAC, MN_X + 2.0, PA_Y + 28.0, "010", 0xFF0000FF, 0.42, 1.95, TEXT_DRAW_FONT_2);
     PlayerTextDrawUseBox(playerid, td, true);
     PlayerTextDrawBoxColour(playerid, td, 0x000000FF);
@@ -246,14 +284,12 @@ static MinOtvoriApp(playerid)
     PlayerTextDrawTextSize(playerid, td, MN_X + 8.0 * MN_S - 2.0, 0.0);
     PaSlika(playerid, MN_LICE, MN_X + 4.0 * MN_S - 12.0, PA_Y + 28.0, 24.0, 24.0, 0xFFFFFFFF, "LD_CHAT:goodcha", true);
     PaSlika(playerid, MN_ZASTAVA, MN_X + 4.0 * MN_S + 18.0, PA_Y + 32.0, 16.0, 16.0, 0xFFFFFF60, "hud:radar_flag", true);
-    PaSlika(playerid, MN_PLOCA, MN_X - 2.0, MN_Y - 2.0, 8.0 * MN_S + 3.0, 8.0 * MN_S + 3.0, MN_TAMNO);
+    PaKutija(playerid, MN_PLOCA, MN_X - 2.0, MN_Y - 2.0, 8.0 * MN_S + 3.0, 8.0 * MN_S + 3.0, MN_TAMNO);
     for (new i = 0; i < 64; i++)
     {
         new Float:x = MN_X + float(i % 8) * MN_S, Float:y = MN_Y + float(i / 8) * MN_S;
-        PaSlika(playerid, MN_IZBOCENJE + i, x, y, MN_S - 1.0, MN_S - 1.0, 0xFFFFFFFF);
-        PaSlika(playerid, MN_LICE_POLJA + i, x + 2.0, y + 2.0, MN_S - 4.0, MN_S - 4.0, MN_SIVO, "LD_SPAC:white", true);
-        gPaX[playerid][MN_LICE_POLJA + i] = x + 2.0;
-        gPaY[playerid][MN_LICE_POLJA + i] = y + 2.0;
+        PaKutija(playerid, MN_IZBOCENJE + i, x, y, MN_S - 1.0, MN_S - 1.0, 0xFFFFFFFF);
+        PaKutija(playerid, MN_LICE_POLJA + i, x + 2.0, y + 2.0, MN_S - 4.0, MN_S - 4.0, MN_SIVO, true);
         PaSlika(playerid, MN_ZNAK + i, x, y, 1.0, 1.0, 0xFFFFFFFF);
         gMinPrikaz[playerid][i] = -1;
     }
@@ -493,14 +529,14 @@ static PasCrtaj(playerid)
 
 static PasOtvoriApp(playerid)
 {
-    PcIgreOkvir(playerid, gPa[playerid], "Solitaire", PS_FILC, 0xF3F3F3FF, 0x202020FF, 0xC42B1CFF);
-    PaSlika(playerid, PS_IZBORNIK, PA_X, PA_Y + PA_NASLOVNA, PA_W, 12.0, PS_TRAKA);
+    PcIgreOkvir(playerid, gPa[playerid], "Solitaire", T(playerid, "Pasijans"), PS_FILC, 0xF3F3F3FF, 0x202020FF, 0xC42B1CFF);
+    PaKutija(playerid, PS_IZBORNIK, PA_X, PA_Y + PA_NASLOVNA, PA_W, 12.0, PS_TRAKA);
     new PlayerText:td = PaNatpis(playerid, PS_IZBORNIK_TEKST, PA_X + 6.0, PA_Y + PA_NASLOVNA + 1.5, T(playerid, "Nova igra"), 0x202020FF, 0.16, 0.75);
     PlayerTextDrawUseBox(playerid, td, true);
     PlayerTextDrawBoxColour(playerid, td, PS_TRAKA);
     PlayerTextDrawTextSize(playerid, td, PA_X + 50.0, 10.0);
     PlayerTextDrawSetSelectable(playerid, td, true);
-    PaSlika(playerid, PS_STATUS, PA_X, PA_Y + PA_H - 12.0, PA_W, 12.0, PS_TRAKA);
+    PaKutija(playerid, PS_STATUS, PA_X, PA_Y + PA_H - 12.0, PA_W, 12.0, PS_TRAKA);
     PaNatpis(playerid, PS_STATUS_TEKST, PA_X + PA_W - 6.0, PA_Y + PA_H - 10.5, "_", 0x202020FF, 0.16, 0.75, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_RIGHT);
     for (new i = 0; i < PS_KARATA; i++)
     {
@@ -571,6 +607,7 @@ PcIgraZatvori(playerid, bool:naPc)
     if (gPaApp[playerid] == APP_NISTA) return;
     gPaApp[playerid] = APP_NISTA;
     PaOcisti(playerid);
+    TrakaSakrij(playerid, TRAKA_IGRA);
     if (naPc && RacunaloIgreOtvori(playerid)) return;
     CancelSelectTextDraw(playerid);
 }
@@ -578,9 +615,11 @@ PcIgraZatvori(playerid, bool:naPc)
 bool:PcIgraKlik(playerid, PlayerText:td)
 {
     if (gPaApp[playerid] == APP_NISTA) return false;
-    if (td == gPa[playerid][PA_ZATVORI])
+    new bool:start;
+    if (td == gPa[playerid][PA_ZATVORI] || PcIgreTrakaKlik(playerid, td, start))
     {
         PcIgraZatvori(playerid, true);
+        if (start) RacunaloStartMeni(playerid);
         return true;
     }
     if (!RacunaloKodPc(playerid))

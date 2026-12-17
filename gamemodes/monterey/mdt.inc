@@ -196,19 +196,14 @@ static MdtJezikMeni(playerid, bool:otvori)
 
 static MdtTraka(playerid)
 {
-    new k = 0;
+    new k = 0, aktivni = -1;
     for (new i = 0; i < MDT_APLIKACIJA; i++)
     {
-        new PlayerText:td = gMdt[playerid][MTD_TRAKA + i];
-        if (!(gMdtOtvorene[playerid] & (1 << i)))
-        {
-            PlayerTextDrawHide(playerid, td);
-            continue;
-        }
-        PlayerTextDrawSetPos(playerid, td, MDT_X + 52.0 + 47.0 * float(k++), MDT_Y + 243.0);
-        PlayerTextDrawBoxColour(playerid, td, gMdtEkran[playerid] == i ? 0xFFFFFF44 : 0xFFFFFF16);
-        PlayerTextDrawShow(playerid, td);
+        if (!(gMdtOtvorene[playerid] & (1 << i))) continue;
+        if (gMdtEkran[playerid] == i) aktivni = k;
+        TrakaGumb(playerid, k++, T(playerid, gMdtAplikacije[i]), gMdtEkran[playerid] == i, i);
     }
+    TrakaGumbi(playerid, k, aktivni);
 }
 
 static MdtSakrijDinamicne(playerid)
@@ -519,22 +514,8 @@ static MdtApp(playerid, app, bool:novo)
     return 1;
 }
 
-MdtSat(const vrijeme[], const datum[])
-{
-    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-    {
-        if (!gMdtOtvoren[i]) continue;
-        TdTekstAko(i, gMdt[i][MTD_SAT], vrijeme);
-        TdTekstAko(i, gMdt[i][MTD_DATUM], datum);
-    }
-}
-
 static MdtOtvori(playerid)
 {
-    new sat, minuta, vrijeme[8], datum[12], g, m, d;
-    VrijemeLokalno(g, m, d, sat, minuta);
-    format(vrijeme, sizeof vrijeme, "%02d:%02d", sat, minuta);
-    format(datum, sizeof datum, "%02d.%02d.%d", d, m, g);
     gMdtOtvoren[playerid] = true;
     gMdtBroj[playerid] = 0;
     gMdtOtvorene[playerid] = 0;
@@ -546,19 +527,11 @@ static MdtOtvori(playerid)
     MdtKutija(playerid, -14.0, 262.0, 428.0, 12.0, 0x1A1A1AFF);
     MdtKutija(playerid, 170.0, 270.0, 60.0, 3.0, 0x0A0A0AFF);
     MdtKutija(playerid, 198.0, 1.0, 4.0, 2.0, 0x3A3A3AFF);
-    MdtKutija(playerid, 4.0, 4.0, 392.0, 234.0, 0x0B1E33FF);
+    MdtKutija(playerid, 4.0, 4.0, 392.0, 240.0, 0x0B1E33FF);
     MdtKutija(playerid, 4.0, 4.0, 392.0, 117.0, 0x10294AFF);
     MdtKutija(playerid, 4.0, 4.0, 392.0, 50.0, 0x16345CFF);
     MdtTekst(playerid, 290.0, 95.0, "LSPD", 0xFFFFFF22, 0.9, 3.0, TEXT_DRAW_FONT_0, TEXT_DRAW_ALIGN_CENTER);
     MdtTekst(playerid, 290.0, 128.0, T(playerid, "MOBILNI PODATKOVNI TERMINAL"), 0xFFFFFF33, 0.15, 0.7, TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN_CENTER);
-    MdtKutija(playerid, 4.0, 238.0, 392.0, 20.0, 0x0D141CF2);
-    gMdt[playerid][MTD_START] = MdtKutija(playerid, 8.0, 240.0, 16.0, 16.0, 0x00000001);
-    PlayerTextDrawSetSelectable(playerid, gMdt[playerid][MTD_START], true);
-    MdtKutija(playerid, 9.0, 241.0, 14.0, 14.0, 0xD4AF37FF, "LD_POOL:ball");
-    MdtKutija(playerid, 12.5, 244.5, 7.0, 7.0, 0x0D141CFF, "LD_POOL:ball");
-    gMdt[playerid][MTD_JEZIK] = MdtGumb(playerid, 336.0, 243.5, 16.0, 0xFFFFFF01, T(playerid, "HR"), true);
-    gMdt[playerid][MTD_SAT] = MdtTekst(playerid, 390.0, 240.0, vrijeme, 0xFFFFFFFF, 0.16, 0.75, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_RIGHT);
-    gMdt[playerid][MTD_DATUM] = MdtTekst(playerid, 390.0, 248.0, datum, 0xFFFFFFFF, 0.16, 0.75, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_RIGHT);
     gMdtPovrsinaOd[playerid] = gMdtBroj[playerid];
     for (new i = 0; i < MDT_APLIKACIJA; i++)
     {
@@ -603,7 +576,6 @@ static MdtOtvori(playerid)
     gMdt[playerid][MTD_FOTO] = foto;
     gMdt[playerid][MTD_VEZA_NASLOV] = MdtTekst(playerid, 96.0, 116.0, "_", 0x8AA0B6FF, 0.17, 0.9, TEXT_DRAW_FONT_1);
     for (new i = 0; i < 2; i++) gMdt[playerid][MTD_VEZA + i] = MdtGumb(playerid, 210.0 + float(i) * 70.0, 116.0, 64.0, 0x1F3A5FFF, "_", true);
-    for (new i = 0; i < MDT_APLIKACIJA; i++) gMdt[playerid][MTD_TRAKA + i] = MdtGumb(playerid, 52.0, 243.0, 44.0, 0xFFFFFF16, T(playerid, gMdtAplikacije[i]), true);
     for (new j = 0; j < BROJ_JEZIKA; j++) gMdt[playerid][MTD_JEZIK_MENI + j] = MdtGumb(playerid, 336.0, 152.0 + 14.0 * float(JezikMjesto(j)), 54.0, j == gJezik[playerid] ? 0x2C5A8CF2 : 0x1B2430F2, gJezikName[j], true);
     new ime[MAX_PLAYER_NAME + 1], slovo[2], rang[ORG_RANK_LEN] = "LSPD";
     format(ime, sizeof ime, "%s", GetRPIme(playerid));
@@ -611,20 +583,21 @@ static MdtOtvori(playerid)
     if (gOrgRank[playerid][0]) strcopy(rang, gOrgRank[playerid]);
     TdCisti(rang);
     gMdtStartOd[playerid] = gMdtBroj[playerid];
-    MdtKutija(playerid, 4.0, 99.0, 150.0, 139.0, 0x1B2430F2);
-    MdtKutija(playerid, 4.0, 99.0, 150.0, 26.0, 0x24344AFF);
-    MdtKutija(playerid, 9.0, 103.0, 18.0, 18.0, 0x5B8DBFFF, "LD_POOL:ball");
-    MdtTekst(playerid, 18.0, 106.5, slovo, 0x0D141CFF, 0.25, 1.1, TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN_CENTER);
-    MdtTekst(playerid, 32.0, 103.0, ime, 0xFFFFFFFF, 0.18, 0.85, TEXT_DRAW_FONT_1);
-    MdtTekst(playerid, 32.0, 113.0, rang, 0x8AA0B6FF, 0.13, 0.6, TEXT_DRAW_FONT_1);
+    MdtKutija(playerid, 4.0, 105.0, 150.0, 139.0, 0x1B2430F2);
+    MdtKutija(playerid, 4.0, 105.0, 150.0, 26.0, 0x24344AFF);
+    MdtKutija(playerid, 9.0, 109.0, 18.0, 18.0, 0x5B8DBFFF, "LD_POOL:ball");
+    MdtTekst(playerid, 18.0, 112.5, slovo, 0x0D141CFF, 0.25, 1.1, TEXT_DRAW_FONT_2, TEXT_DRAW_ALIGN_CENTER);
+    MdtTekst(playerid, 32.0, 109.0, ime, 0xFFFFFFFF, 0.18, 0.85, TEXT_DRAW_FONT_1);
+    MdtTekst(playerid, 32.0, 119.0, rang, 0x8AA0B6FF, 0.13, 0.6, TEXT_DRAW_FONT_1);
     for (new k = 0; k < MDT_APLIKACIJA; k++)
     {
-        MdtKutija(playerid, 10.0, 131.0 + 15.0 * float(k), 8.0, 8.0, gMdtBoja[k]);
-        gMdt[playerid][MTD_START_RED + k] = MdtRed(playerid, 24.0, 130.5 + 15.0 * float(k), 124.0, T(playerid, gMdtAplikacije[k]));
+        MdtKutija(playerid, 10.0, 137.0 + 15.0 * float(k), 8.0, 8.0, gMdtBoja[k]);
+        gMdt[playerid][MTD_START_RED + k] = MdtRed(playerid, 24.0, 136.5 + 15.0 * float(k), 124.0, T(playerid, gMdtAplikacije[k]));
     }
-    MdtKutija(playerid, 8.0, 200.0, 142.0, 0.6, 0x3A4656FF);
-    gMdt[playerid][MTD_UGASI] = MdtGumb(playerid, 79.0, 206.0, 66.0, 0xC62828FF, T(playerid, "Ugasi"), true);
+    MdtKutija(playerid, 8.0, 206.0, 142.0, 0.6, 0x3A4656FF);
+    gMdt[playerid][MTD_UGASI] = MdtGumb(playerid, 79.0, 212.0, 66.0, 0xC62828FF, T(playerid, "Ugasi"), true);
     for (new i = 0; i < gMdtPovrsinaDo[playerid]; i++) PlayerTextDrawShow(playerid, gMdtTd[playerid][i]);
+    TrakaPokazi(playerid, TRAKA_MDT, MDT_X + 4.0, MDT_Y + 244.0, 0xD4AF37FF, MDT_APLIKACIJA, true);
     MdtPovrsina(playerid);
     SelectTextDraw(playerid, 0x5B8DBFFF);
 }
@@ -633,6 +606,7 @@ MdtZatvori(playerid)
 {
     if (!gMdtOtvoren[playerid]) return;
     gMdtOtvoren[playerid] = false;
+    TrakaSakrij(playerid, TRAKA_MDT);
     for (new i = 0; i < gMdtBroj[playerid]; i++) PlayerTextDrawDestroy(playerid, gMdtTd[playerid][i]);
     gMdtBroj[playerid] = 0;
     CancelSelectTextDraw(playerid);
@@ -670,13 +644,15 @@ MdtKlik(playerid, PlayerText:td)
         MdtZatvori(playerid);
         return 1;
     }
-    if (td == gMdt[playerid][MTD_START])
+    new traka = TrakaKlik(playerid, TRAKA_MDT, td);
+    if (traka >= 0) return MdtApp(playerid, traka, false);
+    if (traka == TRAKA_START)
     {
         MdtJezikMeni(playerid, false);
         MdtStart(playerid, !gMdtStart[playerid]);
         return 1;
     }
-    if (td == gMdt[playerid][MTD_JEZIK])
+    if (traka == TRAKA_JEZIK)
     {
         MdtStart(playerid, false);
         MdtJezikMeni(playerid, !gMdtJezikMeni[playerid]);
@@ -693,7 +669,6 @@ MdtKlik(playerid, PlayerText:td)
     for (new i = 0; i < MDT_APLIKACIJA; i++)
     {
         if (td == gMdt[playerid][MTD_APP + i] || td == gMdt[playerid][MTD_START_RED + i]) return MdtApp(playerid, i, true);
-        if (td == gMdt[playerid][MTD_TRAKA + i]) return MdtApp(playerid, i, false);
     }
     if (td == gMdt[playerid][MTD_MIN])
     {
