@@ -100,8 +100,12 @@ KreirajOrgVozilo(dbid, org, model, Float:x, Float:y, Float:z, Float:a, c1, c2)
     return veh;
 }
 
+static gHqIzbor[MAX_PLAYERS] = { -1, ... }, PlayerText:gHqIzborTd[MAX_PLAYERS][12], gHqIzborUlaz[MAX_PLAYERS][12], gHqIzborBr[MAX_PLAYERS];
+
 OrgConnect(playerid)
 {
+    gHqIzbor[playerid] = -1;
+    gHqIzborBr[playerid] = 0;
     gOrg[playerid] = 0;
     gOrgRank[playerid][0] = EOS;
     gOrgPerms[playerid] = 0;
@@ -715,36 +719,84 @@ static HqSpawnTocka(playerid, i, u)
     return PrebaciIgraca(playerid, gHq[i][hInt], HQ_SVIJET + gOrg[playerid], gHq[i][hIx], gHq[i][hIy], gHq[i][hIz]);
 }
 
-DLG:hq_spawn(playerid, response, listitem)
-{
-    if (!response || !listitem || !gOrg[playerid]) return 1;
-    new i = HqIndeks(gOrg[playerid]), n = listitem;
-    if (i == -1) return 1;
-    for (new u = 0; u < MAX_HQ_ULAZA; u++)
-    {
-        if (gHqUlaz[u][huOrg] != gOrg[playerid] || gHqUlaz[u][huInt] < 0 || --n) continue;
-        HqSpawnTocka(playerid, i, u);
-        return 1;
-    }
-    return 1;
-}
-
 HqSpawnIgraca(playerid)
 {
     if (!HqSpawnDostupan(playerid)) return 0;
-    new i = HqIndeks(gOrg[playerid]);
+    new i = HqIndeks(gOrg[playerid]), u = gHqIzbor[playerid];
     if (i == -1) return 0;
-    HqSpawnTocka(playerid, i, -1);
-    new popis[512], len = 0, n = 0;
-    DodajStupac(popis, len, CestaZona(gHq[i][hX], gHq[i][hY]));
-    for (new u = 0; u < MAX_HQ_ULAZA; u++)
-    {
-        if (gHqUlaz[u][huOrg] != gOrg[playerid] || gHqUlaz[u][huInt] < 0) continue;
-        DodajStupac(popis, len, CestaZona(gHqUlaz[u][huX], gHqUlaz[u][huY]));
-        n++;
-    }
-    if (n) PrikaziDialog(playerid, DLG_HQ_SPAWN, DIALOG_STYLE_LIST, T(playerid, "Gdje se zelite pojaviti?"), popis, T(playerid, "Odaberi"), T(playerid, "Zatvori"));
+    if (u < 0 || u >= MAX_HQ_ULAZA || gHqUlaz[u][huOrg] != gOrg[playerid] || gHqUlaz[u][huInt] < 0) u = -1;
+    HqSpawnTocka(playerid, i, u);
     return 1;
+}
+
+static PlayerText:HqIzborGumb(playerid, Float:y, const tekst[], boja)
+{
+    new PlayerText:td = TdTekst(playerid, 320.0, y, tekst, 0xFFFFFFFF, 0.24, 1.1, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
+    PlayerTextDrawSetProportional(playerid, td, true);
+    PlayerTextDrawUseBox(playerid, td, true);
+    PlayerTextDrawBoxColour(playerid, td, boja);
+    PlayerTextDrawTextSize(playerid, td, 14.0, 180.0);
+    PlayerTextDrawSetSelectable(playerid, td, true);
+    return td;
+}
+
+static HqIzborZatvori(playerid)
+{
+    for (new k = 0; k < gHqIzborBr[playerid]; k++) PlayerTextDrawDestroy(playerid, gHqIzborTd[playerid][k]);
+    gHqIzborBr[playerid] = 0;
+}
+
+bool:HqIzborPrijava(playerid)
+{
+    gHqIzbor[playerid] = -1;
+    HqIzborZatvori(playerid);
+    if (!SettingsHqSpawn(playerid) || !HqSpawnDostupan(playerid)) return false;
+    new i = HqIndeks(gOrg[playerid]), n = 0, ulazi[8];
+    if (i == -1) return false;
+    for (new u = 0; u < MAX_HQ_ULAZA && n < sizeof ulazi; u++) if (gHqUlaz[u][huOrg] == gOrg[playerid] && gHqUlaz[u][huInt] >= 0) ulazi[n++] = u;
+    if (!n) return false;
+    new Float:visina = 44.0 + float(n + 1) * 22.0, Float:y = 224.0 - visina / 2.0, ime[MAX_ORG_NAME];
+    GetOrgIme(gOrg[playerid], ime);
+    TdCisti(ime);
+    gHqIzborTd[playerid][gHqIzborBr[playerid]++] = TdKutija(playerid, 220.0, y, 200.0, visina, 0x101820E6);
+    gHqIzborTd[playerid][gHqIzborBr[playerid]++] = TdKutija(playerid, 220.0, y, 200.0, 3.0, 0x5B8DBFFF);
+    gHqIzborTd[playerid][gHqIzborBr[playerid]++] = TdTekst(playerid, 320.0, y + 8.0, T(playerid, "Gdje se zelite pojaviti?"), 0xFFFFFFFF, 0.26, 1.2, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
+    gHqIzborTd[playerid][gHqIzborBr[playerid]++] = TdTekst(playerid, 320.0, y + 22.0, ime, 0x8AA0B6FF, 0.17, 0.8, TEXT_DRAW_FONT_1, TEXT_DRAW_ALIGN_CENTER);
+    gHqIzborUlaz[playerid][gHqIzborBr[playerid]] = -1;
+    gHqIzborTd[playerid][gHqIzborBr[playerid]++] = HqIzborGumb(playerid, y + 40.0, CestaZona(gHq[i][hX], gHq[i][hY]), 0x2C5A8CFF);
+    for (new k = 0; k < n; k++)
+    {
+        gHqIzborUlaz[playerid][gHqIzborBr[playerid]] = ulazi[k];
+        gHqIzborTd[playerid][gHqIzborBr[playerid]++] = HqIzborGumb(playerid, y + 62.0 + float(k) * 22.0, CestaZona(gHqUlaz[ulazi[k]][huX], gHqUlaz[ulazi[k]][huY]), 0x2C5A8CFF);
+    }
+    for (new k = 0; k < gHqIzborBr[playerid]; k++) PlayerTextDrawShow(playerid, gHqIzborTd[playerid][k]);
+    SelectTextDraw(playerid, 0x8AB4F9FF);
+    return true;
+}
+
+static HqIzborGotov(playerid, u)
+{
+    gHqIzbor[playerid] = u;
+    HqIzborZatvori(playerid);
+    CancelSelectTextDraw(playerid);
+    TogglePlayerSpectating(playerid, false);
+}
+
+bool:HqIzborKlik(playerid, PlayerText:td)
+{
+    if (!gHqIzborBr[playerid]) return false;
+    for (new k = 4; k < gHqIzborBr[playerid]; k++)
+    {
+        if (td != gHqIzborTd[playerid][k]) continue;
+        HqIzborGotov(playerid, gHqIzborUlaz[playerid][k]);
+        return true;
+    }
+    return true;
+}
+
+HqIzborEsc(playerid)
+{
+    if (gHqIzborBr[playerid]) HqIzborGotov(playerid, -1);
 }
 
 enum E_HQI { hiIme[24], hiTip, hiInt, Float:hiX, Float:hiY, Float:hiZ }

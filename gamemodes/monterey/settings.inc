@@ -61,6 +61,7 @@ SettingsSpremi(playerid, spawn, povratak, logo)
 }
 
 SettingsPovratak(playerid) return gSettingsPovratak[playerid];
+SettingsHqSpawn(playerid) return gSettingsSpawn[playerid] == SETTINGS_HQ;
 SettingsLogo(playerid) return gSettingsLogo[playerid];
 
 SettingsKucaIzMeni(playerid)
