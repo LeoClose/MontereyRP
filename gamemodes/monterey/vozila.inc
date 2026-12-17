@@ -996,7 +996,7 @@ static HeliPrijava(playerid)
     new sad = GetTickCount();
     if (sad - gHeliZapis[playerid] < HELI_ZAPIS_MS) return;
     gHeliZapis[playerid] = sad;
-    SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Helikopter vas je uocio. Razina potjernice: %d."), DodajWanted(playerid));
+    if (Prekrsaj(playerid)) SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Helikopter vas je uocio. Razina potjernice: %d."), GetPlayerWantedLevel(playerid));
 }
 
 HeliPucnjava(playerid, BULLET_HIT_TYPE:hittype)
@@ -1325,6 +1325,29 @@ static JeDizel(model)
         case 400, 403, 406, 407, 408, 413, 414, 416, 418, 422, 423, 427, 428, 431, 432, 433, 435, 437, 443, 450, 455, 456, 459, 478, 486, 498, 499, 500, 508, 514, 515, 516, 524, 525, 526, 529, 532, 533, 538, 540, 544, 545, 554, 570, 571, 573, 578, 579, 583, 585, 587, 589, 594, 600, 601, 602, 609, 610: return 1;
     }
     return 0;
+}
+
+MekoMotor(playerid, bool:ugasi)
+{
+    new v = GetPlayerVehicleID(playerid);
+    if (ugasi)
+    {
+        if (!v || GetPlayerState(playerid) != PLAYER_STATE_DRIVER) return;
+        if (gMekoMotor[playerid] == -1) gMekoMotor[playerid] = VoziloGet(v, VP_MOTOR);
+        VoziloSet(v, VP_MOTOR, 0);
+        SetVehicleVelocity(v, 0.0, 0.0, 0.0);
+        return;
+    }
+    if (gMekoMotor[playerid] > 0 && v && GetPlayerState(playerid) == PLAYER_STATE_DRIVER) VoziloSet(v, VP_MOTOR, gMekoMotor[playerid]);
+    gMekoMotor[playerid] = -1;
+}
+
+MekoVozilo(playerid)
+{
+    new v = GetPlayerVehicleID(playerid), Float:vx, Float:vy, Float:vz;
+    GetVehicleVelocity(v, vx, vy, vz);
+    if (VectorSize(vx, vy, 0.0) > 0.01) SetVehicleVelocity(v, 0.0, 0.0, vz);
+    if (gMekoMotor[playerid] == -1 || VoziloGet(v, VP_MOTOR)) MekoMotor(playerid, true);
 }
 
 VoziloGet(v, param)

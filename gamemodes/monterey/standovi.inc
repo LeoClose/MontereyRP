@@ -1128,7 +1128,7 @@ KupacPogoden(lik, issuerid, Float:amount, WEAPON:weaponid)
     if (gKupac[k][kuStanje] == KU_RANJEN) return 1;
     if (issuerid != INVALID_PLAYER_ID && IsPlayerConnected(issuerid) && !IsPlayerNPC(issuerid))
     {
-        if (gKupac[k][kuNapadacRacun] != gAccountId[issuerid]) DodajWanted(issuerid);
+        if (gKupac[k][kuNapadacRacun] != gAccountId[issuerid]) Prekrsaj(issuerid);
         gKupac[k][kuNapadac] = issuerid;
         gKupac[k][kuNapadacRacun] = gAccountId[issuerid];
     }

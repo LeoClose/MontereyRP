@@ -44,11 +44,15 @@ forward bool:CivilVozilo(v);
 forward bool:AvionVozilo(v);
 
 new gPrenosZamrz[MAX_PLAYERS], gPrenosSvijet[MAX_PLAYERS] = { -1, ... }, bool:gPrenosCekaj[MAX_PLAYERS], bool:gAdminZamrznut[MAX_PLAYERS], gZastitaDo[MAX_PLAYERS];
+new bool:gMeko[MAX_PLAYERS], bool:gMekoAnim[MAX_PLAYERS], Float:gMekoPoz[MAX_PLAYERS][3], gMekoMotor[MAX_PLAYERS] = { -1, ... };
 static gPrenosToken, gPrenosZadnji[MAX_PLAYERS];
 stock PrenosConnect(playerid)
 {
     FadeReset(playerid);
     gAdminZamrznut[playerid] = false;
+    gMeko[playerid] = false;
+    gMekoAnim[playerid] = false;
+    gMekoMotor[playerid] = -1;
     gPrenosZamrz[playerid] = 0;
     gPrenosSvijet[playerid] = -1;
     gZastitaDo[playerid] = 0;
@@ -89,7 +93,7 @@ public PrenosOdmrzni(playerid, token, Float:x, Float:y, Float:z, zadnji, korak)
         Objekt_Ucitaj(playerid, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
     }
     SetPlayerPos(playerid, x, y, z);
-    TogglePlayerControllable(playerid, !gAdminZamrznut[playerid]);
+    TogglePlayerControllable(playerid, true);
     PrenosFade(playerid, false);
     gPrenosZadnji[playerid] = token;
     if (GetPlayerInterior(playerid)) SetTimerEx("PrenosStraza", PRENOS_STRAZA_MS, false, "ddfffdd", playerid, token, x, y, z, 0, 0);
@@ -118,12 +122,18 @@ forward PrenosStrazaPusti(playerid, token, Float:x, Float:y, Float:z, pokusaj);
 public PrenosStrazaPusti(playerid, token, Float:x, Float:y, Float:z, pokusaj)
 {
     if (!IsPlayerConnected(playerid) || gPrenosZamrz[playerid] || gPrenosZadnji[playerid] != token) return;
-    TogglePlayerControllable(playerid, !gAdminZamrznut[playerid]);
+    TogglePlayerControllable(playerid, true);
     SetTimerEx("PrenosStraza", PRENOS_STRAZA_MS, false, "ddfffdd", playerid, token, x, y, z, 0, pokusaj);
 }
 
 stock PrenesiIgraca(playerid, Float:x, Float:y, Float:z)
 {
+    if (gMeko[playerid])
+    {
+        gMekoPoz[playerid][0] = x;
+        gMekoPoz[playerid][1] = y;
+        gMekoPoz[playerid][2] = z;
+    }
     new Float:px, Float:py, Float:pz, bool:cekaj = gPrenosCekaj[playerid];
     gPrenosCekaj[playerid] = false;
     GetPlayerPos(playerid, px, py, pz);
@@ -143,6 +153,61 @@ stock PrenesiIgraca(playerid, Float:x, Float:y, Float:z)
     }
     return SetPlayerPos(playerid, x, y, z);
 }
+stock bool:IgracZamrznut(playerid)
+{
+    return gMeko[playerid];
+}
+
+static bool:MekoSlobodnaAnim(playerid)
+{
+    new lib[32], ime[32];
+    GetAnimationName(GetPlayerAnimationIndex(playerid), lib, sizeof lib, ime, sizeof ime);
+    if (strcmp(lib, "PED", true)) return false;
+    return !strfind(ime, "IDLE", true) || !strfind(ime, "WALK", true) || !strfind(ime, "RUN", true) || !strfind(ime, "SPRINT", true) || !strfind(ime, "TURN", true) || !strcmp(ime, "null", true);
+}
+
+static MekoAnim(playerid, bool:da)
+{
+    if (da)
+    {
+        if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !MekoSlobodnaAnim(playerid)) return;
+        ApplyAnimation(playerid, "PED", "IDLE_stance", 4.1, true, false, false, false, 0, SYNC_ALL);
+        gMekoAnim[playerid] = true;
+        return;
+    }
+    if (!gMekoAnim[playerid]) return;
+    gMekoAnim[playerid] = false;
+    new lib[32], ime[32];
+    GetAnimationName(GetPlayerAnimationIndex(playerid), lib, sizeof lib, ime, sizeof ime);
+    if (!strcmp(lib, "PED", true) && !strcmp(ime, "IDLE_stance", true)) ClearAnimations(playerid, SYNC_ALL);
+}
+
+stock bool:MekoUpdate(playerid)
+{
+    if (!gMeko[playerid]) return true;
+    if (GetPlayerWeapon(playerid) != WEAPON_FIST) SetPlayerArmedWeapon(playerid, WEAPON_FIST);
+    new PLAYER_STATE:st = GetPlayerState(playerid);
+    if (st == PLAYER_STATE_DRIVER)
+    {
+        MekoVozilo(playerid);
+        return true;
+    }
+    if (st != PLAYER_STATE_ONFOOT) return true;
+    new Float:x, Float:y, Float:z;
+    GetPlayerPos(playerid, x, y, z);
+    if (VectorSize(x - gMekoPoz[playerid][0], y - gMekoPoz[playerid][1], 0.0) <= 0.25) return true;
+    SetPlayerPos(playerid, gMekoPoz[playerid][0], gMekoPoz[playerid][1], gMekoPoz[playerid][2]);
+    SetPlayerVelocity(playerid, 0.0, 0.0, 0.0);
+    if (gMekoAnim[playerid] || MekoSlobodnaAnim(playerid)) MekoAnim(playerid, true);
+    return false;
+}
+
+stock MekoSidro(playerid)
+{
+    if (!gMeko[playerid]) return;
+    GetPlayerPos(playerid, gMekoPoz[playerid][0], gMekoPoz[playerid][1], gMekoPoz[playerid][2]);
+}
+
 stock ZamrzniIgraca(playerid, bool:moze)
 {
     if (gPrenosZamrz[playerid])
@@ -152,7 +217,23 @@ stock ZamrzniIgraca(playerid, bool:moze)
         PrenosVratiSvijet(playerid);
         PrenosFade(playerid, false);
     }
-    return TogglePlayerControllable(playerid, moze && !gAdminZamrznut[playerid]);
+    if (IsPlayerNPC(playerid)) return TogglePlayerControllable(playerid, moze);
+    new bool:zamrzni = !moze || gAdminZamrznut[playerid];
+    if (zamrzni)
+    {
+        if (!gMeko[playerid]) GetPlayerPos(playerid, gMekoPoz[playerid][0], gMekoPoz[playerid][1], gMekoPoz[playerid][2]);
+        gMeko[playerid] = true;
+        SetPlayerArmedWeapon(playerid, WEAPON_FIST);
+        MekoMotor(playerid, true);
+        if (!gMekoAnim[playerid]) MekoAnim(playerid, true);
+    }
+    else if (gMeko[playerid])
+    {
+        gMeko[playerid] = false;
+        MekoMotor(playerid, false);
+        MekoAnim(playerid, false);
+    }
+    return TogglePlayerControllable(playerid, true);
 }
 #define SetPlayerPos PrenesiIgraca
 
@@ -336,7 +417,6 @@ public OnGameModeInit()
     MapaCasinoExt();
     MapaMainStreetUkloni(INVALID_PLAYER_ID);
     MapaMainStreet();
-    MapaMarketSt();
     MapaJeffersonFlatsUkloni(INVALID_PLAYER_ID);
     MapaJeffersonFlats();
     MapaSpawnUkloni(INVALID_PLAYER_ID);
@@ -681,7 +761,6 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_central_bank.inc"
 #include "monterey/mape/mapa_casino_ext.inc"
 #include "monterey/mape/mapa_main_street.inc"
-#include "monterey/mape/mapa_market_st.inc"
 #include "monterey/mape/mapa_jefferson_flats.inc"
 #include "monterey/mape/mapa_spawn.inc"
 #include "monterey/mape/mapa_rent.inc"

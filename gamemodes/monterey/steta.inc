@@ -431,6 +431,7 @@ static gStetaNpc[MAX_PLAYERS];
 
 public OnPlayerGiveDamage(playerid, damagedid, Float:amount, WEAPON:weaponid, bodypart)
 {
+    if (IgracZamrznut(playerid)) return 1;
     new i = _:weaponid, sad = GetTickCount();
     if (!NapadValidanProvjera(playerid, damagedid, weaponid)) return 1;
     if (weaponid == WEAPON_KNIFE && amount >= STETA_NOZ_KRADOM)

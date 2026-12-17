@@ -3,6 +3,8 @@
 #define PD_STOP_DOMET       30.0
 #define PD_STOP_SIRINA      6.0
 #define WANTED_MAX          6
+#define PREKRSAJ_PROZOR_MS  60000
+#define PREKRSAJ_ISTI_MS    2000
 #define VUCA_RAZMAK         1.0
 #define VUCA_MS             250
 #define VUCA_HOD            1.2
@@ -483,6 +485,23 @@ bool:PolicajacNaDuznosti(playerid)
     return gOnDuty[playerid] && GetOrgTip(gOrg[playerid]) == ORG_LSPD;
 }
 
+static gPrekrsajPrvi[MAX_PLAYERS], gPrekrsajZadnji[MAX_PLAYERS];
+
+bool:Prekrsaj(playerid)
+{
+    new sad = GetTickCount();
+    if (gPrekrsajZadnji[playerid] && sad - gPrekrsajZadnji[playerid] < PREKRSAJ_ISTI_MS) return false;
+    gPrekrsajZadnji[playerid] = sad;
+    if (!gPrekrsajPrvi[playerid] || sad - gPrekrsajPrvi[playerid] > PREKRSAJ_PROZOR_MS)
+    {
+        gPrekrsajPrvi[playerid] = sad;
+        return false;
+    }
+    new prije = gWanted[playerid];
+    DodajWanted(playerid);
+    return gWanted[playerid] > prije;
+}
+
 DodajWanted(playerid)
 {
     if (gWanted[playerid] < WANTED_MAX) SetWanted(playerid, gWanted[playerid] + 1);
@@ -695,6 +714,7 @@ PolicijaDisconnect(playerid, bool:izlaz)
     gPdPresvlaci[playerid]++;
     if (gJailTime[playerid]) SaveJail(playerid);
     gWanted[playerid] = 0;
+    gPrekrsajPrvi[playerid] = gPrekrsajZadnji[playerid] = 0;
     gJailTime[playerid] = 0;
 }
 

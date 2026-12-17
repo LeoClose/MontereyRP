@@ -252,6 +252,7 @@ public OnPlayerDeath(playerid, killerid, WEAPON:reason)
 
 public OnPlayerStateChange(playerid, PLAYER_STATE:newstate, PLAYER_STATE:oldstate)
 {
+    MekoSidro(playerid);
     OruzjeStrelice(playerid);
     RadioOdmah(playerid);
     if (newstate == PLAYER_STATE_DRIVER && !RentVoziloPristup(playerid, GetPlayerVehicleID(playerid)))
@@ -322,7 +323,7 @@ public OnPlayerKeyStateChange(playerid, KEY:newkeys, KEY:oldkeys)
 // Interakcija je na ALT
 static InterakcijaF(playerid)
 {
-    if (!gUlogiran[playerid] || PrikolicaUnutra(playerid)) return;
+    if (!gUlogiran[playerid] || IgracZamrznut(playerid) || PrikolicaUnutra(playerid)) return;
     if (GarazaKey(playerid)) return;
     if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return;
     if (ProvalaF(playerid)) return;
@@ -334,7 +335,7 @@ static InterakcijaF(playerid)
 
 static InterakcijaAlt(playerid)
 {
-    if (PikadoCilja(playerid) || KuglanjeCilja(playerid) || BilijarCilja(playerid)) return 1;
+    if (PikadoCilja(playerid) || KuglanjeCilja(playerid) || BilijarCilja(playerid) || IgracZamrznut(playerid)) return 1;
     return PolicijaAlt(playerid) || AutomatAlt(playerid) || VrtlarAlt(playerid) || SmetlarAlt(playerid) || PrijevozAlt(playerid) || RestoranAlt(playerid) || RacunaloKey(playerid) || StandMeni(playerid) || KurvaUlica(playerid) || TrgovinaKasa(playerid) || OruzarnicaKasa(playerid) || NamjestajKasa(playerid) || OdjecaKasa(playerid) || OpstinaSalter(playerid) || DilerKey(playerid) || KazinoKey(playerid) || BankaKasa(playerid) || ZlataraKasa(playerid) || KaficKasa(playerid) || BilijarKey(playerid) || PikadoKey(playerid) || KuglanjeKey(playerid) || PokerKey(playerid) || ArkadaKey(playerid) || PreprodavacKey(playerid) || DrogaKey(playerid) || KampKey(playerid) || SalonUlaz(playerid) || PijacaKey(playerid) || ProvalaAlt(playerid) || GepekAlt(playerid) || BankaPljackaAlt(playerid) || VrecaAlt(playerid) || ZlataraAlt(playerid) || LabAlt(playerid) || RibarAlt(playerid) || AtcAlt(playerid) || SkladisteAlt(playerid) || RepoAlt(playerid) || JamcevinaAlt(playerid);
 }
 
@@ -347,13 +348,14 @@ static VoziloMeniAlt(playerid)
 
 static Interakcija(playerid)
 {
-    if (TuningUlaz(playerid)) return;
+    if (!IgracZamrznut(playerid) && TuningUlaz(playerid)) return;
     if (!gUlogiran[playerid] || IsRanjen(playerid) || MobitelOtvoren(playerid) || MdtOtvoren(playerid)) return;
     PrikaziInventar(playerid);
 }
 
 public OnPlayerWeaponShot(playerid, WEAPON:weaponid, BULLET_HIT_TYPE:hittype, hitid, Float:fX, Float:fY, Float:fZ)
 {
+    if (IgracZamrznut(playerid)) return 0;
     if (TaserPogodak(playerid, weaponid, hittype, hitid)) return 0;
     if (!OruzjePucanj(playerid, weaponid)) return 0;
     RanjenPogodak(playerid, hittype, hitid);
@@ -369,6 +371,7 @@ public OnPlayerWeaponShot(playerid, WEAPON:weaponid, BULLET_HIT_TYPE:hittype, hi
 
 public OnPlayerUpdate(playerid)
 {
+    if (!MekoUpdate(playerid)) return 0;
     AfkUpdate(playerid);
     PdMeniUpdate(playerid);
     MeniDlgUpdate(playerid);

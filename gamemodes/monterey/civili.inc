@@ -37,7 +37,7 @@ CivilPogoden(lik, playerid)
     if (gCivilNapadac[lik] != gAccountId[playerid] + 1)
     {
         gCivilNapadac[lik] = gAccountId[playerid] + 1;
-        DodajWanted(playerid);
+        Prekrsaj(playerid);
     }
     return 1;
 }
@@ -149,7 +149,7 @@ public OnPrometVozilo(playerid, model, Float:x, Float:y, Float:z, Float:a, c1, c
     if (playerid != INVALID_PLAYER_ID && IsPlayerConnected(playerid))
     {
         PutPlayerInVehicle(playerid, v, 0);
-        DodajWanted(playerid);
+        Prekrsaj(playerid);
     }
     return v;
 }

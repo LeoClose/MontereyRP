@@ -1111,7 +1111,7 @@ bool:HqUlazIzlaz(playerid)
 
 CMD:ulaz(playerid, params[])
 {
-    if (!gUlogiran[playerid]) return 1;
+    if (!gUlogiran[playerid] || IgracZamrznut(playerid)) return 1;
     if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !HqUlazIzlaz(playerid)) SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste kod ulaza."));
     return 1;
 }

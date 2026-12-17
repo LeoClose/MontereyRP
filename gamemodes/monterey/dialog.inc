@@ -267,6 +267,7 @@ forward bool:MobitelPluginUnos(playerid);
 forward bool:MobitelPluginTipka(playerid, tip, znak);
 forward bool:PrRadioNaRamenu(playerid);
 forward bool:CigaretaKey(playerid, KEY:newkeys, KEY:oldkeys);
+forward bool:Prekrsaj(playerid);
 
 PrikaziDialog(playerid, dialogid, DIALOG_STYLE:style, const caption[], const info[], const button1[], const button2[] = "")
 {

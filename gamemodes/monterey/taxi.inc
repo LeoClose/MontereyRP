@@ -845,6 +845,12 @@ TaksiTeleportProvjera(s)
 
 public OnPlayerEnterVehicle(playerid, vehicleid, ispassenger)
 {
+    if (IgracZamrznut(playerid))
+    {
+        ClearAnimations(playerid);
+        SetPlayerPos(playerid, gMekoPoz[playerid][0], gMekoPoz[playerid][1], gMekoPoz[playerid][2]);
+        return 1;
+    }
     if (KaznaVozilo(playerid)) return 1;
     VoziloAlarmUlaz(vehicleid);
     MobitelEnterVehicle(playerid);
