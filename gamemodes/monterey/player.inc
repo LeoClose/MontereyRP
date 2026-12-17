@@ -563,19 +563,12 @@ static const gAnimacije[][E_ANIMACIJA] = {
     { "Povracanje", "FOOD", "EAT_Vomit_P", false, false }
 };
 
-static const gAnimLib[][] = { "KISSING", "ROB_BANK", "BEACH", "SMOKING", "GANGS", "BAR", "DANCING", "ON_LOOKERS", "CAMERA", "BOMBER", "COP_AMBIENT", "FOOD", "SHOP", "BSKTBALL", "BD_FIRE", "GRENADE", "KNIFE", "POOL", "CARRY", "COLT45", "SILENCED", "POLICE", "INT_SHOP", "INT_HOUSE", "FIGHT_D" };
+static const gAnimLib[][] = { "PED", "DEALER", "BLOWJOBZ", "CRACK", "VENDING", "CAR", "HAIRCUTS", "CASINO", "KISSING", "ROB_BANK", "BEACH", "SMOKING", "GANGS", "BAR", "DANCING", "ON_LOOKERS", "CAMERA", "BOMBER", "COP_AMBIENT", "FOOD", "SHOP", "BSKTBALL", "BD_FIRE", "GRENADE", "KNIFE", "POOL", "CARRY", "COLT45", "SILENCED", "POLICE", "INT_SHOP", "INT_HOUSE", "FIGHT_D" };
 static bool:gAnimAktivna[MAX_PLAYERS];
 
 AnimPreload(playerid)
 {
     gAnimAktivna[playerid] = false;
-    ApplyAnimation(playerid, "DEALER", "null", 4.1, false, false, false, false, 0);
-    ApplyAnimation(playerid, "BLOWJOBZ", "null", 4.1, false, false, false, false, 0);
-    ApplyAnimation(playerid, "CRACK", "null", 4.1, false, false, false, false, 0);
-    ApplyAnimation(playerid, "PED", "null", 4.1, false, false, false, false, 0);
-    ApplyAnimation(playerid, "VENDING", "null", 4.1, false, false, false, false, 0);
-    ApplyAnimation(playerid, "CAR", "null", 4.1, false, false, false, false, 0);
-    ApplyAnimation(playerid, "HAIRCUTS", "null", 4.1, false, false, false, false, 0);
     for (new i = 0; i < sizeof gAnimLib; i++) ApplyAnimation(playerid, gAnimLib[i], "null", 4.1, false, false, false, false, 0);
 }
 

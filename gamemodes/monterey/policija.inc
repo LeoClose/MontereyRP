@@ -509,7 +509,6 @@ static OslobodiIzZatvora(playerid)
 
 PolicijaSpawn(playerid)
 {
-    ApplyAnimation(playerid, "POLICE", "null", 4.1, false, false, false, false, 0);
     SetPlayerWantedLevel(playerid, gWanted[playerid]);
     if (gJailTime[playerid]) IgracUCeliju(playerid);
 }
