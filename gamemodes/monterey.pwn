@@ -273,12 +273,10 @@ public OnGameModeInit()
     InitTaksi();
     InitKurve();
     InitHq();
-    MapaOpstinaUkloni(INVALID_PLAYER_ID);
     MapaIdlewoodUkloni(INVALID_PLAYER_ID);
     MapaIdlewoodFlatsUkloni(INVALID_PLAYER_ID);
     MapaMarica();
     MapaHitna();
-    MapaOpstina();
     MapaIdlewood();
     MapaIdlewoodFlats();
     MapaDacoradiona();
@@ -353,6 +351,17 @@ public OnGameModeInit()
     MapaPershingSquare();
     MapaPershingBlokUkloni(INVALID_PLAYER_ID);
     MapaPershingBlok();
+    MapaCityHallUkloni(INVALID_PLAYER_ID);
+    MapaSkateparkUkloni(INVALID_PLAYER_ID);
+    MapaVeronaFdUkloni(INVALID_PLAYER_ID);
+    MapaGlenParkPdInt();
+    MapaBallasInt();
+    MapaGsfInt();
+    MapaVagosInt();
+    MapaSurenosInt();
+    MapaCityHall();
+    MapaSkatepark();
+    MapaVeronaFd();
     KoloUkloni(INVALID_PLAYER_ID);
     KoloStvori();
     MapaVidljivo();
@@ -619,7 +628,6 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa.inc"
 #include "monterey/mape/mapa_marica.inc"
 #include "monterey/mape/mapa_hitna.inc"
-#include "monterey/mape/mapa_opstina.inc"
 #include "monterey/mape/mapa_idlewood.inc"
 #include "monterey/mape/mapa_santa_maria_kinezi.inc"
 #include "monterey/kapije.inc"
@@ -664,6 +672,14 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_evergreen.inc"
 #include "monterey/mape/mapa_pershing_square.inc"
 #include "monterey/mape/mapa_pershing_blok.inc"
+#include "monterey/mape/mapa_glenpark_pd_int.inc"
+#include "monterey/mape/mapa_ballas_int.inc"
+#include "monterey/mape/mapa_gsf_int.inc"
+#include "monterey/mape/mapa_vagos_int.inc"
+#include "monterey/mape/mapa_surenos_int.inc"
+#include "monterey/mape/mapa_city_hall.inc"
+#include "monterey/mape/mapa_skatepark.inc"
+#include "monterey/mape/mapa_verona_fd.inc"
 #include "monterey/kolo.inc"
 #include "monterey/brodovi_rute.inc"
 #include "monterey/brodovi.inc"

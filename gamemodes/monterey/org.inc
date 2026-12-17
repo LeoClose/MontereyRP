@@ -649,6 +649,11 @@ OrgUkloniVozilo(playerid)
 #define HQ_SVIJET           1000
 #define HQ_DOMET            2.0
 #define HQ_PICKUP           1239
+#define GPPD_INT            20
+#define BALLAS_INT          21
+#define GSF_INT             22
+#define VAGOS_INT           23
+#define SURENOS_INT         24
 
 #define ORG_LSPD            3
 #define ORG_MEDICINSKA      4
@@ -666,7 +671,7 @@ static gHqOrg[MAX_PLAYERS];
 #define PD_SPAWN            PD_SPAWN_X, PD_SPAWN_Y, 1000.9260
 #define PD_SPAWN_INT        6
 #define PD_SPAWN_A          88.8722
-enum E_HQU { huOrg, huDb, huPickup, huLabel, huZona, huIkona, Float:huX, Float:huY, Float:huZ, Float:huA }
+enum E_HQU { huOrg, huDb, huPickup, huLabel, huZona, huIkona, Float:huX, Float:huY, Float:huZ, Float:huA, huInt, Float:huIx, Float:huIy, Float:huIz, huPickupU, huLabelU, huZonaU }
 static gHqUlaz[MAX_HQ_ULAZA][E_HQU];
 static gHqDosao[MAX_PLAYERS], gHqDosaoDb[MAX_PLAYERS];
 
@@ -677,18 +682,69 @@ HqSpawnDostupan(playerid)
     return 0;
 }
 
+bool:Migracija(const ime[])
+{
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS migrations (name TEXT PRIMARY KEY)"));
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM migrations WHERE name = '%q'", ime), bool:bilo = DB_GetRowCount(res) > 0;
+    DB_FreeResultSet(res);
+    if (bilo) return false;
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO migrations (name) VALUES ('%q')", ime));
+    return true;
+}
+
+static HqMigracije()
+{
+    if (!Migracija("hq_interijeri_2026_12")) return;
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "ALTER TABLE org_hq_entrances ADD COLUMN interior INTEGER NOT NULL DEFAULT -1"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "ALTER TABLE org_hq_entrances ADD COLUMN ix REAL NOT NULL DEFAULT 0"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "ALTER TABLE org_hq_entrances ADD COLUMN iy REAL NOT NULL DEFAULT 0"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "ALTER TABLE org_hq_entrances ADD COLUMN iz REAL NOT NULL DEFAULT 0"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_hq SET interior = %d, ix = 2596.4, iy = -1748.3, iz = -88.0 WHERE org IN (SELECT id FROM orgs WHERE name LIKE 'Ballas%%')", BALLAS_INT));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_hq SET interior = %d, ix = 2596.4, iy = -1748.3, iz = -88.0 WHERE org IN (SELECT id FROM orgs WHERE name LIKE 'Grove Street%%')", GSF_INT));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_hq SET interior = %d, ix = 2596.4, iy = -1748.3, iz = -88.0 WHERE org IN (SELECT id FROM orgs WHERE name LIKE '%%Vagos%%')", VAGOS_INT));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_hq SET interior = %d, ix = 2536.0, iy = -1748.3, iz = -88.0 WHERE org IN (SELECT id FROM orgs WHERE name LIKE '%%Surenos%%')", SURENOS_INT));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_hq SET x = 1188.3, y = -1380.8, z = 13.6, a = 90.0 WHERE org IN (SELECT id FROM orgs WHERE type = %d)", ORG_VATROGASCI));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_hq_entrances SET interior = %d, ix = 384.0, iy = 99.5, iz = 984.5 WHERE org IN (SELECT id FROM orgs WHERE type = %d) AND abs(x - 2025.43) < 5.0 AND abs(y + 1316.56) < 5.0", GPPD_INT, ORG_LSPD));
+}
+
+static HqSpawnTocka(playerid, i, u)
+{
+    gHqDosao[playerid] = 0;
+    if (u >= 0) return PrebaciIgraca(playerid, gHqUlaz[u][huInt], HQ_SVIJET + gHqUlaz[u][huOrg], gHqUlaz[u][huIx], gHqUlaz[u][huIy], gHqUlaz[u][huIz]);
+    if (GetOrgTip(gOrg[playerid]) == ORG_LSPD && gHq[i][hInt] == PD_SPAWN_INT && VectorSize(gHq[i][hIx] - PD_SPAWN_X, gHq[i][hIy] - PD_SPAWN_Y, 0.0) < 100.0) return PrebaciIgraca(playerid, gHq[i][hInt], HQ_SVIJET + gOrg[playerid], PD_SPAWN, PD_SPAWN_A);
+    return PrebaciIgraca(playerid, gHq[i][hInt], HQ_SVIJET + gOrg[playerid], gHq[i][hIx], gHq[i][hIy], gHq[i][hIz]);
+}
+
+DLG:hq_spawn(playerid, response, listitem)
+{
+    if (!response || !listitem || !gOrg[playerid]) return 1;
+    new i = HqIndeks(gOrg[playerid]), n = listitem;
+    if (i == -1) return 1;
+    for (new u = 0; u < MAX_HQ_ULAZA; u++)
+    {
+        if (gHqUlaz[u][huOrg] != gOrg[playerid] || gHqUlaz[u][huInt] < 0 || --n) continue;
+        HqSpawnTocka(playerid, i, u);
+        return 1;
+    }
+    return 1;
+}
+
 HqSpawnIgraca(playerid)
 {
     if (!HqSpawnDostupan(playerid)) return 0;
-    for (new i = 0; i < MAX_HQ; i++)
+    new i = HqIndeks(gOrg[playerid]);
+    if (i == -1) return 0;
+    HqSpawnTocka(playerid, i, -1);
+    new popis[512], len = 0, n = 0;
+    DodajStupac(popis, len, CestaZona(gHq[i][hX], gHq[i][hY]));
+    for (new u = 0; u < MAX_HQ_ULAZA; u++)
     {
-        if (gHq[i][hOrg] != gOrg[playerid]) continue;
-        gHqDosao[playerid] = 0;
-        if (GetOrgTip(gOrg[playerid]) == ORG_LSPD && gHq[i][hInt] == PD_SPAWN_INT && VectorSize(gHq[i][hIx] - PD_SPAWN_X, gHq[i][hIy] - PD_SPAWN_Y, 0.0) < 100.0) PrebaciIgraca(playerid, gHq[i][hInt], HQ_SVIJET + gOrg[playerid], PD_SPAWN, PD_SPAWN_A);
-        else PrebaciIgraca(playerid, gHq[i][hInt], HQ_SVIJET + gOrg[playerid], gHq[i][hIx], gHq[i][hIy], gHq[i][hIz]);
-        return 1;
+        if (gHqUlaz[u][huOrg] != gOrg[playerid] || gHqUlaz[u][huInt] < 0) continue;
+        DodajStupac(popis, len, CestaZona(gHqUlaz[u][huX], gHqUlaz[u][huY]));
+        n++;
     }
-    return 0;
+    if (n) PrikaziDialog(playerid, DLG_HQ_SPAWN, DIALOG_STYLE_LIST, T(playerid, "Gdje se zelite pojaviti?"), popis, T(playerid, "Odaberi"), T(playerid, "Zatvori"));
+    return 1;
 }
 
 enum E_HQI { hiIme[24], hiTip, hiInt, Float:hiX, Float:hiY, Float:hiZ }
@@ -742,6 +798,7 @@ static UkloniHq(i)
 
 InitHq()
 {
+    HqMigracije();
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS org_hq (org INTEGER PRIMARY KEY, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, interior INTEGER NOT NULL, ix REAL NOT NULL, iy REAL NOT NULL, iz REAL NOT NULL)"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT org, x, y, z, a, interior, ix, iy, iz FROM org_hq LIMIT %d", MAX_HQ);
     new i = 0;
@@ -761,7 +818,7 @@ InitHq()
     }
     DB_FreeResultSet(res);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS org_hq_entrances (id INTEGER PRIMARY KEY AUTOINCREMENT, org INTEGER NOT NULL, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL)"));
-    res = DB_ExecuteQuery(gDB, "SELECT id, org, x, y, z, a FROM org_hq_entrances ORDER BY id LIMIT %d", MAX_HQ_ULAZA);
+    res = DB_ExecuteQuery(gDB, "SELECT id, org, x, y, z, a, interior, ix, iy, iz FROM org_hq_entrances ORDER BY id LIMIT %d", MAX_HQ_ULAZA);
     i = 0;
     for (new n = DB_GetRowCount(res); n > 0; n--)
     {
@@ -771,6 +828,10 @@ InitHq()
         gHqUlaz[i][huY] = DB_GetFieldFloat(res, 3);
         gHqUlaz[i][huZ] = DB_GetFieldFloat(res, 4);
         gHqUlaz[i][huA] = DB_GetFieldFloat(res, 5);
+        gHqUlaz[i][huInt] = DB_GetFieldInt(res, 6);
+        gHqUlaz[i][huIx] = DB_GetFieldFloat(res, 7);
+        gHqUlaz[i][huIy] = DB_GetFieldFloat(res, 8);
+        gHqUlaz[i][huIz] = DB_GetFieldFloat(res, 9);
         KreirajHqUlaz(i++);
         DB_SelectNextRow(res);
     }
@@ -786,6 +847,11 @@ static KreirajHqUlaz(u)
     gHqUlaz[u][huLabel] = OznakaStvori(natpis, COLOR_ORG, gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0);
     gHqUlaz[u][huZona] = InterakcijaZona(gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], HQ_DOMET, 0, -1, SAVJET_ULAZ);
     gHqUlaz[u][huIkona] = GetOrgTip(gHqUlaz[u][huOrg]) == ORG_LSPD ? MapaIkona(gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], 30) : 0;
+    if (gHqUlaz[u][huInt] < 0) return;
+    new svijet = HQ_SVIJET + gHqUlaz[u][huOrg];
+    gHqUlaz[u][huPickupU] = Pickup_Stvori(HQ_PICKUP, 1, gHqUlaz[u][huIx], gHqUlaz[u][huIy], gHqUlaz[u][huIz], svijet);
+    gHqUlaz[u][huLabelU] = OznakaStvori("Izlaz", COLOR_ORG, gHqUlaz[u][huIx], gHqUlaz[u][huIy], gHqUlaz[u][huIz] + 0.5, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, svijet);
+    gHqUlaz[u][huZonaU] = InterakcijaZona(gHqUlaz[u][huIx], gHqUlaz[u][huIy], gHqUlaz[u][huIz], HQ_DOMET, svijet, -1, SAVJET_IZLAZ);
 }
 
 static ObrisiHqUlaze(org)
@@ -798,6 +864,12 @@ static ObrisiHqUlaze(org)
         OznakaUnisti(gHqUlaz[u][huLabel]);
         Zona_Unisti(gHqUlaz[u][huZona]);
         if (gHqUlaz[u][huIkona]) MapaIkonaMakni(gHqUlaz[u][huIkona]);
+        if (gHqUlaz[u][huInt] >= 0)
+        {
+            Pickup_Unisti(gHqUlaz[u][huPickupU]);
+            OznakaUnisti(gHqUlaz[u][huLabelU]);
+            Zona_Unisti(gHqUlaz[u][huZonaU]);
+        }
         gHqUlaz[u][huOrg] = 0;
         n++;
     }
@@ -827,6 +899,7 @@ HqDodajUlaz(playerid, org)
     gHqUlaz[u][huY] = y;
     gHqUlaz[u][huZ] = z;
     gHqUlaz[u][huA] = a;
+    gHqUlaz[u][huInt] = -1;
     KreirajHqUlaz(u);
     return SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Dodatni ulaz u HQ je postavljen."));
 }
@@ -843,7 +916,7 @@ ObrisiHq(org)
     ObrisiHqUlaze(org);
 }
 
-static bool:HqUdi(playerid, org)
+static bool:HqUdi(playerid, org, u = -1)
 {
     new i = HqIndeks(org);
     if (i == -1) return false;
@@ -857,7 +930,8 @@ static bool:HqUdi(playerid, org)
         SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Trazeni ste i ne mozete uci u HQ."));
         return true;
     }
-    PrebaciIgraca(playerid, gHq[i][hInt], HQ_SVIJET + org, gHq[i][hIx], gHq[i][hIy], gHq[i][hIz]);
+    if (u >= 0 && gHqUlaz[u][huInt] >= 0) PrebaciIgraca(playerid, gHqUlaz[u][huInt], HQ_SVIJET + org, gHqUlaz[u][huIx], gHqUlaz[u][huIy], gHqUlaz[u][huIz]);
+    else PrebaciIgraca(playerid, gHq[i][hInt], HQ_SVIJET + org, gHq[i][hIx], gHq[i][hIy], gHq[i][hIz]);
     return true;
 }
 
@@ -936,6 +1010,14 @@ bool:HqUlazIzlaz(playerid)
 {
     if (IsRanjen(playerid)) return true;
     new svijet = GetPlayerVirtualWorld(playerid);
+    for (new u = 0; u < MAX_HQ_ULAZA; u++)
+    {
+        if (!gHqUlaz[u][huOrg] || gHqUlaz[u][huInt] < 0 || svijet != HQ_SVIJET + gHqUlaz[u][huOrg] || GetPlayerInterior(playerid) != gHqUlaz[u][huInt]) continue;
+        if (!IsPlayerInRangeOfPoint(playerid, HQ_DOMET, gHqUlaz[u][huIx], gHqUlaz[u][huIy], gHqUlaz[u][huIz])) continue;
+        gHqDosao[playerid] = 0;
+        PrebaciIgraca(playerid, 0, 0, gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ], gHqUlaz[u][huA] + 180.0);
+        return true;
+    }
     for (new i = 0; i < MAX_HQ; i++)
     {
         new org = gHq[i][hOrg];
@@ -959,7 +1041,7 @@ bool:HqUlazIzlaz(playerid)
             if (!gHqUlaz[u][huOrg] || !IsPlayerInRangeOfPoint(playerid, HQ_DOMET, gHqUlaz[u][huX], gHqUlaz[u][huY], gHqUlaz[u][huZ])) continue;
             gHqDosao[playerid] = u + 1;
             gHqDosaoDb[playerid] = gHqUlaz[u][huDb];
-            if (HqUdi(playerid, gHqUlaz[u][huOrg])) return true;
+            if (HqUdi(playerid, gHqUlaz[u][huOrg], u)) return true;
         }
     }
     if (TrgovinaUlaz(playerid)) return true;

@@ -56,6 +56,7 @@ InitOpstina()
     gBlagajna = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : BLAGAJNA_POCETNA;
     DB_FreeResultSet(res);
 
+    if (Migracija("opstina_jefferson_2026_12")) DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE city_hall SET x = 2034.20, y = -1401.67, z = 17.30, a = 0.0 WHERE slot = %d", SLOT_ULAZ));
     res = DB_ExecuteQuery(gDB, "SELECT slot, x, y, z, a, interior, world FROM city_hall");
     if (DB_GetRowCount(res)) do
     {

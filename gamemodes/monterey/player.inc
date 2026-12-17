@@ -12,7 +12,6 @@ public OnPlayerConnect(playerid)
     KosConnect(playerid);
     AutomatConnect(playerid);
     IkoneIgracu(playerid);
-    MapaOpstinaUkloni(playerid);
     MapaIdlewoodUkloni(playerid);
     MapaIdlewoodFlatsUkloni(playerid);
     WilshirePdUkloni(playerid);
@@ -46,6 +45,9 @@ public OnPlayerConnect(playerid)
     MapaIdlewoodStackUkloni(playerid);
     MapaPershingSquareUkloni(playerid);
     MapaPershingBlokUkloni(playerid);
+    MapaCityHallUkloni(playerid);
+    MapaSkateparkUkloni(playerid);
+    MapaVeronaFdUkloni(playerid);
     KoloUkloni(playerid);
     BrodUkloni(playerid);
     if (IsPlayerNPC(playerid)) return 1;

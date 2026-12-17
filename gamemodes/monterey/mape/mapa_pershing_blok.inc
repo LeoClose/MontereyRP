@@ -247,13 +247,13 @@ MapaPershingBlok()
     tmpobjid = CreateDynamicObjectEx(966, 1610.706420, -1722.262451, 12.546875, 0.000000, 0.000000, 360.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 16640, "a51", "ws_carparkwall2", 0xFFFFFFFF);
     SetDynamicObjectMaterial(tmpobjid, 1, 16640, "a51", "ws_carparkwall2", 0x00000000);
-    tmpobjid = CreateDynamicObjectEx(968, 1610.886840, -1722.244262, 13.286889, 540.000000, 155.000000, 180.000000, 300.00, 300.00);
+    tmpobjid = CreateDynamicObjectEx(968, 1610.886840, -1722.244262, 13.286889, 0.000000, 0.000000, 0.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 16640, "a51", "ws_carparkwall2", 0xFFFFFFFF);
     SetDynamicObjectMaterial(tmpobjid, 1, 16640, "a51", "ws_carparkwall2", 0x00000000);
     tmpobjid = CreateDynamicObjectEx(966, 1612.728759, -1664.202270, 12.546875, 0.000007, -0.000000, -90.000068, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 16640, "a51", "ws_carparkwall2", 0xFFFFFFFF);
     SetDynamicObjectMaterial(tmpobjid, 1, 16640, "a51", "ws_carparkwall2", 0x00000000);
-    tmpobjid = CreateDynamicObjectEx(968, 1612.746948, -1664.382690, 13.286889, 0.000007, -24.999992, -90.000038, 300.00, 300.00);
+    tmpobjid = CreateDynamicObjectEx(968, 1612.746948, -1664.382690, 13.286889, 0.000000, 0.000000, -90.000000, 300.00, 300.00);
     SetDynamicObjectMaterial(tmpobjid, 0, 16640, "a51", "ws_carparkwall2", 0xFFFFFFFF);
     SetDynamicObjectMaterial(tmpobjid, 1, 16640, "a51", "ws_carparkwall2", 0x00000000);
     tmpobjid = CreateDynamicObjectEx(8657, 1612.601806, -1641.611083, 12.706871, 0.000000, 0.000000, 180.000000, 300.00, 300.00);

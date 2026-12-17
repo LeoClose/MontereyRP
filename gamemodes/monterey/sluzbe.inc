@@ -83,7 +83,7 @@ static gApKamionDb[MAX_PLAYERS], gApKamionTip[MAX_PLAYERS];
 
 enum { RN_NE, RN_CEKA, RN_DOLJE }
 
-static const Float:gBolnice[][4] = { { 1172.08, -1323.35, 15.40, 270.0 }, { 2034.20, -1401.67, 17.30, 180.0 } };
+static const Float:gBolnice[][4] = { { 1552.73, -1681.36, 15.40, 90.0 } };
 static bool:gRanjenBolnica[MAX_PLAYERS];
 static gRanjenBolnicaToken[MAX_PLAYERS];
 
@@ -114,6 +114,13 @@ InitSluzbe()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS fire_trucks (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS ambulances (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS tow_trucks (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL)"));
+    if (Migracija("sluzbe_pershing_verona_2026_12"))
+    {
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM ambulances"));
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO ambulances (x, y, z, a) VALUES (1600.0, -1667.5, 13.4, 270.0), (1600.0, -1678.0, 13.4, 270.0), (1600.0, -1688.5, 13.4, 270.0)"));
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM fire_trucks WHERE x BETWEEN 1700.0 AND 1850.0 AND y BETWEEN -1450.0 AND -1330.0"));
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO fire_trucks (x, y, z, a) VALUES (1190.5, -1376.0, 13.6, 0.0), (1190.5, -1364.0, 13.6, 0.0), (1190.5, -1352.0, 13.6, 0.0)"));
+    }
     new k = 0;
     KamionUcitaj(ORG_VATROGASCI, k);
     KamionUcitaj(ORG_MEDICINSKA, k);
@@ -310,6 +317,20 @@ static SlucajVozi(s)
         if (k < 0) return;
         Lik_Vozi(gSlucaj[s][slNpc], gKamion[k][kX], gKamion[k][kY], gKamion[k][kZ], 13.0, false);
     }
+}
+
+bool:SluzbaVoziloBlizu(Float:x, Float:y, Float:z, Float:r)
+{
+    for (new k = 0; k < KAMION_MAX; k++)
+    {
+        if (!gKamion[k][kIma] || gKamion[k][kTip] == ORG_MEHANICAR) continue;
+        new Float:vx, Float:vy, Float:vz;
+        GetVehiclePos(gKamion[k][kVozilo], vx, vy, vz);
+        if (VectorSize(vx - x, vy - y, vz - z) >= r) continue;
+        GetVehicleVelocity(gKamion[k][kVozilo], vx, vy, vz);
+        if (VectorSize(vx, vy, 0.0) > 0.02) return true;
+    }
+    return false;
 }
 
 static bool:KamionSlobodan(k)
@@ -1443,7 +1464,9 @@ RanjenBolnica(playerid)
     if (!gRanjenBolnica[playerid]) return;
     gRanjenBolnica[playerid] = false;
     SetPlayerHealth(playerid, 100.0);
-    new b = VectorSize(gRanjenPos[playerid][0] - gBolnice[0][0], gRanjenPos[playerid][1] - gBolnice[0][1], 0.0) <= VectorSize(gRanjenPos[playerid][0] - gBolnice[1][0], gRanjenPos[playerid][1] - gBolnice[1][1], 0.0) ? 0 : 1;
+    new b = 0;
+    for (new k = 1; k < sizeof gBolnice; k++)
+        if (VectorSize(gRanjenPos[playerid][0] - gBolnice[k][0], gRanjenPos[playerid][1] - gBolnice[k][1], 0.0) < VectorSize(gRanjenPos[playerid][0] - gBolnice[b][0], gRanjenPos[playerid][1] - gBolnice[b][1], 0.0)) b = k;
     PrebaciIgraca(playerid, 0, 0, gBolnice[b][0], gBolnice[b][1], gBolnice[b][2], gBolnice[b][3]);
     TogglePlayerControllable(playerid, true);
     Fade(playerid, FADE_SLOJEVA + 1);

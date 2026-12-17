@@ -3329,7 +3329,8 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "PREGLED", "OVERVIEW", "ОБЗОР", "RESUMEN", "GENEL BAKIS", "PREGLED" },
     { "AKCIJE", "ACTIONS", "ДЕЙСТВИЯ", "ACCIONES", "EYLEMLER", "AKCIJE" },
     { "DOSJE VLASNIKA", "OWNER RECORD", "ДОСЬЕ ВЛАДЕЛЬЦА", "HISTORIAL DEL DUENO", "SAHIP KAYDI", "DOSIJE VLASNIKA" },
-    { "%d TRAZENIH", "%d WANTED", "В РОЗЫСКЕ: %d", "%d BUSCADOS", "%d ARANAN", "%d TRAZENIH" }
+    { "%d TRAZENIH", "%d WANTED", "В РОЗЫСКЕ: %d", "%d BUSCADOS", "%d ARANAN", "%d TRAZENIH" },
+    { "Gdje se zelite pojaviti?", "Where do you want to spawn?", "Где вы хотите появиться?", "Donde quieres aparecer?", "Nerede dogmak istiyorsunuz?", "Gde zelite da se pojavite?" }
 };
 TekstPokreni()
 {
