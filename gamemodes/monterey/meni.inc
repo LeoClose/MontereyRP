@@ -161,13 +161,13 @@ bool:DlgUMeni(dialogid, DIALOG_STYLE:style, const info[])
 
 MeniDlgAktivan(playerid)
 {
-    return gMdDlg[playerid];
+    return gMdDlg[playerid] != 0;
 }
 
 MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info[], const gumb[] = "", const gumb1[] = "")
 {
     new i = 0, k = 0, r = 0, bool:tab = false;
-    gMdPoruka[playerid] = style == DIALOG_STYLE_MSGBOX;
+    gMdPoruka[playerid] = style == DIALOG_STYLE_MSGBOX || dialogid == DLG_NONE;
     gMdKolone[playerid] = style == DIALOG_STYLE_TABLIST || style == DIALOG_STYLE_TABLIST_HEADERS;
     gMdZaglavlje[playerid][0][0] = EOS;
     gMdZaglavlje[playerid][1][0] = EOS;
@@ -229,7 +229,7 @@ MeniDlgOtvori(playerid, dialogid, DIALOG_STYLE:style, const naslov[], const info
     gMdBroj[playerid] = r;
     gMdNaslov[playerid][0] = EOS;
     strcat(gMdNaslov[playerid], naslov);
-    gMdDlg[playerid] = dialogid;
+    gMdDlg[playerid] = dialogid + 1;
     gMdOdabir[playerid] = 0;
     gMdVrh[playerid] = 0;
     new KEY:keys, ud, lr;
@@ -356,7 +356,7 @@ MeniDlgUpdate(playerid)
 bool:MeniDlgKey(playerid, KEY:newkeys, KEY:oldkeys)
 {
     if (!gMdDlg[playerid]) return false;
-    new id = gMdDlg[playerid];
+    new id = gMdDlg[playerid] - 1;
     if ((newkeys & KEY_SECONDARY_ATTACK) && !(oldkeys & KEY_SECONDARY_ATTACK))
     {
         if (gMdVozilo[playerid]) MeniBlokirajIzlaz(playerid);
