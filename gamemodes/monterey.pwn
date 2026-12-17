@@ -332,8 +332,6 @@ public OnGameModeInit()
     MapaIstocniLSUkloni(INVALID_PLAYER_ID);
     MapaIstocniLS();
     MapaWilshirePdInt();
-    MapaCrenshawBolnicaUkloni(INVALID_PLAYER_ID);
-    MapaCrenshawBolnica();
     MapaNovinarUkloni(INVALID_PLAYER_ID);
     MapaNovinar();
     MapaHarborDepotUkloni(INVALID_PLAYER_ID);
@@ -667,7 +665,6 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_alhambra.inc"
 #include "monterey/mape/mapa_vagos.inc"
 #include "monterey/mape/mapa_wilshire_pd_int.inc"
-#include "monterey/mape/mapa_crenshaw_bolnica.inc"
 #include "monterey/mape/mapa_idlewood_stack.inc"
 #include "monterey/mape/mapa_evergreen.inc"
 #include "monterey/mape/mapa_pershing_square.inc"

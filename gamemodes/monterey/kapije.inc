@@ -32,8 +32,8 @@ static const Float:gKapijaZadano[][7] = {
     { 19303.0, 1393.388427, -22.066000, 1001.165771, 8.0, 1.4, -3.0 },
     { 19303.0, 1393.388427, -15.676000, 1001.165771, 8.0, 1.4, -3.0 },
     { 19303.0, 1393.388427, -9.296000, 1001.165771, 8.0, 1.4, -3.0 },
-    { 968.0, 1610.886840, -1722.244262, 13.286889, 2.0, -80.0, -5.0 },
-    { 968.0, 1612.746948, -1664.382690, 13.286889, 2.0, -80.0, -5.0 },
+    { 968.0, 1610.886840, -1722.244262, 13.286889, 2.0, 80.0, -5.0 },
+    { 968.0, 1612.746948, -1664.382690, 13.286889, 2.0, 80.0, -5.0 },
     { 3089.0, 393.228973, 97.960189, 984.794372, 7.0, 0.0, -3.0 },
     { 3089.0, 396.929199, 97.960189, 984.794372, 7.0, 0.0, -3.0 },
     { 3089.0, 394.069183, 101.170181, 984.794372, 7.0, 0.0, -3.0 },
@@ -88,7 +88,7 @@ static KapijeZadane()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS gate_defaults (version INTEGER NOT NULL)"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT MAX(version) FROM gate_defaults"), verzija = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
     DB_FreeResultSet(res);
-    if (verzija >= 13) return;
+    if (verzija >= 14) return;
     for (new k = 0; k < sizeof gKapijaZadano; k++)
     {
         new model = floatround(gKapijaZadano[k][0]), org = floatround(gKapijaZadano[k][6]), Float:x = gKapijaZadano[k][1], Float:y = gKapijaZadano[k][2], Float:z = gKapijaZadano[k][3];
@@ -98,7 +98,7 @@ static KapijeZadane()
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gates WHERE model = %d AND abs(x - %f) < 0.5 AND abs(y - %f) < 0.5 AND abs(z - %f) < 0.5", model, x, y, z));
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gates (org, model, x, y, z, tip, vrijednost) VALUES (%d, %d, %f, %f, %f, %d, %f)", org, model, x, y, z, floatround(gKapijaZadano[k][4]), gKapijaZadano[k][5]));
     }
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gate_defaults (version) VALUES (13)"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gate_defaults (version) VALUES (14)"));
 }
 
 InitKapije()
@@ -231,7 +231,7 @@ KapijeTick()
     for (new k = 0; k < gKapijaBroj; k++)
     {
         if (gKapija[k][kpOrg] != -ORG_VATROGASCI || (gKapija[k][kpTip] != KT_RAMPA && gKapija[k][kpTip] != KT_RAMPA_X)) continue;
-        if (!SluzbaVoziloBlizu(gKapija[k][kpX], gKapija[k][kpY], gKapija[k][kpZ], 9.0)) continue;
+        if (!SluzbaVoziloBlizu(gKapija[k][kpX], gKapija[k][kpY], gKapija[k][kpZ], 16.0)) continue;
         if (!gKapija[k][kpOtvorena]) KapijaPomakni(k, true);
         SetTimerEx("KapijaZatvori", KAPIJA_OTVORENA_MS, false, "ii", k, ++gKapija[k][kpToken]);
     }

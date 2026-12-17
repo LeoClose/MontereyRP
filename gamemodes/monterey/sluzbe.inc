@@ -121,6 +121,11 @@ InitSluzbe()
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM fire_trucks WHERE x BETWEEN 1700.0 AND 1850.0 AND y BETWEEN -1450.0 AND -1330.0"));
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO fire_trucks (x, y, z, a) VALUES (1190.5, -1376.0, 13.6, 0.0), (1190.5, -1364.0, 13.6, 0.0), (1190.5, -1352.0, 13.6, 0.0)"));
     }
+    if (Migracija("ambulante_parking_2026_12"))
+    {
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM ambulances"));
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO ambulances (x, y, z, a) VALUES (1599.6, -1664.60, 13.85, 270.0), (1599.6, -1669.60, 13.85, 270.0), (1599.6, -1674.60, 13.85, 270.0), (1599.6, -1679.60, 13.85, 270.0), (1599.6, -1684.60, 13.85, 270.0), (1599.6, -1689.60, 13.85, 270.0), (1599.6, -1694.60, 13.85, 270.0), (1599.6, -1699.60, 13.85, 270.0)"));
+    }
     new k = 0;
     KamionUcitaj(ORG_VATROGASCI, k);
     KamionUcitaj(ORG_MEDICINSKA, k);
