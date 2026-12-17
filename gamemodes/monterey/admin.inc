@@ -483,7 +483,10 @@ CMD:admini(playerid, params[])
     if (!gUlogiran[playerid]) return 1;
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT name, admin FROM accounts WHERE admin > 0 ORDER BY admin ASC, name ASC LIMIT 50");
     if (res == DBResult:0) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
-    new list[4096], red[160], name[MAX_PLAYER_NAME + 1];
+    new list[4096], ostali[3072], red[128], name[MAX_PLAYER_NAME + 1], len, ostLen = 0, broj = 0;
+    format(list, sizeof list, "%s	%s
+", T(playerid, "Ime"), T(playerid, "Rang"));
+    len = strlen(list);
     for (new i = DB_GetRowCount(res); i > 0; i--)
     {
         DB_GetFieldString(res, 0, name, sizeof name);
@@ -492,14 +495,17 @@ CMD:admini(playerid, params[])
         for (new k = 0; name[k]; k++) if (name[k] == '_') name[k] = ' ';
         if (online || gAdmin[playerid])
         {
-            format(red, sizeof red, "{FFFFFF}%s | {%s}%s {FFFFFF}| {%s}%s\n", name, gAdminBoje[razina], gRankName[razina], online ? "33CC33" : "FF3B3B", T(playerid, online ? ("Online") : ("Offline")));
-            strcat(list, red, sizeof list);
+            format(red, sizeof red, "{%s}%s	{%s}%s", online ? ("33CC33") : ("8C8C8C"), name, gAdminBoje[razina], gRankName[razina]);
+            if (online) DodajStupac(list, len, red);
+            else DodajStupac(ostali, ostLen, red);
+            broj++;
         }
         DB_SelectNextRow(res);
     }
     DB_FreeResultSet(res);
-    if (!list[0]) strcopy(list, T(playerid, "Nema admina."), sizeof list);
-    return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Spisak admina"), list, T(playerid, "Zatvori"));
+    if (!broj) return ObavijestInfo(playerid, T(playerid, "Spisak admina"), T(playerid, "Nema admina."));
+    strcat(list, ostali, sizeof list);
+    return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_TABLIST_HEADERS, T(playerid, "Spisak admina"), list, T(playerid, "Zatvori"));
 }
 
 AdminKick(playerid, const params[])

@@ -367,7 +367,7 @@ bool:MeniDlgKey(playerid, KEY:newkeys, KEY:oldkeys)
         return true;
     }
     new KEY:zatvori = gMdVozilo[playerid] ? (KEY_FIRE | KEY_NO) : KEY_WALK;
-    if ((newkeys & zatvori) && !(oldkeys & zatvori))
+    if ((newkeys & zatvori) && !(oldkeys & zatvori) && !(gIgraTdIma[playerid] && zatvori == KEY_WALK))
     {
         new prazno[2];
         MeniDlgZatvori(playerid);

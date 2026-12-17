@@ -929,15 +929,18 @@ CMD:wanted(playerid, params[])
     if (!DutyProvjera(playerid, ORG_LSPD)) return 1;
     if (!params[0])
     {
-        new list[1024], row[64], len = 0;
+        new list[1024], row[64], len, broj = 0;
+        format(list, sizeof list, "%s	%s
+", T(playerid, "Ime"), T(playerid, "Potjernica"));
+        len = strlen(list);
         for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
         {
             if (!gUlogiran[i] || !gWanted[i]) continue;
-            format(row, sizeof row, "%s - %d", GetRPIme(i), gWanted[i]);
-            DodajStupac(list, len, row);
+            format(row, sizeof row, "%s	{FF3B3B}%d", GetRPIme(i), gWanted[i]);
+            if (DodajStupac(list, len, row)) broj++;
         }
-        if (!len) return ObavijestInfo(playerid, T(playerid, "Trazeni"), T(playerid, "Nitko nije trazen."));
-        return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_MSGBOX, T(playerid, "Trazeni"), list, T(playerid, "Zatvori"));
+        if (!broj) return ObavijestInfo(playerid, T(playerid, "Trazeni"), T(playerid, "Nitko nije trazen."));
+        return PrikaziDialog(playerid, DLG_NONE, DIALOG_STYLE_TABLIST_HEADERS, T(playerid, "Trazeni"), list, T(playerid, "Zatvori"));
     }
     new idx = 0, p1[32], p2[8], razlog[64];
     if (!SljedeciParam(params, idx, p1) || !SljedeciParam(params, idx, p2) || !ProvjeriBroj(p2))
