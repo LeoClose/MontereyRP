@@ -21,6 +21,7 @@ forward AcPrijavi(playerid, code);
 
 #define PRENOS_MS   100
 #define PRENOS_MIN  8
+#define PRENOS_MIN_INT 25
 #define PRENOS_MAX  50
 
 #define ZASTITA_MS     2000
@@ -66,7 +67,7 @@ public PrenosOdmrzni(playerid, token, Float:x, Float:y, Float:z, zadnji, korak)
 {
     if (gPrenosZamrz[playerid] != token) return;
     new n = Objekt_Vidljivih(playerid);
-    if (korak < PRENOS_MAX && (korak < PRENOS_MIN + n / 100 || n != zadnji))
+    if (korak < PRENOS_MAX && (korak < (GetPlayerInterior(playerid) ? PRENOS_MIN_INT : PRENOS_MIN) + n / 100 || n != zadnji))
     {
         SetTimerEx("PrenosOdmrzni", PRENOS_MS, false, "ddfffdd", playerid, token, x, y, z, n, korak + 1);
         return;
