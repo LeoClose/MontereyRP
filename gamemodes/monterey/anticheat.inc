@@ -148,7 +148,6 @@ public OnAcDetekcija(playerid, kod, Float:podatak)
         if (gAcKlijentPrijavljen[playerid]) return 1;
         gAcKlijentPrijavljen[playerid] = true;
     }
-    if (kod >= 0 && kod < AC_KODOVA) printf("[AC] %d: %s (#%02d) %.2f", playerid, gAcIme[kod], kod, podatak);
     if (kod == AC_SPEED_VOZILO) VoziloAcPrebrzo(playerid);
     AcPrijavi(playerid, kod);
     return 1;
@@ -161,7 +160,6 @@ public AcPrijavi(playerid, code)
     if (nacin == ACM_UPOZORI && gAcZadnje[playerid][code] && sad - gAcZadnje[playerid][code] < AC_RAZMAK_MS) return 1;
     gAcZadnje[playerid][code] = sad;
     AcZapisi(playerid, code, nacin);
-    printf("[AC] %s (%d): %s (#%02d) - %s", GetRPIme(playerid), playerid, gAcIme[code], code, nacin == ACM_IZBACI ? ("izbacen") : ("upozorenje"));
     if (nacin == ACM_IZBACI)
     {
         gAcIzbacen[playerid] = true;

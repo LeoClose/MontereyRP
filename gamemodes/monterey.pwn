@@ -22,6 +22,10 @@ forward AcPrijavi(playerid, code);
 #define PRENOS_MS   100
 #define PRENOS_MIN  8
 #define PRENOS_MIN_INT 25
+#define PRENOS_STRAZA_MS 250
+#define PRENOS_STRAZA_KORAKA 12
+#define PRENOS_STRAZA_POKUSAJA 3
+#define PRENOS_STRAZA_DRZI_MS 1200
 #define PRENOS_MAX  50
 
 #define ZASTITA_MS     2000
@@ -40,7 +44,7 @@ forward bool:CivilVozilo(v);
 forward bool:AvionVozilo(v);
 
 new gPrenosZamrz[MAX_PLAYERS], gPrenosSvijet[MAX_PLAYERS] = { -1, ... }, bool:gPrenosCekaj[MAX_PLAYERS], bool:gAdminZamrznut[MAX_PLAYERS], gZastitaDo[MAX_PLAYERS];
-static gPrenosToken;
+static gPrenosToken, gPrenosZadnji[MAX_PLAYERS];
 stock PrenosConnect(playerid)
 {
     FadeReset(playerid);
@@ -48,6 +52,7 @@ stock PrenosConnect(playerid)
     gPrenosZamrz[playerid] = 0;
     gPrenosSvijet[playerid] = -1;
     gZastitaDo[playerid] = 0;
+    gPrenosZadnji[playerid] = 0;
 }
 
 stock PrenosVratiSvijet(playerid)
@@ -86,6 +91,35 @@ public PrenosOdmrzni(playerid, token, Float:x, Float:y, Float:z, zadnji, korak)
     SetPlayerPos(playerid, x, y, z);
     TogglePlayerControllable(playerid, !gAdminZamrznut[playerid]);
     PrenosFade(playerid, false);
+    gPrenosZadnji[playerid] = token;
+    if (GetPlayerInterior(playerid)) SetTimerEx("PrenosStraza", PRENOS_STRAZA_MS, false, "ddfffdd", playerid, token, x, y, z, 0, 0);
+}
+
+forward PrenosStraza(playerid, token, Float:x, Float:y, Float:z, korak, pokusaj);
+public PrenosStraza(playerid, token, Float:x, Float:y, Float:z, korak, pokusaj)
+{
+    if (!IsPlayerConnected(playerid) || gPrenosZamrz[playerid] || gPrenosZadnji[playerid] != token || IsPlayerInAnyVehicle(playerid)) return;
+    new Float:px, Float:py, Float:pz, Float:vx, Float:vy, Float:vz;
+    GetPlayerPos(playerid, px, py, pz);
+    GetPlayerVelocity(playerid, vx, vy, vz);
+    if (VectorSize(px - x, py - y, 0.0) > 6.0) return;
+    if (pz < z - 2.5 && vz < -0.4 && pokusaj < PRENOS_STRAZA_POKUSAJA)
+    {
+        Objekt_Ucitaj(playerid, x, y, z, GetPlayerVirtualWorld(playerid), GetPlayerInterior(playerid));
+        SetPlayerPos(playerid, x, y, z);
+        TogglePlayerControllable(playerid, false);
+        SetTimerEx("PrenosStrazaPusti", PRENOS_STRAZA_DRZI_MS, false, "ddfffd", playerid, token, x, y, z, pokusaj + 1);
+        return;
+    }
+    if (korak < PRENOS_STRAZA_KORAKA) SetTimerEx("PrenosStraza", PRENOS_STRAZA_MS, false, "ddfffdd", playerid, token, x, y, z, korak + 1, pokusaj);
+}
+
+forward PrenosStrazaPusti(playerid, token, Float:x, Float:y, Float:z, pokusaj);
+public PrenosStrazaPusti(playerid, token, Float:x, Float:y, Float:z, pokusaj)
+{
+    if (!IsPlayerConnected(playerid) || gPrenosZamrz[playerid] || gPrenosZadnji[playerid] != token) return;
+    TogglePlayerControllable(playerid, !gAdminZamrznut[playerid]);
+    SetTimerEx("PrenosStraza", PRENOS_STRAZA_MS, false, "ddfffdd", playerid, token, x, y, z, 0, pokusaj);
 }
 
 stock PrenesiIgraca(playerid, Float:x, Float:y, Float:z)
@@ -475,7 +509,6 @@ public OnGameModeInit()
     HudWeb = TextDrawCreate(625.0, 429.0, "www.monterey-rp.com");
     if (HudWeb == INVALID_TEXT_DRAW)
     {
-        print("[HUD] Stvaranje textdrawa nije uspjelo.");
         return 0;
     }
     TextDrawFont(HudWeb, TEXT_DRAW_FONT_2);
@@ -880,7 +913,6 @@ stock ShowHud(playerid)
         gHudSavjet[playerid] = CreatePlayerTextDraw(playerid, 15.0, 429.0, "_");
         if (gHudSavjet[playerid] == INVALID_PLAYER_TEXT_DRAW)
         {
-            printf("[HUD] Stvaranje savjeta za igraca %d nije uspjelo.", playerid);
             return 0;
         }
         PlayerTextDrawFont(playerid, gHudSavjet[playerid], TEXT_DRAW_FONT_1);

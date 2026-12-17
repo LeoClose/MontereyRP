@@ -60,7 +60,6 @@ static bool:RentZavrsi(k, i)
     if (v != INVALID_VEHICLE_ID && !DestroyVehicle(v))
     {
         gRent[k][i][rVozilo] = v;
-        printf("[Rent] Unistavanje vozila %d nije uspjelo.", v);
         return false;
     }
     gRent[k][i][rIstjece] = 0;
@@ -111,7 +110,7 @@ InitRent()
 {
     for (new k = 0; k < sizeof gRentPoz; k++)
         if (!_:OznakaStvori("/rent", 0x8AB4F8FF, gRentPoz[k][0], gRentPoz[k][1], gRentPoz[k][2] + 2.0, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0))
-            return print("[Rent] Stvaranje oznake nije uspjelo."), 0;
+            return 0;
     RentProvjeri();
     return 1;
 }

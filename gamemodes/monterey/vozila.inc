@@ -1415,9 +1415,8 @@ RespawnPraznihVozila()
         if (zauzeto[v] || CivilVozilo(v) || AvionVozilo(v) || VoziloVozacBlizu(v)) continue;
         VlasnikStetaSpremi(v);
         if (SetVehicleToRespawn(v)) broj++;
-        else { printf("[Admin] Respawn vozila %d nije uspio.", v); greske++; }
+        else greske++;
     }
-    printf("[Admin] Respawn vozila: %d vraceno, %d gresaka.", broj, greske);
     return greske;
 }
 

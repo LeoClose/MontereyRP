@@ -286,7 +286,6 @@ static StetaInfoPrikazi(playerid, smjer, Float:hp, Float:oklop, const izvor[])
         new PlayerText:td = CreatePlayerTextDraw(playerid, 625.0, smjer == STETA_INFO_PRIMLJENA ? 372.0 : 396.0, "_");
         if (td == INVALID_PLAYER_TEXT_DRAW)
         {
-            printf("[Steta] Stvaranje damage info za igraca %d nije uspjelo.", playerid);
             return;
         }
         gStetaInfoTd[playerid][smjer] = td;

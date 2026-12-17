@@ -80,7 +80,6 @@ StatsLoad(playerid)
     if (res == DBResult:0 || !DB_GetRowCount(res))
     {
         if (res != DBResult:0) DB_FreeResultSet(res);
-        printf("[Stats] Ucitavanje statistike racuna %d nije uspjelo.", gAccountId[playerid]);
         SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Statistika nije ucitana. Ponovno se spojite."));
         gUlogiran[playerid] = false;
         KickTimer(playerid);
@@ -155,7 +154,6 @@ StatsSave(playerid)
         gStatsLevel[playerid], gStatsRespekti[playerid], gStatsPlaytime[playerid], gAccountId[playerid]);
     if (res == DBResult:0)
     {
-        printf("[Stats] Spremanje statistike racuna %d nije uspjelo.", gAccountId[playerid]);
         return 0;
     }
     DB_FreeResultSet(res);
@@ -183,7 +181,6 @@ static StatsPrikazi(playerid, stranica)
         gAccountId[playerid], STATS_KUCA_PO_STRANICI + 1, stranica * STATS_KUCA_PO_STRANICI);
     if (res == DBResult:0)
     {
-        printf("[Stats] Ucitavanje kuca racuna %d nije uspjelo.", gAccountId[playerid]);
         return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci za statistiku nisu dostupni. Pokusajte ponovno."));
     }
     new kuce[STATS_KUCA_PO_STRANICI * 13 + 1], row[16], brojKuca = DB_GetRowCount(res);

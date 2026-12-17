@@ -705,7 +705,6 @@ KucaOdaberiSpawn(playerid, db)
     new DBResult:res = DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO player_spawn (account, house) VALUES (%d, %d)", gAccountId[playerid], db);
     if (res == DBResult:0)
     {
-        printf("[Settings] Spremanje kuce za spawn nije uspjelo.");
         return -1;
     }
     DB_FreeResultSet(res);

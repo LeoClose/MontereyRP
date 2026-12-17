@@ -8,7 +8,7 @@ static gSettingsLozinka[MAX_PLAYERS], gSettingsGreske[MAX_PLAYERS], gSettingsSta
 InitSettings()
 {
     new DBResult:res = DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS player_settings (account INTEGER PRIMARY KEY, spawn INTEGER NOT NULL DEFAULT 0, lastpos INTEGER NOT NULL DEFAULT 1, logo INTEGER NOT NULL DEFAULT 1)");
-    if (res == DBResult:0) return print("[Settings] Stvaranje tablice nije uspjelo."), 0;
+    if (res == DBResult:0) return 0;
     DB_FreeResultSet(res);
     new sol[SALT_LEN + 1], a[65], b[65];
     GenerirajSol(sol);
@@ -33,7 +33,7 @@ SettingsConnect(playerid)
 SettingsUcitaj(playerid)
 {
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT spawn, lastpos, logo FROM player_settings WHERE account = %d", gAccountId[playerid]);
-    if (res == DBResult:0) return print("[Settings] Ucitavanje nije uspjelo."), 0;
+    if (res == DBResult:0) return 0;
     if (DB_GetRowCount(res))
     {
         gSettingsSpawn[playerid] = DB_GetFieldInt(res, 0);
@@ -49,7 +49,6 @@ SettingsSpremi(playerid, spawn, povratak, logo)
     new DBResult:res = DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO player_settings (account, spawn, lastpos, logo) VALUES (%d, %d, %d, %d)", gAccountId[playerid], spawn, povratak, logo);
     if (res == DBResult:0)
     {
-        print("[Settings] Spremanje nije uspjelo.");
         SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
         return 0;
     }
@@ -131,7 +130,7 @@ DLG:settings(playerid, response, listitem)
 SettingsKuce(playerid, stranica)
 {
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT h.id FROM houses h WHERE h.owner = %d OR EXISTS (SELECT 1 FROM house_renters r WHERE r.house = h.id AND r.account = %d) ORDER BY h.id LIMIT %d OFFSET %d", gAccountId[playerid], gAccountId[playerid], SETTINGS_KUCE_PO_STRANICI + 1, stranica * SETTINGS_KUCE_PO_STRANICI);
-    if (res == DBResult:0) return print("[Settings] Ucitavanje kuca nije uspjelo."), SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
+    if (res == DBResult:0) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
     new broj = DB_GetRowCount(res), list[1024], red[64];
     gSettingsBroj[playerid] = 0;
     gSettingsStranica[playerid] = stranica;
@@ -190,7 +189,7 @@ DLG:settings_stara(playerid, response, const inputtext[])
     if (!response) return SettingsMeni(playerid);
     if (!gUlogiran[playerid] || gSettingsLozinka[playerid]) return 1;
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT hash, salt FROM accounts WHERE id = %d", gAccountId[playerid]);
-    if (res == DBResult:0) return print("[Settings] Ucitavanje lozinke nije uspjelo."), SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
+    if (res == DBResult:0) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
     if (!DB_GetRowCount(res))
     {
         DB_FreeResultSet(res);
@@ -224,10 +223,10 @@ DLG:settings_nova(playerid, response, const inputtext[])
     HashPassword(inputtext, salt, hash);
     new DBResult:res = DB_ExecuteQuery(gDB, "UPDATE accounts SET hash = '%q', salt = '%q' WHERE id = %d AND hash = '%q'", hash, salt, racun, gSettingsStariHash[playerid]);
     gSettingsStariHash[playerid][0] = EOS;
-    if (res == DBResult:0) return print("[Settings] Spremanje lozinke nije uspjelo."), SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
+    if (res == DBResult:0) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
     DB_FreeResultSet(res);
     res = DB_ExecuteQuery(gDB, "SELECT 1 FROM accounts WHERE id = %d AND hash = '%q'", racun, hash);
-    if (res == DBResult:0) return print("[Settings] Provjera spremljene lozinke nije uspjela."), SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
+    if (res == DBResult:0) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
     new uspjeh = DB_GetRowCount(res);
     DB_FreeResultSet(res);
     if (!uspjeh) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Lozinka nije promijenjena. Pokusajte ponovno."));

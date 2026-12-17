@@ -241,7 +241,6 @@ PovratakSpremi(playerid)
     new DBResult:res = DB_ExecuteQuery(gDB, "INSERT OR REPLACE INTO player_lastpos (account, x, y, z, a, interior, world, time) VALUES (%d, %f, %f, %f, %f, %d, %d, %d)", gAccountId[playerid], x, y, z, a, interijer, svijet, gettime());
     if (res == DBResult:0)
     {
-        print("[Settings] Spremanje zadnje pozicije nije uspjelo.");
         return;
     }
     DB_FreeResultSet(res);
@@ -259,7 +258,6 @@ PovratakSpawn(playerid)
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT x, y, z, a, interior, world, time FROM player_lastpos WHERE account = %d", gAccountId[playerid]);
     if (res == DBResult:0)
     {
-        print("[Settings] Ucitavanje zadnje pozicije nije uspjelo.");
         SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Podaci nisu dostupni. Pokusajte ponovno."));
         return;
     }

@@ -121,10 +121,8 @@ AdminDajNovac(playerid, const params[])
     new amount = strval(p2), target = FindPlayer(p1);
     if (target == INVALID_PLAYER_ID || !gUlogiran[target]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac nije pronaden."));
     if (!amount || !DajNovac(target, amount)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Neispravan iznos (igrac ima $%d)."), gNovac[target]);
-    new an[MAX_PLAYER_NAME + 1], tn[MAX_PLAYER_NAME + 1];
-    GetPlayerName(playerid, an, sizeof an);
+    new tn[MAX_PLAYER_NAME + 1];
     GetPlayerName(target, tn, sizeof tn);
-    printf("[MRP] novac: %s -> %s %d (sada %d)", an, tn, amount, gNovac[target]);
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "%s sada ima $%d."), tn, gNovac[target]);
     SendClientMessage(target, COLOR_ADMIN, T(target, "Admin vam je %s $%d."), amount > 0 ? T(target, "dao") : T(target, "oduzeo"), amount > 0 ? amount : -amount);
     return 1;
@@ -742,7 +740,6 @@ CMD:dajoruzje(playerid, params[])
         if (municija > 0) GiveItem(target, ammo, municija);
     }
     else municija = 0;
-    printf("[MRP] oruzje: %d -> %d %s +%d municije", playerid, target, gItems[item][ITEM_NAME], municija);
     SendClientMessage(target, COLOR_INFO, T(target, "Admin vam je dao: %s (%d municije)."), T(target, gItems[item][ITEM_NAME]), municija);
     return SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Dali ste %s igracu %s (%d municije)."), T(playerid, gItems[item][ITEM_NAME]), GetRPIme(target), municija);
 }
@@ -764,10 +761,8 @@ AdminGiveItem(playerid, const params[])
     if (!PredmetZaAdmina(item)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Taj predmet se ne daje ovdje. Oruzje: /dajoruzje."));
     if (!amount || !GiveItem(target, item, amount))
         return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Neispravna kolicina (igrac ima %d, najvise %d)."), gInv[target][item], gItems[item][ITEM_MAX]);
-    new an[MAX_PLAYER_NAME + 1], tn[MAX_PLAYER_NAME + 1];
-    GetPlayerName(playerid, an, sizeof an);
+    new tn[MAX_PLAYER_NAME + 1];
     GetPlayerName(target, tn, sizeof tn);
-    printf("[MRP] predmet: %s -> %s %s %d (sada %d)", an, tn, gItems[item][ITEM_NAME], amount, gInv[target][item]);
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "%s sada ima %d %s %s."), tn, gInv[target][item], T(playerid, gItems[item][ITEM_UNIT]), T(playerid, gItems[item][ITEM_NAME]));
     return 1;
 }

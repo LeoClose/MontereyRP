@@ -66,7 +66,6 @@ public AdminOznakeTick()
         if (razina) format(tekst, sizeof tekst, "{%s}(( %s ))", gAdminBoje[razina], gRankName[razina]);
         if (gPremium[i] && !razina) strcat(tekst, "{FFFFFF}(( PREMIUM ))");
         gAdminBadge[i] = OznakaStvori(tekst, 0xFFFFFFFF, 0.0, 0.0, 0.5, 40.0, i, INVALID_VEHICLE_ID, 1, svijet, unutra);
-        if (!_:gAdminBadge[i]) printf("[Admin] Nije moguce stvoriti oznaku igraca %d.", i);
         gAdminOznakaSvijet[i] = svijet;
         gAdminOznakaInt[i] = unutra;
         gAdminOznakaRank[i] = razina;
@@ -143,7 +142,6 @@ PostaviAdmina(const name[], level)
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id FROM accounts WHERE name = '%q'", name);
     if (res == DBResult:0)
     {
-        printf("[Admin] Provjera admin racuna nije uspjela.");
         return -1;
     }
     new found = DB_GetRowCount(res);
@@ -152,7 +150,6 @@ PostaviAdmina(const name[], level)
     res = DB_ExecuteQuery(gDB, "UPDATE accounts SET admin = %d WHERE name = '%q'", level, name);
     if (res == DBResult:0)
     {
-        printf("[Admin] Spremanje admin razine nije uspjelo.");
         return -1;
     }
     DB_FreeResultSet(res);
@@ -1066,7 +1063,6 @@ static AdminRespawnPokreni(playerid)
     gAdminRespawnTimer = SetTimer("AdminRespawnVozila", 20000, false);
     if (!gAdminRespawnTimer)
     {
-        print("[Admin] Pokretanje timera za respawn vozila nije uspjelo.");
         return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Respawn vozila nije uspio."));
     }
     AdminRespawnPoruka("Respawn vozila je pokrenut! Imate 20 sekundi da udete u vozilo i zadrzite ga.");
@@ -1140,7 +1136,6 @@ CMD:agun(playerid, params[])
     }
     new item = -1;
     for (new i = 0; i < BROJ_ITEMA; i++) if (gItems[i][ITEM_WEAPON] == weaponid) { item = i; break; }
-    printf("[MRP] agun: %s -> %s weapon %d +%d municije", GetRPIme(playerid), GetRPIme(target), weaponid, municija);
     SendClientMessage(target, COLOR_INFO, T(target, "Admin vam je dao %s (ID %d, municija %d)."), T(target, gItems[item][ITEM_NAME]), weaponid, municija);
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Igrac %s je dobio %s (ID %d, municija %d)."), GetRPIme(target), T(playerid, gItems[item][ITEM_NAME]), weaponid, municija);
     return 1;

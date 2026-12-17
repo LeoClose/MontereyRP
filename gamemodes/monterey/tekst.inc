@@ -3362,7 +3362,6 @@ TekstPokreni()
     for (new id = 0; id < sizeof gTekst; id++)
         for (new l = 1; l < BROJ_JEZIKA; l++)
             if (gTekst[id][l][0]) Tekst_Dodaj(l, gTekst[id][0], gTekst[id][l]);
-    printf("[MRP] tekst: %d prijevoda (en).", Tekst_Broj(1));
 }
 
 T(playerid, const hr[])

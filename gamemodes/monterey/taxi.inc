@@ -194,7 +194,6 @@ static TaksiUcitajStanice()
     {
         gTaksi[s][tDb] = DB_GetFieldInt(res, 0);
         if (TaksiStanica(s, DB_GetFieldFloat(res, 1), DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3))) s++;
-        else printf("[MRP] Taksi stanica %d nije blizu ceste.", DB_GetFieldInt(res, 0));
         DB_SelectNextRow(res);
     }
     DB_FreeResultSet(res);

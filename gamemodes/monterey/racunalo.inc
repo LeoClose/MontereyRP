@@ -108,7 +108,7 @@ static const gWeb[][E_WEB] = {
     { "ljubav.ls", "Ljubav.ls", "Tisuce samaca u vasem kvartu. Vecina ih je naoruzana.", "ljubav dating spoj cura decko romantika", 0, "Pronadite srodnu dusu u Los Santosu.~n~~n~Nasi korisnici traze iskrenost, humor~n~i nekoga ciji auto nije ukraden.~n~~n~Registracija je trenutno zatvorena." },
     { "goggle.ls/o-nama", "O Goggleu", "Znamo sto ste trazili proslog ljeta.", "goggle privatnost podaci nama", 0, "Goggle prikuplja sve vase podatke kako bi vam~n~pokazao bolje reklame.~n~~n~Vasa privatnost nam je vazna.~n~Zato je prodajemo samo najboljima.~n~~n~Goggle - Vidimo sve." }
 };
-static gWebStr[MAX_PLAYERS], gWebSajt[MAX_PLAYERS], gWebUpit[MAX_PLAYERS][32], gWebRez[MAX_PLAYERS][WB_REDOVA];
+static bool:gLsPolje[MAX_PLAYERS], Float:gLsPoljeW[MAX_PLAYERS], gWebStr[MAX_PLAYERS], gWebSajt[MAX_PLAYERS], gWebUpit[MAX_PLAYERS][32], gWebRez[MAX_PLAYERS][WB_REDOVA];
 static gIgraProtivnik[MAX_PLAYERS] = { INVALID_PLAYER_ID, ... }, gIgraIzazov[MAX_PLAYERS] = { INVALID_PLAYER_ID, ... }, gIgraBoja[MAX_PLAYERS], gIgraPotez[MAX_PLAYERS], gIgraPloca[MAX_PLAYERS][IGRA_POLJA char];
 enum { IM_IZBOR, IM_LOBI_CETIRI }
 enum { IGR_NISTA, IGR_CETIRI }
@@ -753,6 +753,7 @@ static LsAkcije(playerid, const prva[], const druga[] = "", const treca[] = "", 
     if (treca[0]) n++;
     if (cetvrta[0]) n++;
     new Float:w = (230.0 - 6.0 * float(n - 1)) / float(n);
+    gLsPolje[playerid] = false;
     for (new i = 0; i < 4; i++)
     {
         PcAkcijaPoz(playerid, i, 145.0 + w / 2.0 + float(i) * (w + 6.0), w);
@@ -777,6 +778,8 @@ static LsPisi(playerid, const mjesto[], const druga[] = "", const treca[] = "")
     PcPostavi(playerid, PTD_AKCIJA, mjesto);
     PcPostavi(playerid, PTD_AKCIJA + 1, druga, druga[0] != 0);
     PcPostavi(playerid, PTD_AKCIJA + 2, treca, treca[0] != 0);
+    gLsPolje[playerid] = true;
+    gLsPoljeW[playerid] = w;
 }
 
 static bool:PcPotvrdi(playerid, i, kod)
@@ -2661,10 +2664,43 @@ static VijestiObjavi(playerid)
     return PcNatrag(playerid);
 }
 
+static bool:PcUnosPolje(playerid, akcija)
+{
+    if (!UnosPluginIma(playerid)) return false;
+    new Float:x, Float:y, Float:w, PlayerText:polje, Float:lx = 0.15, Float:ly = 0.74;
+    if (gPcEkran[playerid] == PCE_INTERNET && akcija == PC_WEB)
+    {
+        new bool:pocetna = gWebStr[playerid] == WS_POCETNA;
+        polje = gPc[playerid][PTD_WEB + (pocetna ? WB_POLJE : WB_ADRESA)];
+        x = pocetna ? 150.0 : 114.0;
+        y = pocetna ? 106.0 : 39.5;
+        w = pocetna ? 160.0 : 258.0;
+    }
+    else if (gPcEkran[playerid] == PCE_LIFESTALKER && gLsPolje[playerid] && (akcija == PC_OBJAVA || akcija == PC_KOMENTAR || akcija == PC_PORUKA || akcija == PC_GRUPA_PORUKA || akcija == PC_TRAZI))
+    {
+        polje = gPc[playerid][PTD_AKCIJA];
+        x = 149.0;
+        y = 190.0;
+        w = gLsPoljeW[playerid] - 8.0;
+        lx = 0.17;
+        ly = 0.85;
+    }
+    else return false;
+    TdTekstAko(playerid, polje, "_");
+    UnosUgradiPolje(playerid, PC_X + PcPX(x), PC_Y + PcPY(y), w * PC_SX, 0x202124FF, lx * PC_SX, ly * PC_SY);
+    return true;
+}
+
 static PcUnos(playerid, akcija, const tekst[])
 {
     gPcAkcija[playerid] = akcija;
     new bool:ls = gPcEkran[playerid] == PCE_LIFESTALKER, bool:emoji = ls && (akcija == PC_OBJAVA || akcija == PC_KOMENTAR || akcija == PC_PORUKA || akcija == PC_GRUPA_PORUKA);
+    if (PcUnosPolje(playerid, akcija))
+    {
+        PrikaziDialog(playerid, DLG_PC_UNOS, DIALOG_STYLE_INPUT, T(playerid, gPcAplikacije[gPcEkran[playerid]]), tekst, T(playerid, "Potvrdi"), T(playerid, "Natrag"));
+        if (emoji && UnosUgradjen(playerid)) for (new e = 0; e < 4; e++) PlayerTextDrawShow(playerid, gPc[playerid][PTD_LSBIRAJ + e]);
+        return 1;
+    }
     new Float:lijevo = ls ? 145.0 : 86.0, Float:desno = emoji ? 353.0 : 375.0;
     UnosUgradi(playerid, PC_X + PcPX(lijevo), PC_Y + PcPY(203.0), (desno - lijevo) * PC_SX, true, 0xFFFFFFFF, ls ? 0xC9CED6FF : 0xF0F2F5FF, 0x202020FF, ls ? 0xE91E63FF : 0x0078D4FF);
     PrikaziDialog(playerid, DLG_PC_UNOS, DIALOG_STYLE_INPUT, T(playerid, gPcAplikacije[gPcEkran[playerid]]), tekst, T(playerid, "Potvrdi"), T(playerid, "Natrag"));
@@ -2698,6 +2734,7 @@ PcKlik(playerid, PlayerText:td)
         }
         UnosSakrij(playerid);
         PcSakrij(playerid, PTD_LSBIRAJ, 4);
+        PcEkran(playerid, gPcEkran[playerid]);
     }
     if (!PcBlizu(playerid))
     {
