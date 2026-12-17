@@ -55,6 +55,8 @@
 #define PRELET_MALI_MS      120000
 #define PRELET_VELIKI_MS    200000
 #define PRELET_KORAK_MS     10000
+#define PRELET_LSIA_DOMET   1800.0
+#define PRELET_ROK_MS       180000
 
 enum { ATD_POZADINA, ATD_NASLOV, ATD_TRAKA, ATD_PODNASLOV, ATD_DNO, ATD_INFO, ATD_POMOC, ATD_ODOBRI, ATD_CEKAJ, ATD_RED }
 
@@ -388,13 +390,14 @@ static AvionPauza(i)
     return AvionInst(i) ? ATC_PAUZA_MIN_MS + random(ATC_PAUZA_MAX_MS - ATC_PAUZA_MIN_MS) : AVION_PAUZA_MIN_MS + random(AVION_PAUZA_MAX_MS - AVION_PAUZA_MIN_MS);
 }
 
-static gPreletNpc[PRELET_BROJ], gPreletVozilo[PRELET_BROJ], gPreletCilj[PRELET_BROJ][4], gPreletZadnji[MAX_PLAYERS][2];
+static gPreletNpc[PRELET_BROJ], gPreletVozilo[PRELET_BROJ], gPreletCilj[PRELET_BROJ][4], gPreletOd[PRELET_BROJ], gPreletZadnji[MAX_PLAYERS][2];
 static const gPreletMali[] = { 593, 511, 512 };
 
 forward PreletKorak();
 public PreletKorak()
 {
     new sad = GetTickCount(), od = random(MAX_PLAYERS);
+    for (new i = 0; i < PRELET_BROJ; i++) if (gPreletVozilo[i] && sad - gPreletOd[i] > PRELET_ROK_MS) PreletUkloni(i);
     for (new k = 0; k < MAX_PLAYERS; k++)
     {
         new p = (od + k) % MAX_PLAYERS;
@@ -406,12 +409,16 @@ public PreletKorak()
         }
         new vrsta = sad - gPreletZadnji[p][1] >= PRELET_VELIKI_MS ? 1 : sad - gPreletZadnji[p][0] >= PRELET_MALI_MS ? 0 : -1;
         if (vrsta < 0) continue;
+        new Float:px, Float:py, Float:pz;
+        GetPlayerPos(p, px, py, pz);
+        if (VectorSize(px - 1750.0, py + 2450.0, 0.0) < PRELET_LSIA_DOMET) continue;
         new i = 0;
         while (i < PRELET_BROJ && gPreletVozilo[i]) i++;
         if (i == PRELET_BROJ) return;
         new Float:x, Float:y, Float:z, Float:kut = float(random(360)), Float:fx = -floatsin(kut, degrees), Float:fy = floatcos(kut, degrees), Float:visina = vrsta ? 200.0 : 110.0;
         GetPlayerPos(p, x, y, z);
         new model = vrsta ? 577 : gPreletMali[random(sizeof gPreletMali)];
+        if (VectorSize(x - fx * 340.0 - 1750.0, y - fy * 340.0 + 2450.0, 0.0) < PRELET_LSIA_DOMET || VectorSize(x + fx * 700.0 - 1750.0, y + fy * 700.0 + 2450.0, 0.0) < PRELET_LSIA_DOMET) continue;
         new v = CreateVehicle(model, x - fx * 340.0, y - fy * 340.0, z + visina, kut, -1, -1, -1);
         if (v == INVALID_VEHICLE_ID) return;
         new lik = Lik_Stvori(AVION_SKIN, x - fx * 340.0, y - fy * 340.0, z + visina, kut);
@@ -425,6 +432,7 @@ public PreletKorak()
         Lik_UVozilo(lik, v, 0);
         gPreletVozilo[i] = v;
         gPreletNpc[i] = lik;
+        gPreletOd[i] = sad;
         gPreletCilj[i][0] = _:(x + fx * 700.0);
         gPreletCilj[i][1] = _:(y + fy * 700.0);
         gPreletCilj[i][2] = _:(z + visina);
@@ -687,7 +695,7 @@ static bool:AvionSlobodno(i, zahtjev)
         case ATC_SLIJETANJE: return !gInstJuzna[k];
         case ATC_RULANJE: return mali || !gInstSjeverna[k];
         case ATC_GURANJE: return mali ? !gInstJuzna[k] : !gInstSjeverna[k];
-        case ATC_POLIJETANJE: return mali ? (!gInstJuzna[k] || gInstJuzna[k] == id) : (!gInstSjeverna[k] || gInstSjeverna[k] == id);
+        case ATC_POLIJETANJE: return mali ? (!gInstJuzna[k] || gInstJuzna[k] == id) : ((!gInstSjeverna[k] || gInstSjeverna[k] == id) && (k || !gInstJuzna[k] || gInstJuzna[k] == id));
     }
     return true;
 }

@@ -687,6 +687,11 @@ static bool:TrakaStvori(playerid, gumbi, bool:jezik)
         }
         new PlayerText:t = CreatePlayerTextDraw(playerid, -20.0, -20.0, "_");
         if (t == INVALID_PLAYER_TEXT_DRAW) break;
+        if (_:t >= _:MAX_PLAYER_TEXT_DRAWS - TRAKA_VRH)
+        {
+            PlayerTextDrawDestroy(playerid, t);
+            break;
+        }
         if (_:t < od)
         {
             punilo[n++] = t;

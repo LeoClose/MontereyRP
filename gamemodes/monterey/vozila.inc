@@ -978,7 +978,9 @@ static bool:HeliVidi(playerid, &bool:vijest, bool:prati = false)
         if (VectorSize(hx - x, hy - y, hz - z) > HELI_DOMET || Kolizija_Zraka(hx, hy, hz - 2.0, x, y, z + 0.5)) continue;
         vidi = true;
         if (i >= HELI_LSPD) vijest = true;
-        if (prati) HeliPrati(i, playerid);
+        if (!prati) continue;
+        HeliPrati(i, playerid);
+        gHeliPratiDo[i] = GetTickCount() + HELI_PRATI_MS;
     }
     return vidi;
 }
