@@ -51,6 +51,10 @@
 #define ATC_TD_RED          14.0
 #define ATC_BRZINA          2.5
 #define ATC_STOLICA_DOMET   1.2
+#define PRELET_BROJ         4
+#define PRELET_MALI_MS      120000
+#define PRELET_VELIKI_MS    200000
+#define PRELET_KORAK_MS     10000
 
 enum { ATD_POZADINA, ATD_NASLOV, ATD_TRAKA, ATD_PODNASLOV, ATD_DNO, ATD_INFO, ATD_POMOC, ATD_ODOBRI, ATD_CEKAJ, ATD_RED }
 
@@ -384,8 +388,88 @@ static AvionPauza(i)
     return AvionInst(i) ? ATC_PAUZA_MIN_MS + random(ATC_PAUZA_MAX_MS - ATC_PAUZA_MIN_MS) : AVION_PAUZA_MIN_MS + random(AVION_PAUZA_MAX_MS - AVION_PAUZA_MIN_MS);
 }
 
+static gPreletNpc[PRELET_BROJ], gPreletVozilo[PRELET_BROJ], gPreletCilj[PRELET_BROJ][4], gPreletZadnji[MAX_PLAYERS][2];
+static const gPreletMali[] = { 593, 511, 512 };
+
+forward PreletKorak();
+public PreletKorak()
+{
+    new sad = GetTickCount(), od = random(MAX_PLAYERS);
+    for (new k = 0; k < MAX_PLAYERS; k++)
+    {
+        new p = (od + k) % MAX_PLAYERS;
+        if (!IsPlayerConnected(p) || !gUlogiran[p] || GetPlayerInterior(p) || GetPlayerVirtualWorld(p) || GetPlayerState(p) == PLAYER_STATE_SPECTATING) continue;
+        if (!gPreletZadnji[p][0])
+        {
+            gPreletZadnji[p][0] = gPreletZadnji[p][1] = sad;
+            continue;
+        }
+        new vrsta = sad - gPreletZadnji[p][1] >= PRELET_VELIKI_MS ? 1 : sad - gPreletZadnji[p][0] >= PRELET_MALI_MS ? 0 : -1;
+        if (vrsta < 0) continue;
+        new i = 0;
+        while (i < PRELET_BROJ && gPreletVozilo[i]) i++;
+        if (i == PRELET_BROJ) return;
+        new Float:x, Float:y, Float:z, Float:kut = float(random(360)), Float:fx = -floatsin(kut, degrees), Float:fy = floatcos(kut, degrees), Float:visina = vrsta ? 200.0 : 110.0;
+        GetPlayerPos(p, x, y, z);
+        new model = vrsta ? 577 : gPreletMali[random(sizeof gPreletMali)];
+        new v = CreateVehicle(model, x - fx * 340.0, y - fy * 340.0, z + visina, kut, -1, -1, -1);
+        if (v == INVALID_VEHICLE_ID) return;
+        new lik = Lik_Stvori(AVION_SKIN, x - fx * 340.0, y - fy * 340.0, z + visina, kut);
+        if (lik == INVALID_LIK)
+        {
+            DestroyVehicle(v);
+            return;
+        }
+        Lik_Neranjiv(lik, true);
+        SetVehicleParamsEx(v, 1, 1, 0, 0, 0, 0, 0);
+        Lik_UVozilo(lik, v, 0);
+        gPreletVozilo[i] = v;
+        gPreletNpc[i] = lik;
+        gPreletCilj[i][0] = _:(x + fx * 700.0);
+        gPreletCilj[i][1] = _:(y + fy * 700.0);
+        gPreletCilj[i][2] = _:(z + visina);
+        gPreletCilj[i][3] = _:(vrsta ? 70.0 : 40.0);
+        gPreletZadnji[p][0] = sad;
+        if (vrsta) gPreletZadnji[p][1] = sad;
+        SetTimerEx("PreletKreni", 1000, false, "ii", i, v);
+        return;
+    }
+}
+
+forward PreletKreni(i, v);
+public PreletKreni(i, v)
+{
+    if (gPreletVozilo[i] != v || !Lik_Leti(gPreletNpc[i], Float:gPreletCilj[i][0], Float:gPreletCilj[i][1], Float:gPreletCilj[i][2], Float:gPreletCilj[i][3])) PreletUkloni(i);
+}
+
+static PreletUkloni(i)
+{
+    if (gPreletNpc[i] != INVALID_LIK) Lik_Ukloni(gPreletNpc[i]);
+    if (gPreletVozilo[i]) DestroyVehicle(gPreletVozilo[i]);
+    gPreletNpc[i] = INVALID_LIK;
+    gPreletVozilo[i] = 0;
+}
+
+PreletStigao(lik)
+{
+    for (new i = 0; i < PRELET_BROJ; i++)
+    {
+        if (!gPreletVozilo[i] || gPreletNpc[i] != lik) continue;
+        PreletUkloni(i);
+        return 1;
+    }
+    return 0;
+}
+
+PreletDisconnect(playerid)
+{
+    gPreletZadnji[playerid][0] = gPreletZadnji[playerid][1] = 0;
+}
+
 InitAvioni()
 {
+    for (new i = 0; i < PRELET_BROJ; i++) gPreletNpc[i] = INVALID_LIK;
+    SetTimer("PreletKorak", PRELET_KORAK_MS, true);
     ZoneAerodromi();
     for (new k = 1; k < AVION_INSTANCI; k++) for (new s = 0; s < sizeof gAtcStolice; s++) InterakcijaZona(gAtcStolice[s][0], gAtcStolice[s][1], gAtcStolice[s][2], ATC_STOLICA_DOMET, AVION_ATC_SVIJET + k, 0, SAVJET_ALT);
     for (new i = 0; i < AVION_SLOTOVA; i++) gAvionNpc[i] = INVALID_LIK;
@@ -545,7 +629,7 @@ static AvionSnimka(i, seg)
     new ime[16], od = 0;
     format(ime, sizeof ime, "av_%d_%d", seg, gAvionModel[i]);
     if (AvionInst(i) && gAvionFaza[i] == AF_DOLAZAK && seg >= 0 && seg < 3) od = gAvionPrilazOd[seg][AvionKlasa(gAvionModel[i]) == AK_VELIKI ? 1 : 0];
-    if (!Lik_Snimka(gAvionNpc[i], ime, od, !AvionInst(i) || (seg >= SEG_POLIJETANJE && seg < SEG_POLIJETANJE + 6) ? 1.0 : ATC_BRZINA)) AvionKraj(i);
+    if (!Lik_LetiRutom(gAvionNpc[i], ime, od, !AvionInst(i) || (seg >= SEG_POLIJETANJE && seg < SEG_POLIJETANJE + 6) ? 1.0 : ATC_BRZINA)) AvionKraj(i);
 }
 
 AtcKazna(playerid)
@@ -1157,6 +1241,12 @@ AvionPlaybackEnd(lik)
 
 AvionMrtav(v)
 {
+    for (new i = 0; i < PRELET_BROJ; i++)
+    {
+        if (gPreletVozilo[i] != v) continue;
+        PreletUkloni(i);
+        return 1;
+    }
     for (new i = 0; i < AVION_SLOTOVA; i++)
     {
         if (!gAvionVozilo[i] || gAvionVozilo[i] != v) continue;

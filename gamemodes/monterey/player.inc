@@ -115,6 +115,7 @@ public OnPlayerDisconnect(playerid, reason)
     UnosDisconnect(playerid);
     ZvukDisconnect(playerid);
     SlucajDisconnect(playerid);
+    PreletDisconnect(playerid);
     gPrenosZamrz[playerid] = 0;
     if (IsPlayerNPC(playerid)) return 1;
     JezikDisconnect(playerid);

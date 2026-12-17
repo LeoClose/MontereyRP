@@ -10,6 +10,8 @@ public OnLikStigao(lik)
     if (KurvaPomak(lik)) return 1;
     if (TaksiLikStigao(lik)) return 1;
     if (BankaLikStigao(lik)) return 1;
+    if (HeliStigao(lik)) return 1;
+    if (PreletStigao(lik)) return 1;
     return 1;
 }
 

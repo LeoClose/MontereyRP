@@ -859,6 +859,7 @@ MaricaKey(playerid, KEY:newkeys, KEY:oldkeys)
 #define HELI_START_MS       3000
 #define HELI_RAZMAK_MS      200
 #define HELI_RESPAWN_MS     60000
+#define HELI_PRATI_MS       45000
 
 static const Float:gHeliStart[HELI_BROJ][4] = {
     { 400.0, -1800.0, 65.0, 38.55 },
@@ -876,11 +877,12 @@ static const Float:gHeliStart[HELI_BROJ][4] = {
     { 2583.38, -2197.27, 92.83, 87.96 }
 };
 
-static gHeliNpc[HELI_BROJ], gHeliVozilo[HELI_BROJ], gHeliZapis[MAX_PLAYERS], gHeliVijest;
+static gHeliNpc[HELI_BROJ], gHeliVozilo[HELI_BROJ], gHeliZapis[MAX_PLAYERS], gHeliVijest, gHeliPrati[HELI_BROJ], gHeliPratiDo[HELI_BROJ], bool:gHeliVraca[HELI_BROJ];
 
 InitHeli()
 {
     for (new i = 0; i < HELI_BROJ; i++) SetTimerEx("HeliStvori", HELI_START_MS + i * HELI_RAZMAK_MS, false, "i", i);
+    SetTimer("HeliPratnja", 1000, true);
 }
 
 forward HeliStvori(i);
@@ -908,7 +910,49 @@ public HeliLeti(i)
     if (!gHeliVozilo[i]) return;
     new ime[16];
     format(ime, sizeof ime, i < HELI_LSPD ? ("heli_lspd_%d") : ("heli_news_%d"), i < HELI_LSPD ? i + 1 : i - HELI_LSPD + 1);
-    Lik_Snimka(gHeliNpc[i], ime);
+    gHeliPrati[i] = 0;
+    gHeliVraca[i] = false;
+    Lik_LetiRutom(gHeliNpc[i], ime);
+}
+
+static HeliPrati(i, playerid)
+{
+    new Float:x, Float:y, Float:z;
+    GetPlayerPos(playerid, x, y, z);
+    if (!gHeliPrati[i]) gHeliPratiDo[i] = GetTickCount() + HELI_PRATI_MS;
+    gHeliPrati[i] = playerid + 1;
+    gHeliVraca[i] = false;
+    Lik_LetiOko(gHeliNpc[i], x, y, z + 45.0, 35.0, 22.0);
+}
+
+static HeliVrati(i)
+{
+    gHeliPrati[i] = 0;
+    gHeliVraca[i] = true;
+    Lik_Leti(gHeliNpc[i], gHeliStart[i][0], gHeliStart[i][1], gHeliStart[i][2], 30.0);
+}
+
+forward HeliPratnja();
+public HeliPratnja()
+{
+    for (new i = 0; i < HELI_BROJ; i++)
+    {
+        if (!gHeliVozilo[i] || !gHeliPrati[i]) continue;
+        new p = gHeliPrati[i] - 1;
+        if (!IsPlayerConnected(p) || !gUlogiran[p] || GetPlayerInterior(p) || GetPlayerVirtualWorld(p) || GetTickCount() - gHeliPratiDo[i] >= 0) HeliVrati(i);
+        else HeliPrati(i, p);
+    }
+}
+
+HeliStigao(lik)
+{
+    for (new i = 0; i < HELI_BROJ; i++)
+    {
+        if (!gHeliVozilo[i] || gHeliNpc[i] != lik || !gHeliVraca[i]) continue;
+        HeliLeti(i);
+        return 1;
+    }
+    return 0;
 }
 
 HeliSnimkaKraj(lik)
@@ -922,7 +966,7 @@ HeliSnimkaKraj(lik)
     return 0;
 }
 
-static bool:HeliVidi(playerid, &bool:vijest)
+static bool:HeliVidi(playerid, &bool:vijest, bool:prati = false)
 {
     if (!gUlogiran[playerid] || GetPlayerInterior(playerid) || GetPlayerVirtualWorld(playerid) || PolicajacNaDuznosti(playerid)) return false;
     new Float:x, Float:y, Float:z, Float:hx, Float:hy, Float:hz, bool:vidi = false;
@@ -934,6 +978,7 @@ static bool:HeliVidi(playerid, &bool:vijest)
         if (VectorSize(hx - x, hy - y, hz - z) > HELI_DOMET || Kolizija_Zraka(hx, hy, hz - 2.0, x, y, z + 0.5)) continue;
         vidi = true;
         if (i >= HELI_LSPD) vijest = true;
+        if (prati) HeliPrati(i, playerid);
     }
     return vidi;
 }
@@ -955,7 +1000,7 @@ static HeliPrijava(playerid)
 HeliPucnjava(playerid, BULLET_HIT_TYPE:hittype)
 {
     new bool:vijest = false;
-    if (hittype != BULLET_HIT_TYPE_PLAYER || !HeliVidi(playerid, vijest)) return;
+    if (hittype != BULLET_HIT_TYPE_PLAYER || !HeliVidi(playerid, vijest, true)) return;
     HeliPrijava(playerid);
     new sad = GetTickCount();
     if (vijest && sad - gHeliVijest >= HELI_VIJEST_MS)
@@ -970,7 +1015,7 @@ HeliPucnjava(playerid, BULLET_HIT_TYPE:hittype)
 static HeliKradja(playerid)
 {
     new bool:vijest = false;
-    if (HeliVidi(playerid, vijest)) HeliPrijava(playerid);
+    if (HeliVidi(playerid, vijest, true)) HeliPrijava(playerid);
 }
 
 VoziloSmjer(v, &Float:x, &Float:y, &Float:z, &Float:fx, &Float:fy)
