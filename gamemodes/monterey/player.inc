@@ -200,7 +200,6 @@ public OnPlayerSpawn(playerid)
     if (IsPlayerNPC(playerid)) return 1;
     ShowHud(playerid);
     ZvukSpawn(playerid);
-    LoginSpawn(playerid);
     StetaSpawn(playerid);
     AntiCheatSpawn(playerid);
     SetPlayerSkillLevel(playerid, WEAPONSKILL_MICRO_UZI, SMG_VJESTINA);
@@ -225,6 +224,7 @@ public OnPlayerSpawn(playerid)
     RanjenBolnica(playerid);
     SpecSpawn(playerid);
     FpsSpawn(playerid);
+    LoginSpawn(playerid);
     return 1;
 }
 

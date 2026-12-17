@@ -123,6 +123,17 @@ public LoginOrbita(playerid, token, o, korak)
 LoginUlaz(playerid)
 {
     LoginTdSakrij(playerid);
+    if (SettingsUcitaj(playerid))
+    {
+        UcitajClana(playerid);
+        PolicijaPrijava(playerid);
+        if (HqIzborPrijava(playerid)) return;
+    }
+    LoginZatamni(playerid);
+}
+
+LoginZatamni(playerid)
+{
     gLoginFade[playerid] = true;
     Fade(playerid, 0);
     SetTimerEx("LoginUlazKraj", FADE_SLOJEVA * FADE_KORAK_MS + 300, false, "ii", playerid, gAccountId[playerid]);
@@ -139,7 +150,7 @@ LoginSpawn(playerid)
 {
     if (!gLoginFade[playerid]) return;
     gLoginFade[playerid] = false;
-    Fade(playerid, FADE_SLOJEVA + 1);
+    if (!gPrenosZamrz[playerid]) Fade(playerid, FADE_SLOJEVA + 1);
 }
 
 LoginTdSakrij(playerid)

@@ -779,7 +779,7 @@ static HqIzborGotov(playerid, u)
     gHqIzbor[playerid] = u;
     HqIzborZatvori(playerid);
     CancelSelectTextDraw(playerid);
-    TogglePlayerSpectating(playerid, false);
+    LoginZatamni(playerid);
 }
 
 bool:HqIzborKlik(playerid, PlayerText:td)
