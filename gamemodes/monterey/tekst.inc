@@ -1336,6 +1336,7 @@ static const gTekst[][BROJ_JEZIKA][] = {
     { "Sati igre", "Playtime", "Время игры", "Tiempo de juego", "Oyun suresi", "Sati igre" },
     { "Organizacija", "Organisation", "Организация", "Organizacion", "Organizasyon", "Organizacija" },
     { "Civil", "Civilian", "Гражданский", "Civil", "Sivil", "Civil" },
+    { "  /prison - teleport u zatvor", "  /prison - teleport to the prison", "  /prison - телепорт в тюрьму", "  /prison - teletransporte a la prision", "  /prison - hapishaneye isinlan", "  /prison - teleport u zatvor" },
     { "  /jetpack - ukljuci ili iskljuci jetpack", "  /jetpack - toggle jetpack", "  /jetpack - включить или выключить джетпак", "  /jetpack - activar o desactivar el jetpack", "  /jetpack - jetpack ac veya kapat", "  /jetpack - ukljuci ili iskljuci jetpack" },
     { "  /time [0-23] - sat, /weather [0-22] - vrijeme na serveru", "  /time [0-23] - hour, /weather [0-22] - server weather", "  /time [0-23] - час, /weather [0-22] - погода на сервере", "  /time [0-23] - hora, /weather [0-22] - clima del servidor", "  /time [0-23] - saat, /weather [0-22] - sunucu havasi", "  /time [0-23] - sat, /weather [0-22] - vreme na serveru" },
     { "Koristenje: /weather [ID 0-22]", "Usage: /weather [ID 0-22]", "Использование: /weather [ID 0-22]", "Uso: /weather [ID 0-22]", "Kullanim: /weather [ID 0-22]", "Koriscenje: /weather [ID 0-22]" },

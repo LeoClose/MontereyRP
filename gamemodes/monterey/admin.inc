@@ -455,6 +455,17 @@ CMD:weather(playerid, params[])
     return SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Vrijeme na serveru postavljeno je na ID %d."), vrijeme);
 }
 
+#define ZATVOR_UNUTRA_INT   25
+#define ZATVOR_UNUTRA_POS   1772.0, -1572.8, 1735.0
+#define ZATVOR_UNUTRA_A     90.0
+
+CMD:prison(playerid, params[])
+{
+    if (!ProvjeriOvlasti(playerid, 1)) return 1;
+    PrebaciIgraca(playerid, ZATVOR_UNUTRA_INT, 0, ZATVOR_UNUTRA_POS, ZATVOR_UNUTRA_A);
+    return 1;
+}
+
 CMD:jetpack(playerid, params[])
 {
     if (!ProvjeriOvlasti(playerid, 1)) return 1;

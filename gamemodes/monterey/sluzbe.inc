@@ -27,6 +27,13 @@
 #define MEHANICAR_GUME      200
 #define BOLNICA_SPAWN_CIJENA 1500
 #define BOLNICA_CRNO_MS     1000
+#define BOLNICA_INT_ID      26
+#define BOLNICA_VANI        1551.8, -1681.0, 15.4
+#define BOLNICA_VANI_A      90.0
+#define BOLNICA_UNUTRA      2569.6, 1308.3, 866.3
+#define BOLNICA_UNUTRA_A    180.0
+#define BOLNICA_IZLAZ       2569.6, 1309.3, 866.3
+#define BOLNICA_ULAZ_DOMET  2.0
 #define MEHANICAR_ODVOZ     2500
 #define MEHANICAR_ODVOZ_MS  20000
 #define MEHANICAR_ODVOZ_SVIJET 9900
@@ -1526,3 +1533,24 @@ CMD:odustani(playerid, params[])
 }
 
 CMD:giveup(playerid, params[]) return cmd_odustani(playerid, params);
+
+InitBolnicaUlaz()
+{
+    Pickup_Stvori(HQ_PICKUP, 1, BOLNICA_VANI, 0, 0);
+    InterakcijaOznaka(OznakaStvori("Bolnica", COLOR_ORG, 1551.8, -1681.0, 15.9, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0), BOLNICA_ULAZ_DOMET, SAVJET_ULAZ);
+    InterakcijaOznaka(OznakaStvori("Izlaz", COLOR_ORG, 2569.6, 1309.3, 866.8, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, BOLNICA_INT_ID), BOLNICA_ULAZ_DOMET, SAVJET_IZLAZ);
+}
+
+bool:BolnicaUlaz(playerid)
+{
+    if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || GetPlayerVirtualWorld(playerid)) return false;
+    if (GetPlayerInterior(playerid) == BOLNICA_INT_ID)
+    {
+        if (!IsPlayerInRangeOfPoint(playerid, BOLNICA_ULAZ_DOMET, BOLNICA_IZLAZ)) return false;
+        PrebaciIgraca(playerid, 0, 0, BOLNICA_VANI, BOLNICA_VANI_A);
+        return true;
+    }
+    if (GetPlayerInterior(playerid) || !IsPlayerInRangeOfPoint(playerid, BOLNICA_ULAZ_DOMET, BOLNICA_VANI)) return false;
+    PrebaciIgraca(playerid, BOLNICA_INT_ID, 0, BOLNICA_UNUTRA, BOLNICA_UNUTRA_A);
+    return true;
+}
