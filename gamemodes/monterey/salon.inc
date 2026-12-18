@@ -522,12 +522,6 @@ static SalonKupi(playerid)
     return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Kupili ste %s za $%d. Vozilo vas ceka ispred salona (/parkiraj za novo mjesto)."), gImenaVozila[model - 400], cijena);
 }
 
-DLG:salon_kupi(playerid, response)
-{
-    if (response) SalonKupi(playerid);
-    return 1;
-}
-
 public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
 {
     AfkAktivan(playerid);
@@ -539,12 +533,7 @@ public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
         gSalonIdx[playerid] = (gSalonIdx[playerid] + (playertextid == gSalonTd[playerid][STD_DESNO] ? 1 : gSalon[s][slBroj] - 1)) % gSalon[s][slBroj];
         SalonPrikazi(playerid);
     }
-    else if (playertextid == gSalonTd[playerid][STD_KUPI])
-    {
-        new i = gSalonIdx[playerid], body[128];
-        format(body, sizeof body, T(playerid, "Kupiti %s za $%d?"), gImenaVozila[gSalon[s][slModel][i] - 400], gSalon[s][slCijena][i]);
-        PrikaziDialog(playerid, DLG_SALON_KUPI, DIALOG_STYLE_MSGBOX, T(playerid, "Salon automobila"), body, T(playerid, "Kupi"), T(playerid, "Natrag"));
-    }
+    else if (playertextid == gSalonTd[playerid][STD_KUPI]) SalonKupi(playerid);
     else if (playertextid == gSalonTd[playerid][STD_IZLAZ]) SalonZatvori(playerid);
     return 1;
 }
