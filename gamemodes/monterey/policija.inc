@@ -42,9 +42,8 @@
 #define ZATVOR_ZGRADA_DOMET 2.0
 #define ZATVOR_Z            -68.3932
 #define ZATVOR_VRATA_Z      -68.193168
-#define ZATVOR_STAKLO_X     163.6
-#define ZATVOR_STAKLO_Z     -67.33
-#define ZATVOR_STAKLO_DOLJE 4.3
+#define ZATVOR_STAKLO       163.942428, -199.831115, -69.833175
+#define ZATVOR_STAKLO_DOLJE 3.0
 #define ZATVOR_STAKLO_S     1.5
 #define ZATVOR_STAKLO_MS    8000
 #define ZATVOR_LOZINKA_MS   5000
@@ -128,10 +127,9 @@ enum E_JAMCEVINA { jmDb, Float:jmX, Float:jmY, Float:jmZ, jmInt, jmSvijet, jmAkt
 static gJam[JAMCEVINA_MAX][E_JAMCEVINA], gJamPopis[MAX_PLAYERS][JAMCEVINA_POPIS], gJamRacun[MAX_PLAYERS][JAMCEVINA_POPIS], gJamCijena[MAX_PLAYERS][JAMCEVINA_POPIS], gJamBroj[MAX_PLAYERS];
 enum { ZE_NISTA, ZE_PRILAZI, ZE_PRETRES, ZE_VODI, ZE_ULAZI, ZE_VRACA }
 static gZatvorCelija[MAX_PLAYERS] = { -1, ... }, gZatvorLozinka[MAX_PLAYERS], gZatvorVrata[sizeof gZatvorCelije] = { -1, ... };
-static gZatvorStaklo[2], bool:gZatvorStakloDolje, gZatvorStakloToken;
+static gZatvorStaklo, Float:gZatvorStakloPoz[6], bool:gZatvorStakloDolje, gZatvorStakloToken;
 static gZatvorNpc = INVALID_LIK, gZatvorNpcTekst, Float:gZatvorNpcPoz[4];
 static gZeStanje, gZeMeta, gZeRacun, gZePolicajac, gZePolicajacRacun, gZeCelija, gZeTik, gZeHod, bool:gZeUlaz, Float:gZeTrag[ZATVOR_TRAG][2], gZeTragBroj, Float:gZeZadnji[2];
-static const Float:gZatvorStakloY[sizeof gZatvorStaklo] = { -198.0, -201.1 };
 static const Float:gZatvorTipkovnice[][2] = { { 164.04, -196.05 }, { 164.04, -197.89 }, { 164.04, -199.52 }, { 164.04, -201.34 }, { 164.04, -203.04 } };
 
 InitPolicija()
@@ -140,9 +138,8 @@ InitPolicija()
         id INTEGER PRIMARY KEY AUTOINCREMENT, org INTEGER NOT NULL, vrijeme INTEGER NOT NULL, ime TEXT NOT NULL, item INTEGER NOT NULL, kolicina INTEGER NOT NULL, uzeo INTEGER NOT NULL)"));
     AddPdIcon("Duznost\nALT ili /duty", DUTY_POS, LSPD_INT);
     AddPdIcon("Oprema\nALT ili /oprema", LOCKER_POS, LSPD_INT);
-    AddPdIcon("Jail", ZATVOR_POS, ZATVOR_INT);
     Pickup_Stvori(HQ_PICKUP, 1, ZATVOR_POS, 0, 0);
-    InterakcijaOznaka(OznakaStvori("Okruzni zatvor", COLOR_ORG, 279.6776, -223.3173, 2.08, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0), ZATVOR_ZGRADA_DOMET, SAVJET_ULAZ);
+    InterakcijaOznaka(OznakaStvori("Istrazni zatvor", COLOR_ORG, 279.6776, -223.3173, 2.08, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0), ZATVOR_ZGRADA_DOMET, SAVJET_ULAZ);
     InterakcijaOznaka(OznakaStvori("Izlaz", COLOR_ORG, 166.1066, -199.4635, -67.9, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, ZATVOR_ZGRADA_INT), ZATVOR_ZGRADA_DOMET, SAVJET_IZLAZ);
     ZatvorInit();
     SetTimer("DragTick", VUCA_MS, true);
@@ -509,7 +506,12 @@ bool:SluzbenoOruzje(playerid, WEAPON:w)
 
 static ZatvorInit()
 {
-    for (new i = 0; i < sizeof gZatvorStaklo; i++) gZatvorStaklo[i] = Objekt_Stvori(19325, ZATVOR_STAKLO_X, gZatvorStakloY[i], ZATVOR_STAKLO_Z, 0.0, 0.0, 0.0, 0, ZATVOR_ZGRADA_INT);
+    gZatvorStaklo = ObjektBlizu(ZATVOR_STAKLO, 0.5, 8674);
+    if (gZatvorStaklo)
+    {
+        Objekt_Poz(gZatvorStaklo, gZatvorStakloPoz[0], gZatvorStakloPoz[1], gZatvorStakloPoz[2]);
+        Objekt_Rot(gZatvorStaklo, gZatvorStakloPoz[3], gZatvorStakloPoz[4], gZatvorStakloPoz[5]);
+    }
     for (new c = 0; c < sizeof gZatvorCelije; c++) gZatvorVrata[c] = KapijaNaMjestu(gZatvorCelije[c][0], gZatvorCelije[c][1], ZATVOR_VRATA_Z);
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS jail_officer (x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL)"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT x, y, z, a FROM jail_officer LIMIT 1");
@@ -572,7 +574,7 @@ DLG:apanel_zatvor(playerid, response, listitem)
 static ZatvorStaklo(bool:dolje)
 {
     gZatvorStakloDolje = dolje;
-    for (new i = 0; i < sizeof gZatvorStaklo; i++) ObjektPomakni(gZatvorStaklo[i], ZATVOR_STAKLO_X, gZatvorStakloY[i], dolje ? ZATVOR_STAKLO_Z - ZATVOR_STAKLO_DOLJE : ZATVOR_STAKLO_Z, 0.0, 0.0, 0.0, ZATVOR_STAKLO_S);
+    if (gZatvorStaklo) ObjektPomakni(gZatvorStaklo, gZatvorStakloPoz[0], gZatvorStakloPoz[1], dolje ? gZatvorStakloPoz[2] - ZATVOR_STAKLO_DOLJE : gZatvorStakloPoz[2], gZatvorStakloPoz[3], gZatvorStakloPoz[4], gZatvorStakloPoz[5], ZATVOR_STAKLO_S);
     if (dolje) SetTimerEx("ZatvorStakloGore", ZATVOR_STAKLO_MS, false, "i", ++gZatvorStakloToken);
 }
 
