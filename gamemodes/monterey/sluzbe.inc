@@ -47,6 +47,8 @@ forward bool:GarazaIzvana(db, &Float:x, &Float:y);
 #define RADIONICA_Z         43.0
 #define MEHANICAR_ODGOVOR_MS 2000
 #define MEHANICAR_RAD_MS    6000
+#define MEHANICAR_PAPUCA    4
+#define MEHANICAR_PAPUCA_S  600
 #define KAMION_PO_TIPU      8
 #define AMBULANTA_MODEL     416
 #define AMBULANTA_SKIN      274
@@ -78,7 +80,7 @@ forward bool:GarazaIzvana(db, &Float:x, &Float:y);
 #define SLUCAJ_PJESKE_DOMET 40.0
 
 enum { SL_NEMA, SL_POZIV, SL_IGRAC, SL_NPC, SL_IZLAZI, SL_PJESKE, SL_PRISTANAK, SL_RADI, SL_GASI, SL_ODLAZI, SL_POVRATAK, SL_ULAZI, SL_KRAJ }
-enum E_SLUCAJ { slStanje, slTip, slPacijent, slPoziv, slObjekt, slRok, slGasenje, slIgrac, slNpc, slVozilo, slIdx, slBroj, slKamion, slCeka, slProguraj, slSporo, bool:slObilazi, bool:slPjeske, slNastavi, bool:slNastavak, Float:slX, Float:slY, Float:slZ, slPosao }
+enum E_SLUCAJ { slStanje, slTip, slPacijent, slPoziv, slObjekt, slRok, slGasenje, slIgrac, slNpc, slVozilo, slIdx, slBroj, slKamion, slCeka, slProguraj, slSporo, bool:slObilazi, bool:slPjeske, slNastavi, bool:slNastavak, Float:slX, Float:slY, Float:slZ, slPosao, slMeta }
 
 static gSlucaj[SLUCAJ_MAX][E_SLUCAJ];
 static gSlucajPoziv[MAX_PLAYERS], gMehanicar[MAX_PLAYERS], gMehanicarVozilo[MAX_PLAYERS];
@@ -488,6 +490,11 @@ SlucajNpcStigao(lik)
     }
     if (st == SL_PJESKE)
     {
+        if (gSlucaj[s][slTip] == ORG_MEHANICAR && gSlucaj[s][slPosao] == MEHANICAR_PAPUCA)
+        {
+            MehanicarPapucaKotac(s);
+            return 1;
+        }
         if (gSlucaj[s][slTip] == ORG_MEHANICAR)
         {
             gSlucaj[s][slStanje] = SL_PRISTANAK;
@@ -634,6 +641,7 @@ static SlucajKraj(s, bool:ok, ko = INVALID_PLAYER_ID)
     new tip = gSlucaj[s][slTip], p = gSlucaj[s][slPacijent];
     if (tip == ORG_MEHANICAR)
     {
+        if (gSlucaj[s][slPosao] == MEHANICAR_PAPUCA && !ok) PapucaSkiniMehanicar(gSlucaj[s][slMeta]);
         if (p != INVALID_PLAYER_ID)
         {
             if (gMehanicar[p] == s + 1) gMehanicar[p] = 0;
@@ -764,7 +772,7 @@ HitnaNpcUmro(npcid)
         if (gSlucaj[s][slStanje] && gSlucaj[s][slTip] == ORG_MEDICINSKA && gSlucaj[s][slPacijent] == npcid) SlucajZatvori(s);
 }
 
-static SlucajNovi(tip, Float:x, Float:y, Float:z, pacijent = INVALID_PLAYER_ID)
+static SlucajNovi(tip, Float:x, Float:y, Float:z, pacijent = INVALID_PLAYER_ID, bool:samoNpc = false)
 {
     new s = -1, bool:vatra = tip == ORG_VATROGASCI;
     for (new i = SLUCAJ_MAX - 1; i >= 0; i--)
@@ -799,7 +807,7 @@ static SlucajNovi(tip, Float:x, Float:y, Float:z, pacijent = INVALID_PLAYER_ID)
     gSlucaj[s][slZ] = z;
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
-        if (!JeUSluzbi(i, tip) || i == pacijent) continue;
+        if (samoNpc || !JeUSluzbi(i, tip) || i == pacijent) continue;
         new body[128], Float:px, Float:py, Float:pz, d;
         GetPlayerPos(i, px, py, pz);
         d = floatround(VectorSize(px - x, py - y, 0.0));
@@ -911,6 +919,7 @@ MehanicarOdvozOdaberi(playerid, listitem)
     new Float:x, Float:y, Float:z;
     GetVehiclePos(v, x, y, z);
     if (VlasnikNaParkingu(v)) return MehanicarOdvozGreska(playerid, "Vozilo je vec na parkingu.");
+    if (VlasnikPapuca(v)) return MehanicarOdvozGreska(playerid, "Na vozilu je papuca. Kaznu platite na policijskom salteru.");
     if (!DajNovac(playerid, -MEHANICAR_ODVOZ)) return MehanicarOdvozGreska(playerid, "Nemate dovoljno novca.");
     new model[32], odakle[28], dokle[28];
     strcopy(model, gImenaVozila[GetVehicleModel(v) - 400]);
@@ -1139,7 +1148,7 @@ static MehanicarRadi(s, v, posao)
 static MehanicarAnim(s)
 {
     new lik = gSlucaj[s][slNpc], p = gSlucaj[s][slPacijent], Float:x, Float:y, Float:z, Float:lx, Float:ly, Float:lz;
-    if (p != INVALID_PLAYER_ID && GetVehiclePos(gMehanicarVozilo[p], x, y, z))
+    if ((gSlucaj[s][slPosao] == MEHANICAR_PAPUCA && GetVehiclePos(gSlucaj[s][slMeta], x, y, z)) || (p != INVALID_PLAYER_ID && GetVehiclePos(gMehanicarVozilo[p], x, y, z)))
     {
         Lik_Pozicija(lik, lx, ly, lz);
         Lik_Kut(lik, atan2(y - ly, x - lx) - 90.0);
@@ -1151,7 +1160,7 @@ static MehanicarAnim(s)
         Lik_Kut(lik, kut + 180.0);
         Lik_Animacija(lik, "CAR", "Fixn_Car_Loop", 4.1, 1, 0, 0, 0, 0);
     }
-    else if (gSlucaj[s][slPosao] == 3) Lik_Animacija(lik, "BOMBER", "BOM_Plant_Loop", 4.1, 1, 0, 0, 0, 0);
+    else if (gSlucaj[s][slPosao] >= 3) Lik_Animacija(lik, "BOMBER", "BOM_Plant_Loop", 4.1, 1, 0, 0, 0, 0);
     else Lik_Animacija(lik, "BAR", "Barserve_bottle", 4.1, 1, 0, 0, 0, 0);
     SetTimerEx("MehanicarGotov", MEHANICAR_RAD_MS, false, "i", s);
 }
@@ -1163,6 +1172,12 @@ public MehanicarGotov(s)
     new p = gSlucaj[s][slPacijent];
     if (gSlucaj[s][slNpc] != INVALID_LIK) Lik_OcistiAnimaciju(gSlucaj[s][slNpc]);
     else if (gSlucaj[s][slIgrac] != INVALID_PLAYER_ID) ClearAnimations(gSlucaj[s][slIgrac]);
+    if (gSlucaj[s][slPosao] == MEHANICAR_PAPUCA)
+    {
+        PapucaSkiniMehanicar(gSlucaj[s][slMeta]);
+        SlucajKraj(s, true);
+        return;
+    }
     gSlucaj[s][slStanje] = SL_PRISTANAK;
     gSlucaj[s][slRok] = MEHANICAR_CEKA_S;
     if (p == INVALID_PLAYER_ID) return;
@@ -1183,6 +1198,31 @@ public MehanicarGotov(s)
         else VoziloNapuni(v);
     }
     MehanicarPonudi(p, s);
+}
+
+bool:MehanicarPapuca(v)
+{
+    new Float:x, Float:y, Float:z;
+    if (!KamionBroj(ORG_MEHANICAR) || !GetVehiclePos(v, x, y, z)) return false;
+    new s = SlucajNovi(ORG_MEHANICAR, x, y, z, INVALID_PLAYER_ID, true);
+    if (s == -1) return false;
+    gSlucaj[s][slPosao] = MEHANICAR_PAPUCA;
+    gSlucaj[s][slMeta] = v;
+    gSlucaj[s][slRok] = MEHANICAR_PAPUCA_S;
+    return true;
+}
+
+static MehanicarPapucaKotac(s)
+{
+    new Float:x, Float:y, Float:z;
+    if (!PapucaTocka(gSlucaj[s][slMeta], x, y, z))
+    {
+        SlucajKraj(s, true);
+        return;
+    }
+    gSlucaj[s][slStanje] = SL_RADI;
+    gSlucaj[s][slRok] = MEHANICAR_CEKA_S;
+    Lik_IdiDo(gSlucaj[s][slNpc], x, y, HodTlo(x, y, z), LIK_HOD);
 }
 
 CMD:radionica(playerid, params[])
