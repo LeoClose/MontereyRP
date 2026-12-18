@@ -2,7 +2,7 @@
 #define VRIJEME_DUZINA      15.982
 #define VRIJEME_SUMRAK      40
 
-static gVrijemeRucno = -1, gVrijemeSekundi = 59, gVrijemeSat, gVrijemeMinuta;
+static gVrijemeRucno = -1, gVrijemeSekundi = 59, gVrijemeSat, gVrijemeMinuta, gVrijemeNajavljeniSat = -1;
 
 static VrijemeDani(g, m, d)
 {
@@ -113,12 +113,16 @@ static VrijemeOsvjezi()
     }
     else
     {
-        new g, m, d, sat, minuta, izlazak, zalazak;
+        new g, m, d, sat, minuta;
         VrijemeLokalno(g, m, d, sat, minuta);
-        VrijemeSunce(izlazak, zalazak);
-        new igra = VrijemeIgra(sat * 60 + minuta, izlazak, zalazak);
-        gVrijemeSat = igra / 60;
-        gVrijemeMinuta = igra % 60;
+        gVrijemeSat = sat;
+        gVrijemeMinuta = 0;
+        if (sat != gVrijemeNajavljeniSat)
+        {
+            gVrijemeNajavljeniSat = sat;
+            for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
+                if (IsPlayerConnected(i) && !IsPlayerNPC(i)) SendClientMessage(i, COLOR_INFO, T(i, "Sada je tacno %02d:00."), sat);
+        }
     }
     SetWorldTime(gVrijemeSat);
     Lik_SvjetlaAuta(gVrijemeSat >= 20 || gVrijemeSat < 7);
@@ -141,6 +145,7 @@ VrijemeTick()
 VrijemeRucno(sat)
 {
     gVrijemeRucno = sat;
+    gVrijemeNajavljeniSat = -1;
     VrijemeOsvjezi();
 }
 
