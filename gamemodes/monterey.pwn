@@ -419,6 +419,7 @@ public OnGameModeInit()
     MapaMainStreet();
     MapaBbZatvorUkloni(INVALID_PLAYER_ID);
     MapaBbZatvor();
+    MapaBbZatvorInt();
     MapaJeffersonFlatsUkloni(INVALID_PLAYER_ID);
     MapaJeffersonFlats();
     MapaSpawnUkloni(INVALID_PLAYER_ID);
@@ -474,7 +475,6 @@ public OnGameModeInit()
     MapaSkateparkUkloni(INVALID_PLAYER_ID);
     MapaVeronaFdUkloni(INVALID_PLAYER_ID);
     MapaGlenParkPdInt();
-    MapaZatvorInt();
     MapaBolnicaInt();
     MapaBallasInt();
     MapaGsfInt();
@@ -767,6 +767,7 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_casino_ext.inc"
 #include "monterey/mape/mapa_main_street.inc"
 #include "monterey/mape/mapa_bb_zatvor.inc"
+#include "monterey/mape/mapa_bb_zatvor_int.inc"
 #include "monterey/mape/mapa_jefferson_flats.inc"
 #include "monterey/mape/mapa_spawn.inc"
 #include "monterey/mape/mapa_rent.inc"
@@ -793,7 +794,6 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_pershing_square.inc"
 #include "monterey/mape/mapa_pershing_blok.inc"
 #include "monterey/mape/mapa_glenpark_pd_int.inc"
-#include "monterey/mape/mapa_zatvor_int.inc"
 #include "monterey/mape/mapa_bolnica_int.inc"
 #include "monterey/mape/mapa_ballas_int.inc"
 #include "monterey/mape/mapa_gsf_int.inc"

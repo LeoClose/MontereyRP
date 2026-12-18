@@ -38,6 +38,11 @@
 #define ZATVOR_SVIJET       900
 #define ZATVOR_DOMET        4.0
 #define ZATVOR_ULAZ_DOMET   5.0
+#define ZATVOR_ZGRADA_INT   27
+#define ZATVOR_ZGRADA_POS   139.3, -188.2, -68.39
+#define ZATVOR_ZGRADA_A     180.0
+#define ZATVOR_ZGRADA_IZLAZ 139.3, -187.6, -68.39
+#define ZATVOR_ZGRADA_DOMET 2.0
 #define ZATVOR_MAX_MIN      60
 #define WANTED_PAD_S        900
 #define ZATVOR_MIN_PO_ZVJEZDICI 6
@@ -118,6 +123,9 @@ InitPolicija()
     AddPdIcon("Duznost\nALT ili /duty", DUTY_POS, LSPD_INT);
     AddPdIcon("Oprema\nALT ili /oprema", LOCKER_POS, LSPD_INT);
     AddPdIcon("Jail", ZATVOR_POS, ZATVOR_INT);
+    Pickup_Stvori(HQ_PICKUP, 1, ZATVOR_POS, 0, 0);
+    InterakcijaOznaka(OznakaStvori("Okruzni zatvor", COLOR_ORG, 281.6, -220.0, 2.1, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0), ZATVOR_ZGRADA_DOMET, SAVJET_ULAZ);
+    InterakcijaOznaka(OznakaStvori("Izlaz", COLOR_ORG, 139.3, -187.6, -67.9, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, ZATVOR_ZGRADA_INT), ZATVOR_ZGRADA_DOMET, SAVJET_IZLAZ);
     SetTimer("DragTick", VUCA_MS, true);
     SetTimer("NisanTick", NISAN_MS, true);
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM pragma_table_info('accounts') WHERE name = 'zatvor_zvjezdice'");
@@ -478,6 +486,21 @@ bool:SluzbenoOruzje(playerid, WEAPON:w)
 {
     if (w == WEAPON_SILENCED) return gTaser[playerid];
     return w == WEAPON_FIREEXTINGUISHER && (gOnDuty[playerid] || VrtCrijevo(playerid));
+}
+
+bool:ZatvorUlaz(playerid)
+{
+    if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || GetPlayerVirtualWorld(playerid)) return false;
+    new bool:unutra = GetPlayerInterior(playerid) == ZATVOR_ZGRADA_INT;
+    if (unutra ? !IsPlayerInRangeOfPoint(playerid, ZATVOR_ZGRADA_DOMET, ZATVOR_ZGRADA_IZLAZ) : (GetPlayerInterior(playerid) != ZATVOR_INT || !IsPlayerInRangeOfPoint(playerid, ZATVOR_ZGRADA_DOMET, ZATVOR_POS))) return false;
+    if (!gOrg[playerid] || GetOrgTip(gOrg[playerid]) != ORG_LSPD)
+    {
+        ObavijestGreska(playerid, T(playerid, "Ulaz u zatvor je dozvoljen samo pripadnicima LSPD-a."));
+        return true;
+    }
+    if (unutra) PrebaciIgraca(playerid, ZATVOR_INT, 0, ZATVOR_POS, ZATVOR_A + 180.0);
+    else PrebaciIgraca(playerid, ZATVOR_ZGRADA_INT, 0, ZATVOR_ZGRADA_POS, ZATVOR_ZGRADA_A);
+    return true;
 }
 
 bool:PolicajacNaDuznosti(playerid)

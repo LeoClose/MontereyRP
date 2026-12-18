@@ -522,7 +522,6 @@ CMD:ahelp(playerid, params[])
     PomocRed(tekst, len, T(playerid, "  /goto [id/ime] - teleport do igraca"));
     PomocRed(tekst, len, T(playerid, "  /gotomark - teleport do oznake na karti"));
     PomocRed(tekst, len, T(playerid, "  /jetpack - ukljuci ili iskljuci jetpack"));
-    PomocRed(tekst, len, T(playerid, "  /prison - teleport u zatvor"));
     PomocRed(tekst, len, T(playerid, "  /afix - popravi vozilo u kojem se nalazis"));
     PomocRed(tekst, len, T(playerid, "  /veh [ime vozila] - stvori vozilo"));
     PomocRed(tekst, len, T(playerid, "  /wound [id/ime] - odmah rani igraca"));

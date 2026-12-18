@@ -269,6 +269,7 @@ forward bool:PrRadioNaRamenu(playerid);
 forward bool:CigaretaKey(playerid, KEY:newkeys, KEY:oldkeys);
 forward bool:Prekrsaj(playerid);
 forward bool:BolnicaUlaz(playerid);
+forward bool:ZatvorUlaz(playerid);
 
 PrikaziDialog(playerid, dialogid, DIALOG_STYLE:style, const caption[], const info[], const button1[], const button2[] = "")
 {
