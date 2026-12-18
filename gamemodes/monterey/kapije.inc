@@ -44,7 +44,36 @@ static const Float:gKapijaZadano[][7] = {
     { 3089.0, 390.494201, 98.045204, 984.794372, 7.0, 0.0, -3.0 },
     { 3089.0, 390.494201, 101.015083, 984.794372, 7.0, 0.0, -3.0 },
     { 3089.0, 376.854370, 106.585258, 984.794372, 7.0, 0.0, -3.0 },
-    { 3089.0, 376.854370, 109.555137, 984.794372, 7.0, 0.0, -3.0 }
+    { 3089.0, 376.854370, 109.555137, 984.794372, 7.0, 0.0, -3.0 },
+    { 19302.0, 142.954727, -206.163726, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 142.954727, -202.973785, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 146.444747, -196.843200, -68.173156, 8.0, 1.6, -3.0 },
+    { 19302.0, 142.954727, -199.863998, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 160.407485, -211.532333, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 157.217544, -211.532333, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 154.107757, -211.532333, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 150.777603, -211.532333, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 147.587661, -211.532333, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 144.477874, -211.532333, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 144.582626, -220.910079, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 147.772567, -220.910079, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 150.882354, -220.910079, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 154.212509, -220.910079, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 157.402450, -220.910079, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 160.512237, -220.910079, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 135.677658, -196.346969, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 135.677658, -199.536911, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 135.677658, -202.646697, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 135.677658, -205.976852, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 135.677658, -209.166793, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 135.677658, -212.276580, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 135.677658, -215.527175, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 135.677658, -218.717117, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 135.677658, -221.826904, -68.193168, 8.0, 1.6, -3.0 },
+    { 19302.0, 135.677658, -225.157058, -68.193168, 8.0, 1.6, -3.0 },
+    { 3089.0, 159.722091, -194.737136, -68.293151, 7.0, 0.0, -3.0 },
+    { 3089.0, 161.240142, -204.366882, -68.293151, 7.0, 0.0, -3.0 },
+    { 3089.0, 138.328735, -194.761428, -68.303146, 7.0, 0.0, -3.0 }
 };
 enum E_KAPIJA { kpDb, kpOrg, kpModel, kpTip, Float:kpVrijednost, kpObjekt, Float:kpX, Float:kpY, Float:kpZ, Float:kpRx, Float:kpRy, Float:kpRz, bool:kpOtvorena, kpToken }
 static gKapija[KAPIJA_MAX][E_KAPIJA], gKapijaBroj;
@@ -88,7 +117,7 @@ static KapijeZadane()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS gate_defaults (version INTEGER NOT NULL)"));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT MAX(version) FROM gate_defaults"), verzija = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;
     DB_FreeResultSet(res);
-    if (verzija >= 14) return;
+    if (verzija >= 15) return;
     for (new k = 0; k < sizeof gKapijaZadano; k++)
     {
         new model = floatround(gKapijaZadano[k][0]), org = floatround(gKapijaZadano[k][6]), Float:x = gKapijaZadano[k][1], Float:y = gKapijaZadano[k][2], Float:z = gKapijaZadano[k][3];
@@ -98,7 +127,7 @@ static KapijeZadane()
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM gates WHERE model = %d AND abs(x - %f) < 0.5 AND abs(y - %f) < 0.5 AND abs(z - %f) < 0.5", model, x, y, z));
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gates (org, model, x, y, z, tip, vrijednost) VALUES (%d, %d, %f, %f, %f, %d, %f)", org, model, x, y, z, floatround(gKapijaZadano[k][4]), gKapijaZadano[k][5]));
     }
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gate_defaults (version) VALUES (14)"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO gate_defaults (version) VALUES (15)"));
 }
 
 InitKapije()
