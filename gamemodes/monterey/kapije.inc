@@ -4,6 +4,7 @@
 #define KAPIJA_SEKUNDI      2.5
 #define VRATA_SEKUNDI       0.6
 #define VRATA_DOMET         2.0
+#define VRATA_NPC_MS        6000
 
 enum { KT_KLIZI = 1, KT_RAMPA, KT_RAMPA_X, KT_OKRET, KT_DIZI, KT_KLIZI_Y, KT_VRATA, KT_VRATA_KLIZI }
 #define KAPIJA_VIDLJIVO     150.0
@@ -197,14 +198,34 @@ static KapijaPomakni(k, bool:otvori)
     ObjektPomakni(gKapija[k][kpObjekt], x, y, z, rx, ry, rz, KapijaVrata(k) ? VRATA_SEKUNDI : KAPIJA_SEKUNDI);
 }
 
-static VrataOtvori(k, playerid)
+static VrataOtvori(k, Float:px, Float:py)
 {
     new Float:rz = gKapija[k][kpRz], Float:dx = floatcos(rz, degrees), Float:dy = floatsin(rz, degrees), Float:h = gKapija[k][kpVrijednost];
-    new Float:sx = gKapija[k][kpX] + dx * h, Float:sy = gKapija[k][kpY] + dy * h, Float:px, Float:py, Float:pz;
-    GetPlayerPos(playerid, px, py, pz);
+    new Float:sx = gKapija[k][kpX] + dx * h, Float:sy = gKapija[k][kpY] + dy * h;
     new Float:kut = (px - sx) * -dy + (py - sy) * dx > 0.0 ? -90.0 : 90.0, Float:c = floatcos(kut, degrees), Float:sn = floatsin(kut, degrees);
     gKapija[k][kpOtvorena] = true;
     ObjektPomakni(gKapija[k][kpObjekt], sx - (dx * c - dy * sn) * h, sy - (dx * sn + dy * c) * h, gKapija[k][kpZ], gKapija[k][kpRx], gKapija[k][kpRy], rz + kut, VRATA_SEKUNDI);
+}
+
+KapijaNaMjestu(Float:x, Float:y, Float:z)
+{
+    for (new k = 0; k < gKapijaBroj; k++) if (VectorSize(x - gKapija[k][kpX], y - gKapija[k][kpY], z - gKapija[k][kpZ]) < 0.5) return k;
+    return -1;
+}
+
+KapijaOtvori(k, bool:otvori)
+{
+    if (k != -1 && gKapija[k][kpOtvorena] != otvori) KapijaPomakni(k, otvori);
+}
+
+KapijeOtvoriBlizu(Float:x, Float:y, Float:z, Float:r)
+{
+    for (new k = 0; k < gKapijaBroj; k++)
+    {
+        if (gKapija[k][kpTip] != KT_VRATA || gKapija[k][kpOtvorena] || VectorSize(x - gKapija[k][kpX], y - gKapija[k][kpY], z - gKapija[k][kpZ]) > r) continue;
+        VrataOtvori(k, x, y);
+        SetTimerEx("KapijaZatvori", VRATA_NPC_MS, false, "ii", k, ++gKapija[k][kpToken]);
+    }
 }
 
 forward KapijaZatvori(k, token);
@@ -223,7 +244,9 @@ KapijaKey(playerid, KEY:newkeys, KEY:oldkeys)
         if (!KapijaDostupna(k, playerid)) continue;
         if (gKapija[k][kpTip] == KT_VRATA && !gKapija[k][kpOtvorena])
         {
-            VrataOtvori(k, playerid);
+            new Float:px, Float:py, Float:pz;
+            GetPlayerPos(playerid, px, py, pz);
+            VrataOtvori(k, px, py);
             return 1;
         }
         if (KapijaVrata(k))

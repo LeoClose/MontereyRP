@@ -32,17 +32,28 @@
 #define LSPD_INT            6
 #define DUTY_POS            1393.2286, -42.4317, 1000.9260
 #define LOCKER_POS          1386.1423, -42.7723, 1000.9260
-#define ZATVOR_POS          281.6, -220.0, 1.6
-#define ZATVOR_A            180.0
+#define ZATVOR_POS          279.6776, -223.3173, 1.5816
+#define ZATVOR_A            185.4716
 #define ZATVOR_INT          0
-#define ZATVOR_SVIJET       900
-#define ZATVOR_DOMET        4.0
-#define ZATVOR_ULAZ_DOMET   5.0
+#define ZATVOR_DOMET        3.0
 #define ZATVOR_ZGRADA_INT   27
-#define ZATVOR_ZGRADA_POS   139.3, -188.2, -68.39
-#define ZATVOR_ZGRADA_A     180.0
-#define ZATVOR_ZGRADA_IZLAZ 139.3, -187.6, -68.39
+#define ZATVOR_ZGRADA_POS   166.1066, -199.4635, -68.3932
+#define ZATVOR_ZGRADA_A     90.3151
 #define ZATVOR_ZGRADA_DOMET 2.0
+#define ZATVOR_Z            -68.3932
+#define ZATVOR_VRATA_Z      -68.193168
+#define ZATVOR_STAKLO_X     163.6
+#define ZATVOR_STAKLO_Z     -67.33
+#define ZATVOR_STAKLO_DOLJE 4.3
+#define ZATVOR_STAKLO_S     1.5
+#define ZATVOR_STAKLO_MS    8000
+#define ZATVOR_LOZINKA_MS   5000
+#define ZATVOR_TIPKOVNICA   1.5
+#define ZATVOR_NPC_SKIN     280
+#define ZATVOR_NPC_DOMET    4.0
+#define ZATVOR_PRETRES_MS   4000
+#define ZATVOR_PUT_MAX      48
+#define ZATVOR_TRAG         128
 #define ZATVOR_MAX_MIN      60
 #define WANTED_PAD_S        900
 #define ZATVOR_MIN_PO_ZVJEZDICI 6
@@ -115,6 +126,13 @@ static const gLocker[][3] = { { ITEM_PENDREK, 0, 12 }, { ITEM_DEAGLE, 35, 10 }, 
 static gLockerVani[sizeof gLocker];
 enum E_JAMCEVINA { jmDb, Float:jmX, Float:jmY, Float:jmZ, jmInt, jmSvijet, jmAktor, jmTekst }
 static gJam[JAMCEVINA_MAX][E_JAMCEVINA], gJamPopis[MAX_PLAYERS][JAMCEVINA_POPIS], gJamRacun[MAX_PLAYERS][JAMCEVINA_POPIS], gJamCijena[MAX_PLAYERS][JAMCEVINA_POPIS], gJamBroj[MAX_PLAYERS];
+enum { ZE_NISTA, ZE_PRILAZI, ZE_PRETRES, ZE_VODI, ZE_ULAZI, ZE_VRACA }
+static gZatvorCelija[MAX_PLAYERS] = { -1, ... }, gZatvorLozinka[MAX_PLAYERS], gZatvorVrata[sizeof gZatvorCelije] = { -1, ... };
+static gZatvorStaklo[2], bool:gZatvorStakloDolje, gZatvorStakloToken;
+static gZatvorNpc = INVALID_LIK, gZatvorNpcTekst, Float:gZatvorNpcPoz[4];
+static gZeStanje, gZeMeta, gZeRacun, gZePolicajac, gZePolicajacRacun, gZeCelija, gZeTik, gZeHod, bool:gZeUlaz, Float:gZeTrag[ZATVOR_TRAG][2], gZeTragBroj, Float:gZeZadnji[2];
+static const Float:gZatvorStakloY[sizeof gZatvorStaklo] = { -198.0, -201.1 };
+static const Float:gZatvorTipkovnice[][2] = { { 164.04, -196.05 }, { 164.04, -197.89 }, { 164.04, -199.52 }, { 164.04, -201.34 }, { 164.04, -203.04 } };
 
 InitPolicija()
 {
@@ -124,8 +142,9 @@ InitPolicija()
     AddPdIcon("Oprema\nALT ili /oprema", LOCKER_POS, LSPD_INT);
     AddPdIcon("Jail", ZATVOR_POS, ZATVOR_INT);
     Pickup_Stvori(HQ_PICKUP, 1, ZATVOR_POS, 0, 0);
-    InterakcijaOznaka(OznakaStvori("Okruzni zatvor", COLOR_ORG, 281.6, -220.0, 2.1, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0), ZATVOR_ZGRADA_DOMET, SAVJET_ULAZ);
-    InterakcijaOznaka(OznakaStvori("Izlaz", COLOR_ORG, 139.3, -187.6, -67.9, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, ZATVOR_ZGRADA_INT), ZATVOR_ZGRADA_DOMET, SAVJET_IZLAZ);
+    InterakcijaOznaka(OznakaStvori("Okruzni zatvor", COLOR_ORG, 279.6776, -223.3173, 2.08, 15.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, 0), ZATVOR_ZGRADA_DOMET, SAVJET_ULAZ);
+    InterakcijaOznaka(OznakaStvori("Izlaz", COLOR_ORG, 166.1066, -199.4635, -67.9, 10.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, ZATVOR_ZGRADA_INT), ZATVOR_ZGRADA_DOMET, SAVJET_IZLAZ);
+    ZatvorInit();
     SetTimer("DragTick", VUCA_MS, true);
     SetTimer("NisanTick", NISAN_MS, true);
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM pragma_table_info('accounts') WHERE name = 'zatvor_zvjezdice'");
@@ -488,17 +507,417 @@ bool:SluzbenoOruzje(playerid, WEAPON:w)
     return w == WEAPON_FIREEXTINGUISHER && (gOnDuty[playerid] || VrtCrijevo(playerid));
 }
 
+static ZatvorInit()
+{
+    for (new i = 0; i < sizeof gZatvorStaklo; i++) gZatvorStaklo[i] = Objekt_Stvori(19325, ZATVOR_STAKLO_X, gZatvorStakloY[i], ZATVOR_STAKLO_Z, 0.0, 0.0, 0.0, 0, ZATVOR_ZGRADA_INT);
+    for (new c = 0; c < sizeof gZatvorCelije; c++) gZatvorVrata[c] = KapijaNaMjestu(gZatvorCelije[c][0], gZatvorCelije[c][1], ZATVOR_VRATA_Z);
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS jail_officer (x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL)"));
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT x, y, z, a FROM jail_officer LIMIT 1");
+    if (DB_GetRowCount(res)) ZatvorNpcStvori(DB_GetFieldFloat(res, 0), DB_GetFieldFloat(res, 1), DB_GetFieldFloat(res, 2), DB_GetFieldFloat(res, 3));
+    DB_FreeResultSet(res);
+}
+
+static ZatvorNpcUkloni()
+{
+    if (gZatvorNpc == INVALID_LIK) return;
+    Lik_Ukloni(gZatvorNpc);
+    OznakaUnisti(gZatvorNpcTekst);
+    gZatvorNpc = INVALID_LIK;
+}
+
+static ZatvorNpcStvori(Float:x, Float:y, Float:z, Float:a)
+{
+    ZatvorNpcUkloni();
+    gZatvorNpcPoz[0] = x;
+    gZatvorNpcPoz[1] = y;
+    gZatvorNpcPoz[2] = z;
+    gZatvorNpcPoz[3] = a;
+    gZatvorNpc = Lik_Stvori(ZATVOR_NPC_SKIN, x, y, z, a, 0, ZATVOR_ZGRADA_INT);
+    if (gZatvorNpc == INVALID_LIK) return;
+    Lik_Neranjiv(gZatvorNpc, true);
+    gZatvorNpcTekst = OznakaStvori("Zatvorski policajac", COLOR_ORG, x, y, z + 1.2, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, 0, ZATVOR_ZGRADA_INT);
+}
+
+ShowZatvorNpcAdmin(playerid)
+{
+    new list[160], len = 0;
+    DodajStupac(list, len, T(playerid, "{8AB4F8}+ Zatvorski policajac na mojoj poziciji"));
+    DodajStupac(list, len, T(playerid, "Ukloni zatvorskog policajca"));
+    return PrikaziDialog(playerid, DLG_APANEL_ZATVOR, DIALOG_STYLE_LIST, T(playerid, "Zatvorski policajac"), list, T(playerid, "Odaberi"), T(playerid, "Natrag"));
+}
+
+DLG:apanel_zatvor(playerid, response, listitem)
+{
+    if (!response) return ShowKategoriju(playerid);
+    if (!ProvjeriOvlasti(playerid, ALVL_ORG) || (listitem != 0 && listitem != 1)) return 1;
+    if (gZeStanje != ZE_NISTA) return ObavijestGreska(playerid, T(playerid, "Zatvorski policajac je zauzet.")), ShowZatvorNpcAdmin(playerid);
+    if (listitem == 1)
+    {
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM jail_officer"));
+        ZatvorNpcUkloni();
+        SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Zatvorski policajac uklonjen."));
+        return ShowZatvorNpcAdmin(playerid);
+    }
+    if (GetPlayerInterior(playerid) != ZATVOR_ZGRADA_INT || GetPlayerVirtualWorld(playerid)) return ObavijestGreska(playerid, T(playerid, "Morate biti unutar zatvora.")), ShowZatvorNpcAdmin(playerid);
+    new Float:x, Float:y, Float:z, Float:a;
+    GetPlayerPos(playerid, x, y, z);
+    GetPlayerFacingAngle(playerid, a);
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM jail_officer"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO jail_officer (x, y, z, a) VALUES (%f, %f, %f, %f)", x, y, z, a));
+    ZatvorNpcStvori(x, y, z, a);
+    SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Zatvorski policajac postavljen."));
+    return ShowZatvorNpcAdmin(playerid);
+}
+
+static ZatvorStaklo(bool:dolje)
+{
+    gZatvorStakloDolje = dolje;
+    for (new i = 0; i < sizeof gZatvorStaklo; i++) ObjektPomakni(gZatvorStaklo[i], ZATVOR_STAKLO_X, gZatvorStakloY[i], dolje ? ZATVOR_STAKLO_Z - ZATVOR_STAKLO_DOLJE : ZATVOR_STAKLO_Z, 0.0, 0.0, 0.0, ZATVOR_STAKLO_S);
+    if (dolje) SetTimerEx("ZatvorStakloGore", ZATVOR_STAKLO_MS, false, "i", ++gZatvorStakloToken);
+}
+
+forward ZatvorStakloGore(token);
+public ZatvorStakloGore(token)
+{
+    if (token == gZatvorStakloToken) ZatvorStaklo(false);
+}
+
+bool:ZatvorAlt(playerid)
+{
+    if (GetPlayerInterior(playerid) != ZATVOR_ZGRADA_INT || GetPlayerVirtualWorld(playerid) || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || !gOrg[playerid] || GetOrgTip(gOrg[playerid]) != ORG_LSPD) return false;
+    new bool:blizu = false;
+    for (new i = 0; i < sizeof gZatvorTipkovnice && !blizu; i++) blizu = IsPlayerInRangeOfPoint(playerid, ZATVOR_TIPKOVNICA, gZatvorTipkovnice[i][0], gZatvorTipkovnice[i][1], ZATVOR_Z);
+    if (!blizu) return false;
+    if (gZatvorLozinka[playerid] || gZatvorStakloDolje) return true;
+    new Float:x, Float:y, Float:z;
+    GetPlayerPos(playerid, x, y, z);
+    gZatvorLozinka[playerid] = SetTimerEx("ZatvorLozinka", ZATVOR_LOZINKA_MS, false, "ii", playerid, gAccountId[playerid]);
+    TogglePlayerControllable(playerid, false);
+    SetPlayerFacingAngle(playerid, x > gZatvorTipkovnice[0][0] ? 90.0 : 270.0);
+    ApplyAnimation(playerid, "PED", "ATM", 4.1, true, false, false, false, 0, SYNC_ALL);
+    return true;
+}
+
+forward ZatvorLozinka(playerid, racun);
+public ZatvorLozinka(playerid, racun)
+{
+    gZatvorLozinka[playerid] = 0;
+    if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun) return;
+    ClearAnimations(playerid, SYNC_ALL);
+    if (!gCuffed[playerid] && !gTased[playerid]) TogglePlayerControllable(playerid, true);
+    if (!gZatvorStakloDolje) ZatvorStaklo(true);
+}
+
+static bool:ZatvorSlobodno(i, j)
+{
+    if (i < 0 || j < 0 || i >= ZM_NX || j >= ZM_NY) return false;
+    new b = j * ZM_NX + i;
+    return (gZatvorMreza[b >>> 5] & (1 << (b & 31))) != 0;
+}
+
+static bool:ZatvorSlobodnoXY(Float:x, Float:y)
+{
+    return ZatvorSlobodno(floatround((x - ZM_X0) / ZM_R, floatround_floor), floatround((y - ZM_Y0) / ZM_R, floatround_floor));
+}
+
+static bool:ZatvorVidi(Float:ax, Float:ay, Float:bx, Float:by)
+{
+    new n = floatround(VectorSize(bx - ax, by - ay, 0.0) / 0.2, floatround_ceil);
+    for (new s = 1; s <= n; s++) if (!ZatvorSlobodnoXY(ax + (bx - ax) * s / n, ay + (by - ay) * s / n)) return false;
+    return true;
+}
+
+static Float:ZatvorMrezaX(c) return ZM_X0 + (float(c % ZM_NX) + 0.5) * ZM_R;
+static Float:ZatvorMrezaY(c) return ZM_Y0 + (float(c / ZM_NX) + 0.5) * ZM_R;
+
+static ZatvorTockaMreze(Float:x, Float:y)
+{
+    new ci = floatround((x - ZM_X0) / ZM_R, floatround_floor), cj = floatround((y - ZM_Y0) / ZM_R, floatround_floor), naj = -1, nd = 99;
+    for (new dj = -2; dj <= 2; dj++) for (new di = -2; di <= 2; di++)
+    {
+        if (di * di + dj * dj >= nd || !ZatvorSlobodno(ci + di, cj + dj)) continue;
+        nd = di * di + dj * dj;
+        naj = (cj + dj) * ZM_NX + ci + di;
+    }
+    return naj;
+}
+
+static ZatvorPut(Float:ax, Float:ay, Float:bx, Float:by, Float:put[], max = sizeof put)
+{
+    static prev[ZM_NX * ZM_NY], red[ZM_NX * ZM_NY];
+    new start = ZatvorTockaMreze(ax, ay), cilj = ZatvorTockaMreze(bx, by);
+    if (start == -1 || cilj == -1) return 0;
+    for (new i = 0; i < sizeof prev; i++) prev[i] = -1;
+    prev[start] = start;
+    new glava = 0, rep = 0;
+    red[rep++] = start;
+    while (glava < rep && prev[cilj] == -1)
+    {
+        new c = red[glava++], ci = c % ZM_NX, cj = c / ZM_NX;
+        for (new dj = -1; dj <= 1; dj++) for (new di = -1; di <= 1; di++)
+        {
+            if ((!di && !dj) || !ZatvorSlobodno(ci + di, cj + dj)) continue;
+            if (di && dj && (!ZatvorSlobodno(ci + di, cj) || !ZatvorSlobodno(ci, cj + dj))) continue;
+            new n = (cj + dj) * ZM_NX + ci + di;
+            if (prev[n] != -1) continue;
+            prev[n] = c;
+            red[rep++] = n;
+        }
+    }
+    if (prev[cilj] == -1) return 0;
+    new broj = 0;
+    for (new c = cilj; c != start; c = prev[c]) red[broj++] = c;
+    new Float:cx = ax, Float:cy = ay, n = 0, i = broj - 1;
+    while (i >= 0 && (n + 2) * 3 <= max && !ZatvorVidi(cx, cy, bx, by))
+    {
+        new j = i;
+        while (j > 0 && ZatvorVidi(cx, cy, ZatvorMrezaX(red[j - 1]), ZatvorMrezaY(red[j - 1]))) j--;
+        cx = ZatvorMrezaX(red[j]);
+        cy = ZatvorMrezaY(red[j]);
+        put[n * 3] = cx;
+        put[n * 3 + 1] = cy;
+        put[n * 3 + 2] = ZATVOR_Z;
+        n++;
+        i = j - 1;
+    }
+    put[n * 3] = bx;
+    put[n * 3 + 1] = by;
+    put[n * 3 + 2] = ZATVOR_Z;
+    return n + 1;
+}
+
+static ZatvorIdi(Float:x, Float:y)
+{
+    new Float:nx, Float:ny, Float:nz, Float:put[ZATVOR_PUT_MAX * 3];
+    Lik_Pozicija(gZatvorNpc, nx, ny, nz);
+    new n = ZatvorPut(nx, ny, x, y, put);
+    if (n) Lik_IdiPutem(gZatvorNpc, put, n);
+    else Lik_Idi(gZatvorNpc, x, y, ZATVOR_Z);
+}
+
+bool:ZatvorVodi(playerid)
+{
+    return gZeStanje != ZE_NISTA && gZeStanje != ZE_VRACA && gZeMeta == playerid;
+}
+
+static bool:ZatvorKodNpca(playerid)
+{
+    if (gZatvorNpc == INVALID_LIK || GetPlayerInterior(playerid) != ZATVOR_ZGRADA_INT || GetPlayerVirtualWorld(playerid)) return false;
+    new Float:x, Float:y, Float:z;
+    Lik_Pozicija(gZatvorNpc, x, y, z);
+    return IsPlayerInRangeOfPoint(playerid, ZATVOR_NPC_DOMET, x, y, z);
+}
+
+static ZatvorOdaberiCeliju()
+{
+    new broj[sizeof gZatvorCelije], naj = random(sizeof gZatvorCelije);
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (IsPlayerConnected(i) && gZatvorCelija[i] != -1) broj[gZatvorCelija[i]]++;
+    if (gZeStanje != ZE_NISTA && gZeStanje != ZE_VRACA) broj[gZeCelija]++;
+    for (new k = 1; k < sizeof gZatvorCelije; k++)
+    {
+        new c = (naj + k) % sizeof gZatvorCelije;
+        if (broj[c] < broj[naj]) naj = c;
+    }
+    return naj;
+}
+
+static bool:ZatvorUCeliji(playerid)
+{
+    new c = gZatvorCelija[playerid];
+    return c != -1 && GetPlayerInterior(playerid) == ZATVOR_ZGRADA_INT && !GetPlayerVirtualWorld(playerid) && IsPlayerInRangeOfPoint(playerid, ZATVOR_DOMET, gZatvorCelije[c][2], gZatvorCelije[c][3], ZATVOR_Z);
+}
+
+static bool:ZatvorPrati(t, Float:x, Float:y, Float:razmak, bool:trci = false)
+{
+    new Float:px, Float:py, Float:pz;
+    GetPlayerPos(t, px, py, pz);
+    if (VectorSize(x - px, y - py, 0.0) <= razmak)
+    {
+        if (gZeHod)
+        {
+            gZeHod = 0;
+            ClearAnimations(t, SYNC_ALL);
+            VratiLisice(t);
+            TogglePlayerControllable(t, false);
+        }
+        return true;
+    }
+    new hod = trci ? 2 : 1;
+    SetPlayerFacingAngle(t, atan2(px - x, y - py));
+    if (gZeHod != hod)
+    {
+        if (!gZeHod) TogglePlayerControllable(t, true);
+        ApplyAnimation(t, "PED", hod == 2 ? ("run_civi") : ("WALK_civi"), 4.1, true, true, true, false, 0, SYNC_ALL);
+        gZeHod = hod;
+    }
+    return false;
+}
+
+static ZatvorSlijedi(t, Float:x, Float:y, Float:nx, Float:ny)
+{
+    while (gZeTragBroj && (VectorSize(gZeTrag[0][0] - x, gZeTrag[0][1] - y, 0.0) < 0.6 || (gZeTragBroj > 1 && VectorSize(gZeTrag[1][0] - x, gZeTrag[1][1] - y, 0.0) < VectorSize(gZeTrag[0][0] - x, gZeTrag[0][1] - y, 0.0))))
+    {
+        for (new k = 1; k < gZeTragBroj; k++)
+        {
+            gZeTrag[k - 1][0] = gZeTrag[k][0];
+            gZeTrag[k - 1][1] = gZeTrag[k][1];
+        }
+        gZeTragBroj--;
+    }
+    new Float:d = VectorSize(nx - x, ny - y, 0.0);
+    if (!gZeTragBroj || d <= 1.4) ZatvorPrati(t, nx, ny, 1.4, d > VUCA_TRCI);
+    else ZatvorPrati(t, gZeTrag[0][0], gZeTrag[0][1], 0.0, d > VUCA_TRCI);
+}
+
+static ZatvorEskortaPocni(t, policajac)
+{
+    new Float:x, Float:y, Float:z, Float:a, Float:nx, Float:ny, Float:nz;
+    gZeCelija = ZatvorOdaberiCeliju();
+    gZeMeta = t;
+    gZeRacun = gAccountId[t];
+    gZePolicajac = policajac;
+    gZePolicajacRacun = gAccountId[policajac];
+    gZeHod = 0;
+    gZeTik = 0;
+    gZeUlaz = false;
+    gZeStanje = ZE_PRILAZI;
+    TogglePlayerControllable(t, false);
+    GetPlayerPos(t, x, y, z);
+    GetPlayerFacingAngle(t, a);
+    new Float:bx = x + floatsin(a, degrees) * 0.9, Float:by = y - floatcos(a, degrees) * 0.9;
+    if (!ZatvorSlobodnoXY(bx, by))
+    {
+        Lik_Pozicija(gZatvorNpc, nx, ny, nz);
+        new Float:d = VectorSize(nx - x, ny - y, 0.0);
+        bx = d > 0.1 ? x + (nx - x) / d * 0.9 : nx;
+        by = d > 0.1 ? y + (ny - y) / d * 0.9 : ny;
+    }
+    ZatvorIdi(bx, by);
+}
+
+static ZatvorEskortaKraj(bool:uspjeh)
+{
+    new t = gZeMeta;
+    KapijaOtvori(gZatvorVrata[gZeCelija], false);
+    Lik_OcistiAnimaciju(gZatvorNpc);
+    if (IsPlayerConnected(t) && gAccountId[t] == gZeRacun)
+    {
+        if (gZeHod) ClearAnimations(t, SYNC_ALL);
+        gZeHod = 0;
+        SkiniLisice(t);
+        if (gJailTime[t])
+        {
+            gZatvorCelija[t] = gZeCelija;
+            if (!uspjeh) IgracUCeliju(t);
+        }
+    }
+    gZeStanje = ZE_VRACA;
+    ZatvorIdi(gZatvorNpcPoz[0], gZatvorNpcPoz[1]);
+}
+
+static ZatvorEskortaTick()
+{
+    if (gZeStanje == ZE_NISTA || gZatvorNpc == INVALID_LIK) return;
+    new t = gZeMeta, Float:nx, Float:ny, Float:nz, Float:x, Float:y, Float:z;
+    Lik_Pozicija(gZatvorNpc, nx, ny, nz);
+    if (gZeStanje == ZE_VODI || gZeStanje == ZE_VRACA) KapijeOtvoriBlizu(nx, ny, nz, 1.8);
+    if (gZeStanje == ZE_VRACA)
+    {
+        if (Lik_Krece(gZatvorNpc)) return;
+        Lik_Kut(gZatvorNpc, gZatvorNpcPoz[3]);
+        gZeStanje = ZE_NISTA;
+        return;
+    }
+    if (!IsPlayerConnected(t) || gAccountId[t] != gZeRacun || !gJailTime[t] || !gCuffed[t] || GetPlayerInterior(t) != ZATVOR_ZGRADA_INT || GetPlayerVirtualWorld(t) || GetPlayerState(t) != PLAYER_STATE_ONFOOT)
+    {
+        ZatvorEskortaKraj(false);
+        return;
+    }
+    gZeTik++;
+    GetPlayerPos(t, x, y, z);
+    switch (gZeStanje)
+    {
+        case ZE_PRILAZI:
+        {
+            if (Lik_Krece(gZatvorNpc) && gZeTik < 60) return;
+            new Float:a = atan2(nx - x, y - ny);
+            Lik_Stani(gZatvorNpc);
+            Lik_Kut(gZatvorNpc, a);
+            SetPlayerFacingAngle(t, a);
+            Lik_Animacija(gZatvorNpc, "POLICE", "plc_drgbst_01", 4.1, 1);
+            ApplyAnimation(t, "POLICE", "crm_drgbst_01", 4.1, true, false, false, false, 0, SYNC_ALL);
+            gZeStanje = ZE_PRETRES;
+            gZeTik = 0;
+        }
+        case ZE_PRETRES:
+        {
+            if (gZeTik * VUCA_MS < ZATVOR_PRETRES_MS) return;
+            Lik_OcistiAnimaciju(gZatvorNpc);
+            ClearAnimations(t, SYNC_ALL);
+            VratiLisice(t);
+            FriskOduzmi(IsPlayerConnected(gZePolicajac) && gAccountId[gZePolicajac] == gZePolicajacRacun ? gZePolicajac : INVALID_PLAYER_ID, t);
+            gZeTragBroj = 0;
+            gZeZadnji[0] = nx;
+            gZeZadnji[1] = ny;
+            gZeStanje = ZE_VODI;
+            gZeTik = 0;
+            ZatvorIdi(gZatvorCelije[gZeCelija][6], gZatvorCelije[gZeCelija][7]);
+        }
+        case ZE_VODI:
+        {
+            if (VectorSize(nx - gZeZadnji[0], ny - gZeZadnji[1], 0.0) >= 0.5 && gZeTragBroj < ZATVOR_TRAG)
+            {
+                gZeZadnji[0] = gZeTrag[gZeTragBroj][0] = nx;
+                gZeZadnji[1] = gZeTrag[gZeTragBroj][1] = ny;
+                gZeTragBroj++;
+            }
+            new Float:d = VectorSize(nx - x, ny - y, 0.0);
+            if (d > VUCA_TELEPORT)
+            {
+                ZatvorPrati(t, x, y, 99.0);
+                SetPlayerPos(t, gZeZadnji[0], gZeZadnji[1], ZATVOR_Z);
+                gZeTragBroj = 0;
+            }
+            else ZatvorSlijedi(t, x, y, nx, ny);
+            if (Lik_Krece(gZatvorNpc) || (d > 2.5 && gZeTik < 240)) return;
+            new c = gZeCelija;
+            KapijaOtvori(gZatvorVrata[c], true);
+            Lik_Kut(gZatvorNpc, atan2(nx - gZatvorCelije[c][0], gZatvorCelije[c][1] - ny));
+            gZeStanje = ZE_ULAZI;
+            gZeTik = 0;
+        }
+        case ZE_ULAZI:
+        {
+            new c = gZeCelija;
+            if (gZeTik < 3)
+            {
+                ZatvorPrati(t, x, y, 99.0);
+                return;
+            }
+            if (!gZeUlaz) gZeUlaz = VectorSize(x - gZatvorCelije[c][4], y - gZatvorCelije[c][5], 0.0) < 0.5;
+            new bool:stigao = ZatvorPrati(t, gZatvorCelije[c][gZeUlaz ? 2 : 4], gZatvorCelije[c][gZeUlaz ? 3 : 5], gZeUlaz ? 0.4 : 0.0);
+            if (!stigao && gZeTik < 40) return;
+            if (!stigao)
+            {
+                ZatvorPrati(t, x, y, 99.0);
+                SetPlayerPos(t, gZatvorCelije[c][2], gZatvorCelije[c][3], ZATVOR_Z);
+            }
+            ZatvorEskortaKraj(true);
+        }
+    }
+}
+
 bool:ZatvorUlaz(playerid)
 {
     if (GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || GetPlayerVirtualWorld(playerid)) return false;
     new bool:unutra = GetPlayerInterior(playerid) == ZATVOR_ZGRADA_INT;
-    if (unutra ? !IsPlayerInRangeOfPoint(playerid, ZATVOR_ZGRADA_DOMET, ZATVOR_ZGRADA_IZLAZ) : (GetPlayerInterior(playerid) != ZATVOR_INT || !IsPlayerInRangeOfPoint(playerid, ZATVOR_ZGRADA_DOMET, ZATVOR_POS))) return false;
+    if (unutra ? !IsPlayerInRangeOfPoint(playerid, ZATVOR_ZGRADA_DOMET, ZATVOR_ZGRADA_POS) : (GetPlayerInterior(playerid) != ZATVOR_INT || !IsPlayerInRangeOfPoint(playerid, ZATVOR_ZGRADA_DOMET, ZATVOR_POS))) return false;
     if (!gOrg[playerid] || GetOrgTip(gOrg[playerid]) != ORG_LSPD)
     {
         ObavijestGreska(playerid, T(playerid, "Ulaz u zatvor je dozvoljen samo pripadnicima LSPD-a."));
         return true;
     }
-    if (unutra) PrebaciIgraca(playerid, ZATVOR_INT, 0, ZATVOR_POS, ZATVOR_A + 180.0);
+    if (unutra) PrebaciIgraca(playerid, ZATVOR_INT, 0, ZATVOR_POS, ZATVOR_A);
     else PrebaciIgraca(playerid, ZATVOR_ZGRADA_INT, 0, ZATVOR_ZGRADA_POS, ZATVOR_ZGRADA_A);
     return true;
 }
@@ -538,12 +957,15 @@ static SaveJail(playerid)
 
 static IgracUCeliju(playerid)
 {
-    PrebaciIgraca(playerid, ZATVOR_INT, ZATVOR_SVIJET, ZATVOR_POS, ZATVOR_A);
+    if (gZatvorCelija[playerid] == -1) gZatvorCelija[playerid] = ZatvorOdaberiCeliju();
+    new c = gZatvorCelija[playerid];
+    PrebaciIgraca(playerid, ZATVOR_ZGRADA_INT, 0, gZatvorCelije[c][2], gZatvorCelije[c][3], ZATVOR_Z, atan2(gZatvorCelije[c][0] - gZatvorCelije[c][2], gZatvorCelije[c][3] - gZatvorCelije[c][1]));
 }
 
 static OslobodiIzZatvora(playerid)
 {
     gJailTime[playerid] = 0;
+    gZatvorCelija[playerid] = -1;
     SaveJail(playerid);
     PrebaciIgraca(playerid, 0, 0, ZATVOR_POS, ZATVOR_A);
     SendClientMessage(playerid, COLOR_INFO, T(playerid, "Pusteni ste iz zatvora."));
@@ -592,7 +1014,7 @@ PolicijaTick()
             OslobodiIzZatvora(i);
             continue;
         }
-        if (GetPlayerState(i) == PLAYER_STATE_ONFOOT && (GetPlayerInterior(i) != ZATVOR_INT || !IsPlayerInRangeOfPoint(i, ZATVOR_DOMET, ZATVOR_POS))) IgracUCeliju(i);
+        if (GetPlayerState(i) == PLAYER_STATE_ONFOOT && !ZatvorVodi(i) && !ZatvorUCeliji(i)) IgracUCeliju(i);
         if (gJailTime[i] % 60 == 0)
         {
             SaveJail(i);
@@ -739,11 +1161,13 @@ PolicijaDisconnect(playerid, bool:izlaz)
     gWanted[playerid] = 0;
     gPrekrsajPrvi[playerid] = gPrekrsajZadnji[playerid] = 0;
     gJailTime[playerid] = 0;
+    gZatvorCelija[playerid] = -1;
 }
 
 forward DragTick();
 public DragTick()
 {
+    ZatvorEskortaTick();
     if (!gDragCount) return;
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
     {
@@ -1059,6 +1483,7 @@ CMD:drag(playerid, params[])
     if (target == INVALID_PLAYER_ID) return 1;
     if (target == playerid) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ne mozete to napraviti sami sebi."));
     if (!gCuffed[target]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "%s nema lisice."), GetRPIme(target));
+    if (ZatvorVodi(target)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Osumnjicenog vodi zatvorski policajac."));
     if (gDragBy[target] || GetPlayerState(target) != PLAYER_STATE_ONFOOT || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Igrac mora biti pjeske."));
     PocniDrag(playerid, target);
     return 1;
@@ -1804,13 +2229,15 @@ static PdWantedOdgovor(playerid)
 CMD:arrest(playerid, params[])
 {
     if (!DutyProvjera(playerid, ORG_LSPD)) return 1;
-    if (GetPlayerVirtualWorld(playerid) || !IsPlayerInRangeOfPoint(playerid, ZATVOR_ULAZ_DOMET, ZATVOR_POS)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste kod ulaza u zatvor."));
+    if (!ZatvorKodNpca(playerid)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste kod zatvorskog policajca."));
+    if (gZeStanje != ZE_NISTA) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Zatvorski policajac je zauzet."));
     new idx = 0, p1[32];
     if (!SljedeciParam(params, idx, p1)) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Koristenje: /arrest [id/ime]"));
     new target = SluzbaTarget(playerid, p1);
     if (target == INVALID_PLAYER_ID) return 1;
     if (!gCuffed[target]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "%s nema lisice."), GetRPIme(target));
-    SkiniLisice(target);
+    if (!ZatvorKodNpca(target) || GetPlayerState(target) != PLAYER_STATE_ONFOOT) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Osumnjiceni mora biti pored zatvorskog policajca."));
+    StopDrag(target);
     VratiOpremu(target, true);
     SpremiSvoOruzje(target);
     ResetPlayerWeapons(target);
@@ -1828,10 +2255,10 @@ CMD:arrest(playerid, params[])
     MdtZapis(gAccountId[target], ZAPIS_UHICENJE, zapis, playerid);
     PdSefDodaj(gOrg[playerid], zvjezdice * UHICENJE_NAGRADA);
     SendClientMessage(playerid, COLOR_INFO, T(playerid, "U sef organizacije uplaceno je $%d za uhicenje."), zvjezdice * UHICENJE_NAGRADA);
-    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s odvodi %s u celiju.", GetRPIme(playerid), GetRPIme(target), 1);
-    IgracUCeliju(target);
+    PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s predaje %s zatvorskom policajcu.", GetRPIme(playerid), GetRPIme(target), 1);
     SendClientMessage(target, COLOR_ERROR, T(target, "Uhiceni ste na %d min."), minuta);
     if (globa > 0) SendClientMessage(target, COLOR_ERROR, T(target, "Platili ste globu od $%d."), globa);
+    ZatvorEskortaPocni(target, playerid);
     return 1;
 }
 
