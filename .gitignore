@@ -4,13 +4,6 @@ omp-server.exe
 *.dll
 components/
 plugins/
-models/*
-!models/nakit/
-npcmodes/*
-!npcmodes/recordings/
-npcmodes/recordings/*
-!npcmodes/recordings/heli_*.rec
-!npcmodes/recordings/TRAIN_*.rec
 qawno/*
 !qawno/include/
 
@@ -25,7 +18,7 @@ bans.json
 scriptfiles/*
 !scriptfiles/.gitkeep
 !scriptfiles/kolizija.bin
-!scriptfiles/kuce.db
+!scriptfiles/npc_rute.bin
 
 # Editor / OS
 .vscode/

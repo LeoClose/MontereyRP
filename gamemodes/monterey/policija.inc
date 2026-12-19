@@ -208,10 +208,24 @@ bool:JamcevinaAlt(playerid)
     return true;
 }
 
+static PdSalterKaze(playerid, const poruka[])
+{
+    new j = JamcevinaBlizu(playerid);
+    if (j != -1) ApplyActorAnimation(gJam[j][jmAktor], "PED", "IDLE_chat", 4.1, false, false, false, false, 2500);
+    SendClientMessage(playerid, COLOR_CHAT, T(playerid, "%s kaze: %s"), T(playerid, "Sluzbenik"), poruka);
+    return 1;
+}
+
 static PdZaplijenjena(playerid)
 {
     new vozila[ZAPLJENA_POPIS], n = VlasnistvaIgraca(playerid, vozila), k = 0;
     for (new i = 0; i < n; i++) if (VlasnikPapuca(vozila[i]) && !gPapucaUklanja[vozila[i]]) gZapljenaPopis[playerid][k++] = vozila[i];
+    if (!gOrg[playerid] || !(gOrgPerms[playerid] & PERM_LEADER)) return k;
+    for (new i = 0; i < gVozilaCount && k < ZAPLJENA_POPIS; i++)
+    {
+        new u = gVozila[i];
+        if (gOrgVehOrg[u] == gOrg[playerid] && OrgVoziloPapuca(u) && !gPapucaUklanja[u]) gZapljenaPopis[playerid][k++] = u;
+    }
     return k;
 }
 
@@ -243,7 +257,7 @@ static PdJamcevina(playerid)
         gJamRacun[playerid][k] = gAccountId[i];
         gJamCijena[playerid][k] = JamcevinaCijena(i);
     }
-    if (!gJamBroj[playerid]) ObavijestGreska(playerid, T(playerid, "Nitko trenutno nije u zatvoru."));
+    if (!gJamBroj[playerid]) PdSalterKaze(playerid, T(playerid, "Nitko trenutno nije u zatvoru."));
     else TuningJamcevina(playerid);
     return 1;
 }
@@ -270,7 +284,7 @@ PdKaznaPlacena(const policajac[], iznos)
 
 static PdPredaja(playerid)
 {
-    if (!gWanted[playerid]) return ObavijestGreska(playerid, T(playerid, "Niste trazeni."));
+    if (!gWanted[playerid]) return PdSalterKaze(playerid, T(playerid, "Niste trazeni."));
     new zvjezdice = gWanted[playerid], minuta = zvjezdice * ZATVOR_MIN_PO_ZVJEZDICI / 2, zapis[32];
     if (minuta < 1) minuta = 1;
     if (minuta > ZATVOR_MAX_MIN) minuta = ZATVOR_MAX_MIN;
@@ -292,24 +306,24 @@ static PdPredaja(playerid)
 
 static PdDozvola(playerid)
 {
-    if (DozvolaOruzje(playerid)) return ObavijestGreska(playerid, T(playerid, "Vec imate dozvolu za oruzje."));
-    if (gWanted[playerid]) return ObavijestGreska(playerid, T(playerid, "Trazeni ste. Dozvola vam ne moze biti izdana."));
+    if (DozvolaOruzje(playerid)) return PdSalterKaze(playerid, T(playerid, "Vec imate dozvolu za oruzje."));
+    if (gWanted[playerid]) return PdSalterKaze(playerid, T(playerid, "Trazeni ste. Dozvola vam ne moze biti izdana."));
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT COUNT(*) FROM police_records WHERE account = %d AND type = %d AND created > %d", gAccountId[playerid], ZAPIS_UHICENJE, gettime() - DOZVOLA_SATI * 3600), uhicen = DB_GetFieldInt(res, 0), poruka[128];
     DB_FreeResultSet(res);
     if (uhicen)
     {
         format(poruka, sizeof poruka, T(playerid, "Uhiceni ste u zadnja %d sata. Dozvola vam ne moze biti izdana."), DOZVOLA_SATI);
-        return ObavijestGreska(playerid, poruka);
+        return PdSalterKaze(playerid, poruka);
     }
     if (!DajNovac(playerid, -DOZVOLA_CIJENA))
     {
         format(poruka, sizeof poruka, T(playerid, "Nemate dovoljno novca ($%d)."), DOZVOLA_CIJENA);
-        return ObavijestGreska(playerid, poruka);
+        return PdSalterKaze(playerid, poruka);
     }
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET oruzje_dozvola = 1 WHERE id = %d", gAccountId[playerid]));
     BlagajnaDodaj(DOZVOLA_CIJENA);
     format(poruka, sizeof poruka, T(playerid, "Kupili ste dozvolu za oruzje ($%d)."), DOZVOLA_CIJENA);
-    return ObavijestInfo(playerid, T(playerid, "Policijski salter"), poruka);
+    return PdSalterKaze(playerid, poruka);
 }
 
 static PdZapljenaPopis(playerid)
@@ -317,7 +331,7 @@ static PdZapljenaPopis(playerid)
     new n = PdZaplijenjena(playerid);
     if (!n)
     {
-        ObavijestInfo(playerid, T(playerid, "Policijski salter"), T(playerid, "Nemate vozila s papucom."));
+        PdSalterKaze(playerid, T(playerid, "Nemate vozila s papucom."));
         return PdSalterMeni(playerid);
     }
     new list[1024], row[96], tablica[12], len = 0;
@@ -327,7 +341,8 @@ static PdZapljenaPopis(playerid)
     {
         new v = gZapljenaPopis[playerid][i];
         VoziloTablica(v, tablica);
-        format(row, sizeof row, "%s\t%s\t$%d", gImenaVozila[GetVehicleModel(v) - 400], tablica, PAPUCA_KAZNA);
+        if (OrgVoziloPapuca(v)) format(row, sizeof row, "%s\t%s\t$%d (%s)", gImenaVozila[GetVehicleModel(v) - 400], tablica, PAPUCA_KAZNA, T(playerid, "sef organizacije"));
+        else format(row, sizeof row, "%s\t%s\t$%d", gImenaVozila[GetVehicleModel(v) - 400], tablica, PAPUCA_KAZNA);
         DodajStupac(list, len, row);
     }
     return PrikaziDialog(playerid, DLG_PD_ZAPLJENA, DIALOG_STYLE_TABLIST_HEADERS, T(playerid, "Vozila s papucom"), list, T(playerid, "Plati"), T(playerid, "Natrag"));
@@ -351,17 +366,29 @@ DLG:pd_zapljena(playerid, response, listitem)
 {
     if (!response) return PdSalterMeni(playerid);
     if (!PdSalterBlizu(playerid) || listitem < 0 || listitem >= PdZaplijenjena(playerid)) return 1;
-    new v = gZapljenaPopis[playerid][listitem], poruka[128];
-    if (!DajNovac(playerid, -PAPUCA_KAZNA))
+    new v = gZapljenaPopis[playerid][listitem], poruka[128], org = OrgVoziloPapuca(v) ? gOrgVehOrg[v] : 0;
+    if (org)
+    {
+        if (!SefNovacDodaj(org, -PAPUCA_KAZNA))
+        {
+            format(poruka, sizeof poruka, T(playerid, "U sefu organizacije nema dovoljno novca ($%d)."), PAPUCA_KAZNA);
+            PdSalterKaze(playerid, poruka);
+            return PdZapljenaPopis(playerid);
+        }
+        new tablica[12];
+        VoziloTablica(v, tablica);
+        OrgDnevnik(org, playerid, DNEVNIK_PAPUCA, PAPUCA_KAZNA, -1, tablica);
+    }
+    else if (!DajNovac(playerid, -PAPUCA_KAZNA))
     {
         format(poruka, sizeof poruka, T(playerid, "Nemate dovoljno novca ($%d)."), PAPUCA_KAZNA);
-        ObavijestGreska(playerid, poruka);
+        PdSalterKaze(playerid, poruka);
         return PdZapljenaPopis(playerid);
     }
     BlagajnaDodaj(PAPUCA_KAZNA);
     gPapucaUklanja[v] = true;
-    VlasnikPapucaPlacena(v);
-    if (MehanicarPapuca(v)) ObavijestInfo(playerid, T(playerid, "Policijski salter"), T(playerid, "Mehanicar je poslan da skine papucu s vaseg vozila."));
+    PapucaPlati(v);
+    if (MehanicarPapuca(v)) PdSalterKaze(playerid, T(playerid, "Poslali smo mehanicara, skinut ce papucu s vaseg vozila."));
     else PapucaSkiniMehanicar(v);
     return 1;
 }
@@ -381,6 +408,34 @@ static bool:PapucaKotac(v, kotac, &Float:x, &Float:y, &Float:z, &Float:ox, &Floa
     return true;
 }
 
+PapucaNa(v)
+{
+    new p = VlasnikPapuca(v);
+    return p ? p : OrgVoziloPapuca(v);
+}
+
+static PapucaZapisi(v, kotac)
+{
+    if (VlasnikVozila(v) > 0) VlasnikPostaviPapucu(v, kotac);
+    else OrgVoziloPostaviPapucu(v, kotac);
+}
+
+static PapucaPlati(v)
+{
+    if (VlasnikVozila(v) > 0) VlasnikPapucaPlacena(v);
+    else OrgVoziloPapucaPlacena(v);
+}
+
+static PapucaLideri(org, const tablica[])
+{
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id FROM accounts WHERE org = %d AND (org_perms & %d)", org, PERM_LEADER);
+    if (DB_GetRowCount(res)) do
+    {
+        MobitelPolicijaSms(DB_GetFieldInt(res, 0), "Policija je stavila papucu na vozilo organizacije (%s). Kaznu od $%d lider placa na policijskom salteru iz sefa organizacije.", tablica, PAPUCA_KAZNA);
+    } while (DB_SelectNextRow(res));
+    DB_FreeResultSet(res);
+}
+
 static PapucaObjektiMakni(v)
 {
     for (new i = 0; i < sizeof gPapucaObj[]; i++)
@@ -393,20 +448,20 @@ static PapucaObjektiMakni(v)
 static PapucaObjekti(v)
 {
     PapucaObjektiMakni(v);
-    new k = VlasnikPapuca(v) - 1, Float:x, Float:y, Float:z, Float:ox, Float:oy, Float:oz;
+    new k = PapucaNa(v) - 1, Float:x, Float:y, Float:z, Float:ox, Float:oy, Float:oz;
     if (k < 0 || !PapucaKotac(v, k, x, y, z, ox, oy, oz)) return;
-    new Float:s = ox > 0.0 ? 1.0 : -1.0, Float:px = ox + s * PAPUCA_ODMAK;
+    new Float:s = ox > 0.0 ? 1.0 : -1.0, Float:px = ox + s * PAPUCA_ODMAK, Float:lijevo = ox > 0.0 ? 0.0 : 180.0;
     gPapucaObj[v][0] = Objekt_Stvori(19580, x, y, z, 0.0, 0.0, 0.0);
     gPapucaObj[v][1] = Objekt_Stvori(18634, x, y, z, 0.0, 0.0, 0.0);
-    gPapucaObj[v][2] = Objekt_Stvori(19804, x, y, z, 0.0, 0.0, 0.0);
-    for (new i = 0; i < 2; i++)
+    gPapucaObj[v][2] = Objekt_Stvori(18634, x, y, z, 0.0, 0.0, 0.0);
+    for (new i = 0; i < sizeof gPapucaObj[]; i++)
     {
         Objekt_Materijal(gPapucaObj[v][i], 0, -1, "none", "none", PAPUCA_BOJA);
         Objekt_Materijal(gPapucaObj[v][i], 1, -1, "none", "none", PAPUCA_BOJA);
     }
-    Objekt_NaVozilo(gPapucaObj[v][0], v, px, oy, oz, 0.0, 90.0, 0.0);
-    Objekt_NaVozilo(gPapucaObj[v][1], v, px, oy, oz - 0.3, 90.0, 0.0, 0.0);
-    Objekt_NaVozilo(gPapucaObj[v][2], v, px + s * 0.03, oy, oz - 0.12, 0.0, 0.0, 90.0);
+    Objekt_NaVozilo(gPapucaObj[v][0], v, px, oy, oz, 0.0, s * 90.0, 0.0);
+    Objekt_NaVozilo(gPapucaObj[v][1], v, px + s * 0.035, oy, oz - 0.04, 90.0, 0.0, 90.0 + lijevo);
+    Objekt_NaVozilo(gPapucaObj[v][2], v, px + s * 0.05, oy - s * 0.04, oz, 0.0, 90.0, lijevo);
 }
 
 PapucaUcitana(v)
@@ -423,14 +478,14 @@ PapucaVoziloMaknuto(v)
 
 static PapucaUkloni(v)
 {
-    VlasnikPostaviPapucu(v, 0);
+    PapucaZapisi(v, 0);
     PapucaObjektiMakni(v);
     gPapucaUklanja[v] = false;
 }
 
 bool:PapucaTocka(v, &Float:x, &Float:y, &Float:z)
 {
-    new k = VlasnikPapuca(v) - 1, Float:ox, Float:oy, Float:oz, Float:a;
+    new k = PapucaNa(v) - 1, Float:ox, Float:oy, Float:oz, Float:a;
     if (k < 0 || !PapucaKotac(v, k, x, y, z, ox, oy, oz)) return false;
     GetVehicleZAngle(v, a);
     new Float:s = ox > 0.0 ? 1.0 : -1.0;
@@ -442,13 +497,17 @@ bool:PapucaTocka(v, &Float:x, &Float:y, &Float:z)
 PapucaSkiniMehanicar(v)
 {
     gPapucaUklanja[v] = false;
-    if (!VlasnikPapuca(v)) return;
-    new tablica[12], vlasnik = VlasnikVozila(v);
+    if (!PapucaNa(v)) return;
+    new tablica[12], vlasnik = VlasnikVozila(v), org = vlasnik > 0 ? 0 : gOrgVehOrg[v];
     VoziloTablica(v, tablica);
     PapucaUkloni(v);
     if (gLockerVani[PAPUCA_ORMAR] > 0) gLockerVani[PAPUCA_ORMAR]--;
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-        if (gUlogiran[i] && gAccountId[i] == vlasnik) SendClientMessage(i, COLOR_INFO, T(i, "Mehanicar je skinuo papucu s vaseg vozila (%s)."), tablica);
+    {
+        if (!gUlogiran[i]) continue;
+        if (org && gOrg[i] == org && (gOrgPerms[i] & PERM_LEADER)) SendClientMessage(i, COLOR_INFO, T(i, "Mehanicar je skinuo papucu s vozila organizacije (%s)."), tablica);
+        else if (!org && gAccountId[i] == vlasnik) SendClientMessage(i, COLOR_INFO, T(i, "Mehanicar je skinuo papucu s vaseg vozila (%s)."), tablica);
+    }
 }
 
 static bool:PapucaVoziloPrazno(v)
@@ -465,8 +524,8 @@ static bool:PapucaNajbliza(playerid, &v, &kotac)
     for (new i = 0; i < gVozilaCount; i++)
     {
         new u = gVozila[i];
-        if (VlasnikVozila(u) <= 0 || GetVehicleVirtualWorld(u) != GetPlayerVirtualWorld(playerid) || GetVehicleDistanceFromPoint(u, px, py, pz) > 8.0) continue;
-        new p = VlasnikPapuca(u);
+        if ((VlasnikVozila(u) <= 0 && !gOrgVehOrg[u]) || GetVehicleVirtualWorld(u) != GetPlayerVirtualWorld(playerid) || GetVehicleDistanceFromPoint(u, px, py, pz) > 8.0) continue;
+        new p = PapucaNa(u);
         for (new k = 0; k < 4; k++)
         {
             if ((p && p != k + 1) || !PapucaKotac(u, k, x, y, z, ox, oy, oz)) continue;
@@ -485,7 +544,7 @@ bool:PapucaAlt(playerid)
     if (!PolicajacNaDuznosti(playerid) || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT) return false;
     new v, k;
     if (!PapucaNajbliza(playerid, v, k)) return false;
-    new bool:postavi = !VlasnikPapuca(v);
+    new bool:postavi = !PapucaNa(v);
     if (postavi && !gInv[playerid][ITEM_PAPUCA]) return false;
     if (gPapucaRadi[playerid]) return true;
     if (postavi && !PapucaVoziloPrazno(v)) return ObavijestGreska(playerid, T(playerid, "Vozilo mora biti prazno.")), true;
@@ -506,24 +565,24 @@ public PapucaGotovo(playerid, racun, v, k, postavi)
     if (!IsPlayerConnected(playerid) || gAccountId[playerid] != racun) return;
     ClearAnimations(playerid, SYNC_ALL);
     if (!gCuffed[playerid] && !gTased[playerid]) TogglePlayerControllable(playerid, true);
-    new vlasnik = VlasnikVozila(v), tablica[12];
-    if (vlasnik <= 0) return;
+    new vlasnik = VlasnikVozila(v), org = vlasnik > 0 ? 0 : gOrgVehOrg[v], tablica[12];
+    if (vlasnik <= 0 && !org) return;
     VoziloTablica(v, tablica);
     if (postavi)
     {
-        if (VlasnikPapuca(v) || !gInv[playerid][ITEM_PAPUCA] || !PapucaVoziloPrazno(v)) return;
+        if (PapucaNa(v) || !gInv[playerid][ITEM_PAPUCA] || !PapucaVoziloPrazno(v)) return;
         GiveItem(playerid, ITEM_PAPUCA, -1);
         gLockerUzeo[playerid] &= ~(1 << PAPUCA_ORMAR);
-        VlasnikPostaviPapucu(v, k + 1);
+        PapucaZapisi(v, k + 1);
         VoziloUgasi(v);
         PapucaObjekti(v);
         gPapucaUklanja[v] = false;
         PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s stavlja papucu na vozilo %s.", GetRPIme(playerid), tablica, 1);
-        for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-            if (gUlogiran[i] && gAccountId[i] == vlasnik) SendClientMessage(i, COLOR_ERROR, T(i, "Policija je stavila papucu na vase vozilo (%s). Kaznu od $%d platite na policijskom salteru."), tablica, PAPUCA_KAZNA);
+        if (org) PapucaLideri(org, tablica);
+        else MobitelPolicijaSms(vlasnik, "Policija je stavila papucu na vase vozilo (%s). Kaznu od $%d platite na policijskom salteru.", tablica, PAPUCA_KAZNA);
         return;
     }
-    if (VlasnikPapuca(v) != k + 1) return;
+    if (PapucaNa(v) != k + 1) return;
     PapucaUkloni(v);
     PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s skida papucu s vozila %s.", GetRPIme(playerid), tablica, 1);
     if (!(gLockerUzeo[playerid] & (1 << PAPUCA_ORMAR)) && GiveItem(playerid, ITEM_PAPUCA, 1)) gLockerUzeo[playerid] |= 1 << PAPUCA_ORMAR;
@@ -549,12 +608,12 @@ JamcevinaOdaberi(playerid, k)
 {
     if (k < 0 || k >= gJamBroj[playerid] || JamcevinaBlizu(playerid) == -1) return 1;
     new i = gJamPopis[playerid][k], cijena = gJamCijena[playerid][k], poruka[144];
-    if (!IsPlayerConnected(i) || gAccountId[i] != gJamRacun[playerid][k] || !gJailTime[i]) return ObavijestGreska(playerid, T(playerid, "Igrac vise nije u zatvoru."));
-    if (gNovac[playerid] < cijena) return format(poruka, sizeof poruka, T(playerid, "Nemate dovoljno novca ($%d)."), cijena), ObavijestGreska(playerid, poruka);
+    if (!IsPlayerConnected(i) || gAccountId[i] != gJamRacun[playerid][k] || !gJailTime[i]) return PdSalterKaze(playerid, T(playerid, "Igrac vise nije u zatvoru."));
+    if (gNovac[playerid] < cijena) return format(poruka, sizeof poruka, T(playerid, "Nemate dovoljno novca ($%d)."), cijena), PdSalterKaze(playerid, poruka);
     DajNovac(playerid, -cijena);
     OslobodiIzZatvora(i);
     format(poruka, sizeof poruka, T(playerid, "Platili ste jamcevinu za %s ($%d)."), GetRPIme(i), cijena);
-    ObavijestInfo(playerid, T(playerid, "Jamcevina"), poruka);
+    PdSalterKaze(playerid, poruka);
     SendClientMessage(i, COLOR_INFO, T(i, "%s je platio vasu jamcevinu. Slobodni ste."), GetRPIme(playerid));
     return 1;
 }

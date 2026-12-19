@@ -224,6 +224,7 @@ OrgDnevnikPrikazi(playerid)
             case DNEVNIK_ULAZ: format(dogadaj, sizeof dogadaj, T(playerid, "Pridruzio se organizaciji"));
             case DNEVNIK_IZLAZ: format(dogadaj, sizeof dogadaj, T(playerid, "Napustio organizaciju"));
             case DNEVNIK_IZBACEN: format(dogadaj, sizeof dogadaj, T(playerid, "Izbacio clana %s"), tekst);
+            case DNEVNIK_PAPUCA: format(dogadaj, sizeof dogadaj, T(playerid, "Platio papucu $%d (%s)"), iznos, tekst);
             default: continue;
         }
         format(row, sizeof row, "%s\t%s\t%s", vrijeme, ime[0] ? ime : ("-"), dogadaj);

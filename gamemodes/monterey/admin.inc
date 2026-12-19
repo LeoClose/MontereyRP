@@ -1563,8 +1563,7 @@ CMD:obrisivozilo(playerid, params[])
     {
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM vehicle_trunks WHERE veh = %d", gOrgVehDb[v]));
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM org_vehicles WHERE id = %d", gOrgVehDb[v]));
-        gOrgVehOrg[v] = 0;
-        DestroyVehicle(v);
+        OrgVoziloMakni(v);
         return SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Vozilo organizacije %d obrisano."), v);
     }
     DestroyVehicle(v);

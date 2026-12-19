@@ -6,6 +6,11 @@
 #define IME_MAX             20
 #define OPSTINA_SVIJET      8000
 #define OPSTINA_VRATA_DOMET 2.0
+#define OPSTINA_INT         29
+#define OPSTINA_PRIZEMLJE   2754.32
+#define OPSTINA_KAT         2761.0
+#define OPSTINA_DIZALO_Y    -1458.3
+#define OPSTINA_DIZALO_DOMET 1.5
 #define SLOT_ULAZ           2
 #define SLOT_UNUTRA         3
 
@@ -24,8 +29,10 @@ static gVrata[E_VRATA];
 static Float:gApUlaz[MAX_PLAYERS][4];
 enum E_OPINT { oiIme[32], oiInt, Float:oiX, Float:oiY, Float:oiZ, Float:oiA }
 static const gOpstinaInt[][E_OPINT] = {
+    { "Monterey City Hall", OPSTINA_INT, 920.2, -1474.0, OPSTINA_PRIZEMLJE, 0.0 },
     { "City Planning", 3, 384.808, 173.804, 1008.382, 90.0 }
 };
+static const Float:gOpstinaDizala[] = { 906.8, 909.7, 929.8, 932.7 };
 static const gSalterNatpis[SALTER_BROJ][] = { "Opstina\nKazne i promjena imena", "Opstina\nProdaja vozila" };
 
 bool:ImeIspravno(const ime[])
@@ -57,6 +64,17 @@ InitOpstina()
     DB_FreeResultSet(res);
 
     if (Migracija("opstina_jefferson_2026_12")) DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE city_hall SET x = 2034.20, y = -1401.67, z = 17.30, a = 0.0 WHERE slot = %d", SLOT_ULAZ));
+    if (Migracija("opstina_monterey_int_2026_12"))
+    {
+        VrataSpremi(SLOT_UNUTRA, 920.2, -1474.0, OPSTINA_PRIZEMLJE, 0.0, OPSTINA_INT, OPSTINA_SVIJET);
+        VrataSpremi(SALTER_UPRAVA, 915.0, -1462.6, OPSTINA_PRIZEMLJE, 180.0, OPSTINA_INT, OPSTINA_SVIJET);
+        VrataSpremi(SALTER_VOZILA, 924.0, -1462.6, OPSTINA_PRIZEMLJE, 180.0, OPSTINA_INT, OPSTINA_SVIJET);
+    }
+    for (new i = 0; i < sizeof gOpstinaDizala; i++)
+    {
+        InterakcijaOznaka(OznakaStvori("Dizalo", COLOR_ORG, gOpstinaDizala[i], OPSTINA_DIZALO_Y, OPSTINA_PRIZEMLJE + 0.5, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, OPSTINA_SVIJET, OPSTINA_INT), OPSTINA_DIZALO_DOMET);
+        InterakcijaOznaka(OznakaStvori("Dizalo", COLOR_ORG, gOpstinaDizala[i], OPSTINA_DIZALO_Y, OPSTINA_KAT + 0.5, 8.0, INVALID_PLAYER_ID, INVALID_VEHICLE_ID, 0, OPSTINA_SVIJET, OPSTINA_INT), OPSTINA_DIZALO_DOMET);
+    }
     res = DB_ExecuteQuery(gDB, "SELECT slot, x, y, z, a, interior, world FROM city_hall");
     if (DB_GetRowCount(res)) do
     {
@@ -256,9 +274,25 @@ KaznaDodaj(target, policajac, iznos, const razlog[])
         gAccountId[target], iznos, razlog, GetRPIme(policajac), gettime()));
 }
 
+static bool:OpstinaDizalo(playerid)
+{
+    if (GetPlayerVirtualWorld(playerid) != OPSTINA_SVIJET || GetPlayerInterior(playerid) != OPSTINA_INT) return false;
+    new Float:x, Float:y, Float:z;
+    GetPlayerPos(playerid, x, y, z);
+    new bool:gore = z < (OPSTINA_PRIZEMLJE + OPSTINA_KAT) / 2.0;
+    for (new i = 0; i < sizeof gOpstinaDizala; i++)
+    {
+        if (VectorSize(x - gOpstinaDizala[i], y - OPSTINA_DIZALO_Y, z - (gore ? OPSTINA_PRIZEMLJE : OPSTINA_KAT)) > OPSTINA_DIZALO_DOMET) continue;
+        PrebaciIgraca(playerid, OPSTINA_INT, OPSTINA_SVIJET, gOpstinaDizala[i], OPSTINA_DIZALO_Y - 0.3, gore ? OPSTINA_KAT : OPSTINA_PRIZEMLJE, 180.0);
+        return true;
+    }
+    return false;
+}
+
 OpstinaSalter(playerid)
 {
     if (!gUlogiran[playerid] || GetPlayerState(playerid) != PLAYER_STATE_ONFOOT || IsRanjen(playerid) || ImaLisice(playerid)) return 0;
+    if (OpstinaDizalo(playerid)) return 1;
     if (SalterBlizu(playerid, SALTER_UPRAVA)) return ShowUprava(playerid), 1;
     if (SalterBlizu(playerid, SALTER_VOZILA)) return ShowProdaja(playerid), 1;
     return 0;

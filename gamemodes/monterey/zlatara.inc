@@ -19,9 +19,6 @@
 #define ZLATO_MINUTA            60
 #define ZLATO_MAX_KOM           100
 #define SAT_SLOT                6
-#define OGRLICA_SLOT            5
-#define MODEL_LANAC             -2100
-#define MODEL_OGRLICA           -2101
 
 enum E_ZLATARA { bool:zlIma, zlDb, Float:zlX, Float:zlY, Float:zlZ, Float:zlA, bool:zlImaAktor, Float:zlAx, Float:zlAy, Float:zlAz, Float:zlAa, zlAktor, zlPljacka, zlPljackaKraj, zlPljackano,
     zlPickup, zlPickupU, zlTekst, zlTekstU, zlTekstA, zlIkona }
@@ -39,7 +36,7 @@ static const Float:gVitrinaPoz[][3] = {
     { 1391.995483, -46.308868, 1000.323303 }, { 1390.131469, -48.020141, 1000.323303 }, { 1386.929687, -48.020141, 1000.323303 }
 };
 static gVitrina[sizeof gVitrinaPoz], gVitrinaBroj = -1, gZlVitrina[ZLATARA_MAX][sizeof gVitrinaPoz], gZlPlijen[MAX_PLAYERS];
-static gZlato, gZlatoSat, gApZlatara[MAX_PLAYERS], gZlataraOdabir[MAX_PLAYERS][sizeof gZlataraRoba], gSatNosi[MAX_PLAYERS], gOgrNosi[MAX_PLAYERS], gZlataraPoruka[MAX_PLAYERS];
+static gZlato, gZlatoSat, gApZlatara[MAX_PLAYERS], gZlataraOdabir[MAX_PLAYERS][sizeof gZlataraRoba], gSatNosi[MAX_PLAYERS], gZlataraPoruka[MAX_PLAYERS];
 
 static ZlatoNovo(cijena, pomak)
 {
@@ -70,8 +67,6 @@ InitZlatara()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS fences (id INTEGER PRIMARY KEY AUTOINCREMENT, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, a REAL NOT NULL, interior INTEGER NOT NULL, world INTEGER NOT NULL)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS gold_price (id INTEGER PRIMARY KEY, price INTEGER NOT NULL)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS jewelry_watch (account INTEGER PRIMARY KEY, item INTEGER NOT NULL DEFAULT 0, x REAL NOT NULL DEFAULT 0, y REAL NOT NULL DEFAULT 0, z REAL NOT NULL DEFAULT 0, rx REAL NOT NULL DEFAULT 0, ry REAL NOT NULL DEFAULT 0, rz REAL NOT NULL DEFAULT 0, fit INTEGER NOT NULL DEFAULT 0, skin INTEGER NOT NULL DEFAULT -1, sx REAL NOT NULL DEFAULT 1, sy REAL NOT NULL DEFAULT 1, sz REAL NOT NULL DEFAULT 1, neck INTEGER NOT NULL DEFAULT 0)"));
-    AddSimpleModel(-1, 19941, MODEL_LANAC, "nakit/zlatni_lanac.dff", "nakit/zlatni_lanac.txd");
-    AddSimpleModel(-1, 19941, MODEL_OGRLICA, "nakit/ogrlica.dff", "nakit/ogrlica.txd");
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT price FROM gold_price WHERE id = 1");
     gZlato = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : ZLATO_POCETNA;
     DB_FreeResultSet(res);
@@ -247,7 +242,6 @@ DLG:zlatara_kupi(playerid, response, listitem)
     SendClientMessage(playerid, COLOR_INFO, T(playerid, "Kupili ste: %s ($%d)."), T(playerid, gItems[item][ITEM_NAME]), cijena);
     if (item >= ITEM_SAT1 && item <= ITEM_SAT3 && gSatNosi[playerid] != item) return ZlataraSat(playerid, item);
     if (item == ITEM_ZLATNE_NAOCALE || item == ITEM_SREBRNE_NAOCALE) return OdjecaKapaPredmet(playerid, item);
-    if ((item == ITEM_LANAC || item == ITEM_OGRLICA) && gOgrNosi[playerid] != item) return ZlataraOgrlica(playerid, item);
     return ZlataraKasa(playerid);
 }
 
@@ -383,27 +377,6 @@ ZlataraSat(playerid, item)
     return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Stavili ste: %s."), T(playerid, gItems[item][ITEM_NAME]));
 }
 
-static ZlataraOgrlicaPrikaci(playerid)
-{
-    new item = gOgrNosi[playerid], skin = GetPlayerSkin(playerid);
-    if (!item) return RemovePlayerAttachedObject(playerid, OGRLICA_SLOT);
-    if (skin < 0 || skin > 311) skin = 0;
-    new Float:p[9];
-    for (new i = 0; i < 9; i++) p[i] = item == ITEM_LANAC ? gFitLanac[skin][i] : gFitOgrlica[skin][i];
-    return SetPlayerAttachedObject(playerid, OGRLICA_SLOT, item == ITEM_LANAC ? MODEL_LANAC : MODEL_OGRLICA, 1, p[0], p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8]);
-}
-
-ZlataraOgrlica(playerid, item)
-{
-    new bool:skini = gOgrNosi[playerid] == item;
-    gOgrNosi[playerid] = skini ? 0 : item;
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT OR IGNORE INTO jewelry_watch (account) VALUES (%d)", gAccountId[playerid]));
-    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE jewelry_watch SET neck = %d WHERE account = %d", gOgrNosi[playerid], gAccountId[playerid]));
-    ZlataraOgrlicaPrikaci(playerid);
-    if (skini) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Skinuli ste: %s."), T(playerid, gItems[item][ITEM_NAME]));
-    return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Stavili ste: %s."), T(playerid, gItems[item][ITEM_NAME]));
-}
-
 CMD:namjestisat(playerid, params[])
 {
     if (!gUlogiran[playerid] || !gSatNosi[playerid]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Ne nosite sat."));
@@ -437,11 +410,9 @@ bool:ZlataraUredi(playerid, EDIT_RESPONSE:response, index, Float:x, Float:y, Flo
 
 ZlataraSpawn(playerid)
 {
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT item, neck FROM jewelry_watch WHERE account = %d", gAccountId[playerid]);
-    new item = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0, vrat = DB_GetRowCount(res) ? DB_GetFieldInt(res, 1) : 0, Float:p[9];
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT item FROM jewelry_watch WHERE account = %d", gAccountId[playerid]);
+    new item = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0, Float:p[9];
     DB_FreeResultSet(res);
-    gOgrNosi[playerid] = (vrat == ITEM_LANAC || vrat == ITEM_OGRLICA) && gInv[playerid][vrat] ? vrat : 0;
-    ZlataraOgrlicaPrikaci(playerid);
     gSatNosi[playerid] = item >= ITEM_SAT1 && item <= ITEM_SAT3 && gInv[playerid][item] ? item : 0;
     if (!gSatNosi[playerid])
     {
@@ -454,11 +425,6 @@ ZlataraSpawn(playerid)
 
 ZlataraPredmetNestao(playerid, item)
 {
-    if (gOgrNosi[playerid] == item)
-    {
-        gOgrNosi[playerid] = 0;
-        RemovePlayerAttachedObject(playerid, OGRLICA_SLOT);
-    }
     if (gSatNosi[playerid] != item) return;
     gSatNosi[playerid] = 0;
     RemovePlayerAttachedObject(playerid, SAT_SLOT);
@@ -467,7 +433,6 @@ ZlataraPredmetNestao(playerid, item)
 ZlataraDisconnect(playerid)
 {
     gSatNosi[playerid] = 0;
-    gOgrNosi[playerid] = 0;
 }
 
 static ZlataraEkipa(playerid, s)

@@ -10,6 +10,9 @@
 #define MOBITEL_TAKSI_BROJ  "555"
 #define MOBITEL_MEHANICAR_BROJ "556"
 #define MOBITEL_BANKA_BROJ  "557"
+#define MOBITEL_POLICIJA_BROJ "559"
+#define LSPD_ODGOVOR_MS     15000
+#define LSPD_POKUSAJA       8
 #define MOBITEL_SLOT        9
 #define MOBITEL_MODEL       18868
 #define MOBITEL_ULAZ_MS     3000
@@ -111,6 +114,7 @@ static PlayerText:gMobitelNaslov[MAX_PLAYERS], PlayerText:gMobitelOznaka[MAX_PLA
 static PlayerText:gMobitelSatTd[MAX_PLAYERS], bool:gMobitelOtvoren[MAX_PLAYERS], bool:gMobitelURuci[MAX_PLAYERS], bool:gMobitelSmrznut[MAX_PLAYERS], bool:gMobitelKursor[MAX_PLAYERS], gMobitelKursorOd[MAX_PLAYERS], gMobitelEkran[MAX_PLAYERS], gMobitelOdabir[MAX_PLAYERS], gMobitelUlaz[MAX_PLAYERS], KEY:gMobitelStareTipke[MAX_PLAYERS], gMobitelStaroGore[MAX_PLAYERS], gMobitelStaraStrana[MAX_PLAYERS], gMobitelAnim[MAX_PLAYERS], gMobitelAnimOd[MAX_PLAYERS], bool:gMobitelPoziv[MAX_PLAYERS], gMobitelSugovornik[MAX_PLAYERS][MOBITEL_IME];
 static PlayerText:gMobitelLijevo[MAX_PLAYERS], PlayerText:gMobitelDesno[MAX_PLAYERS], bool:gMobitelDolje[MAX_PLAYERS];
 static gMobitelMoj[MAX_PLAYERS][MOBITEL_BROJ], gMobitelKamera[MAX_PLAYERS], Text:gMobitelBljesak, Float:gMobitelKut[MAX_PLAYERS], Float:gMobitelNagib[MAX_PLAYERS];
+static gLspdPolicajac[MAX_PLAYERS] = { INVALID_PLAYER_ID, ... }, gLspdToken[MAX_PLAYERS], gLspdBroj[MAX_PLAYERS], gLspdPokusano[MAX_PLAYERS][LSPD_POKUSAJA];
 static gMobitelDrugi[MAX_PLAYERS], bool:gMobitelSpojen[MAX_PLAYERS], bool:gMobitelZvucnik[MAX_PLAYERS], gMobitelObavijest[MAX_PLAYERS], gMobitelPoruka[MAX_PLAYERS][MOBITEL_PORUKA_LEN];
 static gMobitelUnos[MAX_PLAYERS][MOBITEL_PORUKA_LEN], gMobitelNoviBroj[MAX_PLAYERS][MOBITEL_BROJ], gMobitelPrimatelj[MAX_PLAYERS][MOBITEL_BROJ];
 static gMobitelKontakata[MAX_PLAYERS], gMobitelKontaktIme[MAX_PLAYERS][MOBITEL_KONTAKATA][MOBITEL_IME], gMobitelKontaktBroj[MAX_PLAYERS][MOBITEL_KONTAKATA][MOBITEL_BROJ];
@@ -125,6 +129,7 @@ InitMobitel()
         id INTEGER PRIMARY KEY AUTOINCREMENT, account INTEGER NOT NULL, number TEXT NOT NULL, name TEXT NOT NULL)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS phone_numbers (account INTEGER PRIMARY KEY, number TEXT NOT NULL UNIQUE)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS phone_defaults (account INTEGER PRIMARY KEY)"));
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS phone_defaults_lspd (account INTEGER PRIMARY KEY)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS phone_given (account INTEGER PRIMARY KEY)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS phone_sounds (account INTEGER PRIMARY KEY, ringtone INTEGER NOT NULL DEFAULT 0, notification INTEGER NOT NULL DEFAULT 0)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE TABLE IF NOT EXISTS phone_messages (\
@@ -145,7 +150,7 @@ static bool:MobitelBrojZauzet(const broj[], racun = 0)
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT 1 FROM phone_numbers WHERE number = '%q' AND account != %d", broj, racun);
     new bool:zauzet = DB_GetRowCount(res) > 0;
     DB_FreeResultSet(res);
-    return zauzet || !strcmp(broj, MOBITEL_TAKSI_BROJ) || !strcmp(broj, MOBITEL_MEHANICAR_BROJ) || !strcmp(broj, MOBITEL_BANKA_BROJ);
+    return zauzet || !strcmp(broj, MOBITEL_TAKSI_BROJ) || !strcmp(broj, MOBITEL_MEHANICAR_BROJ) || !strcmp(broj, MOBITEL_BANKA_BROJ) || !strcmp(broj, MOBITEL_POLICIJA_BROJ);
 }
 
 static MobitelGenerirajBroj(broj[], velicina = sizeof broj)
@@ -184,6 +189,14 @@ MobitelPrijava(playerid)
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO phone_contacts (account, number, name) VALUES (%d, '%q', 'Taksi')", gAccountId[playerid], MOBITEL_TAKSI_BROJ));
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO phone_contacts (account, number, name) VALUES (%d, '%q', 'Mehanicar')", gAccountId[playerid], MOBITEL_MEHANICAR_BROJ));
         DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO phone_defaults (account) VALUES (%d)", gAccountId[playerid]));
+    }
+    res = DB_ExecuteQuery(gDB, "SELECT 1 FROM phone_defaults_lspd WHERE account = %d", gAccountId[playerid]);
+    dodano = DB_GetRowCount(res) > 0;
+    DB_FreeResultSet(res);
+    if (!dodano)
+    {
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO phone_contacts (account, number, name) VALUES (%d, '%q', 'LSPD')", gAccountId[playerid], MOBITEL_POLICIJA_BROJ));
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "INSERT INTO phone_defaults_lspd (account) VALUES (%d)", gAccountId[playerid]));
     }
     res = DB_ExecuteQuery(gDB, "SELECT 1 FROM phone_given WHERE account = %d", gAccountId[playerid]);
     dodano = DB_GetRowCount(res) > 0;
@@ -297,6 +310,7 @@ static MobitelImeIzImenika(playerid, const broj[], ime[], velicina)
     if (!strcmp(broj, MOBITEL_TAKSI_BROJ)) strcopy(ime, T(playerid, "Taksi sluzba"), velicina);
     else if (!strcmp(broj, MOBITEL_MEHANICAR_BROJ)) strcopy(ime, T(playerid, "Mehanicar"), velicina);
     else if (!strcmp(broj, MOBITEL_BANKA_BROJ)) strcopy(ime, T(playerid, "Banka"), velicina);
+    else if (!strcmp(broj, MOBITEL_POLICIJA_BROJ)) strcopy(ime, "LSPD", velicina);
     else if (!strcmp(broj, "558")) strcopy(ime, T(playerid, "Radnik na standu"), velicina);
     else strcopy(ime, broj, velicina);
 }
@@ -726,6 +740,7 @@ MobitelSat(const vrijeme[])
 MobitelZatvori(playerid)
 {
     MobitelKameraKraj(playerid);
+    if (gLspdPolicajac[playerid] != INVALID_PLAYER_ID) LspdOdustani(playerid);
     if (!gMobitelOtvoren[playerid]) return;
     new drugi = gMobitelDrugi[playerid];
     if (MobitelZvoni(playerid)) PlayerPlaySound(playerid, 0, 0.0, 0.0, 0.0);
@@ -799,6 +814,7 @@ static MobitelNazovi(playerid, const broj[])
 {
     if (!strcmp(broj, MOBITEL_TAKSI_BROJ)) return TaksiPozovi(playerid);
     if (!strcmp(broj, MOBITEL_MEHANICAR_BROJ)) return MehanicarPozovi(playerid);
+    if (!strcmp(broj, MOBITEL_POLICIJA_BROJ)) return LspdPozovi(playerid);
     new drugi = MobitelIgrac(broj), ime[MOBITEL_IME];
     MobitelImeBroja(playerid, broj, ime);
     strcopy(gMobitelSugovornik[playerid], ime);
@@ -954,6 +970,108 @@ MobitelMehanicarSms(racun, const tekst[], const model[])
     MobitelPrimiPoruku(racun, MOBITEL_MEHANICAR_BROJ, poruka);
 }
 
+MobitelPolicijaSms(racun, const tekst[], const tablica[], iznos)
+{
+    new poruka[MOBITEL_PORUKA_LEN], i = IgracRacuna(racun);
+    format(poruka, sizeof poruka, tekst, tablica, iznos);
+    if (i != INVALID_PLAYER_ID) format(poruka, sizeof poruka, T(i, tekst), tablica, iznos);
+    MobitelPrimiPoruku(racun, MOBITEL_POLICIJA_BROJ, poruka);
+}
+
+static LspdDispecerka(playerid, const tekst[])
+{
+    SendClientMessage(playerid, COLOR_CHAT, T(playerid, "Dispecerka kaze (telefon): %s"), T(playerid, tekst));
+}
+
+static bool:LspdZauzet(cop)
+{
+    for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++) if (gLspdPolicajac[i] == cop) return true;
+    return false;
+}
+
+static bool:LspdPokusan(p, cop)
+{
+    for (new k = 0; k < gLspdBroj[p]; k++) if (gLspdPokusano[p][k] == gAccountId[cop]) return true;
+    return false;
+}
+
+static LspdOdustani(p)
+{
+    new cop = gLspdPolicajac[p];
+    gLspdToken[p]++;
+    gLspdPolicajac[p] = INVALID_PLAYER_ID;
+    if (cop != INVALID_PLAYER_ID) UpitMakni(cop, UPIT_LSPD);
+}
+
+static LspdSljedeci(p)
+{
+    new n = gIgracZadnji + 1, pocetak = random(n), cop = INVALID_PLAYER_ID;
+    if (gLspdBroj[p] < LSPD_POKUSAJA) for (new k = 0; k < n; k++)
+    {
+        new i = (pocetak + k) % n;
+        if (i == p || !IsPlayerConnected(i) || !PolicajacNaDuznosti(i) || !MobitelDostupan(i) || UpitAktivan(i) || LspdPokusan(p, i) || LspdZauzet(i)) continue;
+        cop = i;
+        break;
+    }
+    if (cop == INVALID_PLAYER_ID)
+    {
+        LspdDispecerka(p, "Trenutno nema slobodnih policajaca. Pokusajte kasnije.");
+        LspdOdustani(p);
+        MobitelKrajPoziva(p);
+        return;
+    }
+    new broj[MOBITEL_BROJ], Float:x, Float:y, Float:z;
+    MobitelMojBroj(p, broj);
+    GetPlayerPos(p, x, y, z);
+    gLspdPokusano[p][gLspdBroj[p]++] = gAccountId[cop];
+    gLspdPolicajac[p] = cop;
+    SendClientMessage(cop, COLOR_ORG_RADIO, T(cop, "[D] Dispecerka: Poziv na 559 s broja %s, lokacija %s. Prihvacate li poziv?"), broj, CestaZona(x, y));
+    UpitDaNe(cop, UPIT_LSPD, p, gAccountId[p], T(cop, "Poziv za LSPD"), T(cop, "Prihvatiti poziv?"));
+    SetTimerEx("LspdIstek", LSPD_ODGOVOR_MS, false, "iii", p, cop, ++gLspdToken[p]);
+}
+
+forward LspdIstek(p, cop, token);
+public LspdIstek(p, cop, token)
+{
+    if (gLspdToken[p] != token || gLspdPolicajac[p] != cop) return;
+    UpitMakni(cop, UPIT_LSPD);
+    LspdSljedeci(p);
+}
+
+static LspdPozovi(playerid)
+{
+    MobitelPoziv(playerid, "LSPD");
+    gLspdBroj[playerid] = 0;
+    gLspdPolicajac[playerid] = INVALID_PLAYER_ID;
+    LspdDispecerka(playerid, "LSPD, izvolite. Spajam vas s dezurnim policajcem, pricekajte.");
+    LspdSljedeci(playerid);
+    return 1;
+}
+
+MobitelLspdUpit(cop, p, racun, bool:da)
+{
+    if (p < 0 || p >= MAX_PLAYERS || !IsPlayerConnected(p) || gAccountId[p] != racun || gLspdPolicajac[p] != cop) return;
+    gLspdToken[p]++;
+    if (!da || !MobitelDostupan(cop) || !gMobitelPoziv[p] || gMobitelDrugi[p] != INVALID_PLAYER_ID)
+    {
+        if (gMobitelPoziv[p] && gMobitelDrugi[p] == INVALID_PLAYER_ID) LspdSljedeci(p);
+        else gLspdPolicajac[p] = INVALID_PLAYER_ID;
+        return;
+    }
+    gLspdPolicajac[p] = INVALID_PLAYER_ID;
+    LspdDispecerka(p, "Spajam vas s policajcem.");
+    new broj[MOBITEL_BROJ], ime[MOBITEL_IME];
+    MobitelMojBroj(p, broj);
+    MobitelImeBroja(cop, broj, ime);
+    if (!gMobitelOtvoren[cop]) MobitelOtvori(cop, false);
+    MobitelPoziv(cop, ime, p);
+    gMobitelDrugi[p] = cop;
+    gMobitelSpojen[p] = true;
+    gMobitelSpojen[cop] = true;
+    MobitelPrikazi(p);
+    MobitelPrikazi(cop);
+}
+
 MobitelBankaSms(playerid, const tekst[])
 {
     if (!gUlogiran[playerid]) return;
@@ -973,7 +1091,7 @@ MobitelTaksiSms(playerid, const tekst[])
 
 static bool:MobitelPosaljiPoruku(playerid, const broj[], const tekst[])
 {
-    if (!strcmp(broj, MOBITEL_TAKSI_BROJ) || !strcmp(broj, MOBITEL_MEHANICAR_BROJ))
+    if (!strcmp(broj, MOBITEL_TAKSI_BROJ) || !strcmp(broj, MOBITEL_MEHANICAR_BROJ) || !strcmp(broj, MOBITEL_POLICIJA_BROJ))
         return true;
     new DBResult:res = DB_ExecuteQuery(gDB, "SELECT account FROM phone_numbers WHERE number = '%q'", broj);
     new racun = DB_GetRowCount(res) ? DB_GetFieldInt(res, 0) : 0;

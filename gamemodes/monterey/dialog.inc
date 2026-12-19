@@ -272,6 +272,8 @@ forward bool:BolnicaUlaz(playerid);
 forward bool:ZatvorUlaz(playerid);
 forward bool:PapucaTocka(v, &Float:x, &Float:y, &Float:z);
 forward bool:MehanicarPapuca(v);
+forward bool:Migracija(const ime[]);
+forward bool:UpitAktivan(playerid);
 
 PrikaziDialog(playerid, dialogid, DIALOG_STYLE:style, const caption[], const info[], const button1[], const button2[] = "")
 {

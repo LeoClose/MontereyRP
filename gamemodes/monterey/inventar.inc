@@ -293,7 +293,6 @@ static KoristiItem(playerid, item)
     if ((item >= ITEM_NAOCALE1 && item <= ITEM_KAPA3) || item == ITEM_ZLATNE_NAOCALE || item == ITEM_SREBRNE_NAOCALE) return OdjecaKapaPredmet(playerid, item);
     if (item == ITEM_CRIJEVO) return VoziloIsprazni(playerid);
     if (item >= ITEM_SAT1 && item <= ITEM_SAT3) return ZlataraSat(playerid, item);
-    if (item == ITEM_LANAC || item == ITEM_OGRLICA) return ZlataraOgrlica(playerid, item);
     if (item == ITEM_UKRADENI_NAKIT) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Ukradeni nakit prodajte preprodavacu."));
     if (item >= ITEM_PRSTEN && item <= ITEM_ZLATO) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Nakit i zlato prodajete u zlatari."));
     if (item == ITEM_KARTICA) return SendClientMessage(playerid, COLOR_INFO, T(playerid, "Karticu koristite u banci i na mobitelu (Internet, Banka)."));

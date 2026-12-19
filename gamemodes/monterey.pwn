@@ -480,7 +480,10 @@ public OnGameModeInit()
     MapaGsfInt();
     MapaVagosInt();
     MapaSurenosInt();
+    MapaTrijadaInt();
+    MapaTalijaniInt();
     MapaCityHall();
+    MapaOpstinaInt();
     MapaSkatepark();
     MapaVeronaFd();
     KoloUkloni(INVALID_PLAYER_ID);
@@ -800,7 +803,10 @@ new gRankName[MAX_ADMIN_LEVEL + 1][MAX_RANK_NAME];
 #include "monterey/mape/mapa_gsf_int.inc"
 #include "monterey/mape/mapa_vagos_int.inc"
 #include "monterey/mape/mapa_surenos_int.inc"
+#include "monterey/mape/mapa_trijada_int.inc"
+#include "monterey/mape/mapa_talijani_int.inc"
 #include "monterey/mape/mapa_city_hall.inc"
+#include "monterey/mape/mapa_opstina_int.inc"
 #include "monterey/mape/mapa_skatepark.inc"
 #include "monterey/mape/mapa_verona_fd.inc"
 #include "monterey/kolo.inc"

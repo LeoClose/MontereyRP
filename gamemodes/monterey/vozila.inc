@@ -2163,7 +2163,7 @@ static VoziloMotor(playerid)
         PosaljiBlizu(playerid, CHAT_RANGE, COLOR_ME, "* %s gasi motor.", GetRPIme(playerid), "", 1);
         return 1;
     }
-    if (VlasnikPapuca(v)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Na vozilu je papuca. Kaznu platite na policijskom salteru."));
+    if (PapucaNa(v)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Na vozilu je papuca. Kaznu platite na policijskom salteru."));
     if (!ImaKljuc(playerid, v)) return SendClientMessage(playerid, COLOR_POMOC, T(playerid, "Nemate kljuceve. Spojite zice naredbom /ukradi."));
     if (gGorivo[v] <= 0.0) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Nema goriva."));
     if (gKrivoVoznja[v] >= VOZILO_KRIVO_S) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Motor ne radi zbog krivog goriva."));

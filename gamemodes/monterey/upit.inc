@@ -1,7 +1,7 @@
 #define UPIT_DOMET          4.0
 #define UPIT_BOJA           0xF39C12FF
 
-enum { UPIT_NEMA, UPIT_DILER, UPIT_DOB, UPIT_PREPRODAVAC, UPIT_PIJACA, UPIT_TAKSI, UPIT_RANJEN, UPIT_RIBAR, UPIT_RESTORAN, UPIT_SKLADISTE, UPIT_REPO, UPIT_PROVALA, UPIT_PRIJEVOZ, UPIT_TORANJ, UPIT_VRTLAR, UPIT_STAN, UPIT_SMETLAR, UPIT_PAR, UPIT_FRISK, UPIT_FRISK_ODUZMI }
+enum { UPIT_NEMA, UPIT_DILER, UPIT_DOB, UPIT_PREPRODAVAC, UPIT_PIJACA, UPIT_TAKSI, UPIT_RANJEN, UPIT_RIBAR, UPIT_RESTORAN, UPIT_SKLADISTE, UPIT_REPO, UPIT_PROVALA, UPIT_PRIJEVOZ, UPIT_TORANJ, UPIT_VRTLAR, UPIT_STAN, UPIT_SMETLAR, UPIT_PAR, UPIT_FRISK, UPIT_FRISK_ODUZMI, UPIT_LSPD }
 
 static gUpit[MAX_PLAYERS], gUpitMeta[MAX_PLAYERS], gUpitOpcija[MAX_PLAYERS], Float:gUpitPos[MAX_PLAYERS][3];
 
@@ -27,6 +27,11 @@ UpitDaNe(playerid, tip, meta, opcija, const naslov[], const info[])
     format(tekst, sizeof tekst, "%s~n~%s", info, T(playerid, "Y - da, N - ne"));
     UpitPostavi(playerid, tip, meta, opcija);
     return IgraObavijest(playerid, naslov, UPIT_BOJA, tekst, 0);
+}
+
+bool:UpitAktivan(playerid)
+{
+    return gUpit[playerid] != UPIT_NEMA;
 }
 
 UpitPrekini(playerid)
@@ -61,7 +66,7 @@ UpitKey(playerid, KEY:newkeys, KEY:oldkeys)
     new tip = gUpit[playerid];
     if (tip == UPIT_NEMA) return 0;
     new bool:da = (newkeys & KEY_YES) && !(oldkeys & KEY_YES), bool:ne = (newkeys & KEY_NO) && !(oldkeys & KEY_NO);
-    if (!ne && !(da && (tip == UPIT_PIJACA || tip == UPIT_TAKSI || tip == UPIT_RANJEN || tip == UPIT_RIBAR || tip == UPIT_RESTORAN || tip == UPIT_SKLADISTE || tip == UPIT_REPO || tip == UPIT_PROVALA || tip == UPIT_PRIJEVOZ || tip == UPIT_TORANJ || tip == UPIT_VRTLAR || tip == UPIT_STAN || tip == UPIT_SMETLAR || tip == UPIT_PAR || tip == UPIT_FRISK || tip == UPIT_FRISK_ODUZMI))) return 0;
+    if (!ne && !(da && (tip == UPIT_PIJACA || tip == UPIT_TAKSI || tip == UPIT_RANJEN || tip == UPIT_RIBAR || tip == UPIT_RESTORAN || tip == UPIT_SKLADISTE || tip == UPIT_REPO || tip == UPIT_PROVALA || tip == UPIT_PRIJEVOZ || tip == UPIT_TORANJ || tip == UPIT_VRTLAR || tip == UPIT_STAN || tip == UPIT_SMETLAR || tip == UPIT_PAR || tip == UPIT_FRISK || tip == UPIT_FRISK_ODUZMI || tip == UPIT_LSPD))) return 0;
     new meta = gUpitMeta[playerid], opcija = gUpitOpcija[playerid];
     UpitPrekini(playerid);
     switch (tip)
@@ -82,6 +87,7 @@ UpitKey(playerid, KEY:newkeys, KEY:oldkeys)
         case UPIT_PAR: ParUpit(playerid, meta, opcija, da);
         case UPIT_FRISK: FriskUpit(playerid, meta, opcija, da);
         case UPIT_FRISK_ODUZMI: FriskOduzmiUpit(playerid, meta, opcija, da);
+        case UPIT_LSPD: MobitelLspdUpit(playerid, meta, opcija, da);
         default: Govor(playerid, "%s kaze: Ne hvala.", GetRPIme(playerid));
     }
     return 1;
@@ -90,7 +96,7 @@ UpitKey(playerid, KEY:newkeys, KEY:oldkeys)
 UpitTick()
 {
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
-        if (gUpit[i] && !IsPlayerInRangeOfPoint(i, UPIT_DOMET, gUpitPos[i][0], gUpitPos[i][1], gUpitPos[i][2])) UpitPrekini(i);
+        if (gUpit[i] && gUpit[i] != UPIT_LSPD && !IsPlayerInRangeOfPoint(i, UPIT_DOMET, gUpitPos[i][0], gUpitPos[i][1], gUpitPos[i][2])) UpitPrekini(i);
 }
 
 UpitDisconnect(playerid)

@@ -30,9 +30,10 @@ new gOrgInvite[MAX_PLAYERS];
 new gOrgEditAcc[MAX_PLAYERS];
 new gOrgVehOrg[MAX_VEHICLES];
 new gOrgVehDb[MAX_VEHICLES];
+static gOrgVehPapuca[MAX_VEHICLES];
 static gOrgKraticaId[ORG_KRATICE], gOrgKratica[ORG_KRATICE][ORG_KRATICA_LEN], gOrgKraticaBroj;
 
-enum { DNEVNIK_NOVAC_STAVI, DNEVNIK_NOVAC_UZMI, DNEVNIK_STAVI, DNEVNIK_UZMI, DNEVNIK_SANDUK, DNEVNIK_TER_ZAUZET, DNEVNIK_TER_IZGUBLJEN, DNEVNIK_TRGOVINA, DNEVNIK_BANKA, DNEVNIK_ZLATARA, DNEVNIK_ULAZ, DNEVNIK_IZLAZ, DNEVNIK_IZBACEN }
+enum { DNEVNIK_NOVAC_STAVI, DNEVNIK_NOVAC_UZMI, DNEVNIK_STAVI, DNEVNIK_UZMI, DNEVNIK_SANDUK, DNEVNIK_TER_ZAUZET, DNEVNIK_TER_IZGUBLJEN, DNEVNIK_TRGOVINA, DNEVNIK_BANKA, DNEVNIK_ZLATARA, DNEVNIK_ULAZ, DNEVNIK_IZLAZ, DNEVNIK_IZBACEN, DNEVNIK_PAPUCA }
 
 InitOrg()
 {
@@ -49,12 +50,20 @@ InitOrg()
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "CREATE INDEX IF NOT EXISTS org_log_org ON org_log (org, id)"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM org_log WHERE vrijeme < %d", gettime() - DNEVNIK_DANA * 86400));
 
-    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, org, model, x, y, z, a, c1, c2 FROM org_vehicles");
+    if (Migracija("org_vozila_papuca_2026_12")) DB_FreeResultSet(DB_ExecuteQuery(gDB, "ALTER TABLE org_vehicles ADD COLUMN impound INTEGER NOT NULL DEFAULT 0"));
+    new DBResult:res = DB_ExecuteQuery(gDB, "SELECT id, org, model, x, y, z, a, c1, c2, impound FROM org_vehicles");
     if (DB_GetRowCount(res)) do
     {
-        KreirajOrgVozilo(DB_GetFieldInt(res, 0), DB_GetFieldInt(res, 1), DB_GetFieldInt(res, 2),
+        new v = KreirajOrgVozilo(DB_GetFieldInt(res, 0), DB_GetFieldInt(res, 1), DB_GetFieldInt(res, 2),
             DB_GetFieldFloat(res, 3), DB_GetFieldFloat(res, 4), DB_GetFieldFloat(res, 5), DB_GetFieldFloat(res, 6),
-            DB_GetFieldInt(res, 7), DB_GetFieldInt(res, 8));
+            DB_GetFieldInt(res, 7), DB_GetFieldInt(res, 8)), p = DB_GetFieldInt(res, 9);
+        if (v == INVALID_VEHICLE_ID || !p) continue;
+        if (p < 0 || p > 4) OrgVoziloPostaviPapucu(v, 0);
+        else
+        {
+            OrgVoziloPostaviPapucu(v, p);
+            PapucaUcitana(v);
+        }
     } while (DB_SelectNextRow(res));
     DB_FreeResultSet(res);
     res = DB_ExecuteQuery(gDB, "SELECT id, name FROM orgs LIMIT %d", ORG_KRATICE);
@@ -97,7 +106,33 @@ KreirajOrgVozilo(dbid, org, model, Float:x, Float:y, Float:z, Float:a, c1, c2)
     if (veh == INVALID_VEHICLE_ID) return INVALID_VEHICLE_ID;
     gOrgVehOrg[veh] = org;
     gOrgVehDb[veh] = dbid;
+    gOrgVehPapuca[veh] = 0;
     return veh;
+}
+
+OrgVoziloPapuca(v)
+{
+    return v > 0 && v < MAX_VEHICLES && gOrgVehOrg[v] ? gOrgVehPapuca[v] : 0;
+}
+
+OrgVoziloPostaviPapucu(v, kotac)
+{
+    gOrgVehPapuca[v] = kotac;
+    SetVehicleRespawnDelay(v, kotac ? -1 : ORG_VEH_RESPAWN);
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_vehicles SET impound = %d WHERE id = %d", kotac, gOrgVehDb[v]));
+}
+
+OrgVoziloPapucaPlacena(v)
+{
+    DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_vehicles SET impound = -1 WHERE id = %d", gOrgVehDb[v]));
+}
+
+OrgVoziloMakni(v)
+{
+    if (gOrgVehPapuca[v]) PapucaVoziloMaknuto(v);
+    gOrgVehPapuca[v] = 0;
+    gOrgVehOrg[v] = 0;
+    DestroyVehicle(v);
 }
 
 static gHqIzbor[MAX_PLAYERS] = { -1, ... }, PlayerText:gHqIzborTd[MAX_PLAYERS][12], gHqIzborUlaz[MAX_PLAYERS][12], gHqIzborBr[MAX_PLAYERS];
@@ -524,7 +559,7 @@ ObrisiOrg(playerid, const params[])
     new org = strval(p1);
     if (!GetOrgIme(org, name)) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Organizacija ne postoji."));
     for (new v = 1; v < MAX_VEHICLES; v++)
-        if (gOrgVehOrg[v] == org) { DestroyVehicle(v); gOrgVehOrg[v] = 0; }
+        if (gOrgVehOrg[v] == org) OrgVoziloMakni(v);
     for (new i = 0, iZadnji = gIgracZadnji; i <= iZadnji; i++)
         if (IsPlayerConnected(i) && gOrg[i] == org) { OrgConnect(i); SetPlayerSkin(i, DEFAULT_SKIN); SendClientMessage(i, COLOR_ORG, T(i, "Vasa organizacija je raspustena.")); }
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE accounts SET org = 0, org_rank = '', org_perms = 0, org_skin = -1 WHERE org = %d", org));
@@ -643,8 +678,7 @@ OrgUkloniVozilo(playerid)
     if (!veh || !gOrgVehOrg[veh]) return SendClientMessage(playerid, COLOR_ERROR, T(playerid, "Niste u vozilu organizacije."));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM vehicle_trunks WHERE veh = %d", gOrgVehDb[veh]));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "DELETE FROM org_vehicles WHERE id = %d", gOrgVehDb[veh]));
-    gOrgVehOrg[veh] = 0;
-    DestroyVehicle(veh);
+    OrgVoziloMakni(veh);
     SendClientMessage(playerid, COLOR_ADMIN, T(playerid, "Vozilo organizacije obrisano."));
     return 1;
 }
@@ -658,6 +692,8 @@ OrgUkloniVozilo(playerid)
 #define GSF_INT             22
 #define VAGOS_INT           23
 #define SURENOS_INT         24
+#define TRIJADA_INT         25
+#define TALIJANI_INT        28
 
 #define ORG_LSPD            3
 #define ORG_MEDICINSKA      4
@@ -698,6 +734,11 @@ bool:Migracija(const ime[])
 
 static HqMigracije()
 {
+    if (Migracija("hq_trijada_talijani_2026_12"))
+    {
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_hq SET interior = %d, ix = 1091.96, iy = -788.2, iz = -83.84 WHERE org IN (SELECT id FROM orgs WHERE name LIKE '%%Triad%%')", TRIJADA_INT));
+        DB_FreeResultSet(DB_ExecuteQuery(gDB, "UPDATE org_hq SET interior = %d, ix = 1091.96, iy = -860.39, iz = -83.84 WHERE org IN (SELECT id FROM orgs WHERE name LIKE 'Talijan%%')", TALIJANI_INT));
+    }
     if (!Migracija("hq_interijeri_2026_12")) return;
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "ALTER TABLE org_hq_entrances ADD COLUMN interior INTEGER NOT NULL DEFAULT -1"));
     DB_FreeResultSet(DB_ExecuteQuery(gDB, "ALTER TABLE org_hq_entrances ADD COLUMN ix REAL NOT NULL DEFAULT 0"));
